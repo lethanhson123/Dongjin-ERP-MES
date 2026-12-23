@@ -1,0 +1,6 @@
+@API.RD_HostAddress = http://localhost:5118
+
+GET {{API.RD_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

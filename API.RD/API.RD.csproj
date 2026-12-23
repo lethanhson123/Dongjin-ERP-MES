@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Apis.Auth" Version="1.68.0" />
+    <PackageReference Include="EPPlus.Core" Version="1.5.4" />
+    <PackageReference Include="Microsoft.OpenApi" Version="1.2.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning" Version="5.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer" Version="5.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.2.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.11" />
+    <!-- Align JWT/IdentityModel runtime assemblies with RADService's AutoMapper 16 dependency. -->
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.14.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.14.0" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.14.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Protocols" Version="8.14.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.14.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.24" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.24" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.24">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>    
+    <PackageReference Include="OpenXmlPowerTools" Version="4.5.3.2" />
+    <PackageReference Include="HtmlAgilityPack.NetCore" Version="1.5.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RDService\RDService.csproj" />
+    <ProjectReference Include="..\Service\ERPService.csproj" />
+    <ProjectReference Include="..\RADData\RADData.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="wwwroot\" />
+  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Google.Apis.Auth" Version="1.68.0" />
+		<PackageReference Include="EPPlus.Core" Version="1.5.4" />
+		<PackageReference Include="Microsoft.OpenApi" Version="1.2.3" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning" Version="5.1.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer" Version="5.0.0" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.2.3" />
+		<!-- DocumentFormat.OpenXml: RADService -> ClosedXML đòi >= 3.1.1, nên phải nâng lên.
+		     (OpenXmlPowerTools đã gỡ: nó pin DocumentFormat.OpenXml 3.0.2 và không được dùng ở project này.) -->
+		<PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
+		<PackageReference Include="HtmlAgilityPack.NetCore" Version="1.5.0.1" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\RDService\RDService.csproj" />
+		<ProjectReference Include="..\RDRepository\RDRepository.csproj" />
+		<ProjectReference Include="..\RDContext\RDContext.csproj" />
+		<ProjectReference Include="..\RDData\RDData.csproj" />
+		<!-- Module điều chuyển tài sản cần ghi ApprovalRequest bên DB RAD; dùng entity
+		     RDModels.Entities (project RDModels) qua Context của RDContext,
+		     nên không kéo cả RADService/RADRepository của RADWebApp vào API.RD. -->
+		<ProjectReference Include="..\RDModels\RDModels.csproj" />
+		<ProjectReference Include="..\RADService\RADService.csproj" />
+		<ProjectReference Include="..\Service\ERPService.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="wwwroot\" />
+	</ItemGroup>
+
+</Project>
