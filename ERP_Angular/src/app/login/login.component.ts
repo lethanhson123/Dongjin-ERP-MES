@@ -33,14 +33,6 @@ export class LoginComponent {
     public MembershipService: MembershipService,
 
   ) {
-    let MembershipID = 0;
-    let UserID = localStorage.getItem(environment.UserID);
-    if (UserID) {
-      MembershipID = Number(UserID);
-      if (MembershipID > 0) {
-        this.Router.navigate(['/' + environment.Homepage]);
-      }
-    }
   }
 
   ngOnInit(): void {
@@ -62,7 +54,9 @@ export class LoginComponent {
       (event) => {
         if (event) {
           if (event["keyCode"] == 13) {
-            //this.Login();
+            if (window.location.href.includes(environment.Login)) {
+              this.Login();
+            }
           }
         }
       }
@@ -95,10 +89,8 @@ export class LoginComponent {
             }
             this.MembershipService.FormData = this.MembershipService.BaseParameter.BaseModel;
 
-            window.location.reload();
-
-            // let url = environment.ERPURL + environment.Login + "/" + this.MembershipService.BaseParameter.BaseModel.ID;
-            // window.location.href = url;
+            let url = window.location.origin + "/#/" + environment.Homepage;
+            window.location.href = url;
           }
           else {
             this.NotificationService.success(environment.LoginNotSuccess);

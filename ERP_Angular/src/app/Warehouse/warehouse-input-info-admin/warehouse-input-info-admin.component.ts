@@ -616,7 +616,7 @@ export class WarehouseInputInfoAdminComponent {
   }
   WarehouseInputDetailBarcodeSync() {
     this.WarehouseInputService.IsShowLoading = true;   
-    this.WarehouseInputDetailBarcodeService.SyncStockAsync().subscribe(
+    this.WarehouseInputDetailBarcodeService.SyncByParentID_IsSyncAsync().subscribe(
       res => {
         //this.WarehouseInputDetailSearch();
         this.WarehouseInputDetailBarcodeSearch();

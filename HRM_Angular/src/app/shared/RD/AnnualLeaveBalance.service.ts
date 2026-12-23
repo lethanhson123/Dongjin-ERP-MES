@@ -3,15 +3,19 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
+import { LanguageService } from 'src/app/shared/Language.service';
 import {
   AnnualLeaveBalanceExcelDownload,
   AnnualLeaveBalanceFilter,
+  AnnualLeaveBalanceEmployeeOptionsFilter,
+  AnnualLeaveBalanceEmployeeOptionsResult,
   AnnualLeaveBalanceImportResult,
   AnnualLeaveBalanceListResult,
   AnnualLeaveBalanceAdjust,
   AnnualLeaveBalanceSyncApiResult,
   AnnualLeaveBalanceSyncFilter,
 } from './AnnualLeaveBalance.model';
+import { AnnualLeaveDepartmentOption } from './AnnualLeaveDepartmentOption.model';
 import { BaseService } from '../ERP/Base.service';
 
 @Injectable({
@@ -20,7 +24,7 @@ import { BaseService } from '../ERP/Base.service';
 export class AnnualLeaveBalanceService extends BaseService {
   APIURL: string = environment.APIRDURL;
 
-  constructor(public httpClient: HttpClient) {
+  constructor(public httpClient: HttpClient, public LanguageService: LanguageService) {
     super(httpClient);
     this.Controller = 'AnnualLeaveBalance';
   }
@@ -28,8 +32,24 @@ export class AnnualLeaveBalanceService extends BaseService {
   GetPagedListAsync(filter: AnnualLeaveBalanceFilter): Observable<AnnualLeaveBalanceListResult> {
     const url = this.APIURL + this.Controller + '/GetPagedListAsync';
     const formUpload = new FormData();
-    formUpload.append('BaseParameter', JSON.stringify(filter));
+    formUpload.append('BaseParameter', JSON.stringify({ ...filter, Language: this.LanguageService.Language }));
     return this.httpClient.post<AnnualLeaveBalanceListResult>(url, formUpload, { headers: this.Headers });
+  }
+
+  GetDepartmentOptionsAsync(filter: AnnualLeaveBalanceFilter): Observable<AnnualLeaveDepartmentOption[]> {
+    const url = this.APIURL + this.Controller + '/GetDepartmentOptionsAsync';
+    const formUpload = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify({ ...filter, Language: this.LanguageService.Language }));
+    return this.httpClient.post<AnnualLeaveDepartmentOption[]>(url, formUpload, { headers: this.Headers });
+  }
+
+  GetEmployeeOptionsAsync(filter: AnnualLeaveBalanceEmployeeOptionsFilter): Observable<AnnualLeaveBalanceEmployeeOptionsResult> {
+    const url = this.APIURL + this.Controller + '/GetEmployeeOptionsAsync';
+    const formUpload = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify(filter));
+    return this.httpClient.post<AnnualLeaveBalanceEmployeeOptionsResult>(
+      url, formUpload, { headers: this.Headers },
+    );
   }
 
   AdjustSingleAsync(request: AnnualLeaveBalanceAdjust): Observable<AnnualLeaveBalanceListResult> {
@@ -77,7 +97,7 @@ export class AnnualLeaveBalanceService extends BaseService {
   ExportExcelAsync(filter: AnnualLeaveBalanceFilter): Observable<AnnualLeaveBalanceExcelDownload> {
     const url = this.APIURL + this.Controller + '/ExportExcelAsync';
     const formUpload = new FormData();
-    formUpload.append('BaseParameter', JSON.stringify(filter));
+    formUpload.append('BaseParameter', JSON.stringify({ ...filter, Language: this.LanguageService.Language }));
     return this.httpClient.post(url, formUpload, {
       headers: this.Headers,
       observe: 'response',

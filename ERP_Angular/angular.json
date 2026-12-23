@@ -40,6 +40,14 @@
             "scripts": []
           },
           "configurations": {
+            "development": {
+              "aot": false,
+              "optimization": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "vendorChunk": true,
+              "buildOptimizer": false
+            },
             "production": {
               "fileReplacements": [
                 {
@@ -62,8 +70,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "10mb",
+                  "maximumError": "15mb"
                 }
               ]
             },
@@ -89,10 +97,24 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kb",
-                  "maximumError": "10kb"
+                  "maximumWarning": "10mb",
+                  "maximumError": "15mb"
                 }
               ]
+            },
+            "thien": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.thien.ts"
+                }
+              ],
+              "aot": false,
+              "optimization": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "vendorChunk": true,
+              "buildOptimizer": false
             }
           }
         },
@@ -102,11 +124,17 @@
             "browserTarget": "CRM:build"
           },
           "configurations": {
+            "development": {
+              "browserTarget": "CRM:build:development"
+            },
             "production": {
               "browserTarget": "CRM:build:production"
             },
             "staging": {
               "browserTarget": "CRM:build:staging"
+            },
+            "thien": {
+              "browserTarget": "CRM:build:thien"
             }
           }
         },

@@ -6,19 +6,19 @@
                     <a id="ATag001" class="active p-0" href="#Tag001">BOM</a>
                 </li>
                 <li class="tab col s1 p-0">
-                    <a id="ATag002" class="p-0" href="#Tag002">Lead No + SPST</a>
+                    <a id="ATag002" class="p-0" href="#Tag002">Cutting list</a>
                 </li>
                 <li class="tab col s1 p-0">
                     <a id="ATag003" class="p-0" href="#Tag003">Raw Material</a>
                 </li>
                 <li class="tab col s1 p-0">
-                    <a id="ATag004" class="p-0" href="#Tag004">Term (CCH + ICH)</a>
+                    <a id="ATag004" class="p-0" href="#Tag004">Terminal</a>
                 </li>
                 <li class="tab col s1 p-0">
-                    <a id="ATag005" class="p-0" href="#Tag005">Stage </a>
+                    <a id="ATag005" class="p-0" href="#Tag005">Compare</a>
                 </li>
                 <li class="tab col s1 p-0">
-                    <a id="ATag006" class="p-0" href="#Tag006"></a>
+                    <a id="ATag006" class="p-0" href="#Tag006">File</a>
                 </li>
             </ul>
         </div>
@@ -27,7 +27,7 @@
         <div class="card card card-default scrollspy">
             <div class="card-content">
                 <div class="row">
-                    <div class="col s12 m12 l7">
+                    <div class="col s12 m12 l6">
                     </div>
                     <div class="col s12 m12 l1">
                         <label>
@@ -51,6 +51,13 @@
                         </label>
                     </div>
                     <div class="col s12 m12 l1">
+                        <label>
+                            <input disabled type="checkbox" class="form-check-input" name="IsReleased"
+                                [(ngModel)]="BOMService.BaseParameter.BaseModel.IsReleased" />
+                            <span>Released</span>
+                        </label>
+                    </div>
+                    <div class="col s12 m12 l1">
                         <button title="Save" class="btn waves-effect waves-light cyan" style="width: 100%;"
                             (click)="Save()"><i class="material-icons">save</i></button>
                     </div>
@@ -68,19 +75,19 @@
                 <div class="row">
                     <div class="col s12 m12 l4">
                         <div class="row">
-                            <div class="col s12 m12 l4">
+                            <div class="col s12 m12 l6">
                                 <label>ID</label>
                             </div>
-                            <div class="col s8 m8 l8">
+                            <div class="col s8 m8 l6">
                                 <input disabled placeholder="ID" [(ngModel)]="BOMService.BaseParameter.BaseModel.ID"
                                     type="number" class="form-control">
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col s12 m12 l4">
+                            <div class="col s12 m12 l6">
                                 <label>Date</label>
                             </div>
-                            <div class="col s8 m8 l8">
+                            <div class="col s12 m12 l6">
                                 <input [ngModel]="BOMService.BaseParameter.BaseModel.Date | date:'yyyy-MM-dd'"
                                     style="text-align: right;" (ngModelChange)="Date($event)"
                                     [ngModelOptions]="{ updateOn: 'blur' }" type="date" class="form-control"
@@ -88,102 +95,113 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col s12 m12 l4">
+                            <div class="col s12 m12 l6">
                                 <label>Root <a style="cursor: pointer;" class="link-primary" target="_blank"
                                         routerLink="/BOMInfo/{{BOMService.BaseParameter.BaseModel.ParentID}}"><b>{{BOMService.BaseParameter.BaseModel.ParentName}}</b></a></label>
                             </div>
-                            <div class="col s8 m8 l8">
-                                <input placeholder="ParentID" [(ngModel)]="BOMService.BaseParameter.BaseModel.ParentID"
+                            <div class="col s12 m12 l6">
+                                <input placeholder="Root" [(ngModel)]="BOMService.BaseParameter.BaseModel.ParentID"
                                     type="number" class="form-control">
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col s12 m12 l4">
-                                <label>Parent <a style="cursor: pointer;" class="link-primary" target="_blank"
+                            <div class="col s12 m12 l6">
+                                <label>Parent 01<a style="cursor: pointer;" class="link-primary" target="_blank"
                                         routerLink="/BOMInfo/{{BOMService.BaseParameter.BaseModel.ParentID01}}"><b>{{BOMService.BaseParameter.BaseModel.ParentName01}}</b></a></label>
                             </div>
-                            <div class="col s8 m8 l8">
-                                <input placeholder="ParentName01"
+                            <div class="col s12 m12 l6">
+                                <input placeholder="Parent 01"
                                     [(ngModel)]="BOMService.BaseParameter.BaseModel.ParentID01" type="number"
                                     class="form-control">
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col s12 m12 l4">
+                            <div class="col s12 m12 l6">
                                 <label>Parent 02 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                         routerLink="/BOMInfo/{{BOMService.BaseParameter.BaseModel.ParentID02}}"><b>{{BOMService.BaseParameter.BaseModel.ParentName02}}</b></a></label>
                             </div>
-                            <div class="col s8 m8 l8">
-                                <input placeholder="ParentName01"
+                            <div class="col s12 m12 l6">
+                                <input placeholder="Parent 02"
                                     [(ngModel)]="BOMService.BaseParameter.BaseModel.ParentID02" type="number"
                                     class="form-control">
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col s12 m12 l4">
+                            <div class="col s12 m12 l6">
                                 <label>Parent 03 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                         routerLink="/BOMInfo/{{BOMService.BaseParameter.BaseModel.ParentID03}}"><b>{{BOMService.BaseParameter.BaseModel.ParentName03}}</b></a></label>
                             </div>
-                            <div class="col s8 m8 l8">
-                                <input placeholder="ParentName01"
+                            <div class="col s12 m12 l6">
+                                <input placeholder="Parent 03"
                                     [(ngModel)]="BOMService.BaseParameter.BaseModel.ParentID03" type="number"
                                     class="form-control">
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col s12 m12 l4">
+                            <div class="col s12 m12 l6">
                                 <label>Parent 04 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                         routerLink="/BOMInfo/{{BOMService.BaseParameter.BaseModel.ParentID04}}"><b>{{BOMService.BaseParameter.BaseModel.ParentName04}}</b></a></label>
                             </div>
-                            <div class="col s8 m8 l8">
-                                <input placeholder="ParentName01"
+                            <div class="col s12 m12 l6">
+                                <input placeholder="Parent 04"
                                     [(ngModel)]="BOMService.BaseParameter.BaseModel.ParentID04" type="number"
                                     class="form-control">
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col s12 m12 l4">
-                                <label>Semi-Finished Count</label>
+                            <div class="col s12 m12 l6">
+                                <label>LeadNo + SPST</label>
                             </div>
-                            <div class="col s8 m8 l8">
+                            <div class="col s12 m12 l6">
                                 <input disabled placeholder="BOMCount"
                                     [(ngModel)]="BOMService.BaseParameter.BaseModel.BOMCount" type="number"
                                     class="form-control">
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col s12 m12 l4">
-                                <label>Raw Material Count</label>
+                            <div class="col s12 m12 l6">
+                                <label>Raw Material</label>
                             </div>
-                            <div class="col s8 m8 l8">
+                            <div class="col s12 m12 l6">
                                 <input disabled placeholder="RawMaterialCount"
                                     [(ngModel)]="BOMService.BaseParameter.BaseModel.RawMaterialCount" type="number"
                                     class="form-control">
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col s4 m4 l4">
+                            <div class="col s12 m12 l6">
                                 <label>Create by</label>
                             </div>
-                            <div class="col s8 m8 l8" class="form-control" style="text-align: right;">
+                            <div class="col s8 m8 l6" class="form-control"
+                                style="text-align: right; font-size: 12px !important;">
                                 {{BOMService.BaseParameter.BaseModel.CreateUserName}} |
                                 {{BOMService.BaseParameter.BaseModel.CreateDate |
                                 date:'dd/MM/yyyy HH:mm:ss'}}
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col s4 m4 l4">
+                            <div class="col s12 m12 l6">
                                 <label>Update by</label>
                             </div>
-                            <div class="col s8 m8 l8" class="form-control" style="text-align: right;">
+                            <div class="col s8 m8 l6" class="form-control"
+                                style="text-align: right; font-size: 12px !important;">
                                 {{BOMService.BaseParameter.BaseModel.UpdateUserName}} |
                                 {{BOMService.BaseParameter.BaseModel.UpdateDate |
                                 date:'dd/MM/yyyy HH:mm:ss'}}
                             </div>
                         </div>
-
                     </div>
                     <div class="col s12 m12 l4">
+                        <div class="row">
+                            <div class="col s12 m12 l4">
+                                <label>Code <a style="cursor: pointer;" class="link-primary"
+                                        (click)="MaterialModal(BOMService.BaseParameter.BaseModel.MaterialID)"><b>{{BOMService.BaseParameter.BaseModel.MaterialCode}}</b></a></label>
+                            </div>
+                            <div class="col s12 m12 l8">
+                                <input placeholder="Code" [(ngModel)]="BOMService.BaseParameter.BaseModel.MaterialCode"
+                                    type="text" class="form-control">
+                            </div>
+                        </div>
                         <div class="row">
                             <div class="col s12 m12 l4">
                                 <label>ECN</label>
@@ -200,6 +218,16 @@
                             <div class="col s12 m12 l8">
                                 <input placeholder="Version" [(ngModel)]="BOMService.BaseParameter.BaseModel.Version"
                                     type="text" class="form-control">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 m12 l4">
+                                <label>RO Code</label>
+                            </div>
+                            <div class="col s8 m8 l8">
+                                <input placeholder="RO Code"
+                                    [(ngModel)]="BOMService.BaseParameter.BaseModel.ProductName" type="text"
+                                    class="form-control">
                             </div>
                         </div>
                         <div class="row">
@@ -253,7 +281,7 @@
                                 <label>T1 Dir</label>
                             </div>
                             <div class="col s12 m12 l8">
-                                <input placeholder="DirT1" [(ngModel)]="BOMService.BaseParameter.BaseModel.DirT1"
+                                <input placeholder="T1 Dir" [(ngModel)]="BOMService.BaseParameter.BaseModel.DirT1"
                                     type="text" class="form-control">
                             </div>
                         </div>
@@ -300,16 +328,78 @@
                         </div>
                         <div class="row">
                             <div class="col s12 m12 l4">
-                                <label>Code <a style="cursor: pointer;" class="link-primary"
-                                        (click)="MaterialModal(BOMService.BaseParameter.BaseModel.MaterialID)"><b>{{BOMService.BaseParameter.BaseModel.MaterialCode}}</b></a></label>
+                                <label>L0 Code</label>
                             </div>
                             <div class="col s12 m12 l8">
-                                <input placeholder="PART NO"
-                                    [(ngModel)]="BOMService.BaseParameter.BaseModel.MaterialCode" type="text"
-                                    class="form-control">
+                                <input placeholder="L0 Code" [(ngModel)]="BOMService.BaseParameter.BaseModel.Code01"
+                                    type="text" class="form-control">
                             </div>
                         </div>
                         <div class="row">
+                            <div class="col s12 m12 l4">
+                                <label>Name</label>
+                            </div>
+                            <div class="col s12 m12 l8">
+                                <input placeholder="Name" [(ngModel)]="BOMService.BaseParameter.BaseModel.Code02"
+                                    type="text" class="form-control">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 m12 l4">
+                                <label>Car Marker</label>
+                            </div>
+                            <div class="col s12 m12 l8">
+                                <input placeholder="Car Marker" [(ngModel)]="BOMService.BaseParameter.BaseModel.Code03"
+                                    type="text" class="form-control">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 m12 l4">
+                                <label>Name</label>
+                            </div>
+                            <div class="col s12 m12 l8">
+                                <input placeholder="Name" [(ngModel)]="BOMService.BaseParameter.BaseModel.Code04"
+                                    type="text" class="form-control">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 m12 l4">
+                                <label>Vehicle</label>
+                            </div>
+                            <div class="col s12 m12 l8">
+                                <input placeholder="Vehicle" [(ngModel)]="BOMService.BaseParameter.BaseModel.Code05"
+                                    type="text" class="form-control">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 m12 l4">
+                                <label>Name</label>
+                            </div>
+                            <div class="col s12 m12 l8">
+                                <input placeholder="Name" [(ngModel)]="BOMService.BaseParameter.BaseModel.Code06"
+                                    type="text" class="form-control">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 m12 l4">
+                                <label>SubModel</label>
+                            </div>
+                            <div class="col s12 m12 l8">
+                                <input placeholder="SubModel" [(ngModel)]="BOMService.BaseParameter.BaseModel.Code07"
+                                    type="text" class="form-control">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col s12 m12 l4">
+                                <label>OEM</label>
+                            </div>
+                            <div class="col s12 m12 l8">
+                                <input placeholder="OEM"
+                                    [(ngModel)]="BOMService.BaseParameter.BaseModel.OriginalEquipmentManufacturer"
+                                    type="text" class="form-control">
+                            </div>
+                        </div>
+                        <!-- <div class="row">
                             <div class="col s12 m12 l4">
                                 <label>Description</label>
                             </div>
@@ -364,13 +454,13 @@
                                     [(ngModel)]="BOMService.BaseParameter.BaseModel.CategoryLocationName" type="text"
                                     class="form-control">
                             </div>
-                        </div>
+                        </div> -->
                         <div class="row">
-                            <div class="col s4 m4 l6">
-                                <label>Raw Material <a style="cursor: pointer;" class="link-primary" target="_blank"
+                            <div class="col s4 m4 l4">
+                                <label><a style="cursor: pointer;" class="link-primary" target="_blank"
                                         href="{{URLTemplate}}">(Download)</a></label>
                             </div>
-                            <div class="col s8 m8 l6">
+                            <div class="col s8 m8 l8">
                                 <input class="form-control" type="file"
                                     (change)="BOMChange($event, $event.target.files)">
                             </div>
@@ -388,174 +478,14 @@
                 </div>
             </div>
         </div>
-        <div class="card card card-default scrollspy">
-            <div class="card-content">
-                <div class="row">
-                    <div class="col s12 m12 l5">
-                        <h6>Files <span *ngIf="BOMFileService.List">({{BOMFileService.List.length}}
-                                items)</span></h6>
-                    </div>
-                    <div class="col s12 m12 l6">
-                        <input [(ngModel)]="BOMFileService.BaseParameter.SearchString" placeholder="Search ..."
-                            class="form-control" (keyup.enter)="BOMFileSearch()">
-                    </div>
-                    <div class="col s12 m12 l1">
-                        <a title="search" (click)="BOMFileSearch()" class="btn waves-effect waves-light green darken-1"
-                            style="width: 100%;">
-                            <i class="material-icons">search</i>
-                        </a>
-                    </div>
-                    <div class="KhungOverflow30">
-                        <table *ngIf="!NotificationService.IsMobile" mat-table matSort #BOMFileSort="matSort"
-                            class="TableMaterial" [dataSource]="BOMFileService.DataSource">
-                            <ng-container matColumnDef="No">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                                    No
-                                </th>
-                                <td mat-cell *matCellDef="let element; index as i;">
-                                    <div *ngIf="BOMFilePaginator">
-                                        {{
-                                        BOMFilePaginator.pageSize *
-                                        BOMFilePaginator.pageIndex + i + 1
-                                        }}
-                                    </div>
-                                </td>
-                            </ng-container>
-                            <ng-container matColumnDef="ID">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
-                                <td mat-cell *matCellDef="let element">{{element.ID}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="ParentID">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentID</th>
-                                <td mat-cell *matCellDef="let element">{{element.ParentID}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="ParentName">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentName</th>
-                                <td mat-cell *matCellDef="let element">{{element.ParentName}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="CreateDate">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateDate</th>
-                                <td mat-cell *matCellDef="let element">{{element.CreateDate}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="CreateUserID">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserID</th>
-                                <td mat-cell *matCellDef="let element">{{element.CreateUserID}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="CreateUserCode">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserCode</th>
-                                <td mat-cell *matCellDef="let element">{{element.CreateUserCode}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="CreateUserName">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserName</th>
-                                <td mat-cell *matCellDef="let element">{{element.CreateUserName}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="UpdateDate">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Update Date</th>
-                                <td mat-cell *matCellDef="let element">{{element.UpdateDate |
-                                    date:'dd/MM/yyyy hh:mm:ss'}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="UpdateUserID">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserID</th>
-                                <td mat-cell *matCellDef="let element">{{element.UpdateUserID}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="UpdateUserCode">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>User Code</th>
-                                <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="UpdateUserName">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>User Name</th>
-                                <td mat-cell *matCellDef="let element">{{element.UpdateUserName}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="RowVersion">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>RowVersion</th>
-                                <td mat-cell *matCellDef="let element">{{element.RowVersion}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="SortOrder">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>SortOrder</th>
-                                <td mat-cell *matCellDef="let element">{{element.SortOrder}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="Active">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Active</th>
-                                <td mat-cell *matCellDef="let element">{{element.Active}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="Code">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
-                                <td mat-cell *matCellDef="let element">{{element.Code}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="Name">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
-                                <td mat-cell *matCellDef="let element">
-                                    <input class="form-control" type="text" placeholder="Name" name="Name{{element.ID}}"
-                                        [(ngModel)]="element.Name">
-                                </td>
-                            </ng-container>
-                            <ng-container matColumnDef="Display">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Display</th>
-                                <td mat-cell *matCellDef="let element">
-                                    <input *ngIf="element.ID==0" class="form-control" multiple type="file"
-                                        (change)="BOMFileChange($event.target.files)">
-                                    <a *ngIf="element.ID>0" target="_blank" class="link-primary"
-                                        href="{{element.FileName}}">{{element.FileName}}</a>
-                                </td>
-                            </ng-container>
-                            <ng-container matColumnDef="Description">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
-                                <td mat-cell *matCellDef="let element">{{element.Description}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="Note">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Note</th>
-                                <td mat-cell *matCellDef="let element">{{element.Note}}</td>
-                            </ng-container>
-                            <ng-container matColumnDef="FileName">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Upload</th>
-                                <td mat-cell *matCellDef="let element">
-                                    <input *ngIf="element.ID==0" class="form-control" multiple type="file"
-                                        (change)="InvoiceInputFileChange($event, $event.target.files)">
-                                    <a *ngIf="element.ID>0" target="_blank" class="link-primary"
-                                        href="{{element.FileName}}">{{element.FileName}}</a>
-                                </td>
-                            </ng-container>
-                            <ng-container matColumnDef="Save">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                                </th>
-                                <td mat-cell *matCellDef="let element">
-                                    <button *ngIf="element.ID==0" (click)="BOMFileSave(element)"
-                                        class="btn waves-effect waves-light cyan" title="Save">
-                                        <i class="material-icons">save</i>
-                                    </button>&nbsp;&nbsp;&nbsp;
-                                    <button *ngIf="element.ID>0" (click)="BOMFileDelete(element)"
-                                        class="btn-floating waves-effect waves-light red" style="padding-top: 3px;"
-                                        title="Delete">
-                                        <i class="material-icons">delete_outline</i>
-                                    </button>
-                                </td>
-                            </ng-container>
-                            <tr mat-header-row *matHeaderRowDef="BOMFileService.DisplayColumns003">
-                            </tr>
-                            <tr mat-row *matRowDef="let row; columns: BOMFileService.DisplayColumns003;">
-                            </tr>
-                        </table>
-                        <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMFilePaginator="matPaginator"
-                            [pageSizeOptions]="[10,20,50,100,1000,10000,100000,1000000]" [pageSize]="10"
-                            [showFirstLastButtons]></mat-paginator>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
     <div class="card card card-default scrollspy" id="Tag002">
         <div class="card-content">
-            <div class="col s12 m12 l3">
-                <h6>Semi-Finished <span *ngIf="BOMDetailService.ListFilter">({{BOMService.ListFilter.length}}
-                        items)</span></h6>
-            </div>
-            <div class="col s12 m12 l2">
-                <h6>LeadNo <span>({{BOMService.BaseParameter.Count}}
-                        items)</span></h6>
-            </div>
-            <div class="col s12 m12 l2">
-                <h6>SP / ST <span>({{BOMService.BaseParameter.Sum}}
-                        items)</span></h6>
+            <div class="col s12 m12 l4">
+                <h6>Cutting list <span style="font-size: 30px;"
+                        *ngIf="BOMService.ListFilter">({{BOMService.ListFilter.length}})</span> | LeadNo <span
+                        style="font-size: 30px;">({{BOMService.BaseParameter.Count}})</span> | SP/ST <span
+                        style="font-size: 30px;">({{BOMService.BaseParameter.Sum}})</span></h6>
             </div>
             <div class="col s12 m12 l3">
                 <input [(ngModel)]="BOMService.BaseParameter.SearchString" placeholder="Search ..." class="form-control"
@@ -571,6 +501,18 @@
                 <button title="Excel" (click)="BOMDownload()" class="btn waves-effect waves-light green darken-1"
                     style="width: 100%;">
                     <i class="material-icons">cloud_download</i>
+                </button>
+            </div>
+            <div class="col s12 m12 l1">
+                <button title="delete" (click)="BOMDeleteList()" class="btn waves-effect waves-light red darken-1"
+                    style="width: 100%;">
+                    <i class="material-icons">delete</i>
+                </button>
+            </div>
+            <div class="col s12 m12 l2">
+                <button title="Sync ERP to MES" (click)="SyncERPToMESByIDAsync()"
+                    class="btn waves-effect waves-light cyan darken-1" style="width: 100%;">
+                    <i class="material-icons">sync</i> Sync ERP to MES
                 </button>
             </div>
             <div class="KhungOverflow70">
@@ -607,7 +549,7 @@
                                 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                     routerLink="/BOMInfo/{{element.ParentID01}}"><b>{{element.ParentName01}}</b></a>
                             </div>
-                            <div *ngIf="element.ParentID01<=0">
+                            <div *ngIf="!element.ParentID01">
                                 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                     routerLink="/BOMInfo/{{element.ID}}"><b>{{element.MaterialCode}}</b></a>
                             </div>
@@ -620,7 +562,7 @@
                                 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                     routerLink="/BOMInfo/{{element.ParentID02}}"><b>{{element.ParentName02}}</b></a>
                             </div>
-                            <div *ngIf="element.ParentID02<=0 && element.ParentID01>0">
+                            <div *ngIf="!element.ParentID02 && element.ParentID01>0">
                                 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                     routerLink="/BOMInfo/{{element.ID}}"><b>{{element.MaterialCode}}</b></a>
                             </div>
@@ -633,7 +575,7 @@
                                 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                     routerLink="/BOMInfo/{{element.ParentID03}}"><b>{{element.ParentName03}}</b></a>
                             </div>
-                            <div *ngIf="element.ParentID03<=0 && element.ParentID01>0 && element.ParentID02>0">
+                            <div *ngIf="!element.ParentID03 && element.ParentID01>0 && element.ParentID02>0">
                                 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                     routerLink="/BOMInfo/{{element.ID}}"><b>{{element.MaterialCode}}</b></a>
                             </div>
@@ -647,7 +589,7 @@
                                     routerLink="/BOMInfo/{{element.ParentID04}}"><b>{{element.ParentName04}}</b></a>
                             </div>
                             <div
-                                *ngIf="element.ParentID04<=0 && element.ParentID01>0 && element.ParentID02>0 && element.ParentID03>0">
+                                *ngIf="!element.ParentID04 && element.ParentID01>0 && element.ParentID02>0 && element.ParentID03>0">
                                 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                     routerLink="/BOMInfo/{{element.ID}}"><b>{{element.MaterialCode}}</b></a>
                             </div>
@@ -714,7 +656,7 @@
                         <td mat-cell *matCellDef="let element">{{element.IsLeadNo}}</td>
                     </ng-container>
                     <ng-container matColumnDef="IsSPST">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header>SP / ST</th>
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>SP/ST</th>
                         <td mat-cell *matCellDef="let element">{{element.IsSPST}}</td>
                     </ng-container>
                     <ng-container matColumnDef="Code">
@@ -858,11 +800,11 @@
                         <td mat-cell *matCellDef="let element">{{element.Level}}</td>
                     </ng-container>
                     <ng-container matColumnDef="BOMCount">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header>BOM Count</th>
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>BOM</th>
                         <td mat-cell *matCellDef="let element">{{element.BOMCount}}</td>
                     </ng-container>
                     <ng-container matColumnDef="RawMaterialCount">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Raw Material Count</th>
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Raw Material</th>
                         <td mat-cell *matCellDef="let element">{{element.RawMaterialCount}}</td>
                     </ng-container>
                     <ng-container matColumnDef="Save">
@@ -874,9 +816,9 @@
                             </button>
                         </td>
                     </ng-container>
-                    <tr mat-header-row *matHeaderRowDef="BOMService.DisplayColumns019">
+                    <tr mat-header-row *matHeaderRowDef="BOMService.DisplayColumns028">
                     </tr>
-                    <tr mat-row *matRowDef="let row; columns: BOMService.DisplayColumns019;">
+                    <tr mat-row *matRowDef="let row; columns: BOMService.DisplayColumns028;">
                     </tr>
                 </table>
                 <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMPaginatorFilter="matPaginator"
@@ -888,10 +830,11 @@
     <div class="card card card-default scrollspy" id="Tag003">
         <div class="card-content">
             <div class="col s12 m12 l5">
-                <h6>Raw Material <span *ngIf="BOMDetailService.List">({{BOMDetailService.List.length}} items)</span>
+                <h6>Raw Material <span style="font-size: 30px;"
+                        *ngIf="BOMDetailService.List">({{BOMDetailService.List.length}} items)</span>
                 </h6>
             </div>
-            <div class="col s12 m12 l6">
+            <div class="col s12 m12 l3">
                 <input [(ngModel)]="BOMDetailService.BaseParameter.SearchString" placeholder="Search ..."
                     class="form-control" (keyup.enter)="BOMDetailSearch()">
             </div>
@@ -899,6 +842,24 @@
                 <button title="search" (click)="BOMDetailSearch()" class="btn waves-effect waves-light green darken-1"
                     style="width: 100%;">
                     <i class="material-icons">search</i>
+                </button>
+            </div>
+            <div class="col s12 m12 l1">
+                <button title="Excel" (click)="BOMDetailDownload()" class="btn waves-effect waves-light green darken-1"
+                    style="width: 100%;">
+                    <i class="material-icons">cloud_download</i>
+                </button>
+            </div>
+            <div class="col s12 m12 l1">
+                <button title="sync" (click)="BOMDetailSaveList()" class="btn waves-effect waves-light cyan darken-1"
+                    style="width: 100%;">
+                    <i class="material-icons">sync</i>
+                </button>
+            </div>
+            <div class="col s12 m12 l1">
+                <button title="delete" (click)="BOMDetailDeleteList()" class="btn waves-effect waves-light red darken-1"
+                    style="width: 100%;">
+                    <i class="material-icons">delete</i>
                 </button>
             </div>
             <div class="KhungOverflow70">
@@ -987,7 +948,7 @@
                         </td>
                     </ng-container>
                     <ng-container matColumnDef="Name">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
                         <td mat-cell *matCellDef="let element">{{element.Name}}</td>
                     </ng-container>
                     <ng-container matColumnDef="Display">
@@ -1062,29 +1023,16 @@
                     <ng-container matColumnDef="MaterialID02">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>MaterialID02</th>
                         <td mat-cell *matCellDef="let element">{{element.MaterialID02}}</td>
-                    </ng-container>
-                    <ng-container matColumnDef="MaterialName02">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
-                        <td mat-cell *matCellDef="let element">
-                            <div *ngIf="element.ID>0">
-                                <a style="cursor: pointer;" class="link-primary"
-                                    (click)="MaterialModal(element.MaterialID02)"><b>{{element.MaterialCode02}}</b></a>
-                            </div>
-                            <div *ngIf="element.ID==0">
-                                <input class="form-control" type="text" placeholder="PART NO"
-                                    name="MaterialCode02{{element.ID}}" [(ngModel)]="element.MaterialCode02">
-                            </div>
-                        </td>
-                    </ng-container>
+                    </ng-container>                    
                     <ng-container matColumnDef="MaterialCode02">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Dongjin</th>
                         <td mat-cell *matCellDef="let element">
                             <div *ngIf="element.ID>0">
                                 <a style="cursor: pointer;" class="link-primary"
                                     (click)="MaterialModal(element.MaterialID02)"><b>{{element.MaterialCode02}}</b></a>
                             </div>
                             <div *ngIf="element.ID==0">
-                                <input class="form-control" type="text" placeholder="PART NO"
+                                <input class="form-control" type="text" placeholder="Dongjin"
                                     name="MaterialCode02{{element.ID}}" [(ngModel)]="element.MaterialCode02">
                             </div>
                         </td>
@@ -1099,7 +1047,7 @@
                     <ng-container matColumnDef="QuantityActual">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>Actual</th>
                         <td mat-cell *matCellDef="let element">
-                            <input class="form-control" type="number" placeholder="Quantity Actual"
+                            <input class="form-control" type="number" placeholder="Actual"
                                 name="QuantityActual{{element.ID}}" [(ngModel)]="element.QuantityActual">
                         </td>
                     </ng-container>
@@ -1155,17 +1103,9 @@
                     </ng-container>
                     <ng-container matColumnDef="CategoryUnitName02">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>Unit</th>
-                        <td mat-cell *matCellDef="let element" style="width: 100px;">
-                            <div *ngIf="element.ID>0">
-                                {{element.CategoryUnitName02}}
-                            </div>
-                            <div *ngIf="element.ID==0">
-                                <select class="browser-default form-select form-control"
-                                    [(ngModel)]="element.CategoryUnitID02">
-                                    <option *ngFor="let item of CategoryUnitService.ListFilter;" [value]="item.ID">
-                                        {{item.Name}}</option>
-                                </select>
-                            </div>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="text" placeholder="Unit"
+                                name="CategoryUnitName02{{element.ID}}" [(ngModel)]="element.CategoryUnitName02">
                         </td>
                     </ng-container>
                     <ng-container matColumnDef="CategoryMaterialName01">
@@ -1215,8 +1155,7 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>
                         </th>
                         <td mat-cell *matCellDef="let element">
-                            <a (click)="WarehouseInputDetailSave(element)" class="btn waves-effect waves-light cyan"
-                                title="Save">
+                            <a (click)="BOMDetailSave(element)" class="btn waves-effect waves-light cyan" title="Save">
                                 <i class="material-icons">save</i>
                             </a>&nbsp;&nbsp;&nbsp;
                             <a *ngIf="element.ID>0" (click)="BOMDetailDelete(element)"
@@ -1226,9 +1165,9 @@
                             </a>
                         </td>
                     </ng-container>
-                    <tr mat-header-row *matHeaderRowDef="BOMDetailService.DisplayColumns011">
+                    <tr mat-header-row *matHeaderRowDef="BOMDetailService.DisplayColumns014">
                     </tr>
-                    <tr mat-row *matRowDef="let row; columns: BOMDetailService.DisplayColumns011;">
+                    <tr mat-row *matRowDef="let row; columns: BOMDetailService.DisplayColumns014;">
                     </tr>
                 </table>
                 <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMDetailPaginator="matPaginator"
@@ -1240,7 +1179,9 @@
     <div class="card card card-default scrollspy" id="Tag004">
         <div class="card-content">
             <div class="col s12 m12 l5">
-                <h6>Term (CCH + ICH) <span *ngIf="BOMTermService.List">({{BOMTermService.List.length}} items)</span></h6>
+                <h6>Terminal (CCH + ICH) <span style="font-size: 30px;"
+                        *ngIf="BOMTermService.List">({{BOMTermService.List.length}} items)</span>
+                </h6>
             </div>
             <div class="col s12 m12 l6">
                 <input [(ngModel)]="BOMTermService.BaseParameter.SearchString" placeholder="Search ..."
@@ -1287,6 +1228,13 @@
                         <td mat-cell *matCellDef="let element">
                             <input class="form-control" type="text" placeholder="Code" name="Code{{element.ID}}"
                                 [(ngModel)]="element.Code">
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Name">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="text" placeholder="Name" name="Name{{element.ID}}"
+                                [(ngModel)]="element.Name">
                         </td>
                     </ng-container>
                     <ng-container matColumnDef="Note">
@@ -1352,6 +1300,13 @@
                                 [(ngModel)]="element.ICW2">
                         </td>
                     </ng-container>
+                    <ng-container matColumnDef="SQ">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>SQ</th>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="number" placeholder="SQ" name="SQ{{element.ID}}"
+                                [(ngModel)]="element.SQ">
+                        </td>
+                    </ng-container>
                     <ng-container matColumnDef="Save">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>
                         </th>
@@ -1366,9 +1321,9 @@
                             </a>
                         </td>
                     </ng-container>
-                    <tr mat-header-row *matHeaderRowDef="BOMTermService.DisplayColumns001">
+                    <tr mat-header-row *matHeaderRowDef="BOMTermService.DisplayColumns003">
                     </tr>
-                    <tr mat-row *matRowDef="let row; columns: BOMTermService.DisplayColumns001;">
+                    <tr mat-row *matRowDef="let row; columns: BOMTermService.DisplayColumns003;">
                     </tr>
                 </table>
                 <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMTermPaginator="matPaginator"
@@ -1377,11 +1332,12 @@
         </div>
     </div>
     <div class="row" id="Tag005">
-        <div class="col s12 m12 l6">
+        <div class="col s12 m12 l6" style="display: none;">
             <div class="card card card-default scrollspy">
                 <div class="card-content">
                     <div class="col s12 m12 l5">
-                        <h6>Stage <span *ngIf="BOMStageService.List">({{BOMStageService.List.length}} items)</span></h6>
+                        <h6>Department <span *ngIf="BOMStageService.List">({{BOMStageService.List.length}} items)</span>
+                        </h6>
                     </div>
                     <div class="col s12 m12 l5">
                         <input [(ngModel)]="BOMStageService.BaseParameter.SearchString" placeholder="Search ..."
@@ -1424,9 +1380,9 @@
                                 </td>
                             </ng-container>
                             <ng-container matColumnDef="Code">
-                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Stage</th>
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Department</th>
                                 <td mat-cell *matCellDef="let element">
-                                    <input class="form-control" type="text" placeholder="Stage"
+                                    <input class="form-control" type="text" placeholder="Department"
                                         name="Code{{element.ID}}" [(ngModel)]="element.Code">
                                 </td>
                             </ng-container>
@@ -1471,7 +1427,350 @@
                 </div>
             </div>
         </div>
-        <div class="col s12 m12 l6"></div>
+        <div class="col s12 m12 l6">
+            <div class="card-content">
+                <div class="col s12 m12 l5">
+                    <h6>Raw Material Compare <span style="font-size: 30px;"
+                            *ngIf="BOMDetailService.ListFilter01">({{BOMDetailService.ListFilter01.length}}
+                            )</span>
+                    </h6>
+                </div>
+                <div class="col s12 m12 l5">
+                    <input [(ngModel)]="BOMDetailService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="BOMDetailSearch01()">
+                </div>
+                <div class="col s12 m12 l2">
+                    <button title="search" (click)="BOMDetailSearch01()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="KhungOverflow70">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #BOMDetailSort01="matSort"
+                        class="TableMaterial" [dataSource]="BOMDetailService.DataSource01">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="BOMDetailPaginator01">
+                                    {{
+                                    BOMDetailPaginator01.pageSize *
+                                    BOMDetailPaginator01.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                            <td mat-cell *matCellDef="let element">{{element.ID}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="ParentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ECN</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    routerLink="/BOMInfo/{{element.ParentID}}"><b>{{element.ParentName}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="MaterialCode01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Parent</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    routerLink="/BOMInfo/{{element.ParentID}}"><b>{{element.MaterialCode01}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="MaterialCode02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
+                            <td mat-cell *matCellDef="let element">
+                                <div *ngIf="element.ParentID==BOMDetailService.BaseParameter.ParentID">
+                                    <b>{{element.MaterialCode02}} ({{element.Name}})</b>
+                                </div>
+                                <div *ngIf="element.ParentID!=BOMDetailService.BaseParameter.ParentID">
+                                    {{element.MaterialCode02}} ({{element.Name}})
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right; font-weight: bold;">
+                                {{element.Quantity02 |
+                                number:
+                                '1.0-3'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Description">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Description}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="MaterialCodeRoot">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Root</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    routerLink="/BOMInfo/{{element.TechInfoID}}"><b>{{element.MaterialCodeRoot}}</b></a>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="BOMDetailService.DisplayColumns012">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: BOMDetailService.DisplayColumns012;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMDetailPaginator01="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100,200,500,1000]" [pageSize]="20"
+                        [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+        <div class="col s12 m12 l6">
+            <div class="card-content">
+                <div class="col s12 m12 l5">
+                    <h6>Raw Material <span style="font-size: 30px;"
+                            *ngIf="BOMDetailService.ListFilter">({{BOMDetailService.ListFilter.length}})</span>
+                    </h6>
+                </div>
+                <div class="col s12 m12 l5">
+                    <input [(ngModel)]="BOMDetailService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="BOMDetailSearchFilter()">
+                </div>
+                <div class="col s12 m12 l2">
+                    <button title="search" (click)="BOMDetailSearchFilter()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="KhungOverflow70">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #BOMDetailSortFilter="matSort"
+                        class="TableMaterial" [dataSource]="BOMDetailService.DataSourceFilter">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="BOMDetailPaginatorFilter">
+                                    {{
+                                    BOMDetailPaginatorFilter.pageSize *
+                                    BOMDetailPaginatorFilter.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                            <td mat-cell *matCellDef="let element">{{element.ID}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="ParentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ECN</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    routerLink="/BOMInfo/{{element.ParentID}}"><b>{{element.ParentName}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="MaterialCode01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Parent</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    routerLink="/BOMInfo/{{element.ParentID}}"><b>{{element.MaterialCode01}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="MaterialCode02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
+                            <td mat-cell *matCellDef="let element">
+                                <div *ngIf="element.ParentID==BOMDetailService.BaseParameter.ParentID">
+                                    <b>{{element.MaterialCode02}} ({{element.Name}})</b>
+                                </div>
+                                <div *ngIf="element.ParentID!=BOMDetailService.BaseParameter.ParentID">
+                                    {{element.MaterialCode02}} ({{element.Name}})
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right; font-weight: bold;">
+                                {{element.Quantity02 |
+                                number:
+                                '1.0-3'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Description">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Description}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="MaterialCodeRoot">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Root</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    routerLink="/BOMInfo/{{element.TechInfoID}}"><b>{{element.MaterialCodeRoot}}</b></a>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="BOMDetailService.DisplayColumns012">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: BOMDetailService.DisplayColumns012;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMDetailPaginatorFilter="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100,200,500,1000]" [pageSize]="20"
+                        [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card card card-default scrollspy" id="Tag006">
+        <div class="card-content">
+            <div class="row">
+                <div class="col s12 m12 l5">
+                    <h6>File <span *ngIf="BOMFileService.List">({{BOMFileService.List.length}}
+                            items)</span></h6>
+                </div>
+                <div class="col s12 m12 l6">
+                    <input [(ngModel)]="BOMFileService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="BOMFileSearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <a title="search" (click)="BOMFileSearch()" class="btn waves-effect waves-light green darken-1"
+                        style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </a>
+                </div>
+                <div class="KhungOverflow70">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #BOMFileSort="matSort"
+                        class="TableMaterial" [dataSource]="BOMFileService.DataSource">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="BOMFilePaginator">
+                                    {{
+                                    BOMFilePaginator.pageSize *
+                                    BOMFilePaginator.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                            <td mat-cell *matCellDef="let element">{{element.ID}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="ParentID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentID</th>
+                            <td mat-cell *matCellDef="let element">{{element.ParentID}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="ParentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentName</th>
+                            <td mat-cell *matCellDef="let element">{{element.ParentName}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="CreateDate">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateDate</th>
+                            <td mat-cell *matCellDef="let element">{{element.CreateDate}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="CreateUserID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserID</th>
+                            <td mat-cell *matCellDef="let element">{{element.CreateUserID}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="CreateUserCode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserCode</th>
+                            <td mat-cell *matCellDef="let element">{{element.CreateUserCode}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="CreateUserName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserName</th>
+                            <td mat-cell *matCellDef="let element">{{element.CreateUserName}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="UpdateDate">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                            <td mat-cell *matCellDef="let element">{{element.UpdateDate |
+                                date:'dd/MM/yyyy HH:mm:ss'}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="UpdateUserID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserID</th>
+                            <td mat-cell *matCellDef="let element">{{element.UpdateUserID}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="UpdateUserCode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+                            <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}} |
+                                {{element.UpdateUserName}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="UpdateUserName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>User Name</th>
+                            <td mat-cell *matCellDef="let element">{{element.UpdateUserName}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="RowVersion">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>RowVersion</th>
+                            <td mat-cell *matCellDef="let element">{{element.RowVersion}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="SortOrder">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>SortOrder</th>
+                            <td mat-cell *matCellDef="let element">{{element.SortOrder}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Active">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Active</th>
+                            <td mat-cell *matCellDef="let element">{{element.Active}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Code">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                            <td mat-cell *matCellDef="let element">{{element.Code}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Name">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="text" placeholder="Name" name="Name{{element.ID}}"
+                                    [(ngModel)]="element.Name">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Display">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Display</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input *ngIf="element.ID==0" class="form-control" multiple type="file"
+                                    (change)="BOMFileChange($event.target.files)">
+                                <a *ngIf="element.ID>0" target="_blank" class="link-primary"
+                                    href="{{element.FileName}}">{{element.FileName}}</a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Description">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+                            <td mat-cell *matCellDef="let element">{{element.Description}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Note">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Note</th>
+                            <td mat-cell *matCellDef="let element">{{element.Note}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="FileName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Upload</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input *ngIf="element.ID==0" class="form-control" multiple type="file"
+                                    (change)="BOMFileChange($event, $event.target.files)">
+                                <a *ngIf="element.ID>0" target="_blank" class="link-primary"
+                                    href="{{element.FileName}}">{{element.FileName}}</a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Save">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <button *ngIf="element.ID==0" (click)="BOMFileSave(element)"
+                                    class="btn waves-effect waves-light cyan" title="Save">
+                                    <i class="material-icons">save</i>
+                                </button>
+                                <!-- &nbsp;&nbsp;&nbsp; <button *ngIf="element.ID>0" (click)="BOMFileDelete(element)"
+                                    class="btn-floating waves-effect waves-light red" style="padding-top: 3px;"
+                                    title="Delete">
+                                    <i class="material-icons">delete_outline</i>
+                                </button> -->
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="BOMFileService.DisplayColumns003">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: BOMFileService.DisplayColumns003;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMFilePaginator="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100,1000,10000,100000,1000000]" [pageSize]="10"
+                        [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 <app-loading *ngIf="BOMService.IsShowLoading"></app-loading>

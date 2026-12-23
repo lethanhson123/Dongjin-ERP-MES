@@ -1,0 +1,59 @@
+<div class="row header-row no-margin-bottom">
+  <div class="col s12 m12 l8">
+    <h6><b>
+      <span *ngIf="HRMCaLamViecKeHoachService.BaseParameter.BaseModel.ID > 0">Chỉnh sửa | 편집</span>
+      <span *ngIf="!HRMCaLamViecKeHoachService.BaseParameter.BaseModel.ID || HRMCaLamViecKeHoachService.BaseParameter.BaseModel.ID == 0">Thêm mới | 추가</span>
+    </b></h6>
+  </div>
+  <div class="col s12 m12 l4 header-actions">
+    <label class="header-active">
+      <input type="checkbox" class="form-check-input" name="Active" [(ngModel)]="HRMCaLamViecKeHoachService.BaseParameter.BaseModel.Active" />
+      <span>Active</span>
+    </label>
+    <button type="button" title="Save | 저장" class="btn waves-effect waves-light cyan d-inline-flex align-items-center justify-content-center" (click)="Save()"><i class="material-icons">save</i></button>
+    <button type="button" *ngIf="HRMCaLamViecKeHoachService.BaseParameter.BaseModel.ID > 0" title="Delete | 삭제" class="btn waves-effect waves-light red d-inline-flex align-items-center justify-content-center" (click)="Delete()"><i class="material-icons">delete</i></button>
+    <button type="button" title="Close | 닫다" class="btn waves-effect waves-light purple lighten-1 d-inline-flex align-items-center justify-content-center" (click)="Close()"><i class="material-icons">close</i></button>
+  </div>
+</div>
+<div class="row">
+  <div class="col s12 m12 l6">
+    <div class="row"><div class="col s4 m4 l4"><label>ID</label></div><div class="col s8 m8 l8"><input disabled placeholder="ID" [(ngModel)]="HRMCaLamViecKeHoachService.BaseParameter.BaseModel.ID" type="number" class="form-control"></div></div>
+    <div class="row"><div class="col s4 m4 l4"><label>Công ty | 회사</label></div><div class="col s8 m8 l8"><select class="browser-default form-select form-control" (change)="CompanyChange()" [(ngModel)]="HRMCaLamViecKeHoachService.BaseParameter.BaseModel.CompanyID"><option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">{{item.Name}}</option></select></div></div>
+    <div class="membership-department-row">
+      <div class="department-column">
+        <label>Bộ phận | 부서</label>
+        <input class="department-search-input" [(ngModel)]="DepartmentSearchString" placeholder="Tìm bộ phận..." (ngModelChange)="FilterDepartments($event)">
+        <div class="department-list KhungOverflow">
+          <button type="button" class="department-option" [class.selected]="!HRMCaLamViecKeHoachService.BaseParameter.BaseModel.CategoryHRMPhongBanID" (click)="SelectDepartment(0)">All</button>
+          <button type="button" class="department-option" *ngFor="let item of DepartmentListFiltered" [class.selected]="HRMCaLamViecKeHoachService.BaseParameter.BaseModel.CategoryHRMPhongBanID === item.ID" (click)="SelectDepartment(item.ID)">{{item.Name || item.Code}}</button>
+        </div>
+      </div>
+      <div class="membership-column">
+        <h6 class="membership-list-title">Danh sách nhân viên | 직원 목록 ({{MembershipService.ListChild?.length || 0}})</h6>
+        <input class="membership-search-input" [(ngModel)]="HRMCaLamViecKeHoachService.BaseParameter.SearchString" placeholder="Tìm mã hoặc tên nhân viên..." (ngModelChange)="MembershipFilter($event)">
+        <div class="KhungOverflow">
+          <div class="row">
+            <label class="col s8 m8 l8"><input type="checkbox" class="form-check-input" [checked]="SelectedMembershipIDs.length > 0 && SelectedMembershipIDs.length === MembershipService.ListChild?.length" (change)="SelectAllMemberships()"><span>Chọn {{ SelectedMembershipIDs.length }} người </span></label>
+            <div class="col s4 m4 l4 right-align"><button type="button" class="btn-small grey" (click)="ClearMemberships()">Bỏ chọn</button></div>
+          </div>
+          <label class="membership-option" *ngFor="let item of MembershipService.ListChild">
+            <input type="checkbox" class="form-check-input" [checked]="IsMembershipSelected(item.ID)" (change)="MembershipToggle(item.ID)">
+            <span>{{item.Name}}<br><small>{{item.UserName}} - {{item.CategoryHRMPhongBanName}}</small></span>
+          </label>
+          <div *ngIf="!MembershipService.ListChild || MembershipService.ListChild.length === 0">Không tìm thấy nhân viên</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col s12 m12 l6">
+    <div class="row"><div class="col s4 m4 l4"><label>Từ ngày | 시작일</label></div><div class="col s8 m8 l8"><input [ngModel]="DateBegin | date:'yyyy-MM-dd'" style="text-align: right;" (ngModelChange)="DateBeginChange($event)" [ngModelOptions]="{ updateOn: 'blur' }" type="date" class="form-control" autocomplete="off"></div></div>
+    <div class="row"><div class="col s4 m4 l4"><label>Đến ngày | 종료일</label></div><div class="col s8 m8 l8"><input [ngModel]="DateEnd | date:'yyyy-MM-dd'" style="text-align: right;" (ngModelChange)="DateEndChange($event)" [ngModelOptions]="{ updateOn: 'blur' }" type="date" class="form-control" autocomplete="off"></div></div>
+    <div class="row"><div class="col s4 m4 l4"><label>Ca làm việc | 옮기다</label></div><div class="col s8 m8 l8"><select class="browser-default form-select" (change)="CategoryHRMCaLamViecChange()" [(ngModel)]="HRMCaLamViecKeHoachService.BaseParameter.BaseModel.CategoryHRMCaLamViecID"><option *ngFor="let item of CategoryHRMCaLamViecService.ListFilter;" [value]="item.ID">
+            {{item.Name}} ({{FormatTime(item.Quantity01, item.Quantity02)}} - {{FormatTime(item.Quantity03, item.Quantity04)}})
+          </option></select></div></div>
+    <div class="row"><div class="col s4 m4 l4"><label>Bắt đầu | 시작</label></div><div class="col s8 m8 l8"><input type="text" disabled [value]="FormatTime(HRMCaLamViecKeHoachService.BaseParameter.BaseModel.Quantity01, HRMCaLamViecKeHoachService.BaseParameter.BaseModel.Quantity02)" class="form-control time-value-input"></div></div>
+    <div class="row"><div class="col s4 m4 l4"><label>Kết thúc | 종료</label></div><div class="col s8 m8 l8"><input type="text" disabled [value]="FormatTime(HRMCaLamViecKeHoachService.BaseParameter.BaseModel.Quantity03, HRMCaLamViecKeHoachService.BaseParameter.BaseModel.Quantity04)" class="form-control time-value-input"></div></div>
+    <div class="row note-row"><div class="col s4 m4 l4"><label>Note</label></div><div class="col s8 m8 l8"><textarea placeholder="Note" [(ngModel)]="HRMCaLamViecKeHoachService.BaseParameter.BaseModel.Note" rows="8" class="form-control note-input"></textarea></div></div>
+  </div>
+</div>
+<app-loading *ngIf="HRMCaLamViecKeHoachService.IsShowLoading"></app-loading>

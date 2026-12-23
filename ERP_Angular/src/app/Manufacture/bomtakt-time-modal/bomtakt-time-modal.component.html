@@ -1,0 +1,292 @@
+<div class="row">
+    <div class="col s12 m12 l2">
+        <h6>BOMTaktTime</h6>
+    </div>
+    <div class="col s12 m12 l5">
+    </div>
+    <div class="col s12 m12 l1">
+        <label>
+            <input type="checkbox" class="form-check-input" name="Active"
+                [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.Active" />
+            <span>Active</span>
+        </label>
+    </div>
+    <div class="col s12 m12 l4 right-align-md">
+        <button title="Save" class="btn waves-effect waves-light cyan" style="margin-right: 10px;" (click)="Save()"><i
+                class="material-icons">save</i></button>
+        <button title="Close" class="btn waves-effect waves-light purple lightrn-1" (click)="Close()">
+            <i class="material-icons">close</i>
+        </button>
+    </div>
+</div>
+<div class="row">
+    <div class="col s4 m4 l4">
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>ID</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input disabled placeholder="ID" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.ID"
+                    type="number" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Company [{{BOMTaktTimeService.BaseParameter.BaseModel.CompanyName}}]</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <select class="browser-default form-select form-control"
+                    [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.CompanyID">
+                    <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                        {{item.Name}}</option>
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>ECN</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="ECN" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.ParentName" type="text"
+                    class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>PART NO</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="PART NO" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.Code" type="text"
+                    class="form-control">
+            </div>
+        </div>
+    </div>
+    <div class="col s4 m4 l4">
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Vehicle</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Vehicle" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.Vehicle"
+                    type="text" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Family</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Family" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.Family" type="text"
+                    class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Lead</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Lead" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.BOMCount"
+                    type="number" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Note</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Note" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.Note" type="text"
+                    class="form-control">
+            </div>
+        </div>
+    </div>
+    <div class="col s4 m4 l4">
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>CUT</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="CUT" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.Quantity01"
+                    type="number" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>LP</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="LP" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.Quantity02"
+                    type="number" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>FA</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="FA" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.Quantity03"
+                    type="number" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Total</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input disabled placeholder="Total" [(ngModel)]="BOMTaktTimeService.BaseParameter.BaseModel.Quantity00"
+                    type="number" class="form-control">
+            </div>
+        </div>
+    </div>
+</div>
+<hr />
+<div class="row">
+    <div class="col s12 m12 l12">
+        <div class="col s12 m12 l11">
+            <input [(ngModel)]="BOMTaktTimeHistoryService.BaseParameter.SearchString" placeholder="Search ..."
+                class="form-control" (keyup.enter)="BOMTaktTimeHistorySearch()">
+        </div>
+        <div class="col s12 m12 l1">
+            <button title="search" (click)="BOMTaktTimeHistorySearch()"
+                class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                <i class="material-icons">search</i>
+            </button>
+        </div>
+        <div class="KhungOverflow">
+            <table *ngIf="!NotificationService.IsMobile" mat-table matSort #BOMTaktTimeHistorySort="matSort"
+                [dataSource]="BOMTaktTimeHistoryService.DataSource">
+                <ng-container matColumnDef="No">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                        No
+                    </th>
+                    <td mat-cell *matCellDef="let element; index as i;">
+                        <div *ngIf="BOMTaktTimeHistoryPaginator">
+                            {{
+                            BOMTaktTimeHistoryPaginator.pageSize *
+                            BOMTaktTimeHistoryPaginator.pageIndex + i + 1
+                            }}
+                        </div>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Save">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    </th>
+                    <td mat-cell *matCellDef="let element">
+                        <button (click)="BOMTaktTimeHistorySave(element)" class="btn waves-effect waves-light cyan"
+                            title="Save">
+                            <i class="material-icons">save</i>
+                        </button>&nbsp;&nbsp;&nbsp;
+                        <button *ngIf="element.ID>0" (click)="BOMTaktTimeHistoryDelete(element)"
+                            class="btn-floating waves-effect waves-light red" title="Delete">
+                            <i class="material-icons">delete_outline</i>
+                        </button>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="ID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                    <td mat-cell *matCellDef="let element">
+                        {{element.ID}}
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Active">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Active
+                    </th>
+                    <td mat-cell *matCellDef="let element">
+                        <label>
+                            <input class="form-check-input" type="checkbox" name="Active{{element.ID}}"
+                                [(ngModel)]="element.Active">
+                            <span></span>
+                        </label>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="ParentName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ECN</th>
+                    <td mat-cell *matCellDef="let element">
+                        <input class="form-control" type="text" placeholder="ECN" name="ParentName{{element.ID}}"
+                            [(ngModel)]="element.ParentName">
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Code">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
+                    <td mat-cell *matCellDef="let element">
+                        <input class="form-control" type="text" placeholder="PART NO" name="Code{{element.ID}}"
+                            [(ngModel)]="element.Code">
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="CategoryDepartmentName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Line</th>
+                    <td mat-cell *matCellDef="let element">
+                        <input class="form-control" type="text" placeholder="Line"
+                            name="CategoryDepartmentName{{element.ID}}" [(ngModel)]="element.CategoryDepartmentName">
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity00">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Customer</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">
+                        <input class="form-control" type="number" placeholder="Customer" name="Quantity00{{element.ID}}"
+                            [(ngModel)]="element.Quantity00">
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity01">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>01</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">
+                        <input class="form-control" type="number" placeholder="01" name="Quantity01{{element.ID}}"
+                            [(ngModel)]="element.Quantity01">
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity02">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>02</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">
+                        <input class="form-control" type="number" placeholder="02" name="Quantity02{{element.ID}}"
+                            [(ngModel)]="element.Quantity02">
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity03">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>03</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">
+                        <input class="form-control" type="number" placeholder="03" name="Quantity03{{element.ID}}"
+                            [(ngModel)]="element.Quantity03">
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity04">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>04</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">
+                        <input class="form-control" type="number" placeholder="04" name="Quantity04{{element.ID}}"
+                            [(ngModel)]="element.Quantity04">
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity05">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>05</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">
+                        <input class="form-control" type="number" placeholder="05" name="Quantity05{{element.ID}}"
+                            [(ngModel)]="element.Quantity05">
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity06">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>06</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">
+                        <input class="form-control" type="number" placeholder="06" name="Quantity06{{element.ID}}"
+                            [(ngModel)]="element.Quantity06">
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="UpdateDate">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Update Date</th>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateDate |
+                        date:'dd/MM/yyyy HH:mm:ss'}}</td>
+                </ng-container>
+                <ng-container matColumnDef="UpdateUserCode">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Update User</th>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}} |
+                        {{element.UpdateUserName}}
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="BOMTaktTimeHistoryService.DisplayColumns001">
+                </tr>
+                <tr mat-row *matRowDef="let row; columns: BOMTaktTimeHistoryService.DisplayColumns001;">
+                </tr>
+            </table>
+            <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMTaktTimeHistoryPaginator="matPaginator"
+                [pageSizeOptions]="[10,20,50,100,1000000]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="BOMTaktTimeService.IsShowLoading"></app-loading>

@@ -20,13 +20,20 @@ import { MembershipMenuService } from 'src/app/shared/ERP/MembershipMenu.service
 import { MembershipDepartment } from 'src/app/shared/ERP/MembershipDepartment.model';
 import { MembershipDepartmentService } from 'src/app/shared/ERP/MembershipDepartment.service';
 
+import { MembershipApplication } from 'src/app/shared/ERP/MembershipApplication.model';
+import { MembershipApplicationService } from 'src/app/shared/ERP/MembershipApplication.service';
+
 import { CategoryDepartment } from 'src/app/shared/ERP/CategoryDepartment.model';
 import { CategoryDepartmentService } from 'src/app/shared/ERP/CategoryDepartment.service';
 import { CategoryPosition } from 'src/app/shared/ERP/CategoryPosition.model';
 import { CategoryPositionService } from 'src/app/shared/ERP/CategoryPosition.service';
 import { Company } from 'src/app/shared/ERP/Company.model';
 import { CompanyService } from 'src/app/shared/ERP/Company.service';
-
+import { Application } from 'src/app/shared/ERP/Application.model';
+import { ApplicationService } from 'src/app/shared/ERP/Application.service';
+import { MembershipMenuGroup } from 'src/app/shared/ERP/MembershipMenuGroup.model';
+import { MembershipMenuGroupService } from 'src/app/shared/ERP/MembershipMenuGroup.service';
+import { MembershipExternalRoleModel } from 'src/app/shared/ERP/MembershipExternalRoleModel.model';
 
 
 @Component({
@@ -45,11 +52,25 @@ export class MembershipModalComponent {
   @ViewChild('MembershipDepartmentSort') MembershipDepartmentSort: MatSort;
   @ViewChild('MembershipDepartmentPaginator') MembershipDepartmentPaginator: MatPaginator;
 
+  @ViewChild('MembershipApplicationSort') MembershipApplicationSort: MatSort;
+  @ViewChild('MembershipApplicationPaginator') MembershipApplicationPaginator: MatPaginator;
+
   IsMembershipMenuActiveAll: boolean = false;
 
   IsMembershipCompanyActiveAll: boolean = false;
 
   IsMembershipDepartmentActiveAll: boolean = false;
+
+  IsMembershipApplicationActiveAll: boolean = false;
+
+  PermissionGroupList: MembershipMenuGroup[] = [];
+
+  ExternalRoleList: MembershipExternalRoleModel[] = [];
+  ExternalRoleDataSource: MatTableDataSource<MembershipExternalRoleModel> = new MatTableDataSource<MembershipExternalRoleModel>([]);
+  ExternalRoleDisplayColumns: string[] = ['RoleCode', 'RoleName', 'Active'];
+  IsExternalRoleUpdating: boolean = false;
+  @ViewChild('MembershipExternalRoleSort') MembershipExternalRoleSort: MatSort;
+  @ViewChild('MembershipExternalRolePaginator') MembershipExternalRolePaginator: MatPaginator;
 
   constructor(
     public Dialog: MatDialog,
@@ -61,22 +82,86 @@ export class MembershipModalComponent {
     public MembershipCompanyService: MembershipCompanyService,
     public MembershipMenuService: MembershipMenuService,
     public MembershipDepartmentService: MembershipDepartmentService,
+    public MembershipApplicationService: MembershipApplicationService,
 
     public CategoryDepartmentService: CategoryDepartmentService,
     public CategoryPositionService: CategoryPositionService,
     public CompanyService: CompanyService,
+    public ApplicationService: ApplicationService,
+    public MembershipMenuGroupService: MembershipMenuGroupService,
 
   ) {
+    this.ApplicationSearch();
     this.CompanySearch();
     this.CategoryDepartmentSearch();
     this.CategoryPositionSearch();
+    this.MembershipMenuSearch();
+    this.MembershipCompanySearch();
+    this.MembershipDepartmentSearch();
+    this.MembershipApplicationSearch();
+    this.PermissionGroupSearch();
   }
   ngOnInit(): void {
   }
   ngAfterViewInit() {
-    this.MembershipMenuSearch();
-    this.MembershipCompanySearch();
-    this.MembershipDepartmentSearch();
+    setTimeout(() => this.GetByIDAsync());
+  }
+   ApplicationSearch() {
+    this.MembershipService.IsShowLoading = true;
+    this.ApplicationService.GetAllToListAsync().subscribe(
+      (res) => {
+        this.ApplicationService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
+
+        if (this.ApplicationService.ListFilter && this.ApplicationService.ListFilter.length > 0) {
+          this.MembershipMenuService.BaseParameter.ApplicationID = this.ApplicationService.ListFilter[0].ID;   
+          this.MembershipMenuSearch();       
+        }
+      },
+      (err) => {},
+      () => {
+        this.MembershipService.IsShowLoading = false;
+      },
+    );
+  }
+  GetByIDAsync() {
+    this.MembershipService.IsShowLoading = true;
+    this.MembershipService.BaseParameter.ID = this.MembershipService.BaseParameter.BaseModel.ID;
+    this.MembershipService.GetByIDAsync().subscribe(
+      res => {
+        this.MembershipService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
+        if (this.MembershipService.BaseParameter.BaseModel.ID <= 0) {
+          this.MembershipService.BaseParameter.BaseModel.Active = true;
+        }
+        this.PermissionGroupSearch();
+        if (this.IsExternalRoleApplication()) {
+          this.MembershipMenuSearch();
+        }
+      },
+      err => {
+      },
+      () => {
+        this.MembershipService.IsShowLoading = false;
+      }
+    );
+  }
+  PermissionGroupSearch() {
+    const currentPermissionGroupID = this.MembershipService.BaseParameter.BaseModel.MembershipMenuGroupID;
+    this.MembershipMenuGroupService.GetAllToListAsync().subscribe(
+      res => {
+        const groupList = ((res as BaseResult).List || []) as MembershipMenuGroup[];
+        this.PermissionGroupList = groupList
+          .filter(group => group.Active === true || group.ID === currentPermissionGroupID)
+          .sort((first, second) => {
+            const sortOrderDifference = (first.SortOrder || 0) - (second.SortOrder || 0);
+            return sortOrderDifference !== 0
+              ? sortOrderDifference
+              : (first.Name || '').localeCompare(second.Name || '');
+          });
+      },
+      err => {
+        this.PermissionGroupList = [];
+      }
+    );
   }
   CompanySearch() {
     this.CompanyService.BaseParameter.Active = true;
@@ -97,6 +182,13 @@ export class MembershipModalComponent {
     this.DialogRef.close();
   }
   Save() {
+    const userName = this.MembershipService.BaseParameter.BaseModel?.UserName?.trim();
+    if (!userName) {
+      this.NotificationService.warn(environment.UserNameRequired);
+      return;
+    }
+
+    this.MembershipService.BaseParameter.BaseModel.UserName = userName;
     this.MembershipService.IsShowLoading = true;
     this.MembershipService.BaseResult.Message = environment.InitializationString;
     this.MembershipService.IsPasswordValidWithRegex().subscribe(
@@ -122,11 +214,29 @@ export class MembershipModalComponent {
     );
   }
   SaveSub() {
+    const isNewMembership = !this.MembershipService.BaseParameter.BaseModel?.ID
+      || this.MembershipService.BaseParameter.BaseModel.ID <= 0;
     this.MembershipService.IsShowLoading = true;
     this.MembershipService.SaveAsync().subscribe(
       res => {
-        this.MembershipService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
+        const result = res as BaseResult;
+        this.MembershipService.BaseResult = result;
+        if (result.StatusCode !== 200) {
+          this.NotificationService.warn(result.Message || environment.SaveNotSuccess);
+          return;
+        }
+
+        this.MembershipService.BaseParameter.BaseModel = result.BaseModel;
         this.NotificationService.warn(environment.SaveSuccess);
+        if (isNewMembership) {
+          this.Close();
+          return;
+        }
+
+        this.MembershipCompanySearch();
+        this.MembershipDepartmentSearch();
+        this.MembershipApplicationSearch();
+        this.MembershipMenuSearch();
       },
       err => {
         this.NotificationService.warn(environment.SaveNotSuccess);
@@ -140,18 +250,71 @@ export class MembershipModalComponent {
     this.MembershipService.BaseParameter.IsComplete = true;
     this.SaveSub();
   }
+  MembershipMenuCopy() {
+    this.MembershipMenuService.CopyBySearchStringAsync().subscribe(
+      res => {
+        this.MembershipMenuSearch();
+        this.MembershipCompanySearch();
+        this.MembershipDepartmentSearch();
+        this.MembershipApplicationSearch();
+      },
+      err => {
+      },
+      () => {
+        this.MembershipService.IsShowLoading = false;
+      }
+    );
+  }
+  IsExternalRoleApplication(applicationID?: number): boolean {
+    if (!applicationID) {
+      applicationID = Number(this.MembershipMenuService.BaseParameter.ApplicationID);
+    }
+    return [14, 16, 18].includes(Number(applicationID));
+  }
 
   MembershipMenuSearch() {
+    const appID = Number(this.MembershipMenuService.BaseParameter.ApplicationID);
+
+    // Xử lý nạp nhóm quyền cho 3 hệ thống ngoài (16: R&D, 14: MES DJG, 18: MES DJM)
+    if (this.IsExternalRoleApplication(appID)) {
+      if (this.MembershipMenuService.BaseParameter.SearchString && this.MembershipMenuService.BaseParameter.SearchString.length > 0) {
+        const filterVal = this.MembershipMenuService.BaseParameter.SearchString.trim().toLowerCase();
+        this.ExternalRoleDataSource.filter = filterVal;
+        return;
+      }
+
+      this.MembershipService.IsShowLoading = true;
+      this.MembershipMenuService.BaseParameter.ApplicationID = appID;
+      this.MembershipMenuService.BaseParameter.UserName = this.MembershipService.BaseParameter.BaseModel?.UserName;
+
+      this.MembershipMenuService.GetExternalRolesAsync().subscribe(
+        res => {
+          this.ExternalRoleList = ((res as BaseResult).List || []) as MembershipExternalRoleModel[];
+          this.ExternalRoleDataSource = new MatTableDataSource(this.ExternalRoleList);
+          this.ExternalRoleDataSource.sort = this.MembershipExternalRoleSort;
+          this.ExternalRoleDataSource.paginator = this.MembershipExternalRolePaginator;
+        },
+        err => {
+          this.ExternalRoleList = [];
+          this.ExternalRoleDataSource = new MatTableDataSource([]);
+        },
+        () => {
+          this.MembershipService.IsShowLoading = false;
+        }
+      );
+      return;
+    }
+
     if (this.MembershipMenuService.BaseParameter.SearchString.length > 0) {
       this.MembershipMenuService.BaseParameter.SearchString = this.MembershipMenuService.BaseParameter.SearchString.trim();
-      if (this.MembershipCompanyService.DataSource) {
+      if (this.MembershipMenuService.DataSource) {
         this.MembershipMenuService.DataSource.filter = this.MembershipMenuService.BaseParameter.SearchString.toLowerCase();
       }
     }
     else {
       this.MembershipService.IsShowLoading = true;
       this.MembershipMenuService.BaseParameter.ParentID = this.MembershipService.BaseParameter.BaseModel.ID;
-      this.MembershipMenuService.GetByParentIDToListAsync().subscribe(
+      this.MembershipMenuService.GetByParentID_ApplicationIDToListAsync().subscribe(
         res => {
           this.MembershipMenuService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));;
           this.MembershipMenuService.DataSource = new MatTableDataSource(this.MembershipMenuService.List);
@@ -165,6 +328,64 @@ export class MembershipModalComponent {
         }
       );
     }
+  }
+  MembershipExternalRoleActiveChange(selectedRole: MembershipExternalRoleModel) {
+    if (this.IsExternalRoleUpdating || !selectedRole.RoleID) {
+      return;
+    }
+
+    const previousRole = this.ExternalRoleList.find(role => role.Active);
+    if (previousRole?.RoleID === selectedRole.RoleID) {
+      return;
+    }
+
+    this.ExternalRoleList.forEach(role => {
+      role.Active = role.RoleID === selectedRole.RoleID;
+    });
+    this.ExternalRoleDataSource.data = this.ExternalRoleList;
+
+    const currentApplicationID = Number(this.MembershipMenuService.BaseParameter.ApplicationID);
+    const targetUserName = this.MembershipService.BaseParameter.BaseModel?.UserName;
+    const targetFullName = this.MembershipService.BaseParameter.BaseModel?.Name;
+    const updaterUserName = localStorage.getItem(environment.UserName) || '';
+    this.MembershipMenuService.BaseParameter.ApplicationID = currentApplicationID;
+    this.MembershipMenuService.BaseParameter.UserName = targetUserName;
+    this.MembershipMenuService.BaseParameter.ID = selectedRole.RoleID;
+    this.MembershipMenuService.BaseParameter.BaseModel = {
+      Name: targetFullName,
+      UpdateUserCode: updaterUserName
+    };
+
+    this.IsExternalRoleUpdating = true;
+    this.MembershipService.IsShowLoading = true;
+    this.MembershipMenuService.UpdateExternalRoleAsync().subscribe(
+      response => {
+        const result = response as BaseResult;
+        if (result.StatusCode === 200) {
+          this.NotificationService.success(result.Message || environment.SaveSuccess);
+          return;
+        }
+
+        this.ExternalRoleList.forEach(role => {
+          role.Active = role.RoleID === previousRole?.RoleID;
+        });
+        this.ExternalRoleDataSource.data = this.ExternalRoleList;
+        this.NotificationService.warn(result.Message || environment.SaveNotSuccess);
+      },
+      error => {
+        this.ExternalRoleList.forEach(role => {
+          role.Active = role.RoleID === previousRole?.RoleID;
+        });
+        this.ExternalRoleDataSource.data = this.ExternalRoleList;
+        this.IsExternalRoleUpdating = false;
+        this.MembershipService.IsShowLoading = false;
+        this.NotificationService.warn(error?.error?.Message || environment.SaveNotSuccess);
+      },
+      () => {
+        this.IsExternalRoleUpdating = false;
+        this.MembershipService.IsShowLoading = false;
+      }
+    );
   }
   MembershipCompanySearch() {
     if (this.MembershipCompanyService.BaseParameter.SearchString.length > 0) {
@@ -203,7 +424,7 @@ export class MembershipModalComponent {
       this.MembershipDepartmentService.BaseParameter.ParentID = this.MembershipService.BaseParameter.BaseModel.ID;
       this.MembershipDepartmentService.GetByParentIDToListAsync().subscribe(
         res => {
-          this.MembershipDepartmentService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));;
+          this.MembershipDepartmentService.List = (res as BaseResult).List.sort((a, b) => (a.CategoryDepartmentName > b.CategoryDepartmentName ? 1 : -1));;
           this.MembershipDepartmentService.DataSource = new MatTableDataSource(this.MembershipDepartmentService.List);
           this.MembershipDepartmentService.DataSource.sort = this.MembershipDepartmentSort;
           this.MembershipDepartmentService.DataSource.paginator = this.MembershipDepartmentPaginator;
@@ -215,6 +436,65 @@ export class MembershipModalComponent {
         }
       );
     }
+  }
+  MembershipApplicationSearch() {
+    if (this.MembershipApplicationService.BaseParameter.SearchString.length > 0) {
+      this.MembershipApplicationService.BaseParameter.SearchString = this.MembershipApplicationService.BaseParameter.SearchString.trim();
+      if (this.MembershipApplicationService.DataSource) {
+        this.MembershipApplicationService.DataSource.filter = this.MembershipApplicationService.BaseParameter.SearchString.toLowerCase();
+      }
+    }
+    else {
+      this.MembershipService.IsShowLoading = true;
+      this.MembershipApplicationService.BaseParameter.ParentID = this.MembershipService.BaseParameter.BaseModel.ID;
+      this.MembershipApplicationService.GetByParentIDToListAsync().subscribe(
+        res => {
+          this.MembershipApplicationService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));;
+          this.MembershipApplicationService.DataSource = new MatTableDataSource(this.MembershipApplicationService.List);
+          this.MembershipApplicationService.DataSource.sort = this.MembershipApplicationSort;
+          this.MembershipApplicationService.DataSource.paginator = this.MembershipApplicationPaginator;
+        },
+        err => {
+        },
+        () => {
+          this.MembershipService.IsShowLoading = false;
+        }
+      );
+    }
+  }
+  MembershipApplicationActiveChange(element: MembershipApplication) {
+    this.MembershipService.IsShowLoading = true;
+    this.MembershipApplicationService.BaseParameter.BaseModel = element;
+    this.MembershipApplicationService.SaveAsync().subscribe(
+      res => {
+        this.NotificationService.warn(environment.SaveSuccess);
+      },
+      err => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
+      },
+      () => {
+        this.MembershipService.IsShowLoading = false;
+      }
+    );
+  }
+  MembershipApplicationActiveAllChange() {
+    this.MembershipService.IsShowLoading = true;
+    for (let i = 0; i < this.MembershipApplicationService.List.length; i++) {
+      this.MembershipApplicationService.List[i].Active = this.IsMembershipApplicationActiveAll;
+    }
+    this.MembershipApplicationService.BaseParameter.List = this.MembershipApplicationService.List;
+    this.MembershipApplicationService.SaveListAsync().subscribe(
+      res => {
+        //this.MembershipMenuSearch();
+        this.NotificationService.warn(environment.SaveSuccess);
+      },
+      err => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
+      },
+      () => {
+        this.MembershipService.IsShowLoading = false;
+      }
+    );
   }
   MembershipMenuActiveChange(element: MembershipMenu) {
     this.MembershipService.IsShowLoading = true;

@@ -1,0 +1,163 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.salary-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: calc(100vh - 120px);
+  padding: 20px;
+  background: #f4f6f9;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 20px;
+  background: #0f4a6b;
+  color: #fff;
+  border: 1px solid #0f4a6b;
+  border-radius: 10px;
+}
+
+.page-header h1 {
+  margin: 0 0 5px;
+  color: #fff;
+  font-size: 22px;
+}
+
+.page-header p {
+  margin: 0;
+  color: rgba(255, 255, 255, .82);
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-form label {
+  color: #3d4b5e;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.search-form input,
+.search-form select,
+.search-form button {
+  min-height: 40px;
+  border-radius: 6px;
+}
+
+.search-form input,
+.search-form select.salary-period-select {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #cbd3dd;
+  border-radius: 6px;
+  background-color: #fff !important;
+  color: #263445 !important;
+  font: 400 14px/1.4 Arial, sans-serif !important;
+  font-weight: 400 !important;
+  appearance: auto;
+  -webkit-appearance: menulist;
+}
+
+.search-form select#salary-year {
+  width: 100px;
+  min-width: 100px;
+}
+
+.search-form select.salary-period-select option {
+  background-color: #fff !important;
+  color: #263445 !important;
+  font: 400 14px Arial, sans-serif !important;
+  font-weight: 400 !important;
+}
+
+.search-form button {
+  flex: 0 0 auto;
+  min-width: max-content;
+  padding: 0 16px;
+  border: 0;
+  background: #1769aa;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.search-form button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.state-message {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.error {
+  color: #a4262c;
+  border: 1px solid #efc5c7;
+  background: #fff5f5;
+}
+
+.empty,
+.loading {
+  color: #536273;
+}
+
+.salary-preview {
+  display: block;
+  flex: 1;
+  width: 100%;
+  height: calc(100vh - 100px);
+  min-height: 800px;
+  border: 1px solid #d4dbe4;
+  border-radius: 8px;
+  background: #fff;
+}
+
+@media (max-width: 760px) {
+  .salary-page {
+    padding: 12px;
+  }
+
+  .page-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .search-form {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .search-form label {
+    width: 100%;
+  }
+
+  .search-form input,
+  .search-form select {
+    flex: 1;
+    min-width: 110px;
+  }
+
+  .search-form button {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  .salary-preview {
+    height: calc(100vh - 100px);
+    min-height: 650px;
+  }
+}

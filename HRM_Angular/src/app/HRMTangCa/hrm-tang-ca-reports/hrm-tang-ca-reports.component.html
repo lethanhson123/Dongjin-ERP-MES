@@ -1,25 +1,25 @@
-<div class="card card-default scrollspy">
+<div class="card card-default scrollspy ant-card">
   <div class="card-content">
     <div class="row hrmTangCa-heading-row hrmTangCa-filter-row">
+      <div class="col s12 m4 l2">
+        <label>{{ 'hrm-tang-ca.company' | translate }}</label>
+        <mat-select class="ant-select" panelClass="ant-select-dropdown" [disableOptionCentering]="true" [(ngModel)]="ReportCompanyID" (selectionChange)="ReportCompanyChange()">
+          <mat-option *ngFor="let company of CompanyService.ListFilter" [value]="company.ID">{{ company.Name }}</mat-option>
+        </mat-select>
+      </div>
       <div class="col s12 m4 l3">
         <label>{{ 'hrm-tang-ca.fromDate' | translate }}</label>
-        <input type="date" [(ngModel)]="ReportFromDate" class="form-control">
+        <input type="date" [(ngModel)]="ReportFromDate" [max]="ReportToDate" class="ant-input">
       </div>
       <div class="col s12 m4 l3">
         <label>{{ 'hrm-tang-ca.toDate' | translate }}</label>
-        <input type="date" [(ngModel)]="ReportToDate" class="form-control">
-      </div>
-      <div class="col s12 m4 l2">
-        <label>{{ 'hrm-tang-ca.company' | translate }}</label>
-        <select class="browser-default form-select" [(ngModel)]="ReportCompanyID" (change)="ReportCompanyChange()">
-          <option *ngFor="let company of CompanyService.ListFilter" [ngValue]="company.ID">{{ company.Name }}</option>
-        </select>
+        <input type="date" [(ngModel)]="ReportToDate" [min]="ReportFromDate" class="ant-input">
       </div>
       <div class="col s12 m12 l4 hrmTangCa-filter-actions-col">
-        <button type="button" class="btn waves-effect waves-light green darken-1" (click)="SearchReport()">
+        <button type="button" class="ant-btn ant-btn-primary" (click)="SearchReport()">
           <i class="material-icons">search</i>{{ 'common.search' | translate }}
         </button>
-        <button type="button" class="btn waves-effect waves-light grey" (click)="ResetReportFilters()">
+        <button type="button" class="ant-btn ant-btn-default" (click)="ResetReportFilters()">
           <i class="material-icons">refresh</i>{{ 'hrm-tang-ca.reset' | translate }}
         </button>
       </div>

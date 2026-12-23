@@ -46,7 +46,7 @@
           </div>
         </div>
 
-        <div class="row">
+        <div class="row attendance-filter-row">
           <div class="col s12 m12 l2">
             <select class="browser-default form-select" [(ngModel)]="HRMChamCongTongHopService.BaseParameter.CompanyID"
               (change)="CompanyChange()">
@@ -65,7 +65,7 @@
             <input type="date" class="form-control" [(ngModel)]="SelectedDate"
               (change)="DateChange($event.target.value)">
           </div>
-          <div class="col s12 m12 l4">
+          <div class="col s12 m12 l3">
             <input class="form-control" [(ngModel)]="HRMChamCongTongHopService.BaseParameter.SearchString"
               [placeholder]="'hrm-cham-cong-tong-hop.searchPlaceholder' | translate" (keyup.enter)="Search()">
           </div>
@@ -73,6 +73,12 @@
             <button class="btn waves-effect waves-light green" [title]="'hrm-cham-cong-tong-hop.search' | translate" style="width:100%" (click)="Search()">
               <i class="material-icons">search</i>
             </button>
+          </div>
+          <div class="col s12 m12 l1 attendance-all-option">
+            <label>
+              <input type="checkbox" [(ngModel)]="ExportAll">
+              <span>{{ 'hrm-cham-cong-tong-hop.exportAll' | translate }}</span>
+            </label>
           </div>
           <div class="col s12 m12 l1">
             <button [title]="'hrm-cham-cong-tong-hop.exportExcel' | translate" (click)="ExportExcel()"
@@ -97,15 +103,22 @@
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.employeeName' | translate }}</th>
               <td mat-cell *matCellDef="let row">{{row.MembershipName}}</td>
             </ng-container>
+            <ng-container matColumnDef="CategoryHRMPhongBanName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.department' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{GetDepartmentName(row)}}</td>
+            </ng-container>
             <ng-container matColumnDef="Status">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.status' | translate }}</th>
               <td mat-cell *matCellDef="let row">
-                <span class="status-badge" [ngStyle]="getStatusBadgeStyle(row.Status)">{{row.Status}}</span>
+                <span class="status-badge" [ngStyle]="getStatusBadgeStyle(row.Status)">{{GetStatusName(row.Status)}}</span>
               </td>
             </ng-container>
             <ng-container matColumnDef="Date">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.date' | translate }}</th>
-              <td mat-cell *matCellDef="let row">{{row.Date | date:'dd/MM/yyyy'}}</td>
+              <td mat-cell *matCellDef="let row">
+                {{row.Date | date:'dd/MM/yyyy'}}
+                <span *ngIf="GetHolidayName(row.Date) as holiday" class="attendance-holiday-inline">{{holiday}}</span>
+              </td>
             </ng-container>
             <ng-container matColumnDef="DayOfWeek">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.dayOfWeek' | translate }}</th>

@@ -12,13 +12,13 @@ import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 export class BOMFileService extends BaseService {
     DisplayColumns001: string[] = ['No', 'ID', 'Display', 'Save'];
     DisplayColumns002: string[] = ['No', 'ID', 'Name', 'FileName', 'Save'];
-    DisplayColumns003: string[] = ['No', 'ID', 'UpdateDate', 'UpdateUserCode', 'UpdateUserName', 'Name', 'FileName', 'Save'];
+    DisplayColumns003: string[] = ['No', 'ID', 'UpdateDate', 'UpdateUserCode', 'Name', 'FileName', 'Save'];
 
     List: BOMFile[] | undefined;
     ListFilter: BOMFile[] | undefined;
     FormData!: BOMFile;
-    APIURL: string = environment.APIProductionOrderURL;
-    APIRootURL: string = environment.APIProductionOrderRootURL;
+    APIURL: string = environment.APIMaterialURL;
+    APIRootURL: string = environment.APIMaterialRootURL;
     constructor(public httpClient: HttpClient) {
         super(httpClient);
         this.Controller = "BOMFile";

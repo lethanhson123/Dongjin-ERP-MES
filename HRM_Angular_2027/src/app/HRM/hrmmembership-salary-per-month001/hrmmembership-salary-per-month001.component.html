@@ -1,0 +1,31 @@
+<section class="salary-page">
+    <header class="page-header">
+        <div>
+            <h1>Phiếu lương của tôi</h1>
+            <p *ngIf="membershipCode">{{ membershipCode }}<span *ngIf="companyName"> · {{ companyName }}</span></p>
+        </div>
+        <form class="search-form" (ngSubmit)="search()">
+            <label for="salary-month">Tháng/năm</label>
+            <select class="browser-default salary-period-select" id="salary-month" name="salaryMonth"
+                [(ngModel)]="selectedMonth" required>
+                <option *ngFor="let month of months" [ngValue]="month.value">{{ month.label }}</option>
+            </select>
+            <select class="browser-default salary-period-select" id="salary-year" name="salaryYear"
+                [(ngModel)]="selectedYear" required aria-label="Năm">
+                <option *ngFor="let year of years" [ngValue]="year">{{ year }}</option>
+            </select>
+            <button type="submit" [disabled]="loading || !membershipCode || !companyID">
+                {{ loading ? 'Đang tải…' : 'Tìm phiếu lương' }}
+            </button>
+        </form>
+    </header>
+
+    <div class="state-message loading" *ngIf="loading">Đang tải dữ liệu phiếu lương…</div>
+    <div class="state-message error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <div class="state-message empty" *ngIf="searched && !loading && !errorMessage && !safeHtml">
+        Chọn tháng/năm rồi tìm để xem phiếu lương.
+    </div>
+
+    <iframe *ngIf="safeHtml" class="salary-preview" title="Phiếu lương" sandbox="" [srcdoc]="safeHtml">
+    </iframe>
+</section>

@@ -55,13 +55,15 @@
                 </div>
                 <div class="col s12 m12 l2">
                     <input [ngModel]="InvoiceInputService.BaseParameter.DateBegin | date:'yyyy-MM-dd'"
-                        style="text-align: right;" (ngModelChange)="DateBegin($event)" (keyup.enter)="InvoiceInputSearch()"
-                        [ngModelOptions]="{ updateOn: 'blur' }" type="date" class="form-control" autocomplete="off">
+                        style="text-align: right;" (ngModelChange)="DateBegin($event)"
+                        (keyup.enter)="InvoiceInputSearch()" [ngModelOptions]="{ updateOn: 'blur' }" type="date"
+                        class="form-control" autocomplete="off">
                 </div>
-               <div class="col s12 m12 l2">
+                <div class="col s12 m12 l2">
                     <input [ngModel]="InvoiceInputService.BaseParameter.DateEnd | date:'yyyy-MM-dd'"
-                        style="text-align: right;" (ngModelChange)="DateEnd($event)" (keyup.enter)="InvoiceInputSearch()"
-                        [ngModelOptions]="{ updateOn: 'blur' }" type="date" class="form-control" autocomplete="off">
+                        style="text-align: right;" (ngModelChange)="DateEnd($event)"
+                        (keyup.enter)="InvoiceInputSearch()" [ngModelOptions]="{ updateOn: 'blur' }" type="date"
+                        class="form-control" autocomplete="off">
                 </div>
                 <div class="col s12 m12 l5">
                     <input [(ngModel)]="InvoiceInputService.BaseParameter.SearchString" placeholder="Search by Code ..."
@@ -104,11 +106,7 @@
                         <ng-container matColumnDef="ParentID">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentID</th>
                             <td mat-cell *matCellDef="let element">{{element.ParentID}}</td>
-                        </ng-container>
-                        <ng-container matColumnDef="ParentName">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentName</th>
-                            <td mat-cell *matCellDef="let element">{{element.ParentName}}</td>
-                        </ng-container>
+                        </ng-container>                     
                         <ng-container matColumnDef="CreateDate">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateDate</th>
                             <td mat-cell *matCellDef="let element">{{element.CreateDate}}</td>
@@ -241,6 +239,17 @@
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>To</th>
                             <td mat-cell *matCellDef="let element">{{element.CustomerName}}</td>
                         </ng-container>
+                        <ng-container matColumnDef="OriginalEquipmentManufacturer">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>OEM</th>
+                            <td mat-cell *matCellDef="let element">{{element.OriginalEquipmentManufacturer}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="ParentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PO</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary"
+                                    routerLink="/ProductionOrderInfo/{{element.ParentID}}"><b>{{element.ParentName}}</b></a>
+                            </td>
+                        </ng-container>
                         <ng-container matColumnDef="Total">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Total (USD)</th>
                             <td mat-cell *matCellDef="let element"
@@ -293,9 +302,9 @@
                                 </a>
                             </td>
                         </ng-container>
-                        <tr mat-header-row *matHeaderRowDef="InvoiceInputService.DisplayColumns007">
+                        <tr mat-header-row *matHeaderRowDef="InvoiceInputService.DisplayColumns010">
                         </tr>
-                        <tr mat-row *matRowDef="let row; columns: InvoiceInputService.DisplayColumns007;">
+                        <tr mat-row *matRowDef="let row; columns: InvoiceInputService.DisplayColumns010;">
                         </tr>
                     </table>
                     <mat-paginator *ngIf="!NotificationService.IsMobile" #InvoiceInputPaginator="matPaginator"

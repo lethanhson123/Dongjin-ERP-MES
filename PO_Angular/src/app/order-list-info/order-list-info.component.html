@@ -1,0 +1,479 @@
+<div class="row">
+    <div class="row">
+        <div class="col s12 m12 l12">
+            <ul class="tabs">
+                <li class="tab col s3 p-0">
+                    <a id="ATag001" class="active p-0" href="#Tag001">Order List
+                        ({{TORDERLISTService.ListFilter.length}})</a>
+                </li>
+                <li class="tab col s3 p-0">
+                    <a id="ATag002" class="p-0" href="#Tag002">Barcode ({{torder_barcodeService.ListFilter.length}})</a>
+                </li>
+                <li class="tab col s3 p-0">
+                    <a id="ATag003" class="p-0" href="#Tag003">Scrap ({{ScrapCuttingService.ListFilter.length}})</a>
+                </li>
+                <li class="tab col s3 p-0">
+                    <a id="ATag008" class="p-0" href="#Tag004">Traceability
+                        ({{TraceabilityHistoryService.ListFilter.length}})</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="row" id="Tag001">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="col s12 m12 l6">
+                    <h6 class="breadcrumbs-title">
+                        Order List <span *ngIf="TORDERLISTService.ListFilter"
+                            style="font-size: 30px;">({{TORDERLISTService.ListFilter.length}})</span>
+                    </h6>
+                </div>
+                <div class="col s12 m12 l5">
+                    <input [(ngModel)]="TORDERLISTService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="TORDERLISTSearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="search" (click)="TORDERLISTSearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="KhungOverflow80">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #TORDERLISTSortFilter="matSort"
+                        [dataSource]="TORDERLISTService.DataSourceFilter">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="TORDERLISTPaginatorFilter">
+                                    {{
+                                    TORDERLISTPaginatorFilter.pageSize *
+                                    TORDERLISTPaginatorFilter.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ORDER_IDX">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ORDER_IDX</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="/TORDERLISTInfo/{{element.ORDER_IDX}}"><b>{{element.ORDER_IDX}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CREATE_USER">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{TraceabilityURL}}/EmployeeInfo/{{element.CREATE_USER}}"><b>{{element.CREATE_USER}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="UPDATE_USER">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{TraceabilityURL}}/EmployeeInfo/{{element.UPDATE_USER}}"><b>{{element.UPDATE_USER}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CREATE_DTM">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Begin</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CREATE_DTM |
+                                date:'dd/MM/yyyy HH:mm:ss'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="UPDATE_DTM">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>End</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.UPDATE_DTM |
+                                date:'dd/MM/yyyy HH:mm:ss'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CONDITION">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>CONDITION</th>
+                            <td mat-cell *matCellDef="let element">{{element.CONDITION}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="PROJECT">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PROJECT</th>
+                            <td mat-cell *matCellDef="let element">{{element.PROJECT}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="TORDER_FG">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Finish Goods</th>
+                            <td mat-cell *matCellDef="let element">{{element.TORDER_FG}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="LEAD_NO">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>LEAD_NO</th>
+                            <td mat-cell *matCellDef="let element">{{element.LEAD_NO}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="TOEXCEL_QTY">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>EXCEL Quantity</th>
+                            <td mat-cell *matCellDef="let element">{{element.TOEXCEL_QTY}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="PERFORMN">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PERFORMN</th>
+                            <td mat-cell *matCellDef="let element"><b>{{element.PERFORMN}}</b></td>
+                        </ng-container>
+                        <ng-container matColumnDef="MC">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>MC</th>
+                            <td mat-cell *matCellDef="let element">{{element.MC}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="MC2">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>MC 2</th>
+                            <td mat-cell *matCellDef="let element">{{element.MC2}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="POCode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PO</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="/ProductionOrderInfo/{{element.POID}}"><b>{{element.POCode}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="WorkOrder">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Work Order</th>
+                            <td mat-cell *matCellDef="let element">{{element.WorkOrder}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="BOMCode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>BOM Code</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{TraceabilityURL}}/BOMInfo/{{element.BOMID}}"><b>{{element.BOMCode}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="BOMECN">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>BOM ECN</th>
+                            <td mat-cell *matCellDef="let element">{{element.BOMECN}}</td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="TORDERLISTService.DisplayColumns002">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: TORDERLISTService.DisplayColumns002;">
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" id="Tag002">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="col s12 m12 l6">
+                    <h6 class="breadcrumbs-title">
+                        Barcode <span *ngIf="torder_barcodeService.ListFilter"
+                            style="font-size: 30px;">({{torder_barcodeService.ListFilter.length}})</span>
+                    </h6>
+                </div>
+                <div class="col s12 m12 l5">
+                    <input [(ngModel)]="torder_barcodeService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="torder_barcodeSearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="search" (click)="torder_barcodeSearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="KhungOverflow80">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #torder_barcodeSortFilter="matSort"
+                        [dataSource]="torder_barcodeService.DataSourceFilter">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="torder_barcodePaginatorFilter">
+                                    {{
+                                    torder_barcodePaginatorFilter.pageSize *
+                                    torder_barcodePaginatorFilter.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="TORDER_BARCODE_IDX">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                            <td mat-cell *matCellDef="let element">{{element.TORDER_BARCODE_IDX}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="CREATE_USER">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{TraceabilityURL}}/EmployeeInfo/{{element.CREATE_USER}}"><b>{{element.CREATE_USER}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="UPDATE_USER">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{TraceabilityURL}}/EmployeeInfo/{{element.UPDATE_USER}}"><b>{{element.UPDATE_USER}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CREATE_DTM">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Begin</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CREATE_DTM |
+                                date:'dd/MM/yyyy HH:mm:ss'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="UPDATE_DTM">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>End</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.UPDATE_DTM |
+                                date:'dd/MM/yyyy HH:mm:ss'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="TORDER_BARCODENM">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
+                            <td mat-cell *matCellDef="let element">{{element.TORDER_BARCODENM}}</td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="torder_barcodeService.DisplayColumns002">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: torder_barcodeService.DisplayColumns002;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #torder_barcodePaginatorFilter="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100,1000000]" [pageSize]="20"
+                        [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" id="Tag003">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="col s12 m12 l6">
+                    <h6 class="breadcrumbs-title">
+                        Scrap <span *ngIf="ScrapCuttingService.ListFilter"
+                            style="font-size: 30px;">({{ScrapCuttingService.ListFilter.length}})</span>
+                    </h6>
+                </div>
+                <div class="col s12 m12 l5">
+                    <input [(ngModel)]="ScrapCuttingService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="ScrapCuttingSearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="search" (click)="ScrapCuttingSearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="KhungOverflow80">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ScrapCuttingSortFilter="matSort"
+                        [dataSource]="ScrapCuttingService.DataSourceFilter">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="ScrapCuttingPaginatorFilter">
+                                    {{
+                                    ScrapCuttingPaginatorFilter.pageSize *
+                                    ScrapCuttingPaginatorFilter.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CREATE_USER">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{TraceabilityURL}}/EmployeeInfo/{{element.CREATE_USER}}"><b>{{element.CREATE_USER}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="UPDATE_USER">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{TraceabilityURL}}/EmployeeInfo/{{element.UPDATE_USER}}"><b>{{element.UPDATE_USER}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CREATE_DTM">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Begin</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CREATE_DTM |
+                                date:'dd/MM/yyyy HH:mm:ss'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="UPDATE_DTM">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>End</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.UPDATE_DTM |
+                                date:'dd/MM/yyyy HH:mm:ss'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="MC">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>MC</th>
+                            <td mat-cell *matCellDef="let element">{{element.MC}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Term1">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Term 1</th>
+                            <td mat-cell *matCellDef="let element">{{element.Term1}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Seal1">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Seal 1</th>
+                            <td mat-cell *matCellDef="let element">{{element.Seal1}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="WireCode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Wire Code</th>
+                            <td mat-cell *matCellDef="let element">{{element.WireCode}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="WireLenght">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Wire Lenght (mm)</th>
+                            <td mat-cell *matCellDef="let element">{{element.WireLenght}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Term2">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Term 2</th>
+                            <td mat-cell *matCellDef="let element">{{element.Term2}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Seal2">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Seal 2</th>
+                            <td mat-cell *matCellDef="let element">{{element.Seal2}}</td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="ScrapCuttingService.DisplayColumns002">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: ScrapCuttingService.DisplayColumns002;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #ScrapCuttingPaginatorFilter="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100,1000000]" [pageSize]="20"
+                        [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row" id="Tag004">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="col s12 m12 l6">
+                    <h6 class="breadcrumbs-title">
+                        Traceability <span *ngIf="TraceabilityHistoryService.ListFilter"
+                            style="font-size: 30px;">({{TraceabilityHistoryService.ListFilter.length}})</span>
+                    </h6>
+                </div>
+                <div class="col s12 m12 l5">
+                    <input [(ngModel)]="TraceabilityHistoryService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="TraceabilityHistorySearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="search" (click)="TraceabilityHistorySearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="KhungOverflow80">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                        #TraceabilityHistorySortFilter="matSort"
+                        [dataSource]="TraceabilityHistoryService.DataSourceFilter">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="TraceabilityHistoryPaginatorFilter">
+                                    {{
+                                    TraceabilityHistoryPaginatorFilter.pageSize *
+                                    TraceabilityHistoryPaginatorFilter.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                            <td mat-cell *matCellDef="let element">{{element.ID}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Date">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Date |
+                                date:'dd/MM/yyyy HH:mm:ss'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="WarehouseOutputID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Output</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{ERPURL}}/WarehouseOutputInfo/{{element.WarehouseOutputID}}"><b>{{element.WarehouseOutputID}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="POCode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PO</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    routerLink="/ProductionOrderInfo/{{element.POID}}"><b>{{element.POCode}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="WorkOrder">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Work Order</th>
+                            <td mat-cell *matCellDef="let element">{{element.WorkOrder}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="BOMCode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>BOM</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{TraceabilityURL}}/BOMInfo/{{element.BOMID}}"><b>{{element.BOMCode}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="BOMECN">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>BOM</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{TraceabilityURL}}/BOMInfo/{{element.BOMID}}"><b>{{element.BOMECN}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="MaterialCode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                            <td mat-cell *matCellDef="let element">{{element.MaterialCode}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Output (EA | m)</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>BOM (EA | mm)</th>
+                            <td mat-cell *matCellDef="let element">{{element.Quantity01}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Production (EA)</th>
+                            <td mat-cell *matCellDef="let element">{{element.Quantity02}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Scrap (EA | m)</th>
+                            <td mat-cell *matCellDef="let element">{{element.Quantity03}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityActual">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Actual (EA | m)</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.QuantityActual}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityGAP">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>GAP (EA | m)</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b *ngIf="element.QuantityGAP>0" style="color: green;">{{element.QuantityGAP |
+                                    number:
+                                    '1.0-3'}}</b>
+                                <b *ngIf="element.QuantityGAP<=0" style="color: red;">{{element.QuantityGAP |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Barcode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    href="{{TraceabilityURL}}/WarehouseInputDetailBarcodeInfo/{{TraceabilityHistoryService.BaseParameter.CompanyID}}/{{element.Barcode}}"><b>{{element.Barcode}}</b></a>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="TraceabilityHistoryService.DisplayColumns005">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: TraceabilityHistoryService.DisplayColumns005;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile"
+                        #TraceabilityHistoryPaginatorFilter="matPaginator" [pageSizeOptions]="[10,20,50,100,1000000]"
+                        [pageSize]="20" [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="TORDERLISTService.IsShowLoading"></app-loading>

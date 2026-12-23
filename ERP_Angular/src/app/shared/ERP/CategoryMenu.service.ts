@@ -14,6 +14,8 @@ import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 export class CategoryMenuService extends BaseService {
     DisplayColumns001: string[] = ['No', 'ID', 'ParentID', 'Name', 'Code', 'Display', 'SortOrder', 'Active', 'Save'];
     DisplayColumns002: string[] = ['No', 'ID', 'ParentID', 'NameEnglish', 'NameVietNam', 'NameKorea', 'Code', 'Display', 'SortOrder', 'Active', 'Save'];
+    DisplayColumns003: string[] = ['No', 'ID', 'ParentID', 'NameEnglish', 'NameVietNam', 'NameKorea', 'Code', 'Display', 'SortOrder', 'Active', 'IsBlank', 'Save'];
+    DisplayColumns004: string[] = ['Save', 'Active', 'IsBlank', 'IsAll', 'No', 'ID', 'ParentID', 'NameEnglish', 'NameVietNam', 'NameKorea', 'Display', 'SortOrder', 'Code', 'Description'];
 
     List: CategoryMenu[] | undefined;
     ListFilter: CategoryMenu[] | undefined;
@@ -39,8 +41,32 @@ export class CategoryMenuService extends BaseService {
             }
         );
     }
-     GetByMembershipID_ActiveToListAsync() {
+    GetByMembershipID_ActiveToListAsync() {
         let url = this.APIURL + this.Controller + '/GetByMembershipID_ActiveToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetByMembershipID_ApplicationIDToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetByMembershipID_ApplicationIDToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetByMembershipID_ApplicationID_ActiveToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetByMembershipID_ApplicationID_ActiveToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetByApplicationIDToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetByApplicationIDToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetByApplicationIDAndEmptyToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetByApplicationIDAndEmptyToListAsync';
         const formUpload: FormData = new FormData();
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });

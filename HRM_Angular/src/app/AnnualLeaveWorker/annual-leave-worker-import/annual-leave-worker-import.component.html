@@ -1,0 +1,93 @@
+<div class="ant-app annualLeaveWorker-import-dialog">
+  <h2 mat-dialog-title>{{ 'annual-leave-worker.form.importPreview' | translate }}</h2>
+  <mat-dialog-content>
+    <input #ImportFileInput id="annualLeaveWorkerImportFile" class="annualLeaveWorker-import-input"
+           type="file" accept=".xlsx" [disabled]="IsApplyingImport"
+           (change)="ImportFileChanged($event)">
+    <div class="annualLeaveWorker-import-dragger"
+         [class.annualLeaveWorker-import-dragger-active]="IsDragOver"
+         [class.annualLeaveWorker-import-dragger-disabled]="IsApplyingImport"
+         role="button" tabindex="0"
+         (click)="OpenFilePicker(ImportFileInput)"
+         (keydown.enter)="OpenFilePicker(ImportFileInput)"
+         (keydown.space)="$event.preventDefault(); OpenFilePicker(ImportFileInput)"
+         (dragover)="DragOver($event)" (dragleave)="DragLeave($event)" (drop)="DropFile($event)">
+      <i class="material-icons annualLeaveWorker-import-dragger-icon" aria-hidden="true">cloud_upload</i>
+      <p>{{ 'annual-leave-worker.form.importDropPrompt' | translate }}</p>
+      <p class="annualLeaveWorker-import-muted">{{ 'annual-leave-worker.form.importFileLimit' | translate }}</p>
+      <p *ngIf="ImportFile" class="annualLeaveWorker-import-selected-file">{{ ImportFile.name }} ({{ (ImportFile.size / 1024 / 1024).toFixed(2) }} MB)</p>
+    </div>
+    <div *ngIf="ImportError || ImportResult?.Errors?.length"
+         class="ant-alert ant-alert-error annualLeaveWorker-import-alert" role="alert">
+      <div class="ant-alert-content">
+        <div *ngIf="ImportError" class="ant-alert-message">{{ ImportError }}</div>
+        <div *ngFor="let error of ImportResult?.Errors" class="ant-alert-message">
+          {{ error }}
+        </div>
+      </div>
+    </div>
+    <p *ngIf="IsValidatingImport || IsApplyingImport" role="status">{{ (IsApplyingImport ? 'annual-leave-worker.form.importApplying' : 'annual-leave-worker.form.importValidating') | translate }}</p>
+    <p *ngIf="ImportResult">{{ 'annual-leave-worker.form.importTotalRows' | translate }}: {{ ImportResult.TotalRows }}</p>
+    <div *ngIf="ImportResult?.Rows?.length" class="ant-table-scroll">
+      <table class="ant-table annualLeaveWorker-input-table annualLeaveWorker-import-table">
+        <thead>
+          <tr class="mat-header-row">
+            <th class="mat-header-cell">#</th>
+            <th class="mat-header-cell">{{ 'annual-leave-worker.employeeCode' | translate }}</th>
+            <th class="mat-header-cell">{{ 'annual-leave-worker.employeeName' | translate }}</th>
+            <th class="mat-header-cell">{{ 'annual-leave-worker.workerDepartment' | translate }}</th>
+            <th class="mat-header-cell">{{ 'annual-leave-worker.fromDate' | translate }}</th>
+            <th class="mat-header-cell">{{ 'annual-leave-worker.form.fromTime' | translate }}</th>
+            <th class="mat-header-cell">{{ 'annual-leave-worker.toDate' | translate }}</th>
+            <th class="mat-header-cell">{{ 'annual-leave-worker.form.toTime' | translate }}</th>
+            <th class="mat-header-cell">{{ 'annual-leave-worker.form.leaveDays' | translate }}</th>
+            <th class="mat-header-cell">{{ 'annual-leave-worker.form.leaveType' | translate }}</th>
+            <th class="mat-header-cell">{{ 'annual-leave-worker.form.reason' | translate }}</th>
+            <th class="mat-header-cell annualLeaveWorker-import-error-column">
+              {{ 'annual-leave-worker.form.errorsColumn' | translate }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="mat-row" *ngFor="let line of ImportResult.Rows"
+              [class.annualLeaveWorker-invalid-row]="line.Errors?.length">
+            <td class="mat-cell">{{ line.RowIndex }}</td>
+            <td class="mat-cell">{{ line.EmployeeCode }}</td>
+            <td class="mat-cell">{{ line.EmployeeName }}</td>
+            <td class="mat-cell">{{ line.DepartmentName }}</td>
+            <td class="mat-cell">{{ line.FromDate }}</td>
+            <td class="mat-cell">{{ line.FromTime }}</td>
+            <td class="mat-cell">{{ line.ToDate }}</td>
+            <td class="mat-cell">{{ line.ToTime }}</td>
+            <td class="mat-cell">{{ Days(line) }}</td>
+            <td class="mat-cell">{{ line.LeaveType }}</td>
+            <td class="mat-cell">{{ line.LeaveReason }}</td>
+            <td class="mat-cell annualLeaveWorker-import-error-column">
+              <div *ngFor="let error of line.Errors" class="annualLeaveWorker-field-error">
+                {{ error }}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </mat-dialog-content>
+  <div mat-dialog-actions class="annualLeaveWorker-import-actions">
+    <a href="javascript:void(0)" class="annualLeaveWorker-import-template-link"
+       [class.annualLeaveWorker-import-template-link-disabled]="IsDownloadingTemplate || IsApplyingImport"
+       [attr.aria-disabled]="IsDownloadingTemplate || IsApplyingImport"
+       (click)="!IsDownloadingTemplate && !IsApplyingImport && DownloadTemplate()">
+      <i class="material-icons" aria-hidden="true">file_download</i>
+      {{ 'annual-leave-worker.form.downloadTemplate' | translate }}
+    </a>
+    <span class="annualLeaveWorker-import-action-spacer"></span>
+    <button type="button" class="ant-btn ant-btn-primary" [disabled]="!CanApplyImport"
+            (click)="ApplyImport()">
+      {{ 'annual-leave-worker.form.applyAll' | translate }}
+    </button>
+    <button type="button" class="ant-btn ant-btn-default" [disabled]="IsApplyingImport"
+            (click)="Close()">
+      {{ 'annual-leave-worker.form.close' | translate }}
+    </button>
+  </div>
+</div>

@@ -10,13 +10,17 @@
   margin-left: 0;
 }
 
-.annualLeaveRequest-filter-row input.form-control,
-.annualLeaveRequest-filter-row .form-select {
+.annualLeaveRequest-filter-row .ant-input,
+.annualLeaveRequest-filter-row .ant-select {
   width: 100%;
   height: 32px !important;
   line-height: 32px !important;
   box-sizing: border-box;
   margin: 0 !important;
+}
+
+.annualLeaveRequest-filter-row .annualLeaveRequest-date-input {
+  text-align: right;
 }
 
 .annualLeaveRequest-filter-button {
@@ -40,6 +44,10 @@
   box-shadow: none;
 }
 
+.annualLeaveRequest-table-scroll {
+  border-bottom-color: #f0f0f0;
+}
+
 .annualLeaveRequest-table .mat-column-DepartmentName {
   width: 300px;
   min-width: 300px;
@@ -50,10 +58,14 @@
   word-break: break-word;
 }
 
-.mat-column-LeaveReason {
+.annualLeaveRequest-table .mat-column-LeaveReason {
   width: 300px;
   min-width: 300px;
   max-width: 300px;
   white-space: normal !important;
   word-break: break-word;
+}
+
+.annualLeaveRequest-days-cell {
+  text-align: right;
 }

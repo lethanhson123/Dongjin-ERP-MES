@@ -16,6 +16,7 @@ import { LoadingComponent } from './loading/loading.component';
 import { HomepageComponent } from './homepage/homepage.component';
 import { OverviewComponent } from './overview/overview.component';
 import { MembershipComponent } from './membership/membership.component';
+import { PolicyComponent } from './policy/policy.component';
 
 
 
@@ -34,7 +35,8 @@ import { MembershipComponent } from './membership/membership.component';
     LoadingComponent,
     HomepageComponent,
     OverviewComponent,
-    MembershipComponent,        
+    MembershipComponent,
+    PolicyComponent,        
    
     
 

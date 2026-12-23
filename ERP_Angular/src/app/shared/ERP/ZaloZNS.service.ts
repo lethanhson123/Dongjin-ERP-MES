@@ -9,6 +9,12 @@ import { BaseService } from './Base.service';
 export class ZaloZNSService extends BaseService {
     DisplayColumns001: string[] = ['Save', 'STT', 'ID', 'ParentID', 'ParentName', 'CreatedDate', 'CreatedMembershipID', 'LastUpdatedDate', 'LastUpdatedMembershipID', 'RowVersion', 'SortOrder', 'Active', 'TypeName', 'Name', 'Code', 'Note', 'Display', 'FileName', 'Description', 'HTMLContent', 'DanhMucNgonNguID', 'ZaloZNSID', 'DanhMucNgonNguName', 'ZaloZNSName'];
     DisplayColumns002: string[] = ['STT', 'ID', 'Name', 'Code', 'TypeName', 'Note', 'SortOrder', 'Active', 'Save'];
+
+    List: ZaloZNS[] | undefined;
+    ListFilter: ZaloZNS[] | undefined;
+    FormData!: ZaloZNS;
+    APIURL: string = environment.APIHRMURL;
+    APIRootURL: string = environment.APIHRMRootURL;
     constructor(public httpClient: HttpClient) {
         super(httpClient);
         this.Controller = "ZaloZNS";

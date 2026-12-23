@@ -7,6 +7,7 @@
     "searchPlaceholder": "검색",
     "search": "검색",
     "exportExcel": "엑셀 내보내기",
+    "exportAll": "All",
     "employeeCount": "명",
     "personCount": "명",
     "officeDescription": "07:30 - 16:30 · 점심시간 1시간 차감",
@@ -20,6 +21,7 @@
     "no": "번호",
     "employee": "직원",
     "employeeName": "이름",
+    "department": "부서",
     "date": "날짜",
     "dayOfWeek": "요일",
     "standardShift": "기준 근무조",
@@ -34,6 +36,13 @@
     "workdayActual": "실제 근무일수",
     "overtimeActual": "실제 초과근무 (시간)",
     "overtimeApproved": "승인 초과근무 (시간)",
-    "status": "상태"
+    "status": "상태",
+    "statusWorked": "출근",
+    "statusCheckedIn": "출근 기록 완료",
+    "statusAbsent": "결근",
+    "statusNoPlannedShift": "계획된 근무조 없음",
+    "statusMissingCheckIn": "출근 기록 없음",
+    "statusMissingCheckOut": "퇴근 기록 없음",
+    "statusMissingAttendance": "근태 기록 누락"
   }
 }

@@ -28,10 +28,9 @@ import { CompanyService } from 'src/app/shared/ERP/Company.service';
 @Component({
   selector: 'app-bomdetail',
   templateUrl: './bomdetail.component.html',
-  styleUrls: ['./bomdetail.component.css']
+  styleUrls: ['./bomdetail.component.css'],
 })
 export class BOMDetailComponent {
-
   @ViewChild('BOMDetailSort') BOMDetailSort: MatSort;
   @ViewChild('BOMDetailPaginator') BOMDetailPaginator: MatPaginator;
 
@@ -53,29 +52,29 @@ export class BOMDetailComponent {
     this.BOMDetailService.BaseParameter.Active = false;
     this.BOMDetailService.BaseParameter.SearchString = environment.InitializationString;
     this.BOMService.BaseParameter.SearchString = environment.InitializationString;
+    this.CompanySearch();
   }
 
-  ngOnInit(): void {
-
-  }
+  ngOnInit(): void {}
   ngAfterViewInit() {
     this.BOMDetailSearch();
   }
-
+  CompanySearch() {
+    this.CompanyService.ComponentGetByMembershipID_ActiveToListAsync(this.BOMService);
+  }
   BOMDetailSearch() {
     this.BOMDetailService.IsShowLoading = true;
-    this.BOMDetailService.GetBySearchStringToListAsync().subscribe(
-      res => {
-        this.BOMDetailService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
+    this.BOMDetailService.GetByCompanyID_SearchStringToListAsync().subscribe(
+      (res) => {
+        this.BOMDetailService.List = (res as BaseResult).List.sort((a, b) => (a.ParentID > b.ParentID ? 1 : -1));
         this.BOMDetailService.DataSource = new MatTableDataSource(this.BOMDetailService.List);
         this.BOMDetailService.DataSource.sort = this.BOMDetailSort;
         this.BOMDetailService.DataSource.paginator = this.BOMDetailPaginator;
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.BOMDetailService.IsShowLoading = false;
-      }
+      },
     );
   }
   MaterialModalOpen(element: Material) {
@@ -85,23 +84,20 @@ export class BOMDetailComponent {
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(MaterialModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-
-    });
+    dialog.afterClosed().subscribe(() => {});
   }
   MaterialModal(ID: number) {
     this.BOMService.IsShowLoading = true;
     this.MaterialService.BaseParameter.ID = ID;
     this.MaterialService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.MaterialModalOpen(this.MaterialService.BaseParameter.BaseModel);
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.BOMService.IsShowLoading = false;
-      }
+      },
     );
   }
 }

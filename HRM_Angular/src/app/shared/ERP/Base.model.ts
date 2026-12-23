@@ -24,6 +24,7 @@ export class Base {
 
   IsNew?: boolean;
   IsOffice?: boolean;
+  IsAll?: boolean;
   IsEdit?: boolean;
 
   //CategoryMenu

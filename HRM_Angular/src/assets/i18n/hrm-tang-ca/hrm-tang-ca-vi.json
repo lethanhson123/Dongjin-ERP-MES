@@ -44,6 +44,12 @@
     "reportWaiting": "Biểu đồ sẽ hiển thị sau khi có dữ liệu báo cáo.",
     "exporting": "Đang xuất...",
     "exportNoData": "Không có dữ liệu phù hợp để xuất.",
-    "exportFailed": "Không thể xuất file Excel. Vui lòng thử lại."
+    "exportFailed": "Không thể xuất file Excel. Vui lòng thử lại.",
+    "invalidDateRange": "Đến ngày không được nhỏ hơn Từ ngày.",
+    "loadEmployeeOptionsFailed": "Không thể tải danh sách nhân viên. Vui lòng thử lại.",
+    "loadEmployeeDepartmentsFailed": "Không thể tải danh sách bộ phận nhân viên. Vui lòng thử lại.",
+    "loadRequestDepartmentsFailed": "Không thể tải danh sách bộ phận yêu cầu. Vui lòng thử lại.",
+    "employeeFilterLimitExceeded": "Chỉ được chọn tối đa {{maximum}} mã nhân viên.",
+    "loadEmployeesFailed": "Không thể tải dữ liệu tăng ca theo nhân viên. Vui lòng thử lại."
   }
 }

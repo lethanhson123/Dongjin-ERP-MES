@@ -1,0 +1,223 @@
+<div class="row annualLeaveWorker-page ant-app">
+  <div class="col s12">
+    <div *ngIf="ActionMessageKey" class="ant-alert annualLeaveWorker-action-notice" role="status" aria-live="polite">
+      <i class="material-icons ant-alert-icon" aria-hidden="true">info_outline</i>
+      <div class="ant-alert-content">
+        <div class="ant-alert-message">
+          {{ ActionMessageKey | translate:{ code: ActionRequestCode } }}
+        </div>
+      </div>
+    </div>
+    <div *ngIf="ErrorKey || ErrorMessage" class="ant-alert ant-alert-error annualLeaveWorker-error" role="alert">
+      <i class="material-icons ant-alert-icon" aria-hidden="true">error_outline</i>
+      <div class="ant-alert-content">
+        <div class="ant-alert-message">
+          {{ ErrorMessage || (ErrorKey | translate) }}
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-default ant-card annualLeaveWorker-list-card">
+      <div id="breadcrumbs-wrapper" class="annualLeaveWorker-page-header">
+        <h6>
+          <i class="material-icons" aria-hidden="true">event_note</i>
+          {{ 'annual-leave-worker.title' | translate }}
+        </h6>
+        <ol class="breadcrumbs mb-0 annualLeaveWorker-breadcrumbs">
+          <li class="breadcrumb-item">
+            <a href="javascript:history.back()" [title]="'common.back' | translate">
+              &lt;&lt;&lt; {{ 'common.back' | translate }}
+            </a>
+          </li>
+          <li class="breadcrumb-item">
+            <a>{{ 'common.hrm' | translate }}</a>
+          </li>
+          <li class="breadcrumb-item active" aria-current="page">
+            {{ 'annual-leave-worker.title' | translate }}
+          </li>
+        </ol>
+      </div>
+      <div class="annualLeaveWorker-list-toolbar">
+        <div class="row annualLeaveWorker-filters">
+          <div class="col s12 m6 l2">
+            <label for="annualLeaveWorkerFromDate">{{ 'annual-leave-worker.fromDate' | translate }}</label>
+            <input id="annualLeaveWorkerFromDate" class="ant-input" type="date"
+                   [(ngModel)]="FromDate" (keyup.enter)="Search()" [max]="ToDate || null">
+          </div>
+          <div class="col s12 m6 l2">
+            <label for="annualLeaveWorkerToDate">{{ 'annual-leave-worker.toDate' | translate }}</label>
+            <input id="annualLeaveWorkerToDate" class="ant-input" type="date"
+                   [(ngModel)]="ToDate" (keyup.enter)="Search()" [min]="FromDate || null">
+          </div>
+          <div class="col s12 m6 l2">
+            <label id="annualLeaveWorkerDateModeLabel">{{ 'annual-leave-worker.dateFilterMode' | translate }}</label>
+              <mat-select class="ant-select" panelClass="ant-select-dropdown"
+                          [disableOptionCentering]="true"
+                          aria-labelledby="annualLeaveWorkerDateModeLabel"
+                          [(ngModel)]="DateFilterMode" (selectionChange)="Search()">
+              <mat-select-trigger>
+                {{ (DateFilterMode === 'created' ? 'annual-leave-worker.createdMode' : 'annual-leave-worker.periodMode') | translate }}
+              </mat-select-trigger>
+              <mat-option value="created">{{ 'annual-leave-worker.createdMode' | translate }}</mat-option>
+              <mat-option value="period">{{ 'annual-leave-worker.periodMode' | translate }}</mat-option>
+            </mat-select>
+          </div>
+          <div class="col s12 m6 l3">
+            <label for="annualLeaveWorkerSearch">{{ 'annual-leave-worker.searchLabel' | translate }}</label>
+            <input id="annualLeaveWorkerSearch" class="ant-input" type="text"
+                   placeholder="Search" autocomplete="off"
+                   [(ngModel)]="SearchString" (keyup.enter)="Search()">
+          </div>
+          <div class="col s12 m6 l1">
+            <div class="annualLeaveWorker-search-controls">
+              <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-icon-button"
+                      (click)="Search()"
+                      [title]="'annual-leave-worker.search' | translate"
+                      [attr.aria-label]="'annual-leave-worker.search' | translate">
+                <i class="material-icons" aria-hidden="true">search</i>
+              </button>
+              <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-icon-button"
+                      (click)="ResetFilters()"
+                      [title]="'annual-leave-worker.refresh' | translate"
+                      [attr.aria-label]="'annual-leave-worker.refresh' | translate">
+                <i class="material-icons" aria-hidden="true">refresh</i>
+              </button>
+            </div>
+          </div>
+          <div class="col s12 m6 l2 annualLeaveWorker-header-actions">
+            <button type="button" class="ant-btn ant-btn-success"
+                    (click)="ShowMockAction('export')"
+                    [disabled]="IsShowLoading || IsExporting || TotalCount === 0"
+                    [attr.aria-busy]="IsExporting">
+              <i class="material-icons" aria-hidden="true">file_download</i>
+              {{ 'annual-leave-worker.export' | translate }}
+            </button>
+            <button type="button" class="ant-btn ant-btn-primary" (click)="ShowMockAction('create')">
+              <i class="material-icons" aria-hidden="true">add</i>
+              {{ 'annual-leave-worker.create' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="annualLeaveWorker-table-container" [attr.aria-busy]="IsShowLoading">
+        <div *ngIf="IsShowLoading" class="annualLeaveWorker-loading" role="status">
+          <span class="annualLeaveWorker-spinner" aria-hidden="true"></span>
+          <span>{{ 'annual-leave-worker.loading' | translate }}</span>
+        </div>
+        <div class="ant-table-scroll" [hidden]="IsShowLoading">
+          <table mat-table [dataSource]="DataSource" matSort [matSortDisableClear]="true"
+                 [matSortActive]="SortBy" [matSortDirection]="SortDirection"
+                 (matSortChange)="SortChange($event)" class="ant-table annualLeaveWorker-table">
+            <ng-container matColumnDef="No">
+              <th mat-header-cell *matHeaderCellDef>#</th>
+              <td mat-cell *matCellDef="let row; let rowIndex = index">
+                {{ PageIndex * PageSize + rowIndex + 1 }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="Id">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="ApprovalRequestId">ID</th>
+              <td mat-cell *matCellDef="let row">
+                <a class="ant-link annualLeaveWorker-id-link"
+                   [href]="GetDetailUrl(row.ApprovalRequestId)" target="_blank"
+                   rel="noopener noreferrer" (click)="$event.stopPropagation()">
+                  {{ row.ApprovalRequestId }}
+                </a>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="RequestCode">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="RequestCode">
+                {{ 'annual-leave-worker.requestCode' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row">
+                {{ row.RequestCode }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="CreatedByName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="CreatedByName">
+                {{ 'annual-leave-worker.creator' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row">{{ row.CreatedByName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="CreatedByDepartment">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="CreatedByDepartment">
+                {{ 'annual-leave-worker.creatorDepartment' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row">{{ row.CreatedByDepartment }}</td>
+            </ng-container>
+            <ng-container matColumnDef="WorkerDepartments">
+              <th mat-header-cell *matHeaderCellDef>{{ 'annual-leave-worker.workerDepartment' | translate }}</th>
+              <td mat-cell *matCellDef="let row">
+                <div *ngFor="let department of row.WorkerDepartments">{{ department }}</div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="EmployeeCount">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="EmployeeCount">
+                {{ 'annual-leave-worker.employeeCount' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row">{{ row.EmployeeCount }}</td>
+            </ng-container>
+            <ng-container matColumnDef="Status">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="Status">
+                {{ 'annual-leave-worker.status' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row">
+                <span class="ant-tag"
+                      [ngClass]="{
+                        'ant-tag-success': row.Status === 'Approved',
+                        'ant-tag-error': row.Status === 'Rejected',
+                        'ant-tag-warning': row.Status === 'Pending' || row.Status === 'RelatedPending',
+                        'annualLeaveWorker-status-progress': row.Status === 'InProgress',
+                        'annualLeaveWorker-status-draft': row.Status === 'Draft'
+                      }">
+                  {{ ('annual-leave-worker.statuses.' + row.Status) | translate }}
+                </span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="CreatedDate">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="CreatedDate">
+                {{ 'annual-leave-worker.createdDate' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row">
+                {{ row.CreatedDate | date:'dd/MM/yyyy HH:mm' }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="Actions">
+              <th mat-header-cell *matHeaderCellDef>{{ 'annual-leave-worker.action' | translate }}</th>
+              <td mat-cell *matCellDef="let row">
+                <div *ngIf="row.Status === 'Draft'" class="annualLeaveWorker-row-actions">
+                  <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-icon-button"
+                          (click)="$event.stopPropagation(); OpenEdit(row)"
+                          [title]="'annual-leave-worker.edit' | translate"
+                          [attr.aria-label]="'annual-leave-worker.edit' | translate">
+                    <i class="material-icons annualLeaveWorker-edit-icon" aria-hidden="true">edit</i>
+                  </button>
+                  <button type="button"
+                          class="ant-btn ant-btn-default annualLeaveWorker-icon-button annualLeaveWorker-delete-button"
+                          (click)="$event.stopPropagation(); DeleteDraft(row)"
+                          [disabled]="DeletingApprovalRequestId > 0"
+                          [title]="'annual-leave-worker.delete' | translate"
+                          [attr.aria-label]="'annual-leave-worker.delete' | translate">
+                    <i class="material-icons" aria-hidden="true">delete</i>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="DisplayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: DisplayColumns"
+                (click)="OpenEdit(row)" class="annualLeaveWorker-clickable-row"></tr>
+          </table>
+          <div *ngIf="TotalCount === 0 && !ErrorKey && !ErrorMessage" class="annualLeaveWorker-empty" role="status">
+            <i class="material-icons" aria-hidden="true">inbox</i>
+            <span>{{ 'annual-leave-worker.empty' | translate }}</span>
+          </div>
+        </div>
+        <mat-paginator class="ant-paginator" [length]="TotalCount" [pageIndex]="PageIndex"
+                       [pageSize]="PageSize" [pageSizeOptions]="[10, 20, 50]"
+                       [showFirstLastButtons]="true" [disabled]="IsShowLoading"
+                       (page)="PageChange($event)">
+        </mat-paginator>
+      </div>
+    </div>
+  </div>
+</div>

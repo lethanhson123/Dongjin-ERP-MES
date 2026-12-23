@@ -39,6 +39,7 @@ export class AppComponent {
   IsAuthentication: boolean = false;
   MenuWidth: number = 130;
   MenuCSS: any;
+  IsPopupLayout = false;
   LanguageFlag: string = 'en.png';
   LanguageID: number = 1;
   constructor(
@@ -68,25 +69,24 @@ export class AppComponent {
       .pipe(
         filter((event) => event instanceof NavigationEnd),
         map(() => {
-          let child = this.ActiveRouter.firstChild;
-          while (child) {
-            if (child.firstChild) {
-              child = child.firstChild;
-            } else if (child.snapshot.data && child.snapshot.data['title']) {
-              return child.snapshot.data['title'];
-            } else {
-              return null;
-            }
+          // Lấy data của route sâu nhất để đọc title và cờ layout riêng của form popup.
+          let route = this.Router.routerState.root;
+          while (route.firstChild) {
+            route = route.firstChild;
           }
-          return null;
+          return route.snapshot.data;
         }),
       )
       .subscribe((data: any) => {
-        if (data) {
-          this.TitleService.setTitle(data + ' - DONGJIN GLOBAL');
+        this.IsPopupLayout = !!(data && data['popupLayout']);
+        const title = data && data['title'];
+        if (title) {
+          this.TitleService.setTitle(title + ' - DONGJIN GLOBAL');
         }
       });
 
+    // Tránh nháy sidebar trong lúc route popup đang khởi tạo.
+    this.IsPopupLayout = /#\/AnnualLeaveWorker\/(Detail|Print)\//.test(window.location.href);
     this.MenuCSS = 'width: ' + this.MenuWidth + 'px;';
     this.MenuCSS = this.Sanitizer.bypassSecurityTrustStyle(this.MenuCSS);
   }

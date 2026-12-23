@@ -1,0 +1,232 @@
+<section class="bang-cong-page" aria-labelledby="bangCongTitle">
+  <header class="bang-cong-header">
+    <h1 id="bangCongTitle">{{ 'hrm-bang-cong.title' | translate }}</h1>
+    <div class="bang-cong-filters">
+      <label class="bang-cong-field bang-cong-period">
+        {{ 'hrm-bang-cong.period' | translate }}
+        <input #periodPicker type="month" class="browser-default" [value]="SelectedPeriod"
+          [min]="FirstYear + '-01'" [max]="LastYear + '-12'" placeholder="YYYY-MM"
+          (change)="UpdatePeriod(periodPicker)">
+      </label>
+      <label class="bang-cong-field bang-cong-company">
+        {{ 'hrm-bang-cong.company' | translate }}
+        <select class="browser-default" [ngModel]="SelectedCompanyID" (ngModelChange)="ChangeCompany($event)">
+          <option [ngValue]="null">Chọn công ty</option>
+          <option *ngFor="let company of CompanyOptions" [ngValue]="company.ID">{{ company.Name || company.Code }}</option>
+        </select>
+      </label>
+      <label class="bang-cong-field bang-cong-employment-filter">
+        {{ 'hrm-bang-cong.office' | translate }}
+        <select class="browser-default" [ngModel]="SelectedIsOffice"
+          (ngModelChange)="ChangeEmploymentFilters($event, SelectedIsForeign)">
+          <option [ngValue]="null">Tất cả</option>
+          <option [ngValue]="true">Office</option>
+          <option [ngValue]="false">Production</option>
+        </select>
+      </label>
+      <label class="bang-cong-field bang-cong-employment-filter">
+        {{ 'hrm-bang-cong.secondment' | translate }}
+        <select class="browser-default" [ngModel]="SelectedIsForeign"
+          (ngModelChange)="ChangeEmploymentFilters(SelectedIsOffice, $event)">
+          <option [ngValue]="null">Tất cả</option>
+          <option [ngValue]="true">Có</option>
+          <option [ngValue]="false">Không</option>
+        </select>
+      </label>
+      <label class="bang-cong-field bang-cong-search">
+        {{ 'hrm-bang-cong.employeeSearch' | translate }}
+        <input type="search" class="browser-default" placeholder="Search" [ngModel]="SearchString"
+          (ngModelChange)="ChangeSearch($event)">
+      </label>
+      <label class="bang-cong-show-details">
+        <input #showDetails type="checkbox" [checked]="ShowDetails" (change)="ChangeShowDetails(showDetails.checked)">
+        {{ 'hrm-bang-cong.showDetails' | translate }}
+      </label>
+      <div class="bang-cong-field">
+        <button type="button" class="bang-cong-reset-filters" (click)="ResetFilters()">
+          <i class="material-icons" aria-hidden="true">refresh</i>
+          {{ 'hrm-bang-cong.resetFilters' | translate }}
+        </button>
+      </div>
+      <button type="button" class="bang-cong-export-excel" (click)="ExportExcel()"
+        [disabled]="!SelectedCompanyID || !SelectedPeriod || ExportingExcel" [attr.aria-busy]="ExportingExcel">
+        <span *ngIf="ExportingExcel; else exportExcelIcon" class="bang-cong-export-spinner" aria-hidden="true"></span>
+        <ng-template #exportExcelIcon>
+          <i class="material-icons" aria-hidden="true">cloud_download</i>
+        </ng-template>
+        {{ (ExportingExcel ? 'hrm-bang-cong.exportingExcel' : 'hrm-bang-cong.exportExcel') | translate }}
+      </button>
+    </div>
+  </header>
+
+  <p *ngIf="CompanyLoadFailed" role="alert">Không thể tải danh sách công ty.</p>
+  <p *ngIf="EmployeeFilterError" role="alert">{{ EmployeeFilterError }}</p>
+  <p *ngIf="ExportExcelError" role="alert">{{ ExportExcelError }}</p>
+
+  <div #tableViewport class="bang-cong-sheet">
+    <div class="bang-cong-legend">
+      <span class="bang-cong-legend-chip"><strong>NC:</strong> {{ 'hrm-bang-cong.legend.workday' | translate }}</span>
+      <span class="bang-cong-legend-chip"><strong>TC:</strong> {{ 'hrm-bang-cong.legend.overtime' | translate }}</span>
+      <span class="bang-cong-legend-chip">
+        <strong>{{ FullWorkdayMark }}:</strong> {{ 'hrm-bang-cong.legend.fullWorkday' | translate }}
+      </span>
+      <span class="bang-cong-legend-chip bang-cong-legend-color">
+        <span class="bang-cong-legend-swatch bang-cong-holiday" aria-hidden="true"></span>
+        {{ 'hrm-bang-cong.legend.holiday' | translate }}
+      </span>
+      <span class="bang-cong-legend-chip bang-cong-legend-color">
+        <span class="bang-cong-legend-swatch bang-cong-leave-deductible" aria-hidden="true"></span>
+        {{ 'hrm-bang-cong.legend.deductibleLeave' | translate }}
+      </span>
+      <span class="bang-cong-legend-chip bang-cong-legend-color">
+        <span class="bang-cong-legend-swatch bang-cong-leave-non-deductible" aria-hidden="true"></span>
+        {{ 'hrm-bang-cong.legend.nonDeductibleLeave' | translate }}
+      </span>
+      <span class="bang-cong-legend-chip bang-cong-legend-color">
+        <span class="bang-cong-legend-swatch bang-cong-saturday" aria-hidden="true"></span>
+        {{ 'hrm-bang-cong.legend.saturday' | translate }}
+      </span>
+      <span class="bang-cong-legend-chip bang-cong-legend-color">
+        <span class="bang-cong-legend-swatch bang-cong-sunday" aria-hidden="true"></span>
+        {{ 'hrm-bang-cong.legend.sunday' | translate }}
+      </span>
+    </div>
+    <div class="bang-cong-scroll" tabindex="0" role="region" aria-label="Bảng công, có thể cuộn ngang">
+      <table mat-table [dataSource]="Rows" class="bang-cong-table" aria-labelledby="bangCongTitle"
+        [class.bang-cong-table-summary]="!ShowDetails">
+        <colgroup [attr.span]="InfoColumns.length"></colgroup>
+        <colgroup *ngFor="let group of DayGroups; trackBy: TrackColumn" span="2"></colgroup>
+        <colgroup span="1"></colgroup>
+
+        <ng-container *ngFor="let group of DayGroups; trackBy: TrackColumn" [matColumnDef]="group.Key">
+          <th mat-header-cell *matHeaderCellDef scope="colgroup" colspan="2" class="bang-cong-day-group"
+            [class.bang-cong-sunday]="group.Sunday">
+            {{ group.Label }}
+            <span class="bang-cong-weekday" [attr.title]="('hrm-bang-cong.weekdays.' + group.Weekday) | translate">
+              {{ group.Weekday }}
+            </span>
+          </th>
+        </ng-container>
+
+        <ng-container *ngFor="let column of Columns; trackBy: TrackColumn" [matColumnDef]="column.Key"
+          [sticky]="!!column.Sticky" [stickyEnd]="!!column.StickyEnd">
+          <th mat-header-cell *matHeaderCellDef scope="col" [attr.rowspan]="!column.Day && DayGroups.length ? 2 : null"
+            [attr.title]="column.Day ? ((column.DayEnd ? 'hrm-bang-cong.legend.overtime' : 'hrm-bang-cong.legend.workday') | translate) : null"
+            [style.min-width.px]="column.Width" [style.max-width.px]="column.Width"
+            [class.bang-cong-frozen-start]="column.Sticky" [class.bang-cong-frozen-end]="column.StickyEnd"
+            [class.bang-cong-day]="column.Day" [class.bang-cong-day-end]="column.DayEnd"
+            [class.bang-cong-sunday]="column.Sunday">
+            <ng-template #standardColumnLabel>
+              <ng-container *ngIf="column.Key === 'LeaveRemaining' && SelectedMonth; else columnHeading">
+                {{ 'hrm-bang-cong.columns.leaveRemainingForMonth' | translate: { month: SelectedMonth } }}
+              </ng-container>
+              <ng-template #columnHeading>
+                {{ column.LabelKey ? (('hrm-bang-cong.columns.' + column.LabelKey) | translate) : column.Label }}
+              </ng-template>
+            </ng-template>
+            <ng-container *ngIf="column.Key === 'EmployeeCode' && SelectedCompanyID; else columnLabel">
+              <div class="bang-cong-column-filter-header">
+                <span><ng-container *ngTemplateOutlet="standardColumnLabel"></ng-container></span>
+                <app-table-column-filter #employeeColumnFilter
+                  AriaLabel="Lọc mã nhân viên"
+                  [Options]="EmployeeOptions"
+                  [SelectedOptions]="SelectedEmployeeOptions"
+                  [SearchText]="EmployeeOptionsSearch"
+                  [RemoteSearch]="true"
+                  [Loading]="EmployeeOptionsLoading"
+                  [ErrorMessage]="EmployeeOptionsError"
+                  [HasMore]="EmployeeOptionsHasMore"
+                  (SearchChanged)="ChangeEmployeeOptionsSearch($event)"
+                  (LoadMore)="LoadMoreEmployeeOptions()"
+                  (Retry)="RetryEmployeeOptions()"
+                  (Applied)="ApplyEmployeeFilter($event)">
+                </app-table-column-filter>
+              </div>
+            </ng-container>
+            <ng-template #columnLabel>
+              <ng-container *ngIf="column.Key === 'Department'; else standardColumnLabel">
+                <div class="bang-cong-column-filter-header">
+                  <span><ng-container *ngTemplateOutlet="standardColumnLabel"></ng-container></span>
+                  <app-table-column-filter *ngIf="SelectedCompanyID" #departmentColumnFilter
+                    [Options]="DepartmentOptions"
+                    [SelectedOptions]="SelectedDepartmentOptions"
+                    [Loading]="DepartmentOptionsLoading"
+                    [ErrorMessage]="DepartmentOptionsLoadFailed ? ('hrm-nghi-phep.overview.messages.loadDepartmentFailed' | translate) : ''"
+                    (Retry)="LoadDepartmentOptions()"
+                    (Applied)="ApplyDepartmentFilter($event)">
+                  </app-table-column-filter>
+                </div>
+              </ng-container>
+            </ng-template>
+          </th>
+          <td mat-cell *matCellDef="let row; let index = index" [style.max-width.px]="column.Width"
+            [ngClass]="(column.Day || column.NumericValue) ? GetValueColorClass(row.Values[column.Key]) : ''"
+            [class.bang-cong-frozen-start]="column.Sticky" [class.bang-cong-frozen-end]="column.StickyEnd"
+            [class.bang-cong-frozen-info]="column.Sticky && !column.NumericValue"
+            [class.bang-cong-day]="column.Day" [class.bang-cong-day-end]="column.DayEnd"
+            [class.bang-cong-saturday]="column.Saturday"
+            [class.bang-cong-sunday]="column.Sunday"
+            [class.bang-cong-leave-cell]="column.Workday != null && row.LeaveByDay[column.Workday]"
+            [class.bang-cong-holiday]="column.Workday != null && HolidayDays.has(column.Workday)">
+            <button *ngIf="column.Key === 'EmployeeName'; else cellValue" type="button" class="bang-cong-select-row"
+              [attr.aria-pressed]="SelectedRow === row" (click)="$event.stopPropagation(); ToggleRow(row)">
+              {{ row.Values.EmployeeName }}
+            </button>
+            <ng-template #cellValue>
+              <div *ngIf="column.Workday != null && row.LeaveByDay[column.Workday] as leaves; else standardCellValue"
+                class="bang-cong-leave-codes">
+                <span *ngFor="let leave of leaves" class="bang-cong-leave-code"
+                  [class.bang-cong-leave-deductible]="leave.IsDeduct"
+                  [class.bang-cong-leave-non-deductible]="!leave.IsDeduct"
+                  [attr.title]="leave.Code + (leave.IsDeduct ? ' – Có trừ phép' : ' – Không trừ phép')">
+                  {{ leave.Code }}
+                </span>
+              </div>
+              <ng-template #standardCellValue>
+                <button *ngIf="column.Key === 'EmployeeCode' && row.Values.EmployeeCode; else plainCellValue"
+                  type="button" class="bang-cong-employee-code" aria-haspopup="dialog"
+                  (click)="$event.stopPropagation(); OpenEmployeeAttendanceDetail(row)">
+                  {{ row.Values.EmployeeCode }}
+                </button>
+                <ng-template #plainCellValue>
+                  {{ column.Key === 'Index' ? PageIndex * PageSize + index + 1 : row.Values[column.Key] }}
+                </ng-template>
+              </ng-template>
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="HeaderColumns; sticky: true" class="bang-cong-group-row"></tr>
+        <!-- Keep the header definition registered while MatTable updates sticky columns. -->
+        <tr mat-header-row *matHeaderRowDef="DayHeaderColumns; sticky: true" class="bang-cong-day-row"
+          [style.display]="DayHeaderColumns.length ? null : 'none'"></tr>
+        <tr mat-row *matRowDef="let row; columns: DisplayedColumns"
+          [class.bang-cong-selected]="SelectedRow === row" (click)="ToggleRow(row)"></tr>
+        <tr *matNoDataRow>
+          <td class="bang-cong-empty" [class.bang-cong-loading-space]="TableLoading"
+            [attr.colspan]="DisplayedColumns.length">
+            <ng-container *ngIf="!TableLoading">
+              <span *ngIf="!SelectedCompanyID && !CompanyLoadFailed">Chọn công ty để xem danh sách nhân viên.</span>
+              <span *ngIf="RowsLoadFailed" role="alert">Không thể tải danh sách nhân viên.</span>
+              <span *ngIf="SelectedCompanyID && SelectedPeriod && !RowsLoadFailed">Không tìm thấy nhân viên.</span>
+            </ng-container>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <div *ngIf="TableLoading" class="bang-cong-loading" role="status">
+      <span class="preloader-wrapper small active" aria-hidden="true">
+        <span class="spinner-layer spinner-blue-only">
+          <span class="circle-clipper left"><span class="circle"></span></span>
+          <span class="gap-patch"><span class="circle"></span></span>
+          <span class="circle-clipper right"><span class="circle"></span></span>
+        </span>
+      </span>
+      <span class="bang-cong-loading-label">Đang tải dữ liệu bảng công…</span>
+    </div>
+  </div>
+  <mat-paginator *ngIf="SelectedCompanyID && SelectedPeriod" aria-label="Phân trang danh sách nhân viên"
+    [length]="TotalCount" [pageIndex]="PageIndex" [pageSize]="PageSize" [pageSizeOptions]="PageSizeOptions"
+    [disabled]="TableLoading" [showFirstLastButtons]="true" (page)="ChangePage($event)">
+  </mat-paginator>
+</section>

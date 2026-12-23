@@ -1,0 +1,32 @@
+.wire-stamping-tolerance-error {
+  margin: 10px 0;
+  padding: 10px 12px;
+  color: #842029;
+  background: #f8d7da;
+  border: 1px solid #f5c2c7;
+  white-space: pre-wrap;
+}
+
+.wire-stamping-tolerance-table-wrap {
+  overflow: auto;
+  max-height: 70vh;
+}
+
+.wire-stamping-tolerance-table-wrap table {
+  width: 100%;
+}
+
+.wire-stamping-tolerance-table-wrap th {
+  white-space: nowrap;
+}
+
+.wire-stamping-tolerance-table-wrap input[type='number'] {
+  min-width: 88px;
+  text-align: right;
+}
+
+.wire-stamping-tolerance-empty {
+  padding: 24px !important;
+  text-align: center;
+  color: #6c757d;
+}

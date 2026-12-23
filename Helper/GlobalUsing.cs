@@ -8,21 +8,22 @@ global using System.Text;
 global using System.Net.Mail;
 global using System.Drawing.Imaging;
 global using System.Drawing;
-
 global using Helper.Model;
-
 global using System.Security.Cryptography;
-
 global using Microsoft.Extensions.Configuration;
-
 global using QRCoder;
-
 global using System.Globalization;
-
 global using Newtonsoft.Json;
 global using System.Net.Http.Headers;
-
 global using ZXing;
 global using ZXing.Windows.Compatibility;
-global using System.Globalization;
 global using System.Text.RegularExpressions;
+global using System.Net;
+global using SixLabors.ImageSharp;
+global using SixLabors.ImageSharp.PixelFormats;
+global using SixLabors.ImageSharp.Processing;
+global using System.IO;
+global using MediaToolkit;
+global using MediaToolkit.Model;
+global using MediaToolkit.Options;
+

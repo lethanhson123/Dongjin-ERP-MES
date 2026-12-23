@@ -1,0 +1,1499 @@
+<div class="row">
+    <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col s12 m6 l6">
+                    <h6 class="breadcrumbs-title">
+                        IQC Dashboard
+                    </h6>
+                </div>
+                <div class="col s12 m6 l6 right-align-md">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col s12 m12 l12">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="col s12 m12 l1">
+                    <select class="browser-default form-select"
+                        [(ngModel)]="WarehouseInventoryService.BaseParameter.CompanyID">
+                        <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                            {{item.Name}}
+                        </option>
+                    </select>
+                </div>
+                <div class="col s12 m12 l2">
+                    <input [ngModel]="WarehouseInventoryService.BaseParameter.DateBegin | date:'yyyy-MM'"
+                        style="text-align: right;" (ngModelChange)="DateBegin($event)"
+                        [ngModelOptions]="{ updateOn: 'blur' }" type="month" class="form-control" autocomplete="off">
+                </div>
+                <div class="col s12 m12 l6">
+                    <input [(ngModel)]="WarehouseInventoryService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="WarehouseInventorySearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <label>
+                        <input type="checkbox" class="form-check-input" name="IsShow"
+                            (change)="WarehouseInventoryCleanChange()"
+                            [(ngModel)]="WarehouseInventoryService.BaseParameter.IsShow" />
+                        <span>Clean</span>
+                    </label>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="search" (click)="WarehouseInventorySearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="Excel" (click)="WarehouseInventoryExcel()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">cloud_download</i>
+                    </button>
+                </div>
+                <div class="KhungOverflow">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #WarehouseInventorySort="matSort"
+                        [dataSource]="WarehouseInventoryService.DataSource">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="WarehouseInventoryPaginator">
+                                    {{
+                                    WarehouseInventoryPaginator.pageSize *
+                                    WarehouseInventoryPaginator.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Description">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>OEM</th>
+                            <td mat-cell *matCellDef="let element">
+                                <div *ngIf="element.SortOrder==1" style="font-size: 24px;">{{element.Description}}</div>
+                                <div *ngIf="element.SortOrder>1">{{element.Description}}</div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ParentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Parent</th>
+                            <td mat-cell *matCellDef="let element">
+                                <div *ngIf="element.SortOrder==1" style="font-size: 24px;">{{element.ParentName}}</div>
+                                <div *ngIf="element.SortOrder>1">{{element.ParentName}}</div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Code">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Dongjin</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b *ngIf="element.SortOrder==1" style="font-size: 24px;">{{element.Code}}</b>
+                                <b *ngIf="element.SortOrder>1">{{element.Code}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Name">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b *ngIf="element.SortOrder==1" style="font-size: 24px;">{{element.Name}}</b>
+                                <b *ngIf="element.SortOrder>1">{{element.Name}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity00">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b style="font-size: 16px; color: aqua;">Total Package</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity00 |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput00">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput00 |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput00">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput00 |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input01}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity01 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput01 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput01 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin01 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd01 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock01 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input02}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity02 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput02 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput02 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin02 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd02 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock02 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input03}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity03 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput03 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput03 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin03 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd03 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock03 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input04}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity04 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput04 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput04 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin04 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd04 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock04 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input05}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity05 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput05 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput05 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin05 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd05 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock05 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input06}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity06 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput06 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput06 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin06 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd06 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock06 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity07">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input07}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity07 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput07">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput07 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput07">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput07 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin07">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin07 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd07">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd07 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock07">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock07 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity08">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input08}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity08 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput08">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput08 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput08">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput08 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin08">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin08 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd08">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd08 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock08">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock08 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity09">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input09}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity09 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput09">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput09 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput09">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput09 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin09">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin09 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd09">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd09 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock09">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock09 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity10">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input10}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity10 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput10">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput10 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput10">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput10 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin10">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin10 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd10">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd10 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock10">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock10 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity11">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input11}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity11 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput11">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput11 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput11">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput11 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin11">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin11 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd11">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd11 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock11">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock11 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity12">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input12}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity12 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput12">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput12 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput12">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput12 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin12">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin12 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd12">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd12 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock12">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock12 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity13">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input13}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity13 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput13">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput13 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput13">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput13 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin13">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin13 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd13">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd13 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock13">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock13 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity14">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input14}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity14 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput14">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput14 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput14">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput14 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin14">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin14 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd14">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd14 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock14">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock14 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity15">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input15}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity15 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput15">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput15 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput15">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput15 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin15">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin15 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd15">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd15 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock15">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock15 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity16">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input16}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity16 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput16">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput16 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput16">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput16 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin16">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin16 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd16">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd16 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock16">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock16 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity17">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input17}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity17 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput17">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput17 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput17">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput17 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin17">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin17 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd17">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd17 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock17">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock17 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity18">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input18}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity18 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput18">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput18 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput18">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput18 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin18">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin18 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd18">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd18 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock18">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock18 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity19">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input19}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity19 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput19">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput19 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput19">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput19 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin19">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin19 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd19">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd19 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock19">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock19 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity20">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input20}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity20 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput20">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput20 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput20">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput20 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin20">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin20 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd20">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd20 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock20">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock20 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity21">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input21}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity21 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput21">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput21 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput21">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput21 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin21">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin21 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd21">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd21 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock21">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock21 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity22">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input22}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity22 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput22">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput22 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput22">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput22 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin22">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin22 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd22">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd22 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock22">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock22 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity23">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input23}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity23 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput23">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput23 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput23">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput23 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin23">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin23 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd23">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd23 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock23">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock23 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity24">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input24}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity24 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput24">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput24 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput24">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput24 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin24">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin24 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd24">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd24 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock24">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock24 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity25">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input25}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity25 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput25">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput25 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput25">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput25 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin25">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin25 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd25">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd25 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock25">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock25 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity26">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input26}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity26 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput26">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput26 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput26">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput26 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin26">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin26 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd26">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd26 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock26">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock26 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity27">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input27}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity27 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput27">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput27 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput27">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput27 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin27">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin27 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd27">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd27 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock27">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock27 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity28">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input28}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity28 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput28">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput28 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput28">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput28 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin28">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin28 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd28">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd28 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock28">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock28 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity29">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input29}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity29 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput29">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput29 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput29">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput29 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin29">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin29 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd29">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd29 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock29">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock29 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity30">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input30}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity30 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput30">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput30 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput30">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput30 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin30">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin30 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd30">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd30 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock30">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock30 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="Quantity31">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b
+                                    style="font-size: 16px; color: aqua;">{{WarehouseInventoryService.BaseResult.BaseModel.Input31}}</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity31 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput31">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput31 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput31">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput31 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin31">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin31 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd31">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd31 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock31">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock31 | number: '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="WarehouseInventoryService.DisplayColumns011">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: WarehouseInventoryService.DisplayColumns011;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #WarehouseInventoryPaginator="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100,1000,1000000]" [pageSize]="20"
+                        [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col s12 m12 l12">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="KhungOverflow30">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #WarehouseInventorySort01="matSort"
+                        [dataSource]="WarehouseInventoryService.DataSource01">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="WarehouseInventoryPaginator01">
+                                    {{
+                                    WarehouseInventoryPaginator01.pageSize *
+                                    WarehouseInventoryPaginator01.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Code">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Week</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b style="font-size: 16px;">{{element.Code}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Name">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Day</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b style="font-size: 16px;">{{element.Name}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity00">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                <b style="font-size: 16px; color: aqua;">Total Package</b>
+                            </th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.Quantity00 |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityInput00">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityInput00 |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityOutput00">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityOutput00 |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityBegin">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityBegin |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityEnd">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b style="color: red;">{{element.QuantityEnd |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="QuantityStock">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>%</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.QuantityStock |
+                                    number:
+                                    '1.0-3'}}</b>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="WarehouseInventoryService.DisplayColumns012">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: WarehouseInventoryService.DisplayColumns012;">
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col s12 m12 l12">
+        <h6 style="text-align: center;">IQC Material</h6>
+        <canvas style="font-size: 30px;" baseChart [datasets]="Report0001_Data" [labels]="Report0001_Label"
+            [chartType]="Report0001_Type" [colors]="Report0001_Color" [options]="Report0001_Option"
+            [plugins]="Report0001_Plugin">
+        </canvas>
+    </div>
+</div>
+<app-loading *ngIf="WarehouseInventoryService.IsShowLoading"></app-loading>

@@ -11,6 +11,7 @@ import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 })
 export class WarehouseInputDetailBarcodeMaterialService extends BaseService {
     DisplayColumns001: string[] = ['No', 'ID', 'WarehouseInputDetailBarcodeID', 'Display', 'MaterialName01', 'MaterialName', 'CategoryUnitName', 'Quantity', 'ECN', 'BOMECNVersion'];
+    DisplayColumns002: string[] = ['No', 'ID', 'MaterialName', 'Barcode', 'CategoryUnitName', 'Quantity', 'ECN', 'BOMECNVersion'];
 
     List: WarehouseInputDetailBarcodeMaterial[] | undefined;
     ListFilter: WarehouseInputDetailBarcodeMaterial[] | undefined;

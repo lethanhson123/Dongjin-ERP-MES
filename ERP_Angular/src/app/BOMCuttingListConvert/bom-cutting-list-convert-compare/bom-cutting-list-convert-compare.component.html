@@ -1,0 +1,918 @@
+﻿<div class="row">
+    <div class="row">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <!-- Toàn bộ Toolbar nằm trong DUY NHẤT 1 row (tổng 12 cols nhóm 1 + 12 cols nhóm 2, mọi button đúng l1) -->
+                <div class="row align-items-center cuttingListConvert-toolbar-row">
+                    <!-- Nhóm 1: Tiền đề thực thi (1 + 3 + 2 + 3 + 2 + 1 = 12 cols) -->
+                    <div class="col s12 m6 l1 text-center cuttingListConvert-toolbar-col">
+                        <label class="cuttingListConvert-toolbar-label">
+                            <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                href="{{URLTemplateCompare}}">Template</a>
+                        </label>
+                    </div>
+                    <div class="col s12 m6 l2 cuttingListConvert-toolbar-col">
+                        <label class="cuttingListConvert-toolbar-label">File mới:</label>
+                        <input class="form-control cuttingListConvert-toolbar-file-input" [class.is-invalid]="IsNewFileInvalid" type="file"
+                            accept=".xlsx, .xlsm, .xls"
+                            (change)="ChangeNewFile($event, $event.target.files)">
+                    </div>
+                    <div class="col s12 m6 l2 cuttingListConvert-toolbar-col">
+                        <label class="cuttingListConvert-toolbar-label">File cũ tham khảo:</label>
+                        <input #referenceFileInput class="form-control cuttingListConvert-toolbar-file-input" [class.is-invalid]="IsReferenceFileInvalid" type="file"
+                            accept=".xlsx, .xlsm, .xls"
+                            (change)="ChangeReferenceFile($event, $event.target.files)">
+                    </div>
+                    <div class="col s12 m6 l2 cuttingListConvert-toolbar-col">
+                        <label class="cuttingListConvert-toolbar-label">File cũ trên hệ thống:</label>
+                        <ng-select
+                            class="cuttingListConvert-toolbar-ng-select"
+                            [class.is-invalid]="IsReferenceFileInvalid"
+                            appendTo="body"
+                            [items]="ReferenceFileSystemList"
+                            bindLabel="Name"
+                            [(ngModel)]="SelectedReferenceFile"
+                            (change)="OnSelectReferenceFileFromSystem($event)"
+                            [placeholder]="'-- Tìm và chọn file đã upload --'"
+                            [clearable]="true"
+                            [searchable]="true">
+                        </ng-select>
+                    </div>
+                    <div class="col s12 m6 l2 cuttingListConvert-toolbar-col">
+                        <label class="cuttingListConvert-toolbar-label">Car Model:</label>
+                        <select class="browser-default form-select cuttingListConvert-toolbar-select" [class.is-invalid]="IsCarModelInvalid" [(ngModel)]="CompareModelFilter" (change)="OnCompareModelChange()">
+                            <option [ngValue]="null">--Select Car Model--</option>
+                            <option *ngFor="let item of CarModelList;" [ngValue]="item.ID">
+                                {{item.Name}}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col s12 m6 l2 cuttingListConvert-toolbar-col">
+                        <label class="cuttingListConvert-toolbar-label">Mã L1 cũ tham khảo:</label>
+                        <ng-select
+                            class="cuttingListConvert-toolbar-ng-select"
+                            [class.is-invalid]="IsCompareL1Invalid"
+                            appendTo="body"
+                            [items]="CompareL1List"
+                            bindLabel="Code"
+                            bindValue="ID"
+                            [placeholder]="!CompareModelFilter ? 'Chọn Car Model trước' : (IsLoadingCompareL1 ? 'Đang tải...' : '-- Chọn mã L1 --')"
+                            [(ngModel)]="CompareL1Filter"
+                            (change)="OnCompareL1Change()"
+                            [disabled]="!CompareModelFilter || IsLoadingCompareL1"
+                            [clearable]="true"
+                            [searchable]="true">
+                        </ng-select>
+                    </div>
+                    <div class="col s12 m6 l1 cuttingListConvert-toolbar-col">
+                        <button title="Convert" class="btn waves-effect waves-light cyan cuttingListConvert-toolbar-btn"
+                            (click)="CompareConvert()">
+                            <i class="material-icons" style="font-size: 16px;">autorenew</i>
+                            <span style="font-size: 12px;">Convert</span>
+                        </button>
+                    </div>
+
+                    <!-- Nhóm 2: Quan sát & Thao tác sau Convert (Phương án B: Badge nằm giữa, áp sát nút Export ở tận cùng bên phải) -->
+                    <div class="col s12 m6 l1 cuttingListConvert-toolbar-col">
+                        <button title="Xem gợi ý file cũ"
+                                class="btn waves-effect waves-light blue darken-1 cuttingListConvert-toolbar-btn"
+                                (click)="ViewReferenceFileSuggestions()">
+                            <i class="material-icons" style="font-size: 16px;">lightbulb_outline</i>
+                            <span style="font-size: 11px;">Xem gợi ý</span>
+                        </button>
+                    </div>
+                    <div class="col s12 m6 l2 cuttingListConvert-toolbar-col">
+                        <label class="cuttingListConvert-toolbar-label">Tìm kiếm:</label>
+                        <input [(ngModel)]="CompareSearchString" placeholder="Search..."
+                            class="form-control cuttingListConvert-toolbar-input" (keyup.enter)="FilterCompare()">
+                    </div>
+                    
+                    <div class="col s12 m6 l3 cuttingListConvert-toolbar-col">
+                        <div class="cuttingListConvert-toolbar-badge-group">
+                            <label class="cuttingListConvert-toolbar-sync-label">
+                                <input type="checkbox" class="form-check-input" [(ngModel)]="IsSyncScroll" />
+                                <span>Sync Scroll</span>
+                            </label>
+                            <button type="button"
+                                    class="badge green lighten-4 green-text text-darken-3 d-flex align-items-center btn-compare-badge cuttingListConvert-toolbar-badge"
+                                    [class.btn-compare-badge-active]="CompareStatusFilter === 'true'"
+                                    (click)="ToggleStatusFilter('true')"
+                                    title="Khớp hoàn toàn: {{ CompareCountTrue || 0 }} dòng. Bấm để lọc / huỷ lọc cả 2 bảng.">
+                                <i class="material-icons" style="font-size: 13px; margin-right: 2px;">check_circle</i> T: {{ CompareCountTrue || 0 }}
+                            </button>
+                            <button type="button"
+                                    class="badge red lighten-4 red-text text-darken-3 d-flex align-items-center btn-compare-badge cuttingListConvert-toolbar-badge"
+                                    [class.btn-compare-badge-active]="CompareStatusFilter === 'false'"
+                                    (click)="ToggleStatusFilter('false')"
+                                    title="Khác biệt thông số (Mới | Cũ): {{ CompareCountFalse || 0 }} | {{ RefCountFalse || 0 }} dòng. Bấm để lọc / huỷ lọc cả 2 bảng.">
+                                <i class="material-icons" style="font-size: 13px; margin-right: 2px;">cancel</i> F: {{ CompareCountFalse || 0 }} | {{ RefCountFalse || 0 }}
+                            </button>
+                            <button type="button"
+                                    class="badge amber lighten-4 orange-text text-darken-4 d-flex align-items-center btn-compare-badge cuttingListConvert-toolbar-badge"
+                                    [class.btn-compare-badge-active]="CompareStatusFilter === 'na'"
+                                    (click)="ToggleStatusFilter('na')"
+                                    title="Không tìm thấy (Mới | Cũ): {{ CompareCountNA || 0 }} | {{ RefCountNA || 0 }} dòng. Bấm để lọc / huỷ lọc cả 2 bảng.">
+                                <i class="material-icons" style="font-size: 13px; margin-right: 2px;">help</i> NA: {{ CompareCountNA || 0 }} | {{ RefCountNA || 0 }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col s12 m6 l1 cuttingListConvert-toolbar-col">
+                        <button title="Export Result" class="btn waves-effect waves-light green darken-1 cuttingListConvert-toolbar-btn"
+                            (click)="ExportResult()" [disabled]="IsCompareSuffixResultStale">
+                            <i class="material-icons" style="font-size: 16px;">file_download</i>
+                            <span style="font-size: 11px;">Export Result</span>
+                        </button>
+                    </div>
+
+                    <div *ngIf="CompareModelFilter && CompareModelFilter > 0"
+                        class="col s12 m6 l3 cuttingListConvert-toolbar-col">
+                        <label for="compareSuffixSelect" class="cuttingListConvert-toolbar-label">Suffix:</label>
+                        <select id="compareSuffixSelect"
+                            class="browser-default form-select cuttingListConvert-toolbar-select"
+                            [(ngModel)]="SelectedCompareSuffix" required
+                            [class.is-invalid]="IsCompareSuffixInvalid"
+                            [disabled]="IsLoadingCompareSuffix || !!CompareSuffixError"
+                            (ngModelChange)="OnCompareSuffixChanged($event)">
+                            <option [ngValue]="null">{{IsLoadingCompareSuffix ? 'Đang tải suffix...' : '-- Chọn suffix (Project, Item, Group)--'}}</option>
+                            <option *ngFor="let suffixOption of CompareSuffixList" [ngValue]="suffixOption.ID">{{GetCompareSuffixOptionLabel(suffixOption)}}</option>
+                            <option [ngValue]="CUSTOM_COMPARE_SUFFIX_OPTION">Nhập khác</option>
+                        </select>
+                    </div>
+                    <div *ngIf="SelectedCompareSuffix === CUSTOM_COMPARE_SUFFIX_OPTION && CustomCompareSuffix"
+                        class="col s12 m6 l2 cuttingListConvert-toolbar-col cuttingListConvert-compare-custom-suffix-summary"
+                        aria-live="polite">
+                        <span class="cuttingListConvert-toolbar-label">Thông tin đã nhập:</span>
+                        <div class="cuttingListConvert-compare-custom-suffix-summary-value"
+                            [title]="CustomCompareSuffix.Suffix + ' (' + CustomCompareSuffix.Project + ', ' + CustomCompareSuffix.Item + ', ' + (CustomCompareSuffix.Group || '') + ')'">
+                            {{CustomCompareSuffix.Suffix}} ({{CustomCompareSuffix.Project}}, {{CustomCompareSuffix.Item}}, {{CustomCompareSuffix.Group || ''}})
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="CompareModelFilter && CompareModelFilter > 0 && (CompareSuffixError || IsCompareSuffixInvalid)"
+                    class="cuttingListConvert-compare-suffix-error" role="alert">
+                    {{CompareSuffixError || (SelectedCompareSuffix === CUSTOM_COMPARE_SUFFIX_OPTION
+                        ? 'Vui lòng nhập đủ Project, Item và Suffix trong modal.'
+                        : 'Vui lòng chọn suffix hoặc chọn Nhập khác và nhập thông tin trong modal.')}}
+                </div>
+                <div *ngIf="IsCompareSuffixResultStale"
+                    class="cuttingListConvert-compare-suffix-error" role="alert">
+                    Suffix đã thay đổi. Kết quả cũ chỉ dùng để xem; vui lòng chạy Compare lại thành công với suffix hiện tại trước khi Export.
+                </div>
+                <div class="row" [hidden]="!IsCompareLoaded">
+                    <!-- Cột trái: File mới -->
+                    <div class="col s12 m12 l6">
+                        <h6>File mới: {{NewFileName}} <span style="font-size: 14px;">({{NewFileDataSource.filteredData.length}} / {{NewFileData.length}} dòng)</span></h6>
+                        <div class="cuttingListConvert-compare-table-container" #newTableContainer
+                            (mouseenter)="ActiveScrollSource = 'new'" (mouseleave)="ActiveScrollSource = null">
+                            <table *ngIf="!NotificationService.IsMobile" mat-table matSort [matSortDisabled]="true" #NewFileSort="matSort" class="TableMaterial" [dataSource]="NewFileDataSource">
+                                <ng-container matColumnDef="No">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>No</th>
+                                    <td mat-cell *matCellDef="let element; let i = index">{{ i + 1 }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="CHECK">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CHECK</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        {{ element.CHECK }}
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="subno">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>subno</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.subno }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="lnk_ind">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>lnk_ind</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.lnk_ind }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="cir_no">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>cir_no</th>
+                                    <td mat-cell *matCellDef="let element"><b>{{ element.cir_no }}</b></td>
+                                </ng-container>
+                                <ng-container matColumnDef="w_name">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>w_name</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.w_name }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="sq">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>sq</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.sq }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="color">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>color</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.color }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="dim">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>dim</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.dim }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="fpc">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>fpc</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.fpc }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="tpc">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>tpc</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.tpc }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="fpc1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>fpc1</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.fpc1 }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="tpc1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>tpc1</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.tpc1 }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="ftml">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ftml</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.ftml }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="ttml">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ttml</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.ttml }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="w_code">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>w_code</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.w_code }}</td>
+                                </ng-container>
+                                <tr mat-header-row *matHeaderRowDef="NewFileDisplayedColumns"></tr>
+                                <tr mat-row *matRowDef="let row; columns: NewFileDisplayedColumns;"
+                                    (click)="OnSelectRowNew(row)"
+                                    [class]="GetRowClass(row, SelectedRowNew === row)"></tr>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Cột phải: File cũ tham khảo -->
+                    <div class="col s12 m12 l6">
+                        <h6>File cũ tham khảo: {{ReferenceFileName}} <span style="font-size: 14px;">({{ReferenceFileDataSource.filteredData.length}} / {{ReferenceFileData.length}} dòng)</span></h6>
+                        <div class="cuttingListConvert-compare-table-container" #refTableContainer
+                            (mouseenter)="ActiveScrollSource = 'ref'" (mouseleave)="ActiveScrollSource = null">
+                            <table *ngIf="!NotificationService.IsMobile" mat-table matSort [matSortDisabled]="true" #ReferenceFileSort="matSort" class="TableMaterial" [dataSource]="ReferenceFileDataSource">
+                                <ng-container matColumnDef="No">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>No</th>
+                                    <td mat-cell *matCellDef="let element; let i = index">{{ i + 1 }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="CHECK">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CHECK</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        {{ element.CHECK }}
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="subno">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>subno</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.subno }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="lnk_ind">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>lnk_ind</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.lnk_ind }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="cir_no">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>cir_no</th>
+                                    <td mat-cell *matCellDef="let element"><b>{{ element.cir_no }}</b></td>
+                                </ng-container>
+                                <ng-container matColumnDef="w_name">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>w_name</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.w_name }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="sq">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>sq</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.sq }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="color">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>color</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.color }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="dim">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>dim</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.dim }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="fpc">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>fpc</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.fpc }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="tpc">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>tpc</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.tpc }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="fpc1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>fpc1</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.fpc1 }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="tpc1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>tpc1</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.tpc1 }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="ftml">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ftml</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.ftml }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="ttml">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ttml</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.ttml }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="w_code">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>w_code</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.w_code }}</td>
+                                </ng-container>
+                                <tr mat-header-row *matHeaderRowDef="ReferenceFileDisplayedColumns"></tr>
+                                <tr mat-row *matRowDef="let row; columns: ReferenceFileDisplayedColumns;"
+                                    (click)="OnSelectRowRef(row)"
+                                    [class]="GetRowClass(row, SelectedRowRef === row)"></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section bên dưới: Danh sách dây cần xử lý (False & NA) của File mới (chiếm 6 cột bên trái) -->
+                <div class="row mt-3" [hidden]="!IsCompareLoaded">
+                    <div class="col s12 m12 l6">
+                        <h6>
+                            Danh sách dây cần xử lý (False & NA)
+                        </h6>
+                        <div class="cuttingListConvert-compare-table-container" #errorTableContainer
+                            (mouseenter)="ActiveProcessingScrollSource = 'error'" (mouseleave)="ActiveProcessingScrollSource = null">
+                            <table *ngIf="!NotificationService.IsMobile" mat-table matSort [matSortDisabled]="true" #NewFileErrorSort="matSort" class="TableMaterial" [dataSource]="NewFileErrorDataSource">
+                                <ng-container matColumnDef="No">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>No</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        {{ element.DisplayNo }}
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="CHECK">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CHECK</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        {{ element.CHECK }}
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="subno">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>subno</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.subno }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="lnk_ind">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>lnk_ind</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.lnk_ind }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="cir_no">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>cir_no</th>
+                                    <td mat-cell *matCellDef="let element"><b>{{ element.cir_no }}</b></td>
+                                </ng-container>
+                                <ng-container matColumnDef="w_name">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>w_name</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.w_name }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="sq">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>sq</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.sq }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="color">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>color</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.color }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="dim">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>dim</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.dim }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="fpc">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>fpc</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.fpc }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="tpc">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>tpc</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.tpc }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="fpc1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>fpc1</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.fpc1 }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="tpc1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>tpc1</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.tpc1 }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="ftml">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ftml</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.ftml }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="ttml">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ttml</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.ttml }}</td>
+                                </ng-container>
+                                <ng-container matColumnDef="w_code">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>w_code</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.w_code }}</td>
+                                </ng-container>
+                                <tr mat-header-row *matHeaderRowDef="NewFileErrorDisplayedColumns"></tr>
+                                <tr mat-row *matRowDef="let row; columns: NewFileErrorDisplayedColumns;"
+                                    (click)="OnSelectRowNewError(row)"
+                                    [class]="GetRowClass(row, SelectedRowNewError === row)"></tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Cột phải: Phương án xử lý (chiếm 6 cột bên phải) -->
+                    <div class="col s12 m12 l6">
+                        <h6 class="cuttingListConvert-solution-title">
+                            Phương án xử lý
+                            <span *ngIf="MultipleCandidatesCount > 0"
+                                  class="cuttingListConvert-multiple-solution-badge">
+                                {{MultipleCandidatesCount}} bộ có nhiều phương án
+                            </span>
+                        </h6>
+                        <div class="cuttingListConvert-compare-table-container" #solutionTableContainer
+                            (mouseenter)="ActiveProcessingScrollSource = 'solution'" (mouseleave)="ActiveProcessingScrollSource = null">
+                            <table *ngIf="!NotificationService.IsMobile" mat-table matSort [matSortDisabled]="true" #SolutionSort="matSort" class="TableMaterial" [dataSource]="SolutionDataSource">
+                                <!-- No -->
+                                <ng-container matColumnDef="No">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>No</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        {{ element.DisplayNo }}
+                                    </td>
+                                </ng-container>
+
+                                <!-- Cột mở danh sách phương án thay thế -->
+                                <ng-container matColumnDef="AlternativeAction">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Phương án</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <button *ngIf="element.HasAlternativeSolutions"
+                                                type="button"
+                                                class="btn btn-sm cuttingListConvert-alternative-action-button"
+                                                (click)="OpenAlternativeSolutionModal(element); $event.stopPropagation()"
+                                                title="Chọn phương án thay thế">
+                                            <i class="material-icons">swap_horiz</i>
+                                            <span>{{element.CandidateCount}}</span>
+                                        </button>
+                                    </td>
+                                </ng-container>
+
+                                <!-- 1st_Step -->
+                                <ng-container matColumnDef="1st_Step">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>1st_Step</th>
+                                    <td mat-cell *matCellDef="let element">{{ element['1st_Step'] || element.Step1 }}</td>
+                                </ng-container>
+
+                                <!-- 2nd_Step -->
+                                <ng-container matColumnDef="2nd_Step">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>2nd_Step</th>
+                                    <td mat-cell *matCellDef="let element">{{ element['2nd_Step'] || element.Step2 }}</td>
+                                </ng-container>
+
+                                <!-- 3rd_Step -->
+                                <ng-container matColumnDef="3rd_Step">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>3rd_Step</th>
+                                    <td mat-cell *matCellDef="let element">{{ element['3rd_Step'] || element.Step3 }}</td>
+                                </ng-container>
+
+                                <!-- 4th_Step -->
+                                <ng-container matColumnDef="4th_Step">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>4th_Step</th>
+                                    <td mat-cell *matCellDef="let element">{{ element['4th_Step'] || element.Step4 }}</td>
+                                </ng-container>
+
+                                <!-- LeadNo -->
+                                <ng-container matColumnDef="LeadNo">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>LEAD NO</th>
+                                    <td mat-cell *matCellDef="let element"><b>{{ element.LeadNo }}</b></td>
+                                </ng-container>
+
+                                <!-- Term1 -->
+                                <ng-container matColumnDef="Term1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Term1</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.Term1 }}</td>
+                                </ng-container>
+
+                                <!-- SS1 -->
+                                <ng-container matColumnDef="SS1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>SS1</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.SS1 }}</td>
+                                </ng-container>
+
+                                <!-- Tube1 -->
+                                <ng-container matColumnDef="Tube1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Tube1</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.Tube1 }}</td>
+                                </ng-container>
+
+                                <!-- Wire -->
+                                <ng-container matColumnDef="Wire">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Wire</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.Wire }}</td>
+                                </ng-container>
+
+                                <!-- Diameter -->
+                                <ng-container matColumnDef="Diameter">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Dia</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.Diameter }}</td>
+                                </ng-container>
+
+                                <!-- Color -->
+                                <ng-container matColumnDef="Color">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Color</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.Color }}</td>
+                                </ng-container>
+
+                                <!-- Length -->
+                                <ng-container matColumnDef="Length">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Length</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.Length }}</td>
+                                </ng-container>
+
+                                <!-- Term2 -->
+                                <ng-container matColumnDef="Term2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Term2</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.Term2 }}</td>
+                                </ng-container>
+
+                                <!-- SS2 -->
+                                <ng-container matColumnDef="SS2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>SS2</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.SS2 }}</td>
+                                </ng-container>
+
+                                <!-- Tube2 -->
+                                <ng-container matColumnDef="Tube2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Tube2</th>
+                                    <td mat-cell *matCellDef="let element">{{ element.Tube2 }}</td>
+                                </ng-container>
+
+                                <tr mat-header-row *matHeaderRowDef="SolutionDisplayedColumns"></tr>
+                                <tr mat-row *matRowDef="let row; columns: SolutionDisplayedColumns;"
+                                    (click)="OnSelectRowSolution(row)"
+                                    [class]="GetRowClass(row, SelectedRowSolution === row)"></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Bảng Kết Quả so khớp với Data Source (43 cột chuẩn + 2 cột L1 động) -->
+                <div class="row mt-3" [hidden]="!IsCompareLoaded">
+                    <div class="col s12 m12 l12">
+                        <div class="row align-items-center mb-1">
+                            <div class="col s12 m4 l3">
+                                <h6 style="margin: 0; font-weight: 600;">
+                                    Bảng Kết Quả Data Source
+                                    <span style="font-size: 14px; color: #1976d2;">({{ResultDataSource.data.length}} dòng)</span>
+                                </h6>
+                            </div>
+                            <div class="col s12 m4 l2 text-center" style="padding-top: 4px;">
+                                <label title="Cố định các cột từ No đến LeadNo khi cuộn ngang" style="cursor: pointer; user-select: none;">
+                                    <input type="checkbox" [(ngModel)]="IsFreezeResultLeadNo" />
+                                    <span style="font-size: 13px; font-weight: 600; color: #333;">Freeze LeadNo</span>
+                                </label>
+                            </div>
+                            <div class="col s12 m4 l5">
+                                <input [(ngModel)]="ResultSearchString" placeholder="Search Bảng Kết Quả..."
+                                    class="browser-default form-control" style="height: 31px;" (keyup.enter)="FilterResult()" (input)="FilterResult()">
+                            </div>
+                            <div class="col s12 m4 l2 result-column-picker-container">
+                                <button type="button" class="btn result-column-picker-button"
+                                    cdkOverlayOrigin #resultColumnPickerOrigin="cdkOverlayOrigin"
+                                    (click)="ToggleResultColumnPicker($event)">
+                                    <i class="material-icons">view_column</i>
+                                    <span>Cột hiển thị ({{ResultDisplayedColumns.length}})</span>
+                                </button>
+                                <ng-template cdkConnectedOverlay
+                                    [cdkConnectedOverlayOrigin]="resultColumnPickerOrigin"
+                                    [cdkConnectedOverlayOpen]="IsResultColumnPickerOpen"
+                                    cdkConnectedOverlayPanelClass="convert-column-picker-overlay-pane"
+                                    [cdkConnectedOverlayHasBackdrop]="true"
+                                    cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+                                    [cdkConnectedOverlayPositions]="ResultColumnPickerPositions"
+                                    (backdropClick)="CloseResultColumnPicker()">
+                                    <div class="result-column-picker-panel" (click)="$event.stopPropagation()">
+                                        <div class="result-column-picker-actions">
+                                            <button type="button" class="btn btn-link" (click)="ResetResultColumnsToDefault()">Mặc định</button>
+                                            <button type="button" class="btn btn-link" (click)="SelectAllResultColumns()">Tất cả</button>
+                                            <button type="button" class="btn btn-link" (click)="ClearResultColumns()">Bỏ chọn</button>
+                                        </div>
+                                        <input type="text" class="browser-default form-control result-column-picker-search"
+                                            [(ngModel)]="ResultColumnSearchKeyword" placeholder="Tìm cột...">
+                                        <div class="result-column-picker-list">
+                                            <label *ngFor="let column of FilteredResultColumnOptions" class="result-column-picker-option">
+                                                <input type="checkbox" [checked]="IsResultColumnSelected(column.Key)"
+                                                    (change)="ToggleResultColumn(column.Key, $event)">
+                                                <span>{{column.Label}}</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </div>
+                        </div>
+
+                        <div class="cuttingListConvert-compare-table-container">
+                            <table *ngIf="!NotificationService.IsMobile" mat-table [matSortDisabled]="true" matSort #ResultSort="matSort"
+                                class="dataSource-table"
+                                [class.dataSource-freeze-leadno]="IsFreezeResultLeadNo"
+                                [dataSource]="ResultDataSource">
+
+                                <!-- No -->
+                                <ng-container matColumnDef="No">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>No</th>
+                                    <td mat-cell *matCellDef="let element; index as i;">
+                                        {{ (ResultDataSource?.paginator ? ResultDataSource.paginator.pageSize * ResultDataSource.paginator.pageIndex : 0) + i + 1 }}
+                                    </td>
+                                </ng-container>
+
+                                <!-- Project -->
+                                <ng-container matColumnDef="Project">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Project</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Project}}</td>
+                                </ng-container>
+
+                                <!-- Item -->
+                                <ng-container matColumnDef="Item">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Item</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Item}}</td>
+                                </ng-container>
+
+                                <!-- Group -->
+                                <ng-container matColumnDef="Group">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Group</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Group}}</td>
+                                </ng-container>
+
+                                <!-- 1st_Step -->
+                                <ng-container matColumnDef="1st_Step">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>1st_Step</th>
+                                    <td mat-cell *matCellDef="let element">{{element['1st_Step'] || element.Step1}}</td>
+                                </ng-container>
+
+                                <!-- 2nd_Step -->
+                                <ng-container matColumnDef="2nd_Step">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>2nd_Step</th>
+                                    <td mat-cell *matCellDef="let element">{{element['2nd_Step'] || element.Step2}}</td>
+                                </ng-container>
+
+                                <!-- 3rd_Step -->
+                                <ng-container matColumnDef="3rd_Step">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>3rd_Step</th>
+                                    <td mat-cell *matCellDef="let element">{{element['3rd_Step'] || element.Step3}}</td>
+                                </ng-container>
+
+                                <!-- 4th_Step -->
+                                <ng-container matColumnDef="4th_Step">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>4th_Step</th>
+                                    <td mat-cell *matCellDef="let element">{{element['4th_Step'] || element.Step4}}</td>
+                                </ng-container>
+
+                                <!-- Quantity -->
+                                <ng-container matColumnDef="Quantity">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Quantity}}</td>
+                                </ng-container>
+
+                                <!-- BundleSize -->
+                                <ng-container matColumnDef="BundleSize">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Bundle Size</th>
+                                    <td mat-cell *matCellDef="let element">{{element.BundleSize}}</td>
+                                </ng-container>
+
+                                <!-- LeadNo -->
+                                <ng-container matColumnDef="LeadNo">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>LEAD NO</th>
+                                    <td mat-cell *matCellDef="let element"><b>{{element.LeadNo}}</b></td>
+                                </ng-container>
+
+                                <!-- CombinationLeadNo -->
+                                <ng-container matColumnDef="CombinationLeadNo">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Combination Lead NO</th>
+                                    <td mat-cell *matCellDef="let element">{{element.CombinationLeadNo}}</td>
+                                </ng-container>
+
+                                <!-- T1Dir -->
+                                <ng-container matColumnDef="T1Dir">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>T1.Dir</th>
+                                    <td mat-cell *matCellDef="let element">{{element.T1Dir}}</td>
+                                </ng-container>
+
+                                <!-- T1No -->
+                                <ng-container matColumnDef="T1No">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>T1.No</th>
+                                    <td mat-cell *matCellDef="let element">{{element.T1No}}</td>
+                                </ng-container>
+
+                                <!-- T1Auto -->
+                                <ng-container matColumnDef="T1Auto">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>T1.Auto</th>
+                                    <td mat-cell *matCellDef="let element">{{element.T1Auto}}</td>
+                                </ng-container>
+
+                                <!-- T2Dir -->
+                                <ng-container matColumnDef="T2Dir">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>T2.Dir</th>
+                                    <td mat-cell *matCellDef="let element">{{element.T2Dir}}</td>
+                                </ng-container>
+
+                                <!-- T2No -->
+                                <ng-container matColumnDef="T2No">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>T2.No</th>
+                                    <td mat-cell *matCellDef="let element">{{element.T2No}}</td>
+                                </ng-container>
+
+                                <!-- T2Auto -->
+                                <ng-container matColumnDef="T2Auto">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>T2.Auto</th>
+                                    <td mat-cell *matCellDef="let element">{{element.T2Auto}}</td>
+                                </ng-container>
+
+                                <!-- WLink -->
+                                <ng-container matColumnDef="WLink">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>W/Link</th>
+                                    <td mat-cell *matCellDef="let element">{{element.WLink}}</td>
+                                </ng-container>
+
+                                <!-- Term1 -->
+                                <ng-container matColumnDef="Term1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Term1</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Term1}}</td>
+                                </ng-container>
+
+                                <!-- REF1 -->
+                                <ng-container matColumnDef="REF1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>REF1</th>
+                                    <td mat-cell *matCellDef="let element">{{element.REF1}}</td>
+                                </ng-container>
+
+                                <!-- CCH1 -->
+                                <ng-container matColumnDef="CCH1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CCH1</th>
+                                    <td mat-cell *matCellDef="let element">{{element.CCH1}}</td>
+                                </ng-container>
+
+                                <!-- CCW1 -->
+                                <ng-container matColumnDef="CCW1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CCW1</th>
+                                    <td mat-cell *matCellDef="let element">{{element.CCW1}}</td>
+                                </ng-container>
+
+                                <!-- ICH1 -->
+                                <ng-container matColumnDef="ICH1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ICH1</th>
+                                    <td mat-cell *matCellDef="let element">{{element.ICH1}}</td>
+                                </ng-container>
+
+                                <!-- ICW1 -->
+                                <ng-container matColumnDef="ICW1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ICW1</th>
+                                    <td mat-cell *matCellDef="let element">{{element.ICW1}}</td>
+                                </ng-container>
+
+                                <!-- SS1 -->
+                                <ng-container matColumnDef="SS1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>SS1</th>
+                                    <td mat-cell *matCellDef="let element">{{element.SS1}}</td>
+                                </ng-container>
+
+                                <!-- Tube1 -->
+                                <ng-container matColumnDef="Tube1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Tube1</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Tube1}}</td>
+                                </ng-container>
+
+                                <!-- Strip1 -->
+                                <ng-container matColumnDef="Strip1">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Strip1</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Strip1}}</td>
+                                </ng-container>
+
+                                <!-- WPartNo -->
+                                <ng-container matColumnDef="WPartNo">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>W.PartNo</th>
+                                    <td mat-cell *matCellDef="let element">{{element.WPartNo}}</td>
+                                </ng-container>
+
+                                <!-- WRNo -->
+                                <ng-container matColumnDef="WRNo">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>WR.No</th>
+                                    <td mat-cell *matCellDef="let element">{{element.WRNo}}</td>
+                                </ng-container>
+
+                                <!-- Wire -->
+                                <ng-container matColumnDef="Wire">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Wire</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Wire}}</td>
+                                </ng-container>
+
+                                <!-- Diameter -->
+                                <ng-container matColumnDef="Diameter">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Dia</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Diameter}}</td>
+                                </ng-container>
+
+                                <!-- Color -->
+                                <ng-container matColumnDef="Color">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Color</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Color}}</td>
+                                </ng-container>
+
+                                <!-- Length -->
+                                <ng-container matColumnDef="Length">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Length</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Length}}</td>
+                                </ng-container>
+
+                                <!-- Term2 -->
+                                <ng-container matColumnDef="Term2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Term2</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Term2}}</td>
+                                </ng-container>
+
+                                <!-- REF2 -->
+                                <ng-container matColumnDef="REF2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>REF2</th>
+                                    <td mat-cell *matCellDef="let element">{{element.REF2}}</td>
+                                </ng-container>
+
+                                <!-- CCH2 -->
+                                <ng-container matColumnDef="CCH2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CCH2</th>
+                                    <td mat-cell *matCellDef="let element">{{element.CCH2}}</td>
+                                </ng-container>
+
+                                <!-- CCW2 -->
+                                <ng-container matColumnDef="CCW2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CCW2</th>
+                                    <td mat-cell *matCellDef="let element">{{element.CCW2}}</td>
+                                </ng-container>
+
+                                <!-- ICH2 -->
+                                <ng-container matColumnDef="ICH2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ICH2</th>
+                                    <td mat-cell *matCellDef="let element">{{element.ICH2}}</td>
+                                </ng-container>
+
+                                <!-- ICW2 -->
+                                <ng-container matColumnDef="ICW2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ICW2</th>
+                                    <td mat-cell *matCellDef="let element">{{element.ICW2}}</td>
+                                </ng-container>
+
+                                <!-- SS2 -->
+                                <ng-container matColumnDef="SS2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>SS2</th>
+                                    <td mat-cell *matCellDef="let element">{{element.SS2}}</td>
+                                </ng-container>
+
+                                <!-- Tube2 -->
+                                <ng-container matColumnDef="Tube2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Tube2</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Tube2}}</td>
+                                </ng-container>
+
+                                <!-- Tape -->
+                                <ng-container matColumnDef="Tape">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Tape</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Tape}}</td>
+                                </ng-container>
+
+                                <!-- Strip2 -->
+                                <ng-container matColumnDef="Strip2">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Strip2</th>
+                                    <td mat-cell *matCellDef="let element">{{element.Strip2}}</td>
+                                </ng-container>
+
+                                <!-- Cột L1 (1): Mã L1 chọn từ dropdown -->
+                                <ng-container matColumnDef="L1_Selected">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header style="min-width: 130px; text-align: center;">
+                                        {{ ResultSelectedL1Code ? ResultSelectedL1Code : 'L1_Selected' }}
+                                    </th>
+                                    <td mat-cell *matCellDef="let element" style="text-align: center;">
+                                        {{ (element['L1_Selected'] !== undefined ? element['L1_Selected'] : element[ResultSelectedL1Code]) || '' }}
+                                    </td>
+                                </ng-container>
+
+                                <!-- Cột L1 (2): Mã PartNo từ File mới -->
+                                <ng-container matColumnDef="L1_NewFile">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header style="min-width: 130px; text-align: center;">
+                                        {{ ResultNewFilePartNo ? ResultNewFilePartNo : 'L1_NewFile' }}
+                                    </th>
+                                    <td mat-cell *matCellDef="let element" style="text-align: center;">
+                                        {{ (element['L1_NewFile'] !== undefined ? element['L1_NewFile'] : element[ResultNewFilePartNo]) || '' }}
+                                    </td>
+                                </ng-container>
+
+                                <tr mat-header-row *matHeaderRowDef="ResultDisplayedColumns; sticky: true"></tr>
+                                <tr mat-row *matRowDef="let row; columns: ResultDisplayedColumns;"
+                                    (click)="OnSelectRowResult(row)"
+                                    [ngClass]="GetResultRowClass(row, SelectedRowResult === row)"></tr>
+                            </table>
+                        </div>
+
+                        <!-- Paginator cho Bảng Kết Quả -->
+                        <mat-paginator *ngIf="!NotificationService.IsMobile" #ResultPaginator="matPaginator"
+                            [pageSizeOptions]="[10, 20, 50, 100, 200, 500, 2000]" [pageSize]="500" [showFirstLastButtons]="true"
+                            style="border-top: 1px solid #e0e0e0; background: #fafafa;">
+                        </mat-paginator>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <ng-template #multipleSolutionWarningTemplate let-dialogRef="dialogRef">
+        <div class="cuttingListConvert-multiple-solution-warning">
+            <h5>Cần kiểm tra phương án xử lý</h5>
+            <p>
+                Phát hiện <strong>{{MultipleCandidatesCount}}</strong> bộ dây có nhiều phương án phù hợp
+                trong Data Source. Vui lòng kiểm tra và chọn phương án phù hợp trước khi xuất kết quả.
+            </p>
+            <div class="cuttingListConvert-multiple-solution-warning-actions">
+                <button type="button" class="btn btn-primary" (click)="dialogRef.close()">Đã hiểu</button>
+            </div>
+        </div>
+    </ng-template>
+</div>

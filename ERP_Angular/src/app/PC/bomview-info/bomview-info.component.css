@@ -1,0 +1,9 @@
+input[name='IsReleased']:disabled:not(:checked) + span:not(.lever):before {
+    border: 2px solid #5a5a5a;
+    background-color: transparent;
+}
+
+input[name='IsReleased']:disabled:checked + span:not(.lever):before {
+    border-right-color: #2e7d32;
+    border-bottom-color: #2e7d32;
+}

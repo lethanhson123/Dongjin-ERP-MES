@@ -1,64 +1,90 @@
-<div class="row">
-    <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
-        <div class="container">
-            <div class="row">
-                <div class="col s12 m6 l2">
-                    <h6 class="breadcrumbs-title">
-                        BOM
-                        <span *ngIf="BOMService.List">({{BOMService.List.length}} items)</span>
-                    </h6>
-                </div>
-                <div class="col s12 m6 l1">
-                    <label><a style="cursor: pointer;" class="link-primary" target="_blank"
-                            href="{{URLTemplate}}">Semi-Finished</a></label>
-                </div>
-                <div class="col s12 m6 l2">
-                    <input class="form-control" type="file" (change)="BOMChange($event, $event.target.files)">
-                </div>
-                <div class="col s12 m12 l1">
-                    <button title="Save Semi-Finished" class="btn waves-effect waves-light cyan" style="width: 100%;"
-                        (click)="Save()"><i class="material-icons">save</i></button>
-                </div>
-                <div class="col s12 m6 l1">
-                    <label><a style="cursor: pointer;" class="link-primary" target="_blank"
-                            href="{{URLTemplateRawMaterial}}">Raw Material</a></label>
-                </div>
-                <div class="col s12 m6 l2">
-                    <input class="form-control" type="file" (change)="BOMChange($event, $event.target.files)">
-                </div>
-                <div class="col s12 m12 l1">
-                    <button title="Save BOM Raw Material" class="btn waves-effect waves-light cyan" style="width: 100%;"
-                        (click)="SaveBOMRawMaterial()"><i class="material-icons">save</i></button>
-                </div>
-                <div class="col s12 m6 l2 right-align-md">
-                    <ol class="breadcrumbs mb-0">
-                        <li class="breadcrumb-item">
-                            <a href="javascript:history.back()" title="Back">
-                                <<< Back </a>
-                        </li>
-                        <li class="breadcrumb-item">
-                            <a routerLink="/Homepage" title="Home">Home</a>
-                        </li>
-                        <li class="breadcrumb-item">
-                            <a routerLink="/BOM" title="BOM">BOM</a>
-                        </li>
-                    </ol>
-                </div>
+<div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+    <div class="container">
+        <div class="row">
+            <div class="col s12 m6 l2">
+                <h6 class="breadcrumbs-title">
+                    BOM
+                    <span style="font-size: 30px;" *ngIf="BOMService.List">({{TotalBOM}} items)</span>
+                </h6>
+            </div>
+            <div class="col s12 m6 l1">
+                <label><a style="cursor: pointer;" class="link-primary" target="_blank" href="{{URLTemplate}}">Lead No +
+                        SPST</a></label>
+            </div>
+            <div class="col s12 m6 l3">
+                <input class="form-control" type="file" (change)="BOMChange($event, $event.target.files)" multiple>
+            </div>
+            <div class="col s12 m12 l3">
+                <button title="Save Semi-Finished" class="btn waves-effect waves-light red" style="width: 100%;"
+                    (click)="SaveLead()">(Lead No + SPST) Add + Delete</button>
+            </div>
+            <div class="col s12 m12 l3">
+                <button title="Save Semi-Finished" class="btn waves-effect waves-light cyan" style="width: 100%;"
+                    (click)="SaveLead2026()">(Lead No + SPST) Save</button>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s12 m6 l2">
+            </div>
+            <div class="col s12 m6 l1">
+                <label><a style="cursor: pointer;" class="link-primary" target="_blank"
+                        href="{{URLTemplateRawMaterial}}">Raw Material</a></label>
+            </div>
+            <div class="col s12 m6 l3">
+                <input class="form-control" type="file" (change)="BOMChange($event, $event.target.files)" multiple>
+            </div>
+            <div class="col s12 m12 l3">
+                <button title="Save Semi-Finished" class="btn waves-effect waves-light red" style="width: 100%;"
+                    (click)="SaveBOMRawMaterial()">(Raw Material) Add + Delete</button>
+            </div>
+            <div class="col s12 m12 l3">
+                <button title="Save Semi-Finished" class="btn waves-effect waves-light cyan" style="width: 100%;"
+                    (click)="SaveBOMRawMaterial2026()">(Raw Material) Save</button>
             </div>
         </div>
     </div>
+</div>
+<div class="col s12 m12 l12" *ngIf="UploadErrorMessage || SyncRADErrorMessage">
+    <div class="card-panel red lighten-5 red-text text-darken-4" role="alert"
+        style="white-space: pre-wrap; user-select: text;">
+        <div *ngIf="UploadErrorMessage">{{UploadErrorMessage}}</div>
+        <div *ngIf="SyncRADErrorMessage">{{SyncRADErrorMessage}}</div>
+    </div>
+</div>
+<div class="col s12 m12 l12">
     <div class="card card card-default scrollspy">
         <div class="card-content">
             <div class="col s12 m12 l1">
                 <select class="browser-default form-select form-control"
-                    [(ngModel)]="BOMService.BaseParameter.CompanyID">
+                    [(ngModel)]="BOMService.BaseParameter.CompanyID" (ngModelChange)="SyncRADErrorMessage = ''">
                     <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
                         {{item.Name}}</option>
                 </select>
-            </div>           
-            <div class="col s12 m12 l7">
+            </div>
+            <div class="col s12 m12 l2">
                 <input [(ngModel)]="BOMService.BaseParameter.SearchString" placeholder="Search ..." class="form-control"
                     (keyup.enter)="BOMSearch()">
+            </div>
+            <div class="col s12 m12 l2">
+                <label>
+                    <input type="checkbox" class="form-check-input" name="IsShow"
+                        [(ngModel)]="BOMService.BaseParameter.IsShow" (ngModelChange)="BOMSearch()" />
+                    <span>Finish Goods</span>
+                </label>
+            </div>
+            <div class="col s12 m12 l1">
+                <label>
+                    <input type="checkbox" class="form-check-input" name="Active"
+                        [(ngModel)]="BOMService.BaseParameter.Active" (ngModelChange)="BOMSearch()" />
+                    <span>Active</span>
+                </label>
+            </div>
+            <div class="col s12 m12 l1">
+                <label>
+                    <input type="checkbox" class="form-check-input" name="IsComplete"
+                        (change)="BOMIsFinishGoodsAllChange()" [(ngModel)]="BOMService.BaseParameter.IsComplete" />
+                    <span>All</span>
+                </label>
             </div>
             <div class="col s12 m12 l1">
                 <button title="search" (click)="BOMSearch()" class="btn waves-effect waves-light green darken-1"
@@ -71,17 +97,25 @@
                     class="btn waves-effect waves-light green darken-1" style="width: 100%;">
                     <i class="material-icons">add</i>
                 </a>
-            </div>           
+            </div>
             <div class="col s12 m12 l1">
                 <button title="Excel" (click)="BOMDownload()" class="btn waves-effect waves-light green darken-1"
                     style="width: 100%;">
                     <i class="material-icons">cloud_download</i>
                 </button>
             </div>
-             <div class="col s12 m12 l1">
+            <div class="col s12 m12 l1">
                 <button title="Sync" (click)="CreateAutoAsync()" class="btn waves-effect waves-light cyan darken-1"
                     style="width: 100%;">
                     <i class="material-icons">sync</i> Sync
+                </button>
+            </div>
+            <div class="col s12 m12 l1">
+                <button type="button" title="Sync RAD" (click)="ConfirmSyncRAD()"
+                    [disabled]="IsSyncingRAD"
+                    class="btn waves-effect waves-light cyan darken-1"
+                    style="width: 100%;">
+                    <i class="material-icons">sync</i> Sync RAD
                 </button>
             </div>
             <div class="KhungOverflow70">
@@ -100,10 +134,23 @@
                             </div>
                         </td>
                     </ng-container>
+                    <ng-container matColumnDef="IsFinishGoods">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Select
+                        </th>
+                        <td mat-cell *matCellDef="let element">
+                            <label>
+                                <input class="form-check-input" type="checkbox" name="IsFinishGoods{{element.ID}}"
+                                    [(ngModel)]="element.IsFinishGoods">
+                                <span></span>
+                            </label>
+                        </td>
+                    </ng-container>
                     <ng-container matColumnDef="ID">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
                         <td mat-cell *matCellDef="let element">
-                            <a style="cursor: pointer;" class="link-primary" target="_blank"
+                            <a *ngIf="element.Active" class="link-primary" target="_blank"
+                                routerLink="/BOMInfo/{{element.ID}}"><b>{{element.ID}}</b></a>
+                            <a *ngIf="!element.Active" class="link-primary" target="_blank" style="color: red;"
                                 routerLink="/BOMInfo/{{element.ID}}"><b>{{element.ID}}</b></a>
                         </td>
                     </ng-container>
@@ -161,7 +208,8 @@
                     </ng-container>
                     <ng-container matColumnDef="UpdateUserCode">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>Update User</th>
-                        <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}} | {{element.UpdateUserName}}
+                        <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}} |
+                            {{element.UpdateUserName}}
                         </td>
                     </ng-container>
                     <ng-container matColumnDef="UpdateUserName">
@@ -178,7 +226,15 @@
                     </ng-container>
                     <ng-container matColumnDef="Active">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>Active</th>
-                        <td mat-cell *matCellDef="let element">{{element.Active}}</td>
+                        <td mat-cell *matCellDef="let element"><b>{{element.Active}}</b></td>
+                    </ng-container>
+                    <ng-container matColumnDef="IsReleased">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Released</th>
+                        <td mat-cell *matCellDef="let element">
+                            <b [class.green-text]="element.IsReleased === true"
+                                [class.text-darken-2]="element.IsReleased === true"
+                                [class.red-text]="element.IsReleased === false">{{element.IsReleased}}</b>
+                        </td>
                     </ng-container>
                     <ng-container matColumnDef="IsLeadNo">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>Lead No</th>
@@ -191,7 +247,9 @@
                     <ng-container matColumnDef="Code">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>ECN</th>
                         <td mat-cell *matCellDef="let element">
-                            <a style="cursor: pointer;" class="link-primary" target="_blank"
+                            <a *ngIf="element.Active" class="link-primary" target="_blank"
+                                routerLink="/BOMInfo/{{element.ID}}"><b>{{element.Code}}</b></a>
+                            <a *ngIf="!element.Active" class="link-primary" target="_blank" style="color: red;"
                                 routerLink="/BOMInfo/{{element.ID}}"><b>{{element.Code}}</b></a>
                         </td>
                     </ng-container>
@@ -223,6 +281,10 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>Company</th>
                         <td mat-cell *matCellDef="let element">{{element.CompanyName}}</td>
                     </ng-container>
+                    <ng-container matColumnDef="OriginalEquipmentManufacturer">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>OEM</th>
+                        <td mat-cell *matCellDef="let element">{{element.OriginalEquipmentManufacturer}}</td>
+                    </ng-container>
                     <ng-container matColumnDef="Date">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
                         <td mat-cell *matCellDef="let element">
@@ -241,7 +303,9 @@
                     <ng-container matColumnDef="MaterialCode">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>Finish Goods | Semi-Finished</th>
                         <td mat-cell *matCellDef="let element">
-                            <a style="cursor: pointer;" class="link-primary" target="_blank"
+                            <a *ngIf="element.Active" class="link-primary" target="_blank"
+                                routerLink="/BOMInfo/{{element.ID}}"><b>{{element.MaterialCode}}</b></a>
+                            <a *ngIf="!element.Active" class="link-primary" target="_blank" style="color: red;"
                                 routerLink="/BOMInfo/{{element.ID}}"><b>{{element.MaterialCode}}</b></a>
                         </td>
                     </ng-container>
@@ -254,11 +318,11 @@
                         <td mat-cell *matCellDef="let element">{{element.Level}}</td>
                     </ng-container>
                     <ng-container matColumnDef="BOMCount">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header>BOM Count</th>
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>LeadNo + SPST</th>
                         <td mat-cell *matCellDef="let element">{{element.BOMCount}}</td>
                     </ng-container>
                     <ng-container matColumnDef="RawMaterialCount">
-                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Raw Material Count</th>
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Raw Material</th>
                         <td mat-cell *matCellDef="let element">{{element.RawMaterialCount}}</td>
                     </ng-container>
                     <ng-container matColumnDef="Project">
@@ -281,6 +345,38 @@
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>Strip2</th>
                         <td mat-cell *matCellDef="let element">{{element.Strip2}}</td>
                     </ng-container>
+                    <ng-container matColumnDef="Code01">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>L0 Code</th>
+                        <td mat-cell *matCellDef="let element">{{element.Code01}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="Code02">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                        <td mat-cell *matCellDef="let element">{{element.Code02}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="Code03">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Car Marker</th>
+                        <td mat-cell *matCellDef="let element">{{element.Code03}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="Code04">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                        <td mat-cell *matCellDef="let element">{{element.Code04}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="Code05">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Vehicle</th>
+                        <td mat-cell *matCellDef="let element">{{element.Code05}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="Code06">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                        <td mat-cell *matCellDef="let element">{{element.Code06}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="Code07">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>SubModel</th>
+                        <td mat-cell *matCellDef="let element">{{element.Code07}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="Code08">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>OEM</th>
+                        <td mat-cell *matCellDef="let element">{{element.Code08}}</td>
+                    </ng-container>
                     <ng-container matColumnDef="Save">
                         <th mat-header-cell *matHeaderCellDef mat-sort-header>
                         </th>
@@ -292,16 +388,18 @@
                             </a>
                         </td>
                     </ng-container>
-                    <tr mat-header-row *matHeaderRowDef="BOMService.DisplayColumns020">
+                    <tr mat-header-row *matHeaderRowDef="BOMService.DisplayColumns033">
                     </tr>
-                    <tr mat-row *matRowDef="let row; columns: BOMService.DisplayColumns020;">
+                    <tr mat-row *matRowDef="let row; columns: BOMService.DisplayColumns033;">
                     </tr>
                 </table>
-                <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMPaginator="matPaginator"
-                    [pageSizeOptions]="[10,20,50,100,200,500,1000]" [pageSize]="20"
+                <mat-paginator #BOMPaginator="matPaginator" [length]="TotalBOM" [pageIndex]="PageIndex"
+                    (page)="BOMSearch($event.pageIndex, $event.pageSize)"
+                    [pageSizeOptions]="[10,20,50,100,200,500,1000]" [pageSize]="12"
                     [showFirstLastButtons]></mat-paginator>
             </div>
         </div>
     </div>
 </div>
-<app-loading *ngIf="BOMService.IsShowLoading"></app-loading>
+
+<app-loading *ngIf="BOMService.IsShowLoading || IsSyncingRAD"></app-loading>

@@ -54,7 +54,6 @@ import { CategoryUnitService } from 'src/app/shared/ERP/CategoryUnit.service';
 import { MaterialConvert } from 'src/app/shared/ERP/MaterialConvert.model';
 import { MaterialConvertService } from 'src/app/shared/ERP/MaterialConvert.service';
 
-
 import { MaterialModalComponent } from 'src/app/PC/material-modal/material-modal.component';
 
 import { WarehouseOutput } from 'src/app/shared/ERP/WarehouseOutput.model';
@@ -66,10 +65,9 @@ import { WarehouseInputDetailBarcodeMaterialModalComponent } from '../warehouse-
 @Component({
   selector: 'app-warehouse-input-info',
   templateUrl: './warehouse-input-info.component.html',
-  styleUrls: ['./warehouse-input-info.component.css']
+  styleUrls: ['./warehouse-input-info.component.css'],
 })
 export class WarehouseInputInfoComponent {
-
   @ViewChild('WarehouseInputDetailSort') WarehouseInputDetailSort: MatSort;
   @ViewChild('WarehouseInputDetailPaginator') WarehouseInputDetailPaginator: MatPaginator;
 
@@ -82,7 +80,7 @@ export class WarehouseInputInfoComponent {
   @ViewChild('WarehouseInputMaterialSort') WarehouseInputMaterialSort: MatSort;
   @ViewChild('WarehouseInputMaterialPaginator') WarehouseInputMaterialPaginator: MatPaginator;
 
-   @ViewChild('WarehouseInputFileSort') WarehouseInputFileSort: MatSort;
+  @ViewChild('WarehouseInputFileSort') WarehouseInputFileSort: MatSort;
   @ViewChild('WarehouseInputFilePaginator') WarehouseInputFilePaginator: MatPaginator;
 
   IsWarehouseInputDetailBarcodeActiveAll: boolean = false;
@@ -116,7 +114,7 @@ export class WarehouseInputInfoComponent {
     public InvoiceInputService: InvoiceInputService,
     public WarehouseOutputService: WarehouseOutputService,
   ) {
-    this.URLTemplate = this.WarehouseInputService.APIRootURL + "Download/WarehouseInputDetail.xlsx";
+    this.URLTemplate = this.WarehouseInputService.APIRootURL + 'Download/WarehouseInputDetail.xlsx';
     this.WarehouseInputDetailService.BaseParameter.Active = false;
     this.WarehouseInputDetailCountService.BaseParameter.Active = true;
 
@@ -141,7 +139,6 @@ export class WarehouseInputInfoComponent {
     this.WarehouseInputDetailCountService.DataSource.sort = this.WarehouseInputDetailCountSort;
     this.WarehouseInputDetailCountService.DataSource.paginator = this.WarehouseInputDetailCountPaginator;
 
-
     this.CompanySearch();
     //this.ProductionOrderSearch();
     //this.InvoiceInputSearch();
@@ -157,12 +154,8 @@ export class WarehouseInputInfoComponent {
     });
   }
 
-  ngOnInit(): void {
-
-  }
-  ngAfterViewInit() {
-
-  }
+  ngOnInit(): void {}
+  ngAfterViewInit() {}
   CompanySearch() {
     this.CompanyService.ComponentGetByMembershipID_ActiveToListAsync(this.WarehouseInputService);
     this.CompanyChange();
@@ -216,9 +209,9 @@ export class WarehouseInputInfoComponent {
     }
   }
   WarehouseInputSearch() {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     this.WarehouseInputService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseInputService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.CompanyChange();
         //this.WarehouseOutputSearch();
@@ -228,34 +221,36 @@ export class WarehouseInputInfoComponent {
         this.WarehouseInputDetailCountSearch();
         this.WarehouseInputFileSearch();
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   Add(ID: number) {
-    this.Router.navigateByUrl("WarehouseInputInfo/" + ID);
+    this.Router.navigateByUrl('WarehouseInputInfo/' + ID);
     this.WarehouseInputService.BaseParameter.ID = ID;
     this.WarehouseInputSearch();
   }
   Save() {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
+    this.WarehouseInputService.BaseParameter.ID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
     this.WarehouseInputService.SaveAndUploadFileAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseInputService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.WarehouseInputService.FileToUpload = null;
         this.WarehouseInputService.BaseParameter.Event = null;
-        this.Add(this.WarehouseInputService.BaseParameter.BaseModel.ID);
         this.NotificationService.warn(environment.SaveSuccess);
+        if (this.WarehouseInputService.BaseParameter.ID == 0) {
+          this.Add(this.WarehouseInputService.BaseParameter.BaseModel.ID);
+        }
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailSearch() {
@@ -266,25 +261,28 @@ export class WarehouseInputInfoComponent {
         //   this.WarehouseInputDetailService.DataSource.filter = this.WarehouseInputDetailService.BaseParameter.SearchString.toLowerCase();
         // }
         let SearchString = this.WarehouseInputDetailService.BaseParameter.SearchString;
-        this.WarehouseInputDetailService.ListYear = this.WarehouseInputDetailService.List.filter(o => o.ID > 0 && ((o.MaterialName && o.MaterialName.length > 0 && o.MaterialName.includes(SearchString)) || (o.Description && o.Description.length > 0 && o.Description.includes(SearchString))));
+        this.WarehouseInputDetailService.ListYear = this.WarehouseInputDetailService.List.filter(
+          (o) =>
+            o.ID > 0 && ((o.MaterialName && o.MaterialName.length > 0 && o.MaterialName.includes(SearchString)) || (o.Description && o.Description.length > 0 && o.Description.includes(SearchString))),
+        );
         this.WarehouseInputDetailService.DataSource = new MatTableDataSource(this.WarehouseInputDetailService.ListYear);
         this.WarehouseInputDetailService.DataSource.sort = this.WarehouseInputDetailSort;
         this.WarehouseInputDetailService.DataSource.paginator = this.WarehouseInputDetailPaginator;
-
-      }
-      else {
+      } else {
         this.WarehouseInputDetailService.BaseParameter.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
-        this.WarehouseInputService.IsShowLoading = true;
+        //this.WarehouseInputService.IsShowLoading = true;
         this.WarehouseInputDetailService.GetByParentIDAndEmptyToListAsync().subscribe(
-          res => {
+          (res) => {
             this.WarehouseInputDetailService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
             if (this.WarehouseInputDetailService.List && this.WarehouseInputDetailService.List.length > 0) {
               for (let i = 0; i < this.WarehouseInputDetailService.List.length; i++) {
-                this.WarehouseInputDetailService.List[i].ListChild = this.MaterialConvertService.ListFilter.filter(o => o.Active == true && o.ParentID == this.WarehouseInputDetailService.List[i].MaterialID);
+                this.WarehouseInputDetailService.List[i].ListChild = this.MaterialConvertService.ListFilter.filter(
+                  (o) => o.Active == true && o.ParentID == this.WarehouseInputDetailService.List[i].MaterialID,
+                );
                 this.MaterialConvertService.FormData = {
                   ParentID: 0,
                   Code: this.WarehouseInputDetailService.List[i].MaterialName,
-                }
+                };
                 this.WarehouseInputDetailService.List[i].ListChild.push(this.MaterialConvertService.FormData);
                 this.WarehouseInputDetailService.List[i].ListChild = this.WarehouseInputDetailService.List[i].ListChild.sort((a, b) => (a.ParentID > b.ParentID ? 1 : -1));
               }
@@ -294,15 +292,13 @@ export class WarehouseInputInfoComponent {
             this.WarehouseInputDetailService.DataSource.sort = this.WarehouseInputDetailSort;
             this.WarehouseInputDetailService.DataSource.paginator = this.WarehouseInputDetailPaginator;
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.WarehouseInputService.IsShowLoading = false;
-          }
+          },
         );
       }
-    }
-    else {
+    } else {
       this.WarehouseInputDetailService.List = [];
       this.WarehouseInputDetailService.DataSource = new MatTableDataSource(this.WarehouseInputDetailService.List);
       this.WarehouseInputDetailService.DataSource.sort = this.WarehouseInputDetailSort;
@@ -315,10 +311,9 @@ export class WarehouseInputInfoComponent {
         this.WarehouseInputDetailBarcodeService.BaseParameter.ListID.push(element.ID);
         this.WarehouseInputDetailBarcodeService.BaseParameter.SearchString = element.MaterialName;
         this.WarehouseInputDetailBarcodeSearch();
-      }
-      else {
+      } else {
         this.WarehouseInputDetailBarcodeService.BaseParameter.SearchString = environment.InitializationString;
-        this.WarehouseInputDetailBarcodeService.BaseParameter.ListID = this.WarehouseInputDetailBarcodeService.BaseParameter.ListID.filter(o => o != element.ID);
+        this.WarehouseInputDetailBarcodeService.BaseParameter.ListID = this.WarehouseInputDetailBarcodeService.BaseParameter.ListID.filter((o) => o != element.ID);
       }
     }
   }
@@ -339,36 +334,36 @@ export class WarehouseInputInfoComponent {
         this.WarehouseInputDetailService.List[i].Active = true;
       }
     }
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     this.WarehouseInputDetailService.BaseParameter.List = this.WarehouseInputDetailService.List;
     this.WarehouseInputDetailService.SaveListAndSyncWarehouseInputDetailBarcodeAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseInputDetailBarcodeSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailDelete(element: WarehouseInputDetail) {
     this.WarehouseInputDetailService.BaseParameter.ID = element.ID;
     if (confirm(environment.DeleteConfirm)) {
-      this.WarehouseInputService.IsShowLoading = true;
+      //this.WarehouseInputService.IsShowLoading = true;
       this.WarehouseInputDetailService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.WarehouseInputDetailSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.WarehouseInputService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -377,17 +372,16 @@ export class WarehouseInputInfoComponent {
     element.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
     this.WarehouseInputDetailService.BaseParameter.BaseModel = element;
     this.WarehouseInputDetailService.SaveAsync().subscribe(
-      res => {
-        this.WarehouseInputDetailSearch();
-        this.WarehouseInputDetailBarcodeSearch();
+      (res) => {
+        this.WarehouseInputDetailSearch();        
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   MaterialModalOpen(element: Material) {
@@ -397,34 +391,30 @@ export class WarehouseInputInfoComponent {
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(MaterialModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-
-    });
+    dialog.afterClosed().subscribe(() => {});
   }
   MaterialModal(element: WarehouseInputDetail) {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     this.MaterialService.BaseParameter.ID = element.MaterialID;
     this.MaterialService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.MaterialModalOpen(this.MaterialService.BaseParameter.BaseModel);
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailBarcodeModal(element: WarehouseInputDetail) {
-    this.WarehouseInputDetailBarcodeService.BaseParameter.GeneralID = element.ID;
+    this.WarehouseInputDetailBarcodeService.BaseParameter.GeneralID = element.MaterialID;
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = true;
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(WarehouseInputDetailBarcodeModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-    });
+    dialog.afterClosed().subscribe(() => {});
   }
   WarehouseOutputDetailBarcodeModal(element: WarehouseInputDetailBarcode) {
     this.WarehouseOutputDetailBarcodeService.BaseParameter.ParentID = element.ParentID;
@@ -435,8 +425,7 @@ export class WarehouseInputInfoComponent {
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(WarehouseOutputDetailBarcodeHistoryModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-    });
+    dialog.afterClosed().subscribe(() => {});
   }
   WarehouseInputDetailBarcodeMaterialModal(element: WarehouseInputDetailBarcode) {
     this.WarehouseInputDetailBarcodeMaterialService.BaseParameter.GeneralID = element.ID;
@@ -446,8 +435,7 @@ export class WarehouseInputInfoComponent {
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(WarehouseInputDetailBarcodeMaterialModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-    });
+    dialog.afterClosed().subscribe(() => {});
   }
   WarehouseInputDetailBarcodeSearch() {
     if (this.WarehouseInputService.BaseParameter.BaseModel.ID > 0) {
@@ -456,26 +444,23 @@ export class WarehouseInputInfoComponent {
         if (this.WarehouseInputDetailBarcodeService.DataSource) {
           this.WarehouseInputDetailBarcodeService.DataSource.filter = this.WarehouseInputDetailBarcodeService.BaseParameter.SearchString.toLowerCase();
         }
-      }
-      else {
+      } else {
         this.WarehouseInputDetailBarcodeService.BaseParameter.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
-        this.WarehouseInputService.IsShowLoading = true;
+        //this.WarehouseInputService.IsShowLoading = true;
         this.WarehouseInputDetailBarcodeService.GetByParentIDAndEmptyToListAsync().subscribe(
-          res => {
+          (res) => {
             this.WarehouseInputDetailBarcodeService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
             this.WarehouseInputDetailBarcodeService.DataSource = new MatTableDataSource(this.WarehouseInputDetailBarcodeService.List);
             this.WarehouseInputDetailBarcodeService.DataSource.sort = this.WarehouseInputDetailBarcodeSort;
             this.WarehouseInputDetailBarcodeService.DataSource.paginator = this.WarehouseInputDetailBarcodePaginator;
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.WarehouseInputService.IsShowLoading = false;
-          }
+          },
         );
       }
-    }
-    else {
+    } else {
       this.WarehouseInputDetailBarcodeService.List = [];
       this.WarehouseInputDetailBarcodeService.DataSource = new MatTableDataSource(this.WarehouseInputDetailBarcodeService.List);
       this.WarehouseInputDetailBarcodeService.DataSource.sort = this.WarehouseInputDetailBarcodeSort;
@@ -485,117 +470,117 @@ export class WarehouseInputInfoComponent {
   WarehouseInputDetailBarcodeDelete(element: WarehouseInputDetailBarcode) {
     this.WarehouseInputDetailBarcodeService.BaseParameter.ID = element.ID;
     if (confirm(environment.DeleteConfirm)) {
-      this.WarehouseInputService.IsShowLoading = true;
+      //this.WarehouseInputService.IsShowLoading = true;
       this.WarehouseInputDetailBarcodeService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.WarehouseInputDetailBarcodeSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.WarehouseInputService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
   WarehouseInputDetailBarcodeSave(element: WarehouseInputDetailBarcode) {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     element.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
     this.WarehouseInputDetailBarcodeService.BaseParameter.BaseModel = element;
     this.WarehouseInputDetailBarcodeService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseInputDetailBarcodeSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailBarcodePrintByParentID() {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     this.WarehouseInputDetailBarcodeService.PrintByParentIDAsync().subscribe(
-      res => {
-        this.WarehouseInputDetailBarcodeService.BaseResult = (res as BaseResult);
+      (res) => {
+        this.WarehouseInputDetailBarcodeService.BaseResult = res as BaseResult;
         this.NotificationService.OpenWindowByURL(this.WarehouseInputDetailBarcodeService.BaseResult.Message);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailBarcodePrintByListWarehouseInputDetailID() {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     this.WarehouseInputDetailBarcodeService.PrintByListWarehouseInputDetailIDAsync().subscribe(
-      res => {
-        this.WarehouseInputDetailBarcodeService.BaseResult = (res as BaseResult);
+      (res) => {
+        this.WarehouseInputDetailBarcodeService.BaseResult = res as BaseResult;
         this.NotificationService.OpenWindowByURL(this.WarehouseInputDetailBarcodeService.BaseResult.Message);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailPrint(element: WarehouseInputDetail) {
     this.WarehouseInputDetailBarcodeService.BaseParameter.ID = element.ID;
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     this.WarehouseInputDetailBarcodeService.PrintByWarehouseInputDetailIDAsync().subscribe(
-      res => {
-        this.WarehouseInputDetailBarcodeService.BaseResult = (res as BaseResult);
+      (res) => {
+        this.WarehouseInputDetailBarcodeService.BaseResult = res as BaseResult;
         this.NotificationService.OpenWindowByURL(this.WarehouseInputDetailBarcodeService.BaseResult.Message);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailSearchPrint() {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     this.WarehouseInputDetailBarcodeService.BaseParameter.ListID = [];
     for (let i = 0; i < this.WarehouseInputDetailService.ListYear.length; i++) {
       this.WarehouseInputDetailBarcodeService.BaseParameter.ListID.push(this.WarehouseInputDetailService.ListYear[i].ID);
     }
     this.WarehouseInputDetailBarcodeService.PrintByListWarehouseInputDetailID2025Async().subscribe(
-      res => {
-        this.WarehouseInputDetailBarcodeService.BaseResult = (res as BaseResult);
+      (res) => {
+        this.WarehouseInputDetailBarcodeService.BaseResult = res as BaseResult;
         this.NotificationService.OpenWindowByURL(this.WarehouseInputDetailBarcodeService.BaseResult.Message);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailBarcodePrint(element: WarehouseInputDetailBarcode) {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     this.WarehouseInputDetailBarcodeService.BaseParameter.ID = element.ID;
     this.WarehouseInputDetailBarcodeService.PrintAsync().subscribe(
-      res => {
-        this.WarehouseInputDetailBarcodeService.BaseResult = (res as BaseResult);
+      (res) => {
+        this.WarehouseInputDetailBarcodeService.BaseResult = res as BaseResult;
         this.NotificationService.OpenWindowByURL(this.WarehouseInputDetailBarcodeService.BaseResult.Message);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   IsWarehouseInputDetailBarcodeActiveAllChange() {
@@ -604,21 +589,21 @@ export class WarehouseInputInfoComponent {
     }
   }
   WarehouseInputDetailBarcodeSaveAll() {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     for (let i = 0; i < this.WarehouseInputDetailBarcodeService.List.length; i++) {
       this.WarehouseInputDetailBarcodeService.List[i].Active = this.IsWarehouseInputDetailBarcodeActiveAll;
     }
     this.WarehouseInputDetailBarcodeService.BaseParameter.List = this.WarehouseInputDetailBarcodeService.List;
     this.WarehouseInputDetailBarcodeService.SaveListAsync().subscribe(
-      res => {
+      (res) => {
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailCountSearch() {
@@ -628,31 +613,27 @@ export class WarehouseInputInfoComponent {
         if (this.WarehouseInputDetailCountService.DataSource) {
           this.WarehouseInputDetailCountService.DataSource.filter = this.WarehouseInputDetailCountService.BaseParameter.SearchString.toLowerCase();
         }
-      }
-      else {
+      } else {
         this.WarehouseInputDetailCountService.BaseParameter.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
-        this.WarehouseInputService.IsShowLoading = true;
+        //this.WarehouseInputService.IsShowLoading = true;
         this.WarehouseInputDetailCountService.GetByParentIDAndEmptyToListAsync().subscribe(
-          res => {
+          (res) => {
             this.WarehouseInputDetailCountService.List = (res as BaseResult).List.sort((a, b) => (a.Date > b.Date ? 1 : -1));
 
-
             if (this.WarehouseInputDetailCountService.BaseParameter.Active == true) {
-              this.WarehouseInputDetailCountService.List = this.WarehouseInputDetailCountService.List.filter(o => o.Active == true);
+              this.WarehouseInputDetailCountService.List = this.WarehouseInputDetailCountService.List.filter((o) => o.Active == true);
             }
             this.WarehouseInputDetailCountService.DataSource = new MatTableDataSource(this.WarehouseInputDetailCountService.List);
             this.WarehouseInputDetailCountService.DataSource.sort = this.WarehouseInputDetailCountSort;
             this.WarehouseInputDetailCountService.DataSource.paginator = this.WarehouseInputDetailCountPaginator;
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.WarehouseInputService.IsShowLoading = false;
-          }
+          },
         );
       }
-    }
-    else {
+    } else {
       this.WarehouseInputDetailCountService.List = [];
       this.WarehouseInputDetailCountService.DataSource = new MatTableDataSource(this.WarehouseInputDetailCountService.List);
       this.WarehouseInputDetailCountService.DataSource.sort = this.WarehouseInputDetailCountSort;
@@ -662,36 +643,36 @@ export class WarehouseInputInfoComponent {
   WarehouseInputDetailCountDelete(element: WarehouseInputDetailCount) {
     this.WarehouseInputDetailCountService.BaseParameter.ID = element.ID;
     if (confirm(environment.DeleteConfirm)) {
-      this.WarehouseInputService.IsShowLoading = true;
+      //this.WarehouseInputService.IsShowLoading = true;
       this.WarehouseInputDetailCountService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.WarehouseInputDetailCountSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.WarehouseInputService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
   WarehouseInputDetailCountSave(element: WarehouseInputDetailCount) {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     element.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
     this.WarehouseInputDetailCountService.BaseParameter.BaseModel = element;
     this.WarehouseInputDetailCountService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseInputDetailCountSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputMaterialSearch() {
@@ -701,26 +682,23 @@ export class WarehouseInputInfoComponent {
         if (this.WarehouseInputMaterialService.DataSource) {
           this.WarehouseInputMaterialService.DataSource.filter = this.WarehouseInputMaterialService.BaseParameter.SearchString.toLowerCase();
         }
-      }
-      else {
+      } else {
         this.WarehouseInputMaterialService.BaseParameter.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
-        this.WarehouseInputService.IsShowLoading = true;
+        //this.WarehouseInputService.IsShowLoading = true;
         this.WarehouseInputMaterialService.GetByParentIDAndEmptyToListAsync().subscribe(
-          res => {
+          (res) => {
             this.WarehouseInputMaterialService.List = (res as BaseResult).List.sort((a, b) => (a.Date < b.Date ? 1 : -1));
             this.WarehouseInputMaterialService.DataSource = new MatTableDataSource(this.WarehouseInputMaterialService.List);
             this.WarehouseInputMaterialService.DataSource.sort = this.WarehouseInputMaterialSort;
             this.WarehouseInputMaterialService.DataSource.paginator = this.WarehouseInputMaterialPaginator;
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.WarehouseInputService.IsShowLoading = false;
-          }
+          },
         );
       }
-    }
-    else {
+    } else {
       this.WarehouseInputMaterialService.List = [];
       this.WarehouseInputMaterialService.DataSource = new MatTableDataSource(this.WarehouseInputMaterialService.List);
       this.WarehouseInputMaterialService.DataSource.sort = this.WarehouseInputMaterialSort;
@@ -730,36 +708,36 @@ export class WarehouseInputInfoComponent {
   WarehouseInputMaterialDelete(element: WarehouseInputMaterial) {
     this.WarehouseInputDetailCountService.BaseParameter.ID = element.ID;
     if (confirm(environment.DeleteConfirm)) {
-      this.WarehouseInputService.IsShowLoading = true;
+      //this.WarehouseInputService.IsShowLoading = true;
       this.WarehouseInputMaterialService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.WarehouseInputMaterialSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.WarehouseInputService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
   WarehouseInputMaterialSave(element: WarehouseInputMaterial) {
-    this.WarehouseInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     element.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
     this.WarehouseInputMaterialService.BaseParameter.BaseModel = element;
     this.WarehouseInputMaterialService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseInputMaterialSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputFileChange(event, files: FileList) {
@@ -768,33 +746,30 @@ export class WarehouseInputInfoComponent {
       this.WarehouseInputFileService.BaseParameter.Event = event;
     }
   }
-   WarehouseInputFileSearch() {
+  WarehouseInputFileSearch() {
     if (this.WarehouseInputService.BaseParameter.BaseModel.ID > 0) {
       if (this.WarehouseInputFileService.BaseParameter.SearchString.length > 0) {
         this.WarehouseInputFileService.BaseParameter.SearchString = this.WarehouseInputFileService.BaseParameter.SearchString.trim();
         if (this.WarehouseInputFileService.DataSource) {
           this.WarehouseInputFileService.DataSource.filter = this.WarehouseInputFileService.BaseParameter.SearchString.toLowerCase();
         }
-      }
-      else {
+      } else {
         this.WarehouseInputFileService.BaseParameter.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
-        this.WarehouseInputService.IsShowLoading = true;
+        //this.WarehouseInputService.IsShowLoading = true;
         this.WarehouseInputFileService.GetByParentIDAndEmptyToListAsync().subscribe(
-          res => {
+          (res) => {
             this.WarehouseInputFileService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
             this.WarehouseInputFileService.DataSource = new MatTableDataSource(this.WarehouseInputFileService.List);
             this.WarehouseInputFileService.DataSource.sort = this.WarehouseInputFileSort;
             this.WarehouseInputFileService.DataSource.paginator = this.WarehouseInputFilePaginator;
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.WarehouseInputService.IsShowLoading = false;
-          }
+          },
         );
       }
-    }
-    else {
+    } else {
       this.WarehouseInputFileService.List = [];
       this.WarehouseInputFileService.DataSource = new MatTableDataSource(this.WarehouseInputFileService.List);
       this.WarehouseInputFileService.DataSource.sort = this.WarehouseInputFileSort;
@@ -806,34 +781,34 @@ export class WarehouseInputInfoComponent {
     if (confirm(environment.DeleteConfirm)) {
       this.InvoiceInputService.IsShowLoading = true;
       this.WarehouseInputFileService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.WarehouseInputFileSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
-          this.InvoiceInputService.IsShowLoading = false;
-        }
+          this.WarehouseInputService.IsShowLoading = false;
+        },
       );
     }
   }
   WarehouseInputFileSave(element: WarehouseInputFile) {
-    this.InvoiceInputService.IsShowLoading = true;
+    //this.WarehouseInputService.IsShowLoading = true;
     element.ParentID = this.InvoiceInputService.BaseParameter.BaseModel.ID;
     this.WarehouseInputFileService.BaseParameter.BaseModel = element;
     this.WarehouseInputFileService.SaveAndUploadFilesAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseInputFileSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
-        this.InvoiceInputService.IsShowLoading = false;
-      }
+        this.WarehouseInputService.IsShowLoading = false;
+      },
     );
   }
 }

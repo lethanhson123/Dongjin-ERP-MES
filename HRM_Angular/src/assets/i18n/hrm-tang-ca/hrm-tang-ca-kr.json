@@ -44,6 +44,12 @@
     "reportWaiting": "보고서 데이터가 준비되면 차트가 표시됩니다.",
     "exporting": "내보내는 중...",
     "exportNoData": "내보낼 데이터가 없습니다.",
-    "exportFailed": "Excel 파일을 내보내지 못했습니다. 다시 시도해 주세요."
+    "exportFailed": "Excel 파일을 내보내지 못했습니다. 다시 시도해 주세요.",
+    "invalidDateRange": "종료일은 시작일보다 빠를 수 없습니다.",
+    "loadEmployeeOptionsFailed": "직원 목록을 불러올 수 없습니다. 다시 시도해 주세요.",
+    "loadEmployeeDepartmentsFailed": "직원 부서 목록을 불러올 수 없습니다. 다시 시도해 주세요.",
+    "loadRequestDepartmentsFailed": "요청 부서 목록을 불러올 수 없습니다. 다시 시도해 주세요.",
+    "employeeFilterLimitExceeded": "직원 코드는 최대 {{maximum}}개까지 선택할 수 있습니다.",
+    "loadEmployeesFailed": "직원별 연장근무 데이터를 불러올 수 없습니다. 다시 시도해 주세요."
   }
 }

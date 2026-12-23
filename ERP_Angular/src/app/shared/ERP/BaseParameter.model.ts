@@ -4,6 +4,9 @@ export class BaseParameter extends Base {
     BaseModel?: Base;
     List?: Base[];
     ListID?: number[];
+    ListID01?: number[];
+    ListID02?: number[];
+    ListID03?: number[];
     Page?: number;
     PageSize?: number;
     SearchString?: string;
@@ -36,11 +39,25 @@ export class BaseParameter extends Base {
     Sum?: number;
     CategoryDepartmentID?: number;
     CategoryPositionID?: number;
+    CategoryProcessID?: number;
     LanguageID?: number;
     CompanyID?: number;
+    ApplicationID?: number;
     IsComplete?: boolean;
+    IsSplitOEM?: boolean;
+    IsSplitLocation?: boolean;
+    IsShowZeroStock?: boolean;
     IsShow?: boolean;
+    IsFIFO?: boolean;
+    IsUpload?: boolean;
     GeneralID?: number;
     Barcode?: string;
     Event?: any;
+    Quantity01?: number;
+    Quantity02?: number;
+    Quantity03?: number;
+    Quantity04?: number;
+    Quantity05?: number;
+    Quantity06?: number;
+    HideZeroColumns?: boolean;
 }

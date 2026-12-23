@@ -1,0 +1,76 @@
+<section class="salary-page">
+  <header class="page-header">
+    <div>
+      <h1>Phiếu lương nhân viên</h1>
+      <p *ngIf="companyName">{{ companyName }}</p>
+    </div>
+    <form class="search-form" (ngSubmit)="search()">
+      <label for="salary-month">Tháng/năm</label>
+      <label for="salary-company">Công ty</label>
+      <select class="browser-default salary-period-select salary-company-select" id="salary-company" name="salaryCompany"
+        [(ngModel)]="companyID" (ngModelChange)="onCompanyChange($event)" required>
+        <option *ngFor="let company of companies" [ngValue]="company.ID">{{ company.Name }}</option>
+      </select>
+      <select class="browser-default salary-period-select" id="salary-month" name="salaryMonth"
+        [(ngModel)]="selectedMonth" required>
+        <option *ngFor="let month of months" [ngValue]="month">{{ month }}</option>
+      </select>
+      <select class="browser-default salary-period-select" id="salary-year" name="salaryYear" [(ngModel)]="selectedYear"
+        required aria-label="Năm">
+        <option *ngFor="let year of years" [ngValue]="year">{{ year }}</option>
+      </select>
+      <button type="submit" [disabled]="loading || !companyID">
+        {{ loading ? 'Đang tải…' : 'Tìm nhân viên' }}
+      </button>
+    </form>
+  </header>
+
+  <div class="state-message loading" *ngIf="loading">Đang tải danh sách nhân viên…</div>
+  <div class="state-message error" role="alert" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div class="employee-layout" *ngIf="searched && !loading && !errorMessage">
+    <section class="employee-list" aria-label="Danh sách nhân viên">
+      <div class="employee-list-header">
+        <div class="employee-list-title-row">
+          <h2>Danh sách nhân viên</h2>
+          <select class="employee-type-select" name="employeeType" [(ngModel)]="employeeType"
+            (ngModelChange)="onEmployeeTypeChange()" aria-label="Lọc loại nhân viên">
+            <option value="all">Tất cả</option>
+            <option value="office">Văn phòng</option>
+            <option value="worker">Công nhân</option>
+          </select>
+        </div>
+        <form class="employee-search-form" (ngSubmit)="filterEmployees()">
+          <input type="search" name="employeeSearch" [(ngModel)]="searchText"
+            placeholder="Nhập mã hoặc tên, nhấn Enter để tìm" aria-label="Tìm nhân viên">
+        </form>
+      </div>
+      <div class="employee-scroll" *ngIf="filteredEmployees.length; else noEmployees">
+        <button class="employee-row" type="button" *ngFor="let employee of filteredEmployees"
+          [class.selected]="selectedEmployee?.ID === employee.ID" (click)="viewSlip(employee)">
+          <span class="employee-name">{{ employee.Name || employee.Display || employee.UserName }}</span>
+          <span class="employee-meta">{{ employee.UserName }}<span *ngIf="employee.CategoryHRMPhongBanName"> · {{
+              employee.CategoryHRMPhongBanName }}</span></span>
+          <span class="employee-action">Xem phiếu</span>
+        </button>
+      </div>
+      <ng-template #noEmployees>
+        <div class="state-message empty">{{ employeesLoading ? 'Đang tải…' : 'Không có nhân viên phù hợp.' }}</div>
+      </ng-template>
+      <mat-paginator *ngIf="pagination.TotalCount" class="employee-paginator"
+        [length]="pagination.TotalCount" [pageIndex]="pagination.PageIndex"
+        [pageSize]="pagination.PageSize" [pageSizeOptions]="[10, 20, 50, 100]"
+        [showFirstLastButtons]="true" (page)="onPageChange($event.pageIndex, $event.pageSize)">
+      </mat-paginator>
+    </section>
+
+    <section class="preview-panel" aria-label="Xem phiếu lương">
+      <div class="state-message empty" *ngIf="!selectedEmployee && !slipLoading">Chọn nhân viên để xem phiếu lương tháng
+        {{ selectedMonth }}/{{ selectedYear }}.</div>
+      <div class="state-message loading" *ngIf="slipLoading">Đang tải phiếu lương…</div>
+      <div class="state-message error" role="alert" *ngIf="slipErrorMessage">{{ slipErrorMessage }}</div>
+      <iframe *ngIf="safeHtml" class="salary-preview" title="Phiếu lương nhân viên" sandbox=""
+        [srcdoc]="safeHtml"></iframe>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,111 @@
+<div class="row organization-chart-page">
+  <section class="organization-chart-shell">
+    <header class="organization-chart-header">
+      <div>
+        <h1><span class="material-icons organization-chart-title-icon" aria-hidden="true">business</span> Sơ đồ tổ chức <span>Organization Chart</span></h1>
+        <p>Sơ đồ trực quan các vị trí và quan hệ trong tổ chức.</p>
+      </div>
+      <div class="organization-chart-actions">
+        <select *ngIf="CompanyService.ListFilter?.length" class="browser-default" aria-label="Chọn công ty"
+          [(ngModel)]="MembershipService.BaseParameter.CompanyID" (ngModelChange)="onCompanyChange()">
+          <option *ngFor="let company of CompanyService.ListFilter" [ngValue]="company.ID">{{ company.Name }}</option>
+        </select>
+        <button type="button" class="organization-chart-button is-refresh" (click)="loadOrganization()"
+          [disabled]="MembershipService.IsShowLoading" title="Tải lại sơ đồ tổ chức">
+          <span class="material-icons" aria-hidden="true">refresh</span> Làm mới
+        </button>
+        <button type="button" class="organization-chart-button" (click)="fitToView()"
+          title="Thu nhỏ sơ đồ cho vừa khung nhìn">
+          <span class="material-icons" aria-hidden="true">zoom_out_map</span> Vừa khung nhìn
+          <span class="organization-chart-scale">{{ (scale * 100) | number:'1.0-0' }}%</span>
+        </button>
+        <button type="button" class="organization-chart-button" (click)="zoomToActualSize()"
+          title="Xem sơ đồ ở tỉ lệ thật 100%">
+          <span class="material-icons" aria-hidden="true">zoom_in</span> Xem 100%
+        </button>
+        <button type="button" class="organization-chart-button is-primary" routerLink="/OrganizationHierarchy">
+          <span class="material-icons" aria-hidden="true">view_list</span> Xem phân cấp tổ chức
+        </button>
+      </div>
+    </header>
+
+    <div #chartViewport class="organization-chart-viewport" [class.is-panning]="isPanning"
+      (mousedown)="startPan($event)" (wheel)="onWheelZoom($event)" *ngIf="flatNodes.length; else emptyState">
+      <div class="organization-chart-stage" [style.width.px]="canvasWidth * scale" [style.height.px]="canvasHeight * scale">
+      <div #chartCanvas class="organization-chart-canvas" [style.width.px]="canvasWidth" [style.height.px]="canvasHeight"
+        [style.transform]="'scale(' + scale + ')'">
+        <svg class="organization-chart-links" [attr.width]="canvasWidth" [attr.height]="canvasHeight" aria-hidden="true">
+          <path *ngFor="let link of links" [attr.d]="link.d"></path>
+        </svg>
+        <article *ngFor="let item of flatNodes" class="organization-chart-node" [ngClass]="'type-' + item.type"
+          [class.is-dragging]="draggingItem === item" [class.is-unlinked]="item.unlinked"
+          [style.left.px]="item.x" [style.top.px]="item.y" [style.width.px]="item.width"
+          [style.height.px]="item.height" (mousedown)="startDrag(item, $event)">
+          <div class="org-link-badge" [class.is-root]="item.linkState === 'root'" *ngIf="item.linkLabel && !item.isMemberGroup">{{ item.linkLabel }}</div>
+          <header class="organization-chart-node-header">
+            <div class="node-dept-kr" *ngIf="item.deptName">{{ item.deptName }}</div>
+            <div class="node-dept-en" *ngIf="item.englishName">{{ item.englishName }}</div>
+            <div class="org-count-badge" *ngIf="item.isMemberGroup">{{ item.memberCount }} người</div>
+            <div class="org-count-badge" *ngIf="!item.isMemberGroup && item.memberCount > 1">
+              Quản lý {{ item.memberCount - 1 }} người
+            </div>
+          </header>
+          <div class="org-member-group-note" *ngIf="item.isMemberGroup && item.linkLabel">{{ item.linkLabel }}</div>
+          <div class="node-info-grid" *ngIf="!item.isMemberGroup">
+            <div class="node-rank-wrapper">
+              <div class="node-rank-text" *ngIf="item.rank || item.levelHidden">{{ item.rank }}<span
+                  class="org-level-hidden" *ngIf="item.levelHidden">{{ item.rank ? ' · ' : '' }}đã ẩn</span></div>
+              <div class="node-rank-en" *ngIf="item.rankSub">{{ item.rankSub }}</div>
+            </div>
+            <div class="node-name-wrapper">
+              <div class="node-name-kr" *ngIf="item.name">{{ item.name }}</div>
+              <div class="node-name-vi" *ngIf="item.nameSub">{{ item.nameSub }}</div>
+            </div>
+            <div class="node-pos-wrapper">
+              <div class="node-position-text" *ngIf="item.position">{{ item.position }}</div>
+              <div class="node-position-en" *ngIf="item.positionSub">{{ item.positionSub }}</div>
+            </div>
+          </div>
+          <section class="org-member-panel" *ngIf="item.members.length" (mousedown)="$event.stopPropagation()">
+            <div class="org-member-panel-title">
+              <div>
+                <strong>Thành viên đội · {{ item.members.length }}</strong>
+                <span>Thành viên</span>
+              </div>
+            </div>
+            <div class="org-member-list">
+              <div class="org-member-row" *ngFor="let member of item.members">
+                <div class="org-member-cell org-member-role">
+                  <strong *ngIf="member.role">{{ member.role }}</strong>
+                  <small *ngIf="member.roleSub">{{ member.roleSub }}</small>
+                </div>
+                <div class="org-member-cell org-member-name">
+                  <strong *ngIf="member.name">{{ member.name }}</strong>
+                  <small *ngIf="member.nameSub">{{ member.nameSub }}</small>
+                </div>
+                <div class="org-member-cell org-member-position">
+                  <strong *ngIf="member.position">{{ member.position }}</strong>
+                  <small *ngIf="member.positionSub">{{ member.positionSub }}</small>
+                </div>
+              </div>
+            </div>
+          </section>
+          <span class="organization-chart-resize-handle" (mousedown)="startResize(item, $event)" aria-label="Kéo để đổi kích thước"></span>
+        </article>
+      </div>
+      </div>
+    </div>
+
+    <ng-template #emptyState>
+      <div class="organization-chart-empty" *ngIf="hasLoaded; else loadingState">
+        <span class="material-icons">account_tree</span>
+        <h2>Chưa có dữ liệu sơ đồ tổ chức</h2>
+        <p>Công ty đang chọn chưa có nhân sự được gán cấp độ sơ đồ.</p>
+      </div>
+      <ng-template #loadingState>
+        <div class="organization-chart-empty"><span class="material-icons">hourglass_empty</span><p>Đang tải sơ đồ tổ chức…</p></div>
+      </ng-template>
+    </ng-template>
+  </section>
+  <app-loading *ngIf="MembershipService.IsShowLoading"></app-loading>
+</div>

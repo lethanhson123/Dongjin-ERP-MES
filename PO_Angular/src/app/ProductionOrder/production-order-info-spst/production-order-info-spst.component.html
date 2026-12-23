@@ -1,0 +1,107 @@
+<div class="card card card-default scrollspy" id="Tag007SPSTModal">
+    <div class="card-content">
+        <div class="row">
+                <div class="col s12 m12 l3">
+                    <h6><span style="font-size: 20px;" *ngIf="ProductionOrderSPSTOrderService.List">Create SP/ST ({{ProductionOrderSPSTOrderService.List.length}})</span></h6>
+                </div>
+                <!-- Ẩn ô nhập ngày; người dùng chọn ngày bằng chip.
+                <div class="col s12 m12 l2">
+                    <input [ngModel]="ProductionOrderSPSTOrderService.BaseParameter.Date | date:'yyyy-MM-dd'" style="text-align: right;" (change)="ProductionOrderSPSTOrderDate($event.target.value)" type="date" class="form-control" autocomplete="off">
+                </div>
+                -->
+                <div class="col s12 m12 l4">
+                    <input [(ngModel)]="ProductionOrderSPSTOrderService.BaseParameter.SearchString" placeholder="Search ..." class="form-control" (keyup.enter)="ProductionOrderSPSTOrderSearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <a title="Search" (click)="ProductionOrderSPSTOrderSearch()" class="btn waves-effect waves-light green darken-1" style="width: 100%;"><i class="material-icons">search</i></a>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button type="button" title="Download" (click)="ProductionOrderSPSTOrderDownload()" class="btn waves-effect waves-light green darken-1" style="width: 100%;" [disabled]="!CanUsePreview"><i class="material-icons">cloud_download</i></button>
+                </div>
+                <div class="col s12 m12 l2">
+                    <button type="button" title="MES (C06)" (click)="ProductionOrderSPSTOrderSyncMESC06()" class="btn waves-effect waves-light cyan darken-1" style="width: 100%;" [disabled]="!CanUsePreview">
+                        <i class="material-icons">cloud_upload</i> MES (C06)
+                    </button>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button type="button" title="Close" (click)="CloseModal()" class="btn waves-effect waves-light purple darken-1" style="width: 100%;"><i class="material-icons">close</i></button>
+                </div>
+                <div class="col s12" *ngIf="DialogData?.SelectedProductionPlans?.length">
+                    <div class="border rounded p-2">
+                        <div style="display: flex; align-items: center; justify-content: space-between; cursor: pointer;"
+                            (click)="IsShowProductionPlan = !IsShowProductionPlan">
+                            <b>Selected Production Plans ({{DialogData.SelectedProductionPlans.length}})</b>
+                            <i class="material-icons">{{IsShowProductionPlan ? 'expand_less' : 'expand_more'}}</i>
+                        </div>
+                        <div *ngIf="IsShowProductionPlan"
+                            style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px; max-height: 40vh; overflow-y: auto;">
+                            <div *ngFor="let plan of DialogData.SelectedProductionPlans" class="border rounded p-2">
+                                <b>{{plan.FinishGoods}} | ID Plan: {{plan.ID}} | ECN: {{plan.ECN}}
+                                    | BOM ID: {{plan.BOMID || 'Chưa tìm thấy'}} | Version: {{plan.BOMECNVersion || '—'}}
+                                </b>
+                                <span *ngIf="plan.DateQuantityGAP?.length">
+                                    (
+                                    <span *ngFor="let item of plan.DateQuantityGAP; let last = last">
+                                        {{item.Date | date:'dd/MM/yyyy'}}: {{item.QuantityGAP}}<span *ngIf="!last">, </span>
+                                    </span>
+                                    )
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; margin-top: 4px;" *ngIf="ListDateQuantityGAPDistinct.length">
+                        <button type="button" *ngFor="let item of ListDateQuantityGAPDistinct" class="chip" style="cursor: pointer; border: 0;"
+                            [style.background-color]="IsSelectedDate(item.DateKey) ? '#00bcd4' : ''"
+                            [style.color]="IsSelectedDate(item.DateKey) ? '#ffffff' : ''"
+                            [attr.aria-pressed]="IsSelectedDate(item.DateKey)"
+                            [disabled]="IsShowLoading"
+                            (click)="ProductionOrderSPSTOrderDate(item.DateKey)">
+                            {{item.Date | date:'dd/MM/yyyy'}}
+                        </button>
+                    </div>
+                    <p *ngIf="IsLoadingDateSuggestions" role="status">Đang tải danh sách ngày SP/ST...</p>
+                    <div *ngIf="IsDateSuggestionsFailed" class="alert alert-danger" role="alert">
+                        Không tải được danh sách ngày SP/ST.
+                        <button type="button" (click)="LoadDateSuggestions()" class="btn">Thử lại</button>
+                    </div>
+                    <div *ngIf="PreviewFailedDates as FailedDates" class="alert alert-danger" role="alert">
+                        Không tải được preview cho ngày: {{FailedDates}}. Bỏ chọn rồi chọn lại ngày để thử lại.
+                    </div>
+                </div>
+                <div class="KhungOverflow80">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort class="TableMaterial" #ProductionOrderSPSTOrderSort="matSort" [dataSource]="ProductionOrderSPSTOrderService.DataSource">
+                        <ng-container matColumnDef="No"><th mat-header-cell *matHeaderCellDef mat-sort-header style="width: 45px; min-width: 45px; max-width: 45px;">No</th><td mat-cell *matCellDef="let element; index as i;" style="width: 45px; min-width: 45px; max-width: 45px;"><div *ngIf="ProductionOrderSPSTOrderPaginator">{{ProductionOrderSPSTOrderPaginator.pageSize * ProductionOrderSPSTOrderPaginator.pageIndex + i + 1}}</div></td></ng-container>
+                        <ng-container matColumnDef="WorkOrder"><th mat-header-cell *matHeaderCellDef mat-sort-header>Work Order</th><td mat-cell *matCellDef="let element;" style="width: 50px;"><b>{{element.WorkOrder}}</b></td></ng-container>
+                        <ng-container matColumnDef="Code"><th mat-header-cell *matHeaderCellDef mat-sort-header>PO Code</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><b>{{element.Code}}</b></td></ng-container>
+                        <ng-container matColumnDef="MaterialCode01"><th mat-header-cell *matHeaderCellDef><span mat-sort-header>ASSY NO (Finish Goods) <i class="material-icons" style="color: orangered; cursor: pointer;" [matMenuTriggerFor]="MaterialCode01" (click)="$event.stopPropagation()">filter_list</i></span><mat-menu #MaterialCode01="matMenu" class="excel-filter-menu"><div class="filter-box" (click)="$event.stopPropagation()"><div class="filter-search-bar mb-2"><input style="width: 200px;" type="text" class="form-control" placeholder="Tìm..." [(ngModel)]="ProductionOrderSPSTOrderService.BaseParameter.SearchStringFilter" (keyup.enter)="ProductionOrderSPSTOrderFilter001Change()"><button type="button" class="btn waves-effect waves-light green darken-1" (click)="ProductionOrderSPSTOrderFilter001Change()"><i class="material-icons">search</i></button></div><div class="filter-list-container"><div *ngFor="let Filter of ProductionOrderSPSTOrderService.Filter001" class="filter-option py-1"><label><input class="form-check-input" type="checkbox" [(ngModel)]="Filter.Active" (change)="ProductionOrderSPSTOrderFilter001Change()"><span>{{Filter.Name}}</span></label></div></div></div></mat-menu></th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><a class="link-primary" target="_blank" href="{{ERPURL}}BOMInfo/{{element.BOMID01}}"><b>{{element.MaterialCode01}}</b></a></td></ng-container>
+                        <ng-container matColumnDef="BOMECN01"><th mat-header-cell *matHeaderCellDef mat-sort-header>ECN</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><a class="link-primary" target="_blank" href="{{ERPURL}}BOMInfo/{{element.BOMID01}}"><b>{{element.BOMECN01}}</b></a></td></ng-container>
+                        <ng-container matColumnDef="MaterialCode"><th mat-header-cell *matHeaderCellDef mat-sort-header>SP / ST</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><a class="link-primary" target="_blank" href="{{ERPURL}}BOMInfo/{{element.BOMID}}"><b>{{element.MaterialCode}}</b></a></td></ng-container>
+                        <ng-container matColumnDef="QuantityTotal"><th mat-header-cell *matHeaderCellDef mat-sort-header>ORDER QTY</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.QuantityTotal}}</div></td></ng-container>
+                        <ng-container matColumnDef="Quantity"><th mat-header-cell *matHeaderCellDef mat-sort-header>SAFETY QTY</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.Quantity}}</div></td></ng-container>
+                        <ng-container matColumnDef="Date"><th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><b>{{element.Date | date:'dd/MM/yyyy'}}</b></td></ng-container>
+                        <ng-container matColumnDef="Machine"><th mat-header-cell *matHeaderCellDef mat-sort-header>Machine</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.Machine}}</div></td></ng-container>
+                        <ng-container matColumnDef="BundleSize"><th mat-header-cell *matHeaderCellDef mat-sort-header>Bundle Size</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.BundleSize}}</div></td></ng-container>
+                        <ng-container matColumnDef="HookRack"><th mat-header-cell *matHeaderCellDef mat-sort-header>Hook Rack</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.HookRack}}</div></td></ng-container>
+                        <ng-container matColumnDef="Wire"><th mat-header-cell *matHeaderCellDef mat-sort-header>Wire</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.Wire}}</div></td></ng-container>
+                        <ng-container matColumnDef="T1Dir"><th mat-header-cell *matHeaderCellDef mat-sort-header>T1.Dir</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.T1Dir}}</div></td></ng-container>
+                        <ng-container matColumnDef="Term1"><th mat-header-cell *matHeaderCellDef mat-sort-header>Term1</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.Term1}}</div></td></ng-container>
+                        <ng-container matColumnDef="Strip1"><th mat-header-cell *matHeaderCellDef mat-sort-header>Strip1</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.Strip1}}</div></td></ng-container>
+                        <ng-container matColumnDef="Seal1"><th mat-header-cell *matHeaderCellDef mat-sort-header>Seal1</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.Seal1}}</div></td></ng-container>
+                        <ng-container matColumnDef="CCHW1"><th mat-header-cell *matHeaderCellDef mat-sort-header>CCH/W1</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.CCHW1}}</div></td></ng-container>
+                        <ng-container matColumnDef="ICHW1"><th mat-header-cell *matHeaderCellDef mat-sort-header>ICH/W1</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.ICHW1}}</div></td></ng-container>
+                        <ng-container matColumnDef="T2Dir"><th mat-header-cell *matHeaderCellDef mat-sort-header>T2.Dir</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.T2Dir}}</div></td></ng-container>
+                        <ng-container matColumnDef="Term2"><th mat-header-cell *matHeaderCellDef mat-sort-header>Term2</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.Term2}}</div></td></ng-container>
+                        <ng-container matColumnDef="Strip2"><th mat-header-cell *matHeaderCellDef mat-sort-header>Strip2</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.Strip2}}</div></td></ng-container>
+                        <ng-container matColumnDef="Seal2"><th mat-header-cell *matHeaderCellDef mat-sort-header>Seal2</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.Seal2}}</div></td></ng-container>
+                        <ng-container matColumnDef="CCHW2"><th mat-header-cell *matHeaderCellDef mat-sort-header>CCH/W2</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.CCHW2}}</div></td></ng-container>
+                        <ng-container matColumnDef="ICHW2"><th mat-header-cell *matHeaderCellDef mat-sort-header>ICH/W2</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.ICHW2}}</div></td></ng-container>
+                        <ng-container matColumnDef="SPST"><th mat-header-cell *matHeaderCellDef mat-sort-header>REP</th><td mat-cell *matCellDef="let element; index as i;" style="width: 50px;"><div>{{element.SPST}}</div></td></ng-container>
+                        <tr mat-header-row *matHeaderRowDef="SPSTDisplayColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: SPSTDisplayColumns;"></tr>
+                    </table>
+                    <app-loading *ngIf="IsShowLoading || IsPreviewLoading"></app-loading>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #ProductionOrderSPSTOrderPaginator="matPaginator" [pageSizeOptions]="[10,20,50,100,1000,10000,100000,1000000]" [pageSize]="20" [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>

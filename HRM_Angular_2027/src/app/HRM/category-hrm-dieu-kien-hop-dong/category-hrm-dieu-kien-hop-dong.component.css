@@ -1,0 +1,3 @@
+/* Keep the category table aligned with the HRM department catalogue. */
+:host table { width: 100%; }
+:host td input.form-control { min-width: 110px; }

@@ -5,6 +5,7 @@ export interface AnnualLeaveType {
   NameVN?: string;
   NameEN?: string;
   NameKR?: string;
+  DisplayName?: string;
   Description?: string;
   SortOrder?: number;
   Properties?: string;

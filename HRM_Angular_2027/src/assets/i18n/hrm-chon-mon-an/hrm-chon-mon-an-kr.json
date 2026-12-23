@@ -1,0 +1,17 @@
+{
+  "hrm_chon_mon_an": {
+    "title": "식사 선택",
+    "aria": "식사 선택",
+    "selected": "선택 중:",
+    "unsaved": "저장되지 않음",
+    "saved": "저장됨:",
+    "save": "선택 저장",
+    "saving": "저장 중…",
+    "view_history": "식사 선택 내역 보기",
+    "history": {
+      "employee": "직원",
+      "time": "시간",
+      "meal": "식사"
+    }
+  }
+}

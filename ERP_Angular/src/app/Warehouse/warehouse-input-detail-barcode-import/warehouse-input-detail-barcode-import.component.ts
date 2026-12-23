@@ -102,7 +102,8 @@ export class WarehouseInputDetailBarcodeImportComponent {
     this.WarehouseInputService.GetByBarcodeAsync().subscribe(
       res => {
         this.WarehouseInputService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
-        this.WarehouseInputDetailBarcodeSearch(this.WarehouseInputService.BaseParameter.BaseModel);
+        this.WarehouseInputChange(this.WarehouseInputService.BaseParameter.BaseModel);
+        //this.WarehouseInputDetailBarcodeSearch(this.WarehouseInputService.BaseParameter.BaseModel);
       },
       err => {
       },
@@ -185,7 +186,7 @@ export class WarehouseInputDetailBarcodeImportComponent {
     this.WarehouseInputDetailService.BaseParameter.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
     this.WarehouseInputDetailService.GetByParentIDToListAsync().subscribe(
       res => {
-        this.WarehouseInputDetailService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
+        this.WarehouseInputDetailService.List = (res as BaseResult).List.sort((a, b) => (a.UpdateDate < b.UpdateDate ? 1 : -1));
         this.WarehouseInputDetailService.DataSource = new MatTableDataSource(this.WarehouseInputDetailService.List);
         this.WarehouseInputDetailService.DataSource.sort = this.WarehouseInputDetailSort;
         this.WarehouseInputDetailService.DataSource.paginator = this.WarehouseInputDetailPaginator;
@@ -212,7 +213,7 @@ export class WarehouseInputDetailBarcodeImportComponent {
     this.WarehouseInputDetailBarcodeService.BaseParameter.ParentID = this.WarehouseInputService.BaseParameter.BaseModel.ID;
     this.WarehouseInputDetailBarcodeService.GetByParentIDToListAsync().subscribe(
       res => {
-        this.WarehouseInputDetailBarcodeService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
+        this.WarehouseInputDetailBarcodeService.List = (res as BaseResult).List.sort((a, b) => (a.UpdateDate < b.UpdateDate ? 1 : -1));
         this.WarehouseInputDetailBarcodeService.DataSource = new MatTableDataSource(this.WarehouseInputDetailBarcodeService.List);
         this.WarehouseInputDetailBarcodeService.DataSource.sort = this.WarehouseInputDetailBarcodeSort;
         this.WarehouseInputDetailBarcodeService.DataSource.paginator = this.WarehouseInputDetailBarcodePaginator;

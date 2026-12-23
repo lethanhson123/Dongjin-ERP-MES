@@ -1,0 +1,481 @@
+:host {
+  display: block;
+  color: #143b53;
+  font-size: 14px;
+}
+
+:host h2 {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: normal;
+}
+
+:host button {
+  font-family: inherit;
+}
+
+.organization-hierarchy-page {
+  margin-bottom: 28px;
+}
+
+/* Thanh tiêu đề + hành động */
+.hier-org-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 18px 24px;
+  overflow: hidden;
+}
+
+.hier-org-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px solid #dbe3ec;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.hier-org-toolbar h2 {
+  margin: 0;
+  color: #19324d;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.hier-toolbar-vi {
+  margin-left: 6px;
+  color: #718096;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.hier-title-icon {
+  margin-right: 6px;
+  color: #167783;
+  font-size: 22px;
+  vertical-align: -4px;
+}
+
+.hier-btn .material-icons {
+  margin-right: 4px;
+  font-size: 16px;
+}
+
+.hier-org-meta {
+  max-width: 760px;
+  margin-top: 4px;
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.hier-org-toolbar-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hier-org-toolbar-actions select {
+  width: 100px;
+  min-width: 100px;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid #d6e0ec;
+  border-radius: 6px;
+  background: #fff;
+  color: #26364a;
+  font-size: 12px;
+  height: 34px;
+}
+
+.hier-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.hier-btn-blue {
+  border-color: #2b6cb0;
+  background: #3182ce;
+}
+
+.hier-btn-blue:hover {
+  background: #2b6cb0;
+}
+
+/* Cây tổ chức */
+.hier-tree-root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0;
+}
+
+.hier-tree-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 13px;
+  padding: 13px 16px;
+  border: 1px solid #cee1e6;
+  border-radius: 12px;
+  background: #eaf3f4;
+  color: #143b53;
+}
+
+.hier-tree-actions span {
+  margin-right: auto;
+  color: #5a7583;
+  font-size: 11px;
+}
+
+.hier-tree-actions button {
+  padding: 7px 10px;
+  border: 1px solid #bad4db;
+  border-radius: 8px;
+  background: #fff;
+  color: #14506a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.hier-tree-actions button:hover {
+  background: #dff0f3;
+}
+
+.hier-tree-actions button.is-refresh {
+  border-color: #0f766e;
+  color: #fff;
+  background: #0f766e;
+}
+
+.hier-tree-actions button.is-refresh .material-icons {
+  color: #fff;
+}
+
+.hier-tree-actions button.is-refresh:hover {
+  background: #115e59;
+}
+
+.hier-tree-actions button.is-refresh:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.hier-tree-actions button .material-icons {
+  margin-right: 4px;
+  font-size: 16px;
+  vertical-align: middle;
+}
+
+.hier-tree-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 25px;
+}
+
+.hier-tree-node::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 9px;
+  border-left: 2px solid #93b8c4;
+  content: '';
+}
+
+.hier-tree-node:first-child::before {
+  top: 12px;
+}
+
+.hier-tree-node::after {
+  position: absolute;
+  top: 24px;
+  left: 9px;
+  width: 15px;
+  border-top: 2px solid #93b8c4;
+  content: '';
+}
+
+.hier-node-card {
+  position: relative;
+  border: 1px solid #c7dce5;
+  border-left: 5px solid #167783;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(22, 67, 90, 0.05);
+  overflow: hidden;
+}
+
+.hier-node-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  padding-right: 57px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f3f8fa;
+}
+
+.hier-node-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.hier-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #d8ebee;
+  color: #155367;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.hier-dept-name {
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.hier-node-title > small {
+  flex-basis: 100%;
+  margin-left: 0;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.hier-dept-en {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.hier-unlinked {
+  color: #b45309;
+}
+
+.hier-node-count {
+  margin-top: 2px;
+  color: #0f62fe;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.hier-toggle {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  min-width: 32px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid #bad4db;
+  border-radius: 8px;
+  background: #fff;
+  color: #14506a;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: none;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.hier-toggle:hover {
+  background: #dff0f3;
+}
+
+.hier-collapsed > .hier-node-children {
+  display: none;
+}
+
+.hier-node-peoples {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+
+.hier-person-row {
+  padding: 10px 12px;
+  border: 1px solid #d7e4e8;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.hier-person-row .org-person-grid {
+  max-width: 680px;
+}
+
+.org-person-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.3fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+.org-person-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.org-person-cell strong {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.org-person-cell small {
+  color: #475569;
+  font-size: 10px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.org-person-position {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.org-person-name {
+  align-items: center;
+  text-align: center;
+}
+
+.org-person-name-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.org-person-rank {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.org-group-member-name {
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.org-group-member-rank,
+.org-group-member-position {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.org-group-member-rank {
+  color: #0f766e;
+  overflow-wrap: anywhere;
+}
+
+.org-group-member-position {
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.hier-node-children {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-left: 16px;
+  padding-left: 18px;
+  border-left: 2px solid #8cb4c2;
+}
+
+.hier-empty {
+  padding: 16px 14px;
+  border-top: 1px dashed #cbd5e1;
+  background: #fff;
+  color: #718096;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.hier-empty-compact {
+  border-right: none;
+  border-bottom: none;
+  border-left: none;
+}
+
+@media (max-width: 900px) {
+  .hier-org-shell {
+    margin-right: 8px;
+    margin-left: 8px;
+  }
+
+  .hier-org-toolbar-actions {
+    width: 100%;
+  }
+
+  .hier-org-toolbar-actions select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .hier-tree-node {
+    padding-left: 16px;
+  }
+
+  .hier-node-children {
+    margin-left: 8px;
+    padding-left: 9px;
+  }
+
+  .hier-tree-actions span {
+    width: 100%;
+  }
+
+  .org-person-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 5px;
+  }
+}

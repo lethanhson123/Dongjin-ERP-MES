@@ -94,6 +94,11 @@ export class HRMTangCaReportsComponent implements OnInit {
   }
 
   SearchReport() {
+    if (this.IsInvalidDateRange()) {
+      this.ShowInvalidDateRangeWarning();
+      return;
+    }
+
     if (this.ReportCompanyID <= 0) {
       this.ReportData = this.CreateEmptyReport();
       this.UpdateReportCharts();
@@ -180,6 +185,16 @@ export class HRMTangCaReportsComponent implements OnInit {
       data: this.ReportData.DivisionHours.map(division => division.TotalHours),
       backgroundColor: ['#42a5f5', '#ffb74d'],
     }];
+  }
+
+  private IsInvalidDateRange(): boolean {
+    return !!this.ReportFromDate && !!this.ReportToDate && this.ReportFromDate > this.ReportToDate;
+  }
+
+  private ShowInvalidDateRangeWarning() {
+    this.NotificationService.warn(
+      this.LanguageService.TranslateService.instant('hrm-tang-ca.invalidDateRange')
+    );
   }
 
   private CreateEmptyReport(): HRMTangCaReport {

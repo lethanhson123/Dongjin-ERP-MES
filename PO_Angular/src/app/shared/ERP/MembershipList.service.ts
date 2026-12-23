@@ -1,0 +1,47 @@
+import { Injectable } from "@angular/core";
+import { MembershipService } from "./Membership.service";
+
+@Injectable({ providedIn: 'root' })
+export class MembershipListService extends MembershipService {
+  DisplayColumns004: string[] = [
+    'No',
+    'UserName',
+    'Name',
+    'Display',
+    'CategoryHRMKhoiName',
+    'CategoryHRMPhongBanName',
+    'CategoryHRMChucDanhName',
+    'Rank',
+    'NgayVaoLam',
+    'CategoryHRMGioiTinhName',
+    'CategoryHRMTrinhDoName',
+    'CategoryHRMChuyenNganhName',
+    'EmploymentType',
+    'CCCDNoiSinh',
+    'NgaySinh',
+    'NguyenQuanName',
+    'CategoryHRMQuocGiaName',
+    'CategoryHRMDanTocName',
+    'CCCD',
+    'CCCDNgayCap',
+    'CCCDNgayHetHan',
+    'CCCDNoiCap',
+    'CCCDiaChi',
+    'DiaChi',
+    'Phone',
+    'Email',
+    'CategoryHRMTinhTrangLamViecName',
+    'NgayNghiViec',
+    'LyDoNghiViec',
+    'Certificate',
+    'OverseasExperience',
+    'ForeignLanguageLevel',
+    'ContractCondition',
+    'RewardsDiscipline',
+    'PromotionHistory',
+    'TrainingDate',
+    'WorkExperience',
+    'Other',
+    'Note',
+  ];
+}

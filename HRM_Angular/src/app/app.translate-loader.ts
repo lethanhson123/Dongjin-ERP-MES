@@ -30,6 +30,8 @@ export function HttpLoaderFactory(http: HttpClient) {
     { prefix: './assets/i18n/hrm-tang-ca/hrm-tang-ca-', suffix: '.json' },
     { prefix: './assets/i18n/hrm-cham-cong-lich-su/hrm-cham-cong-lich-su-', suffix: '.json' },
     { prefix: './assets/i18n/hrm-cham-cong-tong-hop/hrm-cham-cong-tong-hop-', suffix: '.json' },
+    { prefix: './assets/i18n/hrm-cham-cong-theo-lich/hrm-cham-cong-theo-lich-', suffix: '.json' },
     { prefix: './assets/i18n/hrm-nghi-phep/hrm-nghi-phep-', suffix: '.json' },
+    { prefix: './assets/i18n/annual-leave-worker/annual-leave-worker-', suffix: '.json' },
   ]);
 }

@@ -4,6 +4,10 @@
 
 .annualLeaveType-table-container {
   width: 100%;
+  overflow: visible;
+}
+
+.annualLeaveType-table-scroll {
   overflow-x: auto;
 }
 
@@ -17,7 +21,6 @@
 }
 
 .annualLeaveType-table td {
-  padding: 6px 8px;
   vertical-align: middle;
 }
 
@@ -36,16 +39,13 @@
 }
 
 .annualLeaveType-save-button {
+  width: 36px;
   min-width: 36px;
-  padding: 0 8px;
-}
-
-.annualLeaveType-save-button .material-icons {
-  font-size: 20px;
+  padding: 0;
 }
 
 @media only screen and (max-width: 600px) {
-  .annualLeaveType-card .card-content {
-    padding: 12px;
+  .annualLeaveType-card.ant-card .card-content {
+    padding: 12px !important;
   }
 }

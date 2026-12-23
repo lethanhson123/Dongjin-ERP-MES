@@ -353,6 +353,49 @@
 			height: auto;
 			transform: rotateX(180deg);
 		}
+
+		.header-cell-container {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			width: 100%;
+		}
+
+		.excel-filter-menu {
+			padding: 12px;
+			max-width: 200px;
+			position: absolute;
+			left: 0;			
+		}
+		.excel-filter-menu-right {
+			padding: 12px;
+			max-width: 200px;
+			position: absolute;
+			right: 0;			
+		}
+
+		.filter-box {
+			min-width: 240px;
+		}
+
+		.filter-list-container {
+			max-height: 300px;
+			overflow-y: auto;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.filter-option {
+			display: flex;
+			align-items: center;
+		}
+
+		.filter-search-bar {
+			display: flex;
+			gap: 6px;
+			align-items: center;
+		}
+		
 	</style>
 </head>
 
@@ -360,7 +403,7 @@
 	data-open="click" data-menu="vertical-dark-menu" data-col="2-columns">
 
 	<app-root></app-root>
-		
+
 	<script src="app-assets/js/vendors.min.js" type="text/javascript"></script>
 	<script src="app-assets/js/plugins.js" type="text/javascript"></script>
 	<script src="app-assets/js/custom/custom-script.js" type="text/javascript"></script>

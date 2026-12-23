@@ -11,7 +11,7 @@ import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 })
 export class ProductionOrderBOMService extends BaseService {
     DisplayColumns001: string[] = ['No', 'ID', 'BOMCode', 'BOMVersion', 'MaterialCode'];
-    
+    DisplayColumns002: string[] = ['No', 'ID', 'MaterialCode', 'BOMCode', 'BOMVersion', ];
 
     List: ProductionOrderBOM[] | undefined;
     ListFilter: ProductionOrderBOM[] | undefined;

@@ -10,7 +10,7 @@ import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
     providedIn: 'root'
 })
 export class CompanyService extends BaseService {
-    DisplayColumns001: string[] = ['No', 'ID', 'ParentID', 'Code', 'Name', 'Person', 'Phone', 'Email', 'Address', 'Note', 'SortOrder', 'Active', 'Save'];
+    DisplayColumns001: string[] = ['No', 'ID', 'ParentID', 'Code', 'Name', 'Person', 'Phone', 'Email', 'Address', 'Note', 'SortOrder', 'IsAll', 'Active', 'Save'];
 
     List: Company[] | undefined;
     ListFilter: Company[] | undefined;

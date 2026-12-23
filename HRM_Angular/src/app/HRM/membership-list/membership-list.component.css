@@ -1,3 +1,374 @@
 .mat-column-Name {
   min-width: 250px;
 }
+
+.membership-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
+  overflow-x: auto;
+  padding: 0 8px 10px;
+  box-sizing: border-box;
+}
+
+.membership-toolbar > * {
+  min-width: 0;
+}
+
+.membership-toolbar-company {
+  flex: 1 1 0;
+}
+
+.membership-toolbar-search {
+  flex: 2 1 0;
+}
+
+.membership-toolbar-company select,
+.membership-toolbar-search input,
+.membership-list-filters select {
+  display: block;
+  width: 100%;
+  height: 38px;
+  min-height: 38px;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  box-sizing: border-box;
+}
+
+.membership-toolbar-company select,
+.membership-list-filters select {
+  line-height: 36px;
+}
+
+.membership-toolbar-search input {
+  line-height: 36px;
+}
+
+.membership-list-filters {
+  display: flex;
+  align-items: center;
+  flex: 3 1 0;
+  min-width: 0;
+  gap: 8px;
+}
+
+.membership-list-filters select {
+  flex: 1 1 0;
+  width: 50%;
+  min-width: 0;
+}
+
+.membership-view-toggle {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 4px;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.membership-toolbar button {
+  flex: 1 1 0;
+  min-width: 40px;
+  padding: 0;
+}
+
+@media (max-width: 900px) {
+  .membership-toolbar {
+    overflow-x: auto;
+  }
+
+  .membership-toolbar-company {
+    flex: 0 0 130px;
+  }
+
+  .membership-toolbar-search {
+    flex: 0 0 180px;
+  }
+
+  .membership-list-filters {
+    flex: 0 0 280px;
+  }
+
+  .membership-toolbar button {
+    flex: 0 0 48px;
+  }
+}
+
+.membership-report {
+  margin: 0 0 16px;
+  padding: 0 8px;
+}
+
+.membership-report-title {
+  margin: 0 0 10px;
+  color: #333;
+}
+
+.membership-report-card {
+  height: 290px;
+  min-height: 290px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+  box-sizing: border-box;
+}
+
+.membership-report > [class*="col"] {
+  display: flex;
+}
+
+.membership-report > [class*="col"] .membership-report-card {
+  width: 100%;
+}
+
+.membership-report > [class*="col"] {
+  min-width: 0;
+}
+
+.membership-report-card:first-child {
+  overflow: visible;
+}
+
+.membership-report-card-title {
+  margin-bottom: 4px;
+  color: #424242;
+  font-size: 16px;
+}
+
+.membership-chart-wrap {
+  height: 165px;
+  position: relative;
+  min-width: 0;
+}
+
+.department-chart-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  height: auto;
+  min-height: 165px;
+}
+
+.department-chart-canvas {
+  position: relative;
+  flex: 0 0 32%;
+  height: 190px;
+  min-width: 150px;
+}
+
+.department-chart-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 7px 12px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 5px 8px 5px 0;
+}
+
+.department-chart-legend-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  color: #666;
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.department-chart-legend-color {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 12px;
+  margin-top: 2px;
+}
+
+@media (max-width: 700px) {
+  .department-chart-wrap {
+    flex-direction: column;
+  }
+
+  .department-chart-canvas {
+    flex-basis: auto;
+    width: 100%;
+    height: 180px;
+  }
+
+  .department-chart-legend {
+    width: 100%;
+    max-height: 180px;
+  }
+}
+
+.membership-chart-empty {
+  height: 165px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+}
+
+.status-report-card {
+  min-height: 210px;
+}
+
+.status-summary {
+  display: flex;
+  gap: 12px;
+  margin: 8px 0 4px;
+}
+
+.status-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #555;
+}
+
+.status-summary-item strong {
+  margin-left: auto;
+  font-size: 18px;
+  color: #333;
+}
+
+.status-working {
+  background: #eaf7ed;
+}
+
+.status-resigned {
+  background: #fff0f0;
+}
+
+.status-summary-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+}
+
+.status-working .status-summary-dot {
+  background: #4caf50;
+}
+
+.status-resigned .status-summary-dot {
+  background: #ef5350;
+}
+
+.status-chart-wrap {
+  height: 130px;
+}
+
+@media (max-width: 700px) {
+  .status-summary {
+    gap: 6px;
+  }
+
+  .status-summary-item {
+    padding: 6px;
+    font-size: 11px;
+  }
+}
+
+.column-filter-button {
+  position: relative;
+  vertical-align: middle;
+  margin-left: 4px;
+  padding: 0 4px;
+  min-width: 28px;
+  height: 28px;
+  line-height: 28px;
+  border: 0;
+  border-radius: 3px;
+  background: #f2f2f2;
+  color: #222;
+  cursor: pointer;
+}
+
+.column-filter-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: transparent;
+}
+
+.column-filter-popup {
+  position: fixed;
+  z-index: 1000;
+  width: 224px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #d8d8d8;
+  border-radius: 3px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+}
+
+.column-filter-popup input,
+.column-filter-popup .department-filter-select {
+  display: block !important;
+  width: 100% !important;
+  min-width: 200px !important;
+  box-sizing: border-box !important;
+  margin: 0 0 8px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  line-height: 20px !important;
+  padding: 0 32px 0 10px !important;
+  font: 14px/20px Arial, sans-serif !important;
+  text-align: left !important;
+  text-indent: 0 !important;
+  vertical-align: middle !important;
+  background-color: #fff !important;
+  color: #333 !important;
+  border: 1px solid #bdbdbd !important;
+  border-radius: 3px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  appearance: auto !important;
+  -webkit-appearance: menulist !important;
+}
+
+.column-filter-popup .department-filter-select option {
+  padding: 4px 10px;
+  color: #333;
+  background: #fff;
+}
+
+.department-filter-select option {
+  color: #333;
+  background-color: #fff;
+}
+
+.column-filter-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.column-filter-content {
+  width: 240px;
+  padding: 12px;
+}
+
+.column-filter-input {
+  width: 100%;
+}
+
+.column-filter-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}

@@ -23,6 +23,7 @@ export class WarehouseInputService extends BaseService {
     DisplayColumns009: string[] = ['No', 'ID', 'CompanyName', 'SupplierName', 'CustomerName', 'Date', 'Code', 'Name', 'InvoiceInputName', 'WarehouseOutputName', 'ParentName', 'Total', 'TotalFinal', 'Root', 'IsSync', 'IsComplete', 'Active'];
     DisplayColumns010: string[] = ['No', 'ID', 'CompanyName', 'SupplierName', 'CustomerName', 'Date', 'Code', 'IsComplete', 'Active'];
     DisplayColumns011: string[] = ['Code', 'SupplierName', 'IsComplete', 'Save'];
+    DisplayColumns012: string[] = ['Save', 'No', 'ID', 'CompanyName', 'SupplierName', 'CustomerName', 'Date', 'Code', 'Name', 'InvoiceInputName', 'WarehouseOutputName', 'ParentName', 'Total', 'TotalFinal', 'Root', 'IsSync', 'IsComplete', 'Active'];
 
     List: WarehouseInput[] | undefined;
     ListFilter: WarehouseInput[] | undefined;

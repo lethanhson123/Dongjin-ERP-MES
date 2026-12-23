@@ -3,6 +3,7 @@ import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
+import { LanguageService } from 'src/app/shared/Language.service';
 import { BaseService } from '../ERP/Base.service';
 import {
   HRMTangCaExcelDownload,
@@ -16,7 +17,7 @@ import {
 export class ApprovalOvertimeService extends BaseService {
   APIURL: string = environment.APIRDURL;
 
-  constructor(public httpClient: HttpClient) {
+  constructor(public httpClient: HttpClient, public LanguageService: LanguageService) {
     super(httpClient);
     this.Controller = 'ApprovalOvertime';
   }
@@ -24,7 +25,7 @@ export class ApprovalOvertimeService extends BaseService {
   GetApprovedOrdersToListAsync(filter: HRMTangCaFilter): Observable<HRMTangCaOrderPagedResult> {
     const url = this.APIURL + this.Controller + '/GetApprovedOrdersToListAsync';
     const formUpload = new FormData();
-    formUpload.append('BaseParameter', JSON.stringify(filter));
+    formUpload.append('BaseParameter', JSON.stringify({ ...filter, Language: this.LanguageService.Language }));
     return this.httpClient.post<HRMTangCaOrderPagedResult>(url, formUpload, { headers: this.Headers });
   }
 
@@ -34,7 +35,7 @@ export class ApprovalOvertimeService extends BaseService {
   ): Observable<HRMTangCaExcelDownload> {
     const url = this.APIURL + this.Controller + '/ExportApprovedOrdersAsync';
     const formUpload = new FormData();
-    formUpload.append('BaseParameter', JSON.stringify(filter));
+    formUpload.append('BaseParameter', JSON.stringify({ ...filter, Language: this.LanguageService.Language }));
     formUpload.append('CompanyCode', companyCode || '');
 
     return this.httpClient.post(url, formUpload, {

@@ -1,0 +1,56 @@
+<button
+  #filterTrigger
+  type="button"
+  class="tableColumnFilter-trigger"
+  cdkOverlayOrigin
+  #filterOrigin="cdkOverlayOrigin"
+  [attr.aria-label]="SelectedOptions.length
+    ? ('common.columnFilter.openWithCount' | translate:{ count: SelectedOptions.length })
+    : (AriaLabel | translate)"
+  [attr.aria-expanded]="IsOpen"
+  [class.tableColumnFilter-trigger-active]="HasActiveFilter || SelectedOptions.length > 0"
+  (click)="TogglePanel($event)"
+  (keydown)="$event.stopPropagation()"
+  (keyup)="$event.stopPropagation()">
+  <mat-icon>filter_list</mat-icon>
+  <span
+    *ngIf="SelectedOptions.length > 0"
+    class="tableColumnFilter-count"
+    aria-hidden="true">
+    {{ SelectedOptions.length }}
+  </span>
+</button>
+
+<ng-template
+  cdk-connected-overlay
+  [cdkConnectedOverlayOrigin]="filterOrigin"
+  [cdkConnectedOverlayOpen]="IsOpen"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayPush]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  cdkConnectedOverlayPanelClass="tableColumnFilter-panel"
+  [cdkConnectedOverlayPositions]="OverlayPositions"
+  (attach)="FocusSearch()"
+  (backdropClick)="ClosePanel()">
+  <section
+    class="tableColumnFilter-overlay ant-app"
+    (click)="$event.stopPropagation()"
+    (keydown.escape)="$event.stopPropagation(); ClosePanel()">
+    <app-multi-select-search
+      [Options]="Options"
+      [SelectedOptions]="DraftOptions"
+      [SearchText]="SearchText"
+      [RemoteSearch]="RemoteSearch"
+      [Loading]="Loading"
+      [ErrorMessage]="ErrorMessage"
+      [HasMore]="HasMore"
+      (SearchChanged)="SearchChanged.emit($event)"
+      (OptionToggled)="ToggleDraftOption($event)"
+      (LoadMore)="LoadMore.emit()"
+      (Retry)="Retry.emit()"
+      (ApplyRequested)="ApplyRequested()"
+      (ClearRequested)="DraftOptions = []">
+    </app-multi-select-search>
+  </section>
+</ng-template>

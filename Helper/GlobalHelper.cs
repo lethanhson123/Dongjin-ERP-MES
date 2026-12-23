@@ -32,6 +32,20 @@
                 return string.Empty;
             }
         }
+        public static DateTime DateTimeTraceabilitySemiFinished
+        {
+            get
+            {
+                return new DateTime(2026, 7, 27, 0, 0, 0);
+            }
+        }
+        public static DateTime DateTimeTraceabilityFinishGoods
+        {
+            get
+            {
+                return new DateTime(2026, 7, 27, 0, 0, 0);
+            }
+        }
         public static DateTime InitializationDateTime
         {
             get
@@ -66,6 +80,64 @@
             {
                 return DateTime.Now.ToString("yyyyMMddHHmmss") + DateTime.Now.Ticks.ToString();
             }
+        }
+        /// <summary>
+        /// Build stamp: đổi mỗi lần app build/deploy.
+        /// Dùng chung cho ?v= (cache busting) và endpoint /version (phát hiện bản mới).
+        ///
+        /// Lấy từ thời điểm sửa đổi của file assembly.
+        ///
+        /// Giá trị được cache TTL để mỗi request không chạm filesystem, nhưng vẫn phát
+        /// hiện được cả khi deploy nóng (chép file mà không restart app): tối đa 60 giây
+        /// sau khi deploy, stamp mới sẽ có hiệu lực.
+        /// </summary>
+        private static readonly object _buildStampLock = new object();
+        private static string? _buildStampCached;
+        private static DateTime _buildStampExpiry = DateTime.MinValue;
+        private static readonly TimeSpan BuildStampCacheTtl = TimeSpan.FromSeconds(60);
+
+        public static string BuildStamp
+        {
+            get
+            {
+                // Đường fast-path: đọc không cần lock khi còn hạn
+                var cached = _buildStampCached;
+                if (cached != null && DateTime.UtcNow < _buildStampExpiry)
+                {
+                    return cached;
+                }
+
+                lock (_buildStampLock)
+                {
+                    // Kiểm tra lại trong lock (double-checked locking)
+                    if (_buildStampCached != null && DateTime.UtcNow < _buildStampExpiry)
+                    {
+                        return _buildStampCached;
+                    }
+
+                    var stamp = ReadBuildStamp();
+                    _buildStampCached = stamp;
+                    _buildStampExpiry = DateTime.UtcNow.Add(BuildStampCacheTtl);
+                    return stamp;
+                }
+            }
+        }
+
+        private static string ReadBuildStamp()
+        {
+            try
+            {
+                var path = typeof(GlobalHelper).Assembly.Location;
+                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                {
+                    return File.GetLastWriteTimeUtc(path).Ticks.ToString();
+                }
+            }
+            catch
+            {
+                // bỏ qua, trả fallback bên dưới
+            }
+            return "0";
         }
         /// <summary>
         /// lấy vesion mới nhất của Scrip khi có cập nhật mới
@@ -138,7 +210,15 @@
             }
         }
         #endregion
-        #region AppSettings    
+        #region AppSettings
+        public static string DeepLAPIKey
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return builder.Build().GetSection("AppSettings").GetSection("DeepLAPIKey").Value;
+            }
+        }
         public static string ZaloRefreshTokenAPIURL
         {
             get
@@ -177,6 +257,22 @@
             {
                 var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
                 return builder.Build().GetSection("AppSettings").GetSection("SS1").Value;
+            }
+        }
+        public static string HookRack
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return builder.Build().GetSection("AppSettings").GetSection("HookRack").Value;
+            }
+        }
+        public static string FinishGoods
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return builder.Build().GetSection("AppSettings").GetSection("FinishGoods").Value;
             }
         }
         public static string Tube1
@@ -315,6 +411,30 @@
                 return builder.Build().GetSection("AppSettings").GetSection("ERPSite").Value;
             }
         }
+        public static string? ERP_APISite
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return builder.Build().GetSection("AppSettings").GetSection("ERP_APISite").Value;
+            }
+        }
+        public static string? HRMChamCongSite
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return builder.Build().GetSection("AppSettings").GetSection("HRMChamCongSite").Value;
+            }
+        }
+        public static string? TraceabilitySite
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return builder.Build().GetSection("AppSettings").GetSection("TraceabilitySite").Value;
+            }
+        }
         public static int? SortOrder
         {
             get
@@ -337,6 +457,14 @@
             {
                 var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
                 return int.Parse(builder.Build().GetSection("AppSettings").GetSection("DaySpan").Value);
+            }
+        }
+        public static int? WarehouseInventoryCode
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return int.Parse(builder.Build().GetSection("AppSettings").GetSection("WarehouseInventoryCode").Value);
             }
         }
         public static int? YearStock
@@ -667,6 +795,22 @@
                 return builder.Build().GetSection("AppSettings").GetSection("APISite").Value;
             }
         }
+        public static string? LoginSite
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return builder.Build().GetSection("AppSettings").GetSection("LoginSite").Value;
+            }
+        }
+        public static string? LoginSitePublic
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return builder.Build().GetSection("AppSettings").GetSection("LoginSitePublic").Value;
+            }
+        }
         public static string? MariaDBConectionString
         {
             get
@@ -691,6 +835,14 @@
                 return builder.Build().GetSection("AppSettings").GetSection("ERP_MariaDBConectionString").Value;
             }
         }
+        public static string? RD_MariaDBConectionString
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return builder.Build().GetSection("AppSettings").GetSection("RD_MariaDBConectionString").Value;
+            }
+        }
         public static string? ERP_SQLServerConectionString
         {
             get
@@ -699,8 +851,37 @@
                 return builder.Build().GetSection("AppSettings").GetSection("ERP_SQLServerConectionString").Value;
             }
         }
+        public static string? WiseEyeOn39_AccessConectionString
+        {
+            get
+            {
+                var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
+                return builder.Build().GetSection("AppSettings").GetSection("WiseEyeOn39_AccessConectionString").Value;
+            }
+        }
         #endregion
         #region Functions        
+        public static string ProductionOrderWorkOrder(long ParentID, string MaterialCode, string ECN, string Version, string Number, DateTime? Date)
+        {
+            var result = GlobalHelper.InitializationString;
+            Date = Date ?? GlobalHelper.InitializationDateTime;
+            if (!string.IsNullOrEmpty(MaterialCode))
+            {
+                MaterialCode = MaterialCode.Trim();
+            }
+            if (!string.IsNullOrEmpty(ECN))
+            {
+                ECN = ECN.Trim();
+            }
+            Version = Version ?? "1";
+            Number = Number ?? "01";
+            if (!string.IsNullOrEmpty(Version))
+            {
+                Version = Version.Trim();
+            }
+            result = MaterialCode + "-" + ECN + "-" + Version + "-" + ParentID + "-" + Date.Value.ToString("yyyyMMdd") + "-" + Number;
+            return result;
+        }
         public static string ExtractAllDigits(string inputString)
         {
             string onlyNumbers = new string(inputString.Where(char.IsDigit).ToArray());
@@ -831,6 +1012,7 @@
             //{
             //    Quantity = QuantityInvoice;
             //}
+            ProductName = ProductName.PadLeft(2, '0');
             string Package = Barcode;
             if (!string.IsNullOrEmpty(Package))
             {
@@ -859,11 +1041,11 @@
             contentHTML = contentHTML.Replace("[MaterialNameSize01]", MaterialNameSize01);
             return contentHTML;
         }
-        public static string CreateHTMLWarehouseInputBarcode(string SheetName, string WebRootPath, string Display, string MaterialName, string ProductionCode, string ProductID, string QuantityInvoice, string Quantity, string ProductName, string CategoryLocationName, string Note, string Barcode, string Date, string Week, string Invoice)
+        public static string CreateHTMLWarehouseInputBarcode(string SheetName, string WebRootPath, string Display, string MaterialName, string ProductionCode, string ProductID, string QuantityInvoice, string Quantity, string ProductName, string CategoryLocationName, string Note, string Barcode, string Date, string Week, string Invoice, string OriginalEquipmentManufacturer, string ID, string ParentID, string Name, string fileName)
         {
             string result = GlobalHelper.InitializationString;
             string contentHTML = GlobalHelper.InitializationString;
-            string folderPath = Path.Combine(WebRootPath, GlobalHelper.HTML, "Barcode.html");
+            string folderPath = Path.Combine(WebRootPath, GlobalHelper.HTML, fileName);
             using (FileStream fs = new FileStream(folderPath, FileMode.Open))
             {
                 using (StreamReader r = new StreamReader(fs, Encoding.UTF8))
@@ -904,6 +1086,10 @@
             {
                 Barcode = Barcode.Substring(0, 30);
             }
+            if (!string.IsNullOrEmpty(OriginalEquipmentManufacturer))
+            {
+                OriginalEquipmentManufacturer = OriginalEquipmentManufacturer.Split(';')[0];
+            }
             contentHTML = contentHTML.Replace("[FileName]", FileName);
             contentHTML = contentHTML.Replace("[Display]", Display);
             contentHTML = contentHTML.Replace("[MaterialName]", MaterialName);
@@ -917,11 +1103,15 @@
             contentHTML = contentHTML.Replace("[Barcode]", Barcode);
             contentHTML = contentHTML.Replace("[BarcodeLarge]", BarcodeLarge);
             contentHTML = contentHTML.Replace("[Package]", Package);
+            contentHTML = contentHTML.Replace("[OriginalEquipmentManufacturer]", OriginalEquipmentManufacturer);
             contentHTML = contentHTML.Replace("[Invoice]", Invoice);
             contentHTML = contentHTML.Replace("[Date]", Date);
             contentHTML = contentHTML.Replace("[Week]", Week);
             contentHTML = contentHTML.Replace("[MaterialNameSize]", MaterialNameSize);
             contentHTML = contentHTML.Replace("[MaterialNameSize01]", MaterialNameSize01);
+            contentHTML = contentHTML.Replace("[ID]", ID);
+            contentHTML = contentHTML.Replace("[ParentID]", ParentID);
+            contentHTML = contentHTML.Replace("[Name]", Name);
             return contentHTML;
         }
         public static string CreateHTMLInventory(string WebRootPath, string MaterialName, string CategoryLocationName, string Quantity, string CreateUserCode, string CreateUserName, string SeriNumber, DateTime CreateDate)
@@ -972,6 +1162,38 @@
             contentHTML = contentHTML.Replace("[CreateDateSub]", CreateDateSub);
             contentHTML = contentHTML.Replace("[CreateDateHour]", CreateDateHour);
             contentHTML = contentHTML.Replace("[SeriNumber]", SeriNumber);
+            return contentHTML;
+        }
+        public static string CreateHTMLLogisticsTem(string WebRootPath, string MaterialName, string MaterialCode, string Quantity, string CategoryUnitName, string CategoryLocationName)
+        {
+            string result = GlobalHelper.InitializationString;
+            string contentHTML = GlobalHelper.InitializationString;
+            string folderPath = Path.Combine(WebRootPath, GlobalHelper.HTML, "LogisticsTem.html");
+            using (FileStream fs = new FileStream(folderPath, FileMode.Open))
+            {
+                using (StreamReader r = new StreamReader(fs, Encoding.UTF8))
+                {
+                    contentHTML = r.ReadToEnd();
+                }
+            }
+            string FontSize = "12";
+            if (!string.IsNullOrEmpty(MaterialName) && MaterialName.Length > 20)
+            {
+                if (MaterialName.Length > 20)
+                {
+                    FontSize = "10";
+                }
+                if (MaterialName.Length > 30)
+                {
+                    FontSize = "8";
+                }
+            }
+            contentHTML = contentHTML.Replace("[FontSize]", FontSize);
+            contentHTML = contentHTML.Replace("[MaterialName]", MaterialName);
+            contentHTML = contentHTML.Replace("[MaterialCode]", MaterialCode);
+            contentHTML = contentHTML.Replace("[Quantity]", Quantity);
+            contentHTML = contentHTML.Replace("[CategoryUnitName]", CategoryUnitName);
+            contentHTML = contentHTML.Replace("[CategoryLocationName]", CategoryLocationName);
             return contentHTML;
         }
         public static string CreateHTMLB03(string SheetName, string WebRootPath, string BARCODE_QR, string BARCODE_AA, string BARCODE_BB, string BARCODE_CC, string BARCODE_DD, string BARCODE_EE, string BARCODE_FF, string BARCODE_GG, string BARCODE_HH, string BARCODE_ZZ)
@@ -1335,7 +1557,7 @@
             contentHTML = contentHTML.Replace("[PR22]", PR22);
             return contentHTML;
         }
-        public static string CreateHTMLC02(string SheetName, string WebRootPath, string BARCODE_QR, string PR1, string PR2, string PR3, string PR4, string PR5, string PR6, string PR7, string PR8, string PR9, string PR10, string PR11, string PR12, string PR13, string PR14, string PR15, string PR16, string PR17, string PR18, string PR19, string PR20, string PR21, string PR22, string PR23, string PR24, string PR25)
+        public static string CreateHTMLC02(string SheetName, string WebRootPath, string BARCODE_QR, string PR1, string PR2, string PR3, string PR4, string PR5, string PR6, string PR7, string PR8, string PR9, string PR10, string PR11, string PR12, string PR13, string PR14, string PR15, string PR16, string PR17, string PR18, string PR19, string PR20, string PR21, string PR22, string PR23, string PR24, string PR25, string PR26, string PR27, string PR28, string PR29)
         {
             string contentHTML = GlobalHelper.InitializationString;
             string folderPath = Path.Combine(WebRootPath, GlobalHelper.HTML, "C02Sub.html");
@@ -1354,8 +1576,7 @@
             //{
             //    PR6 = PR6.Substring(0, 20);
             //}
-            string QRCodeFileName = Helper.QRCodeHelper.CreateQRCodeViaString(BARCODE_QR);
-            contentHTML = contentHTML.Replace("[QRCodeFileName]", QRCodeFileName);
+            contentHTML = contentHTML.Replace("[QRCodeString]", BARCODE_QR);
             contentHTML = contentHTML.Replace("[PR1]", PR1);
             contentHTML = contentHTML.Replace("[PR2]", PR2);
             contentHTML = contentHTML.Replace("[PR3]", PR3);
@@ -1381,6 +1602,10 @@
             contentHTML = contentHTML.Replace("[PR23]", PR23);
             contentHTML = contentHTML.Replace("[PR24]", PR24);
             contentHTML = contentHTML.Replace("[PR25]", PR25);
+            contentHTML = contentHTML.Replace("[PR26]", PR26);
+            contentHTML = contentHTML.Replace("[PR27]", PR27);
+            contentHTML = contentHTML.Replace("[PR28]", PR28);
+            contentHTML = contentHTML.Replace("[PR29]", PR29);
             return contentHTML;
         }
         public static string CreateHTMLC09_REPRINT(string SheetName, string WebRootPath, string BARCODE_QR, string PR1, string PR2, string PR3, string PR4, string PR5, string PR7, string PR8, string PR20, string PR23, string PR24, string M_LEN, string S_LEN, List<string> LEAD_BOM)
@@ -1559,6 +1784,16 @@
             }
             return result;
         }
+        public static string CleanText(string value)
+        {
+            string result = value;
+            if (!string.IsNullOrEmpty(result))
+            {
+                result = result.Trim();
+                result = result.Replace("`", "").Trim();
+            }
+            return result;
+        }
         public static string SetName(string fileName)
         {
             string fileNameReturn = fileName;
@@ -1665,6 +1900,7 @@
             }
             return fileNameReturn;
         }
+
         public static DateTime CovertStringToDateTime(string DateTime)
         {
             var result = new DateTime();
@@ -1685,8 +1921,12 @@
                         var DateString = DateTime;
                         DateString = DateString.Split(' ')[0];
                         var year = DateString.Split('/')[2];
-                        var month = DateString.Split('/')[0];
-                        var day = DateString.Split('/')[1];
+                        var month = DateString.Split('/')[1];
+                        var day = DateString.Split('/')[0];
+                        if (year.Length == 2)
+                        {
+                            year = "20" + year;
+                        }
                         result = new DateTime(int.Parse(year), int.Parse(month), int.Parse(day));
                     }
                     catch (Exception ex2)
@@ -1696,14 +1936,42 @@
                             var DateString = DateTime;
                             DateString = DateString.Split(' ')[0];
                             var year = DateString.Split('/')[2];
-                            var month = DateString.Split('/')[1];
-                            var day = DateString.Split('/')[0];
+                            var month = DateString.Split('/')[0];
+                            var day = DateString.Split('/')[1];
+                            if (year.Length == 2)
+                            {
+                                year = "20" + year;
+                            }
                             result = new DateTime(int.Parse(year), int.Parse(month), int.Parse(day));
                         }
                         catch (Exception ex3)
                         {
                         }
                     }
+                }
+            }
+            return result;
+        }
+        public static DateTime CovertStringToDateTimeMMDDYYYY(string DateTime)
+        {
+            var result = new DateTime();
+            if (!string.IsNullOrEmpty(DateTime))
+            {
+                try
+                {
+                    var DateString = DateTime;
+                    DateString = DateString.Split(' ')[0];
+                    var year = DateString.Split('/')[2];
+                    var month = DateString.Split('/')[0];
+                    var day = DateString.Split('/')[1];
+                    if (year.Length == 2)
+                    {
+                        year = "20" + year;
+                    }
+                    result = new DateTime(int.Parse(year), int.Parse(month), int.Parse(day));
+                }
+                catch (Exception ex3)
+                {
                 }
             }
             return result;
@@ -1719,6 +1987,93 @@
             }
             return result;
         }
+
+        public static bool CompareBase64Exact(string base64Str1, string base64Str2)
+        {
+            if (string.IsNullOrEmpty(base64Str1) || string.IsNullOrEmpty(base64Str2))
+                return false;
+
+            // Chuyển sang Span để xử lý chuỗi tốc độ cao
+            ReadOnlySpan<char> span1 = base64Str1.AsSpan();
+            ReadOnlySpan<char> span2 = base64Str2.AsSpan();
+
+            // Tìm và loại bỏ phần tiền tố "data:image/png;base64," nếu có
+            int index1 = span1.IndexOf(',');
+            if (index1 >= 0) span1 = span1[(index1 + 1)..];
+
+            int index2 = span2.IndexOf(',');
+            if (index2 >= 0) span2 = span2[(index2 + 1)..];
+
+            // So sánh trực tiếp hai vùng nhớ chuỗi
+            return span1.SequenceEqual(span2);
+        }
+        public static string ConvertFileToBase64(string Path)
+        {
+            string result = GlobalHelper.InitializationString;
+            try
+            {
+                byte[] imageBytes = File.ReadAllBytes(Path);
+                result = Convert.ToBase64String(imageBytes);
+            }
+            catch (FileNotFoundException)
+            {
+            }
+            return result;
+        }
+        public static string GetFileSizeDisplay(long FileSizeByte)
+        {
+            string Result = "0 KB";
+            if (FileSizeByte > 0)
+            {
+                string[] UnitList = new string[] { "B", "KB", "MB", "GB", "TB" };
+                double FileSize = FileSizeByte;
+                int UnitIndex = 0;
+                while (FileSize >= 1024 && UnitIndex < UnitList.Length - 1)
+                {
+                    FileSize = FileSize / 1024;
+                    UnitIndex = UnitIndex + 1;
+                }
+                Result = FileSize.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " " + UnitList[UnitIndex];
+            }
+            return Result;
+        }
+
+        public static DateTime? ReadExcelDate(object? value, string? displayedText = null)
+        {
+            if (value == null && string.IsNullOrWhiteSpace(displayedText))
+            {
+                return null;
+            }
+
+            // Prefer the displayed Excel text so dates follow dd/MM/yyyy.
+            var text = (displayedText ?? value?.ToString())?.Trim();
+            var formats = new[] { "d/M/yyyy", "dd/MM/yyyy", "d-M-yyyy", "dd-MM-yyyy", "yyyy-M-d", "yyyy-MM-dd" };
+            if (!string.IsNullOrWhiteSpace(text)
+                && DateTime.TryParseExact(text, formats, CultureInfo.GetCultureInfo("vi-VN"), DateTimeStyles.None, out var parsed))
+            {
+                return parsed.Date;
+            }
+
+            if (value is DateTime dateTime)
+            {
+                return dateTime.Date;
+            }
+
+            if (double.TryParse(value?.ToString(), CultureInfo.InvariantCulture, out var serial)
+                && serial >= 1 && serial <= 2958465)
+            {
+                return DateTime.FromOADate(serial).Date;
+            }
+
+            if (!string.IsNullOrWhiteSpace(text)
+                && DateTime.TryParse(text, CultureInfo.GetCultureInfo("vi-VN"), DateTimeStyles.None, out parsed))
+            {
+                return parsed.Date;
+            }
+
+            return null;
+        }
+
         #endregion
     }
 }

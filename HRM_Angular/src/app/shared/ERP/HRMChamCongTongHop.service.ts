@@ -13,7 +13,7 @@ export class HRMChamCongTongHopService extends BaseService {
   IsOffice = true;
   SelectedDate = this.FormatDate(new Date());
   DisplayColumns = [
-    'No', 'MembershipCode', 'MembershipName', 'Status', 'Date', 'DayOfWeek',
+    'No', 'MembershipCode', 'MembershipName', 'CategoryHRMPhongBanName', 'Status', 'Date', 'DayOfWeek',
     'CategoryHRMCaLamViecName', 'StandardCheckIn', 'StandardCheckOut',
     'CheckIn01', 'CheckOut01', 'StandardHour', 'ActualHour',
     'LateMinutes', 'EarlyLeaveMinutes', 'Workday', 'OvertimeHour', 'OvertimeHourThucTe'
@@ -46,6 +46,14 @@ export class HRMChamCongTongHopService extends BaseService {
   }
 
 
+  GetHolidays(companyID: number, year: number) {
+    const url = this.APIURL + 'HRMNgayNghiLe/GetByCompanyIDAndYear';
+    return this.httpClient.get(url, {
+      params: { companyID: String(companyID), year: String(year) },
+      headers: this.Headers,
+    });
+  }
+
   GetByCompanyID_CategoryHRMPhongBanID_DateAsyncToList() {
     const url = this.APIURL + this.Controller + '/GetByCompanyID_CategoryHRMPhongBanID_DateAsyncToList';
     const form = new FormData();
@@ -60,7 +68,7 @@ export class HRMChamCongTongHopService extends BaseService {
     return this.httpClient.post(url, form, { headers: this.Headers });
   }
 
-  SearchMonth(tongHopSort: any, tongHopPaginator: any) {
+  SearchMonth(tongHopSort: any, tongHopPaginator: any, onLoaded?: (list: any[], response: BaseResult) => void) {
     this.IsShowLoading = true;
     this.GetByCompanyID_CategoryHRMPhongBanID_MonthAsyncToList().subscribe(
       (res) => {
@@ -69,6 +77,7 @@ export class HRMChamCongTongHopService extends BaseService {
         this.DataSource = new MatTableDataSource(this.List);
         this.DataSource.sort = tongHopSort;
         this.DataSource.paginator = tongHopPaginator;
+        onLoaded?.(this.List, response);
       },
       () => {},
       () => { this.IsShowLoading = false; },

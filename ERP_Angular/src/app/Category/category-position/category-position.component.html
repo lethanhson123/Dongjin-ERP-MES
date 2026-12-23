@@ -19,10 +19,10 @@
                             <a routerLink="/Homepage" title="Home">Home</a>
                         </li>
                         <li class="breadcrumb-item">
-                            <a title="Category">Category</a>
+                            <a title="Membership">Membership</a>
                         </li>
                         <li class="breadcrumb-item">
-                            <a routerLink="/CategoryPosition" title="Department">Department</a>
+                            <a routerLink="/CategoryPosition" title="Position">Position</a>
                         </li>
                     </ol>
                 </div>
@@ -42,7 +42,7 @@
                         <i class="material-icons">search</i>
                     </a>
                 </div>
-                <div class="KhungOverflow">
+                <div class="KhungOverflow70">
                     <table *ngIf="!NotificationService.IsMobile" mat-table matSort #CategoryPositionSort="matSort"
                         [dataSource]="CategoryPositionService.DataSource">
                         <ng-container matColumnDef="No">

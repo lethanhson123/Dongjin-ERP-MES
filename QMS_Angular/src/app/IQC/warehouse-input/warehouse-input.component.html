@@ -1,0 +1,212 @@
+<div class="row">
+    <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col s12 m6 l2">
+                    <h6 class="breadcrumbs-title">
+                        IQC
+                        <span style="font-size: 24px;"
+                            *ngIf="WarehouseInputService.List">({{WarehouseInputService.List.length}}
+                            items)</span>
+                    </h6>
+                </div>
+                <div class="col s12 m6 l10">
+                    <h5 *ngIf="WarehouseInputService.BaseParameter.BaseModel.ID>0">
+                        [{{WarehouseInputService.BaseParameter.BaseModel.ID}}]
+                        <b>{{WarehouseInputService.BaseParameter.BaseModel.Code}}</b> (Barcode:
+                        {{WarehouseInputService.BaseParameter.BaseModel.Quantity}}) (IQC:
+                        {{WarehouseInputService.BaseParameter.BaseModel.QuantityBox}}) <b style="color: green;">(Actual:
+                            {{WarehouseInputService.BaseParameter.BaseModel.QuantityActual}})</b> <b
+                            style="color: red;">(GAP: {{WarehouseInputService.BaseParameter.BaseModel.QuantityGAP}})</b>
+                    </h5>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col s12 m12 l12">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="col s12 m12 l5">
+                    <div class="col s12 m12 l3">
+                        <select class="browser-default form-select"
+                            [(ngModel)]="WarehouseInputService.BaseParameter.CompanyID">
+                            <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                                {{item.Name}}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col s12 m12 l7">
+                        <!-- <input [(ngModel)]="WarehouseInputService.BaseParameter.SearchString" placeholder="Search ..."
+                            class="form-control" (keyup.enter)="WarehouseInputSearch()"> -->
+                    </div>
+                    <div class="col s12 m12 l2">
+                        <button title="search" (click)="WarehouseInputSearch()"
+                            class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                            <i class="material-icons">search</i>
+                        </button>
+                    </div>
+                    <div class="KhungOverflow80">
+                        <table *ngIf="!NotificationService.IsMobile" mat-table matSort #WarehouseInputSort="matSort"
+                            [dataSource]="WarehouseInputService.DataSource">
+                            <ng-container matColumnDef="No">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                    No
+                                </th>
+                                <td mat-cell *matCellDef="let element; index as i;">
+                                    <div *ngIf="WarehouseInputPaginator">
+                                        {{
+                                        WarehouseInputPaginator.pageSize *
+                                        WarehouseInputPaginator.pageIndex + i + 1
+                                        }}
+                                    </div>
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="ID">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                                <td mat-cell *matCellDef="let element">
+                                   <b>{{element.ID}}</b>
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="Date">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                                <td mat-cell *matCellDef="let element">
+                                    {{element.Date |
+                                    date:'dd/MM/yyyy'}}
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="QuantityGAP">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>GAP</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <b style="color: red;">{{element.QuantityGAP}}</b>
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="Code">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <a *ngIf="element.ID==WarehouseInputService.BaseParameter.BaseModel.ID"
+                                        (click)="WarehouseInputChange(element)"
+                                        style="cursor: pointer; font-size: 24px;"
+                                        class="link-primary"><b>{{element.Code}}</b></a>
+                                    <a *ngIf="element.ID!=WarehouseInputService.BaseParameter.BaseModel.ID"
+                                        (click)="WarehouseInputChange(element)"
+                                        style="cursor: pointer; font-size: 18px; color: black;"><b>{{element.Code}}</b></a>
+                                </td>
+                            </ng-container>
+                            <tr mat-header-row *matHeaderRowDef="WarehouseInputService.DisplayColumns013">
+                            </tr>
+                            <tr mat-row *matRowDef="let row; columns: WarehouseInputService.DisplayColumns013;">
+                            </tr>
+                        </table>
+                        <mat-paginator *ngIf="!NotificationService.IsMobile" #WarehouseInputPaginator="matPaginator"
+                            [pageSizeOptions]="[10,20,50,100,1000000]" [pageSize]="20"
+                            [showFirstLastButtons]></mat-paginator>
+                    </div>
+                </div>
+                <div class="col s12 m12 l7">
+                    <div class="col s12 m6 l3">
+                        <h6 class="breadcrumbs-title">
+                            Barcode
+                            <b style="font-size: 24px;" *ngIf="WarehouseInputDetailBarcodeService.List">(<b
+                                    style="color: green;">{{WarehouseInputDetailBarcodeService.BaseParameter.Count}}</b>
+                                / {{WarehouseInputDetailBarcodeService.List.length}})</b>
+                        </h6>
+                    </div>
+                    <div class="col s12 m12 l9">
+                        <input #SearchString [(ngModel)]="WarehouseInputDetailBarcodeService.BaseParameter.SearchString"
+                            placeholder="Scan ..." class="form-control"
+                            (keyup.enter)="WarehouseInputDetailBarcodeScan()">
+                    </div>
+                    <!-- <div class="col s12 m12 l2">
+                        <button title="search" (click)="WarehouseInputDetailBarcodeScan()"
+                            class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                            <i class="material-icons">center_focus_strong</i>
+                        </button>
+                    </div> -->
+                    <div class="KhungOverflow80">
+                        <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                            #WarehouseInputDetailBarcodeSort="matSort"
+                            [dataSource]="WarehouseInputDetailBarcodeService.DataSource">
+                            <ng-container matColumnDef="No">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                    No
+                                </th>
+                                <td mat-cell *matCellDef="let element; index as i;">
+                                    <div *ngIf="WarehouseInputDetailBarcodePaginator">
+                                        {{
+                                        WarehouseInputDetailBarcodePaginator.pageSize *
+                                        WarehouseInputDetailBarcodePaginator.pageIndex + i + 1
+                                        }}
+                                    </div>
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="Save">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                </th>
+                                <td mat-cell *matCellDef="let element">
+                                    <button *ngIf="element.IsQC" (click)="WarehouseInputDetailBarcodeDialog(element)"
+                                        class="btn-floating waves-effect waves-light orange" title="Dialog">
+                                        Error
+                                    </button>
+                                    &nbsp;&nbsp;&nbsp;
+                                    <button *ngIf="element.IsQC" (click)="WarehouseInputDetailBarcodePrint(element)"
+                                        class="btn waves-effect waves-light green" title="Print">
+                                        <i class="material-icons">print</i>
+                                    </button>
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="ID">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                                <td mat-cell *matCellDef="let element">
+                                    {{element.ID}}
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="UpdateDate">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Update Date</th>
+                                <td mat-cell *matCellDef="let element">
+                                    {{element.UpdateDate |
+                                    date:'dd/MM/yyyy HH:mm:ss'}}
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="Quantity">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <b>{{element.Quantity}}</b>
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="QuantityIQC">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>IQC</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <b>{{element.QuantityIQC}}</b>
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="QuantityIQCNG">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>NG</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <b style="color: red;">{{element.QuantityIQCNG}}</b>
+                                </td>
+                            </ng-container>
+                            <ng-container matColumnDef="Barcode">
+                                <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
+                                <td mat-cell *matCellDef="let element">
+                                    <b *ngIf="element.IsQC"
+                                        style="color: green; font-size: 18px;">{{element.Barcode}}</b>
+                                    <b *ngIf="!element.IsQC" style="font-size: 18px;">{{element.Barcode}}</b>
+                                </td>
+                            </ng-container>
+                            <tr mat-header-row *matHeaderRowDef="WarehouseInputDetailBarcodeService.DisplayColumns083">
+                            </tr>
+                            <tr mat-row
+                                *matRowDef="let row; columns: WarehouseInputDetailBarcodeService.DisplayColumns083;">
+                            </tr>
+                        </table>
+                        <mat-paginator *ngIf="!NotificationService.IsMobile"
+                            #WarehouseInputDetailBarcodePaginator="matPaginator"
+                            [pageSizeOptions]="[10,20,50,100,1000000]" [pageSize]="10"
+                            [showFirstLastButtons]></mat-paginator>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="WarehouseInputService.IsShowLoading"></app-loading>

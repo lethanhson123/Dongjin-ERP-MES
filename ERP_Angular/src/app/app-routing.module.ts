@@ -6,6 +6,8 @@ import { CategoryLocationComponent } from './Category/category-location/category
 import { CategoryUnitComponent } from './Category/category-unit/category-unit.component';
 import { LoginComponent } from './login/login.component';
 import { MembershipComponent } from './Membership/membership/membership.component';
+import { MembershipMenuGroupComponent } from './Membership/membership-menu-group/membership-menu-group.component';
+
 import { MaterialComponent } from './PC/material/material.component';
 import { FactoryComponent } from './PC/factory/factory.component';
 import { CategoryMaterialComponent } from './Category/category-material/category-material.component';
@@ -35,16 +37,9 @@ import { CategoryVehicleComponent } from './Category/category-vehicle/category-v
 import { WarehouseInputDetailBarcodeComponent } from './Warehouse/warehouse-input-detail-barcode/warehouse-input-detail-barcode.component';
 import { WarehouseOutputDetailBarcodeComponent } from './Warehouse/warehouse-output-detail-barcode/warehouse-output-detail-barcode.component';
 import { CategoryMenuComponent } from './Category/category-menu/category-menu.component';
-import { ProductionOrderComponent } from './ProductionOrder/production-order/production-order.component';
-import { ProductionOrderBOMComponent } from './ProductionOrder/production-order-bom/production-order-bom.component';
-import { ProductionOrderProductionPlanComponent } from './ProductionOrder/production-order-production-plan/production-order-production-plan.component';
-import { ProductionOrderProductionPlanMaterialComponent } from './ProductionOrder/production-order-production-plan-material/production-order-production-plan-material.component';
-import { ProductionOrderInfoComponent } from './ProductionOrder/production-order-info/production-order-info.component';
-import { STOPLINEComponent } from './ProductionOrder/stopline/stopline.component';
 import { WarehouseOutputByPOComponent } from './Warehouse/warehouse-output-by-po/warehouse-output-by-po.component';
 import { WarehouseInputByPOComponent } from './Warehouse/warehouse-input-by-po/warehouse-input-by-po.component';
 import { WarehouseRequestByPOComponent } from './Warehouse/warehouse-request-by-po/warehouse-request-by-po.component';
-import { ProductionOrderProductionPlan001Component } from './ProductionOrder/production-order-production-plan001/production-order-production-plan001.component';
 import { BOMComponent } from './PC/bom/bom.component';
 import { BOMInfoComponent } from './PC/bominfo/bominfo.component';
 import { BOMDetailComponent } from './PC/bomdetail/bomdetail.component';
@@ -59,15 +54,18 @@ import { MembershipInfoComponent } from './Membership/membership-info/membership
 import { Warehouse001Component } from './Dashboard/warehouse001/warehouse001.component';
 import { InvoiceInputInventoryComponent } from './Invoice/invoice-input-inventory/invoice-input-inventory.component';
 import { WarehouseOutputDetailScanCancelComponent } from './Warehouse/warehouse-output-detail-scan-cancel/warehouse-output-detail-scan-cancel.component';
-import { ProductionOrderProductionPlanMaterial001Component } from './ProductionOrder/production-order-production-plan-material001/production-order-production-plan-material001.component';
 import { WarehouseInventoryCompanyComponent } from './Warehouse/warehouse-inventory-company/warehouse-inventory-company.component';
 import { BOMCompareComponent } from './PC/bomcompare/bomcompare.component';
 import { WarehouseStockComponent } from './Warehouse/warehouse-stock/warehouse-stock.component';
+import { WarehouseStockByMaterialComponent } from './Warehouse/warehouse-stock-by-material/warehouse-stock-by-material.component';
+import { WarehouseStockByValueComponent } from './Warehouse/warehouse-stock-by-value/warehouse-stock-by-value.component';
+import { WarehouseInvoiceQuantityVarianceComponent } from './Warehouse/warehouse-invoice-quantity-variance/warehouse-invoice-quantity-variance.component';
+import { WarehouseStockByTimeComponent } from './Warehouse/warehouse-stock-by-time/warehouse-stock-by-time.component';
+import { WarehouseStockByQuantityComponent } from './Warehouse/warehouse-stock-by-quantity/warehouse-stock-by-quantity.component';
 import { InvoiceInputAdminComponent } from './Invoice/invoice-input-admin/invoice-input-admin.component';
 import { WarehouseInputAdminComponent } from './Warehouse/warehouse-input-admin/warehouse-input-admin.component';
 import { WarehouseOutputAdminComponent } from './Warehouse/warehouse-output-admin/warehouse-output-admin.component';
 import { WarehouseRequestAdminComponent } from './Warehouse/warehouse-request-admin/warehouse-request-admin.component';
-import { ProductionOrderAdminComponent } from './ProductionOrder/production-order-admin/production-order-admin.component';
 import { MembershipHistoryURLComponent } from './Membership/membership-history-url/membership-history-url.component';
 import { ZaloTokenComponent } from './Membership/zalo-token/zalo-token.component';
 import { WarehouseInputDetailBarcodeMobileComponent } from './Warehouse/warehouse-input-detail-barcode-mobile/warehouse-input-detail-barcode-mobile.component';
@@ -94,20 +92,12 @@ import { InventoryScanComponent } from './Inventory/inventory-scan/inventory-sca
 import { InventoryInfoComponent } from './Inventory/inventory-info/inventory-info.component';
 import { WarehouseStockByInvoiceComponent } from './Warehouse/warehouse-stock-by-invoice/warehouse-stock-by-invoice.component';
 import { CategoryParentheseComponent } from './Category/category-parenthese/category-parenthese.component';
-import { ProductionSearchComponent } from './ProductionOrder/production-search/production-search.component';
-import { ProductionTrackingComponent } from './ProductionOrder/production-tracking/production-tracking.component';
-import { ProductionTrackingHOOKRACKComponent } from './ProductionOrder/production-tracking-hookrack/production-tracking-hookrack.component';
 import { InventoryScanMobileComponent } from './Inventory/inventory-scan-mobile/inventory-scan-mobile.component';
 import { WarehouseStockLongTermComponent } from './Warehouse/warehouse-stock-long-term/warehouse-stock-long-term.component';
-import { ProductionOrderProductionPlanSemiComponent } from './ProductionOrder/production-order-production-plan-semi/production-order-production-plan-semi.component';
-import { WarehouseStockHOOKRACKComponent } from './ProductionOrder/warehouse-stock-hookrack/warehouse-stock-hookrack.component';
 import { InventoryScanDesktopComponent } from './Inventory/inventory-scan-desktop/inventory-scan-desktop.component';
-import { HookRackCheckComponent } from './ProductionOrder/hook-rack-check/hook-rack-check.component';
 import { WarehouseInputInfoStockComponent } from './Warehouse/warehouse-input-info-stock/warehouse-input-info-stock.component';
 import { WarehouseInventoryInvoiceComponent } from './Warehouse/warehouse-inventory-invoice/warehouse-inventory-invoice.component';
 import { WarehouseInventoryValueComponent } from './Warehouse/warehouse-inventory-value/warehouse-inventory-value.component';
-import { HookRackChangeComponent } from './ProductionOrder/hook-rack-change/hook-rack-change.component';
-import { ProductionTracking2026Component } from './ProductionOrder/production-tracking2026/production-tracking2026.component';
 import { WarehouseOutputProductionComponent } from './Warehouse/warehouse-output-production/warehouse-output-production.component';
 import { WarehouseInputProductionComponent } from './Warehouse/warehouse-input-production/warehouse-input-production.component';
 import { WarehouseInputDetailQuantityGAPComponent } from './Warehouse/warehouse-input-detail-quantity-gap/warehouse-input-detail-quantity-gap.component';
@@ -115,23 +105,69 @@ import { WarehouseOutputDetailBarcodeFIFOComponent } from './Warehouse/warehouse
 import { CategoryLevelComponent } from './Category/category-level/category-level.component';
 import { CategoryStatusComponent } from './Category/category-status/category-status.component';
 import { CategoryTypeComponent } from './Category/category-type/category-type.component';
-import { ModuleComponent } from './Project/module/module.component';
-import { ProjectComponent } from './Project/project/project.component';
-import { ProjectTaskComponent } from './Project/project-task/project-task.component';
-import { ProjectTaskHistoryComponent } from './Project/project-task-history/project-task-history.component';
-import { ProjectInfoComponent } from './Project/project-info/project-info.component';
 import { CategorySystemComponent } from './Category/category-system/category-system.component';
 import { CategoryConfigComponent } from './Category/category-config/category-config.component';
 import { ZaloComponent } from './Membership/zalo/zalo.component';
 import { CategorySealKitComponent } from './Category/category-seal-kit/category-seal-kit.component';
-import { HookRackComponent } from './ProductionOrder/hook-rack/hook-rack.component';
 import { InvoiceInputHistoryComponent } from './Invoice/invoice-input-history/invoice-input-history.component';
+import { TraceabilityComponent } from './Traceability/traceability/traceability.component';
+import { TraceabilityHistoryComponent } from './Traceability/traceability-history/traceability-history.component';
+import { CategoryHRMChucDanhComponent } from './Category/category-hrmchuc-danh/category-hrmchuc-danh.component';
+import { CategoryHRMChuyenNganhComponent } from './Category/category-hrmchuyen-nganh/category-hrmchuyen-nganh.component';
+import { CategoryHRMDanTocComponent } from './Category/category-hrmdan-toc/category-hrmdan-toc.component';
+import { CategoryHRMGioiTinhComponent } from './Category/category-hrmgioi-tinh/category-hrmgioi-tinh.component';
+import { CategoryHRMHonNhanComponent } from './Category/category-hrmhon-nhan/category-hrmhon-nhan.component';
+import { CategoryHRMKhoiComponent } from './Category/category-hrmkhoi/category-hrmkhoi.component';
+import { CategoryHRMQuanHuyenComponent } from './Category/category-hrmquan-huyen/category-hrmquan-huyen.component';
+import { CategoryHRMQuocGiaComponent } from './Category/category-hrmquoc-gia/category-hrmquoc-gia.component';
+import { CategoryHRMTinhThanhComponent } from './Category/category-hrmtinh-thanh/category-hrmtinh-thanh.component';
+import { CategoryHRMTinhTrangLamViecComponent } from './Category/category-hrmtinh-trang-lam-viec/category-hrmtinh-trang-lam-viec.component';
+import { CategoryHRMTrinhDoComponent } from './Category/category-hrmtrinh-do/category-hrmtrinh-do.component';
+import { CategoryHRMXaPhuongComponent } from './Category/category-hrmxa-phuong/category-hrmxa-phuong.component';
+import { CategoryHRMPhongBanComponent } from './Category/category-hrmphong-ban/category-hrmphong-ban.component';
+import { CategoryHRMTaiLieuComponent } from './Category/category-hrmtai-lieu/category-hrmtai-lieu.component';
+import { LogisticsTemComponent } from './Logistics/logistics-tem/logistics-tem.component';
+import { CategoryHRMSuatAnComponent } from './Category/category-hrmsuat-an/category-hrmsuat-an.component';
+import { BOMViewComponent } from './PC/bomview/bomview.component';
+import { BOMViewInfoComponent } from './PC/bomview-info/bomview-info.component';
+import { BOMConvertToMaterialComponent } from './PC/bomconvert-to-material/bomconvert-to-material.component';
+import { BOMCuttingListConvertComponent } from './BOMCuttingListConvert/bom-cutting-list-convert/bom-cutting-list-convert.component';
+import { BOMCuttingListConvertFileComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-file/bom-cutting-list-convert-file.component';
+import { BOMCuttingListConvertCarModelComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-car-model/bom-cutting-list-convert-car-model.component';
+import { BOMCuttingListConvertWireLengthChangeComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-wire-length-change/bom-cutting-list-convert-wire-length-change.component';
+import { BOMCuttingListConvertJointTerminalComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-joint-terminal/bom-cutting-list-convert-joint-terminal.component';
+import { BOMCuttingListConvertDirectionComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-direction/bom-cutting-list-convert-direction.component';
+import { CategoryProcessComponent } from './Category/category-process/category-process.component';
+import { CategoryMachineComponent } from './Category/category-machine/category-machine.component';
+import { CategoryProcedureComponent } from './Category/category-procedure/category-procedure.component';
+import { CategoryHRMKyNangComponent } from './Category/category-hrmky-nang/category-hrmky-nang.component';
+import { ProcessComponent } from './Manufacture/process/process.component';
+import { MachineInfoComponent } from './Manufacture/machine-info/machine-info.component';
+import { MachineComponent } from './Manufacture/machine/machine.component';
+import { PerformanceComponent } from './Manufacture/performance/performance.component';
+import { CategoryHRMCaLamViecComponent } from './Category/category-hrmca-lam-viec/category-hrmca-lam-viec.component';
+import { BOMTermComponent } from './PC/bomterm/bomterm.component';
+import { ApplicationComponent } from './Category/application/application.component';
+import { BOMDetailCompareComponent } from './PC/bomdetail-compare/bomdetail-compare.component';
+import { BOMTaktTimeComponent } from './Manufacture/bomtakt-time/bomtakt-time.component';
+import { BOMTaktTimeHistoryComponent } from './Manufacture/bomtakt-time-history/bomtakt-time-history.component';
+import { MaterialConvertQuantityComponent } from './PC/material-convert-quantity/material-convert-quantity.component';
+import { CategoryDepartmentViewComponent } from './Category/category-department-view/category-department-view.component';
+import { IQCComponent } from './Warehouse/iqc/iqc.component';
+import { WIPHistoryComponent } from './Warehouse/wiphistory/wiphistory.component';
+import { BOMConvertToMaterialHistoryComponent } from './PC/bomconvert-to-material-history/bomconvert-to-material-history.component';
+import { WarehouseOutputDetailScan2026Component } from './Warehouse/warehouse-output-detail-scan2026/warehouse-output-detail-scan2026.component';
+import { WarehouseOutputInfo2026Component } from './Warehouse/warehouse-output-info2026/warehouse-output-info2026.component';
+
 
 
 const routes: Routes = [
   { path: '', redirectTo: '/Homepage', pathMatch: 'full' },
   {
     path: 'Homepage', component: HomepageComponent, data: { title: 'Homepage' }
+  },
+  {
+    path: 'Homepage/:Token', component: HomepageComponent, data: { title: 'Homepage' }
   },
   {
     path: 'Login', component: LoginComponent, data: { title: 'Login' }
@@ -149,11 +185,22 @@ const routes: Routes = [
   {
     path: 'MembershipHistoryURL', component: MembershipHistoryURLComponent, data: { title: 'Membership History' }
   },
+
+   {
+    path: 'MembershipMenuGroup', component: MembershipMenuGroupComponent, data: { title: 'MembershipMenu Group' }
+  },
+
+  {
+    path: 'Application', component: ApplicationComponent, data: { title: 'Application' }
+  },
   {
     path: 'CategoryPosition', component: CategoryPositionComponent, data: { title: 'Category Position' }
   },
   {
     path: 'CategoryDepartment', component: CategoryDepartmentComponent, data: { title: 'Category Department' }
+  },
+  {
+    path: 'CategoryDepartmentView', component: CategoryDepartmentViewComponent, data: { title: 'Category Department' }
   },
   {
     path: 'CategoryLocation', component: CategoryLocationComponent, data: { title: 'Category Location' }
@@ -209,29 +256,22 @@ const routes: Routes = [
   {
     path: 'CategorySystem', component: CategorySystemComponent, data: { title: 'Category System' }
   },
-   {
+  {
     path: 'CategoryConfig', component: CategoryConfigComponent, data: { title: 'Category Config' }
   },
-     {
+  {
     path: 'CategorySealKit', component: CategorySealKitComponent, data: { title: 'Category Seal Kit' }
   },
-
   {
-    path: 'Module', component: ModuleComponent, data: { title: 'Module' }
+    path: 'CategoryProcess', component: CategoryProcessComponent, data: { title: 'Category Process' }
   },
   {
-    path: 'Project', component: ProjectComponent, data: { title: 'Project' }
+    path: 'CategoryMachine', component: CategoryMachineComponent, data: { title: 'Category Machine' }
   },
   {
-    path: 'ProjectInfo/:ID', component: ProjectInfoComponent, data: { title: 'Project Info' }
+    path: 'CategoryProcedure', component: CategoryProcedureComponent, data: { title: 'Category Procedure' }
   },
-  {
-    path: 'ProjectTask', component: ProjectTaskComponent, data: { title: 'Project Task' }
-  },
-  {
-    path: 'ProjectTaskHistory', component: ProjectTaskHistoryComponent, data: { title: 'Project Task History' }
-  },
-
+  
   {
     path: 'Company', component: CompanyComponent, data: { title: 'Company' }
   },
@@ -256,6 +296,12 @@ const routes: Routes = [
     path: 'BOMInfo/:ID', component: BOMInfoComponent, data: { title: 'BOM Info' }
   },
   {
+    path: 'BOMView', component: BOMViewComponent, data: { title: 'BOM View' }
+  },
+  {
+    path: 'BOMViewInfo/:ID', component: BOMViewInfoComponent, data: { title: 'BOM Info' }
+  },
+  {
     path: 'BOMDetail', component: BOMDetailComponent, data: { title: 'BOM Detail' }
   },
   {
@@ -267,6 +313,20 @@ const routes: Routes = [
   {
     path: 'BOMCompare02', component: BOMCompare02Component, data: { title: 'BOM Compare by ECN' }
   },
+  {
+    path: 'BOMTerm', component: BOMTermComponent, data: { title: 'BOM Terminal' }
+  },
+  {
+    path: 'BOMDetailCompare', component: BOMDetailCompareComponent, data: { title: 'Raw Material Compare' }
+  },
+  {
+    path: 'BOMTaktTime', component: BOMTaktTimeComponent, data: { title: 'TaktTime' }
+  },
+  {
+    path: 'BOMTaktTimeHistory', component: BOMTaktTimeHistoryComponent, data: { title: 'TaktTime History' }
+  },
+
+
 
   {
     path: 'WarehouseInput', component: WarehouseInputComponent, data: { title: 'Input (B01)' }
@@ -327,6 +387,9 @@ const routes: Routes = [
     path: 'WarehouseOutputDetailScan', component: WarehouseOutputDetailScanComponent, data: { title: 'Scan out (B10)' }
   },
   {
+    path: 'WarehouseOutputDetailScan202612', component: WarehouseOutputDetailScan2026Component, data: { title: 'Scan out (B10)' }
+  },
+  {
     path: 'WarehouseOutputDetailScanCancel', component: WarehouseOutputDetailScanCancelComponent, data: { title: 'Scan out (Cancel)' }
   },
   {
@@ -352,6 +415,9 @@ const routes: Routes = [
   },
   {
     path: 'WarehouseOutputInfo/:ID', component: WarehouseOutputInfoComponent, data: { title: 'Warehouse Output Info' }
+  },
+   {
+    path: 'WarehouseOutputInfo202612/:ID', component: WarehouseOutputInfo2026Component, data: { title: 'Warehouse Output Info' }
   },
   {
     path: 'WarehouseOutputInfoAdmin/:ID', component: WarehouseOutputInfoAdminComponent, data: { title: 'Admin Warehouse Output Info' }
@@ -427,7 +493,7 @@ const routes: Routes = [
   {
     path: 'InvoiceInputInventory', component: InvoiceInputInventoryComponent, data: { title: 'Invoice Input Inventory' }
   },
-    {
+  {
     path: 'InvoiceInputHistory', component: InvoiceInputHistoryComponent, data: { title: 'Invoice Input History' }
   },
 
@@ -435,57 +501,7 @@ const routes: Routes = [
 
 
 
-  {
-    path: 'ProductionOrder', component: ProductionOrderComponent, data: { title: 'Production Order' }
-  },
-  {
-    path: 'ProductionOrderAdmin', component: ProductionOrderAdminComponent, data: { title: 'Admin: Production Order' }
-  },
-  {
-    path: 'ProductionOrderBOM', component: ProductionOrderBOMComponent, data: { title: 'Production Order: BOM' }
-  },
-  {
-    path: 'ProductionOrderProductionPlan', component: ProductionOrderProductionPlanComponent, data: { title: 'Production Order: Plan' }
-  },
-  {
-    path: 'ProductionOrderProductionPlanMaterial', component: ProductionOrderProductionPlanMaterialComponent, data: { title: 'Production Order: Material' }
-  },
-  {
-    path: 'ProductionOrderInfo/:ID', component: ProductionOrderInfoComponent, data: { title: 'Production Order Info' }
-  },
-  {
-    path: 'STOPLINE', component: STOPLINEComponent, data: { title: 'Production Order: STOPLINE' }
-  },
-  {
-    path: 'ProductionOrderProductionPlan001', component: ProductionOrderProductionPlan001Component, data: { title: 'Customer: Production Order Plan' }
-  },
-  {
-    path: 'ProductionOrderProductionPlanMaterial001', component: ProductionOrderProductionPlanMaterial001Component, data: { title: 'Customer: Production Order Material' }
-  },
-  {
-    path: 'ProductionSearch', component: ProductionSearchComponent, data: { title: 'Production Search' }
-  },
-  {
-    path: 'ProductionTracking', component: ProductionTrackingComponent, data: { title: 'Production Tracking' }
-  },
-  {
-    path: 'ProductionTracking2026', component: ProductionTracking2026Component, data: { title: 'Production Tracking 2026' }
-  },
-  {
-    path: 'ProductionTrackingHOOKRACK', component: ProductionTrackingHOOKRACKComponent, data: { title: 'Production Tracking: HOOKRACK' }
-  },
-  {
-    path: 'ProductionOrderProductionPlanSemi', component: ProductionOrderProductionPlanSemiComponent, data: { title: 'Production Semi-Finished' }
-  },
-  {
-    path: 'HookRackCheck', component: HookRackCheckComponent, data: { title: 'HookRack Check' }
-  },
-  {
-    path: 'HookRackChange', component: HookRackChangeComponent, data: { title: 'HookRack Change' }
-  },
-    {
-    path: 'HookRack', component: HookRackComponent, data: { title: 'HookRack' }
-  },
+  
 
 
 
@@ -508,18 +524,30 @@ const routes: Routes = [
     path: 'WarehouseStock', component: WarehouseStockComponent, data: { title: 'Stock by time' }
   },
   {
+    path: 'WarehouseStockByMaterial', component: WarehouseStockByMaterialComponent, data: { title: 'Stock By Material' }
+  },
+  {
+    path: 'WarehouseStockByValue', component: WarehouseStockByValueComponent, data: { title: 'Stock By Value' }
+  },
+  {
+    path: 'WarehouseInvoiceQuantityVariance', component: WarehouseInvoiceQuantityVarianceComponent, data: { title: 'Invoice Quantity Variance' }
+  },
+  {
+    path: 'WarehouseStockByTime', component: WarehouseStockByTimeComponent, data: { title: 'Stock By Time' }
+  },
+  {
+    path: 'WarehouseStockByQuantity', component: WarehouseStockByQuantityComponent, data: { title: 'Stock By Quantity' }
+  },
+  {
     path: 'WarehouseStockByInvoice', component: WarehouseStockByInvoiceComponent, data: { title: 'Stock by Invoice' }
   },
   {
     path: 'WarehouseStockLongTerm', component: WarehouseStockLongTermComponent, data: { title: 'Stock long-term' }
-  },
-  {
-    path: 'WarehouseStockHOOKRACK', component: WarehouseStockHOOKRACKComponent, data: { title: 'Stock of HOOKRACK' }
-  },
+  },  
   {
     path: 'ZaloSetting', component: ZaloTokenComponent, data: { title: 'Zalo Setting' }
   },
-    {
+  {
     path: 'Zalo', component: ZaloComponent, data: { title: 'Zalo' }
   },
 
@@ -538,7 +566,116 @@ const routes: Routes = [
   {
     path: 'KiemKeDesktop', component: InventoryScanDesktopComponent, data: { title: 'Kiểm kê desktop' }
   },
+  
 
+  {
+    path: 'Traceability', component: TraceabilityComponent, data: { title: 'Traceability' }
+  },
+
+  {
+    path: 'Traceability', component: TraceabilityComponent, data: { title: 'Traceability' }
+  },  
+
+
+  {
+    path: 'CategoryHRMChucDanh', component: CategoryHRMChucDanhComponent, data: { title: 'HRM Chức danh' }
+  },
+  {
+    path: 'CategoryHRMSuatAn', component: CategoryHRMSuatAnComponent, data: { title: 'HRM Suất ăn' }
+  },
+  {
+    path: 'CategoryHRMChuyenNganh', component: CategoryHRMChuyenNganhComponent, data: { title: 'HRM Chuyên ngành' }
+  },
+  {
+    path: 'CategoryHRMDanToc', component: CategoryHRMDanTocComponent, data: { title: 'HRM Dân tộc' }
+  },
+  {
+    path: 'CategoryHRMGioiTinh', component: CategoryHRMGioiTinhComponent, data: { title: 'HRM Giới tính' }
+  },
+  {
+    path: 'CategoryHRMHonNhan', component: CategoryHRMHonNhanComponent, data: { title: 'HRM Hôn nhân' }
+  },
+  {
+    path: 'CategoryHRMKhoi', component: CategoryHRMKhoiComponent, data: { title: 'HRM Khối' }
+  },
+  {
+    path: 'CategoryHRMQuanHuyen', component: CategoryHRMQuanHuyenComponent, data: { title: 'HRM Quận huyện' }
+  },
+  {
+    path: 'CategoryHRMQuocGia', component: CategoryHRMQuocGiaComponent, data: { title: 'HRM Quốc gia' }
+  },
+  {
+    path: 'CategoryHRMTinhThanh', component: CategoryHRMTinhThanhComponent, data: { title: 'HRM Tỉnh thành' }
+  },
+  {
+    path: 'CategoryHRMTinhTrangLamViec', component: CategoryHRMTinhTrangLamViecComponent, data: { title: 'HRM Tình trạng làm việc' }
+  },
+  {
+    path: 'CategoryHRMTrinhDo', component: CategoryHRMTrinhDoComponent, data: { title: 'HRM Trình độ' }
+  },
+  {
+    path: 'CategoryHRMXaPhuong', component: CategoryHRMXaPhuongComponent, data: { title: 'HRM Xã phường' }
+  },
+  {
+    path: 'CategoryHRMPhongBan', component: CategoryHRMPhongBanComponent, data: { title: 'HRM Phòng ban' }
+  },
+  {
+    path: 'CategoryHRMTaiLieu', component: CategoryHRMTaiLieuComponent, data: { title: 'HRM Tài liệu' }
+  },
+  {
+    path: 'CategoryHRMKyNang', component: CategoryHRMKyNangComponent, data: { title: 'HRM Kỹ năng' }
+  },
+  {
+    path: 'CategoryHRMCaLamViec', component: CategoryHRMCaLamViecComponent, data: { title: 'HRM Ca làm việc' }
+  },
+  
+  {
+    path: 'LogisticsTem', component: LogisticsTemComponent, data: { title: 'Logistics - In tem' }
+  },
+
+  {
+    path: 'BOMConvertToMaterial', component: BOMConvertToMaterialComponent, data: { title: 'BOM Convert To Material' }
+  },
+  {
+    path: 'BOMConvertToMaterialHistory', component: BOMConvertToMaterialHistoryComponent, data: { title: 'BOM Convert To Material History' }
+  },
+
+  {
+    path: 'BOMCuttingListConvert', component: BOMCuttingListConvertComponent, data: { title: 'BOM Cutting List Convert' },
+    children: [
+      { path: '', redirectTo: 'Compare', pathMatch: 'full' },
+      { path: 'Convert', children: [], data: { title: 'BOM Cutting List Convert' } },
+      { path: 'Compare', children: [], data: { title: 'BOM Cutting List Convert - Compare' } },
+      { path: 'DataSource', children: [], data: { title: 'BOM Cutting List Convert - Data Source' } },
+      { path: 'JointTerminal', component: BOMCuttingListConvertJointTerminalComponent, data: { title: 'BOM Cutting List Convert - Joint Terminal' } },
+      { path: 'Direction', component: BOMCuttingListConvertDirectionComponent, data: { title: 'BOM Cutting List Convert - Direction' } },
+      { path: 'CarModel', component: BOMCuttingListConvertCarModelComponent, data: { title: 'BOM Cutting List Convert' } },
+      { path: 'WireLengthChange', component: BOMCuttingListConvertWireLengthChangeComponent, data: { title: 'BOM Cutting List Convert - Wire Length Change' } },
+      { path: 'File', component: BOMCuttingListConvertFileComponent, data: { title: 'BOM Cutting List Convert' } },
+    ]
+  },
+
+  {
+    path: 'Machine', component: MachineComponent, data: { title: 'Machine' }
+  },
+  {
+    path: 'MachineInfo/:ID', component: MachineInfoComponent, data: { title: 'Machine Info' }
+  },
+  {
+    path: 'Process', component: ProcessComponent, data: { title: 'Process' }
+  },
+  {
+    path: 'Performance', component: PerformanceComponent, data: { title: 'Performance' }
+  },
+  {
+    path: 'MaterialConvertQuantity', component: MaterialConvertQuantityComponent, data: { title: 'Material Convert Quantity' }
+  },
+  {
+    path: 'IQC', component: IQCComponent, data: { title: 'IQC' }
+  },
+   {
+    path: 'WIPHistory', component: WIPHistoryComponent, data: { title: 'WIP History' }
+  },
 ];
 
 @NgModule({

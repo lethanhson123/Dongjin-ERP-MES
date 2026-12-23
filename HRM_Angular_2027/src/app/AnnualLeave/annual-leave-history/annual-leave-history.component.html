@@ -1,0 +1,183 @@
+<div class="row annualLeaveHistory-page ant-app">
+  <div class="col s12">
+    <div class="card card-default scrollspy ant-card">
+      <div class="card-content">
+        <div class="row annualLeaveHistory-filter-row">
+          <div class="col s12 m6 l1">
+            <mat-select id="annualLeaveHistoryCompany" class="ant-select" panelClass="ant-select-dropdown"
+              [disableOptionCentering]="true" [(ngModel)]="SelectedCompanyID"
+              (selectionChange)="CompanyChange()">
+              <mat-option *ngFor="let company of CompanyService.ListFilter" [value]="company.ID">
+                {{ company.Name }}
+              </mat-option>
+            </mat-select>
+          </div>
+          <div class="col s12 m6 l2">
+            <input id="annualLeaveHistoryFromDate" type="date" class="ant-input"
+              [(ngModel)]="FromDate" [max]="ToDate" (change)="DateRangeChange()">
+          </div>
+          <div class="col s12 m6 l2">
+            <input id="annualLeaveHistoryToDate" type="date" class="ant-input"
+              [(ngModel)]="ToDate" [min]="FromDate" (change)="DateRangeChange()">
+          </div>
+          <div class="col s12 m6 l1 annualLeaveHistory-office-filter">
+            <mat-select id="annualLeaveHistoryOffice" class="ant-select" panelClass="ant-select-dropdown"
+              [disableOptionCentering]="true" [ngModel]="SelectedIsOfficeOption"
+              (ngModelChange)="OfficeFilterChange($event)">
+              <mat-option value="all">All</mat-option>
+              <mat-option [value]="true">Office</mat-option>
+              <mat-option [value]="false">Production</mat-option>
+            </mat-select>
+          </div>
+          <div class="col s12 m6 l3">
+            <input id="annualLeaveHistorySearch" type="text" class="ant-input" placeholder="Search"
+              [(ngModel)]="SearchString" (keyup.enter)="SearchWithOptions()">
+          </div>
+          <div class="col s12 m6 l1 annualLeaveHistory-filter-action">
+            <button type="button" class="ant-btn ant-btn-primary annualLeaveHistory-filter-button"
+              [title]="'hrm-nghi-phep.overview.search' | translate" (click)="SearchWithOptions()">
+              <i class="material-icons">search</i>
+            </button>
+          </div>
+          <div class="col s12 m6 l1 annualLeaveHistory-filter-action">
+            <button type="button" class="ant-btn ant-btn-default annualLeaveHistory-filter-button"
+              [title]="'hrm-nghi-phep.overview.reset' | translate" (click)="ResetFilters()">
+              <i class="material-icons">refresh</i>
+            </button>
+          </div>
+          <div class="col s12 m6 l1 annualLeaveHistory-filter-action">
+            <button type="button" class="ant-btn ant-btn-success annualLeaveHistory-filter-button"
+              [disabled]="SelectedCompanyID <= 0 || IsLoading"
+              [title]="'hrm-nghi-phep.requests.exportExcel' | translate" (click)="ExportExcel()">
+              <i class="material-icons">cloud_download</i> Export
+            </button>
+          </div>
+        </div>
+
+        <div class="ant-alert ant-alert-error" *ngIf="ErrorMessage">
+          <i class="material-icons ant-alert-icon">error_outline</i>
+          <div class="ant-alert-content">
+            <div class="ant-alert-message">{{ ErrorMessage }}</div>
+          </div>
+        </div>
+
+        <div class="annualLeaveHistory-table-container">
+          <div class="annualLeaveHistory-table-scroll">
+          <table mat-table matSort class="TableMaterial ant-table annualLeaveHistory-table" [dataSource]="DataSource"
+            [matSortActive]="SortBy" [matSortDirection]="SortDirection" (matSortChange)="SortChange($event)">
+            <ng-container matColumnDef="No">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">{{ 'hrm-nghi-phep.overview.columns.no' | translate }}</th>
+              <td mat-cell *matCellDef="let row; index as i">{{ PageIndex * PageSize + i + 1 }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="EmployeeCode">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                {{ 'hrm-nghi-phep.overview.columns.employeeCode' | translate }}
+                <app-table-column-filter
+                  #EmployeeTableColumnFilter
+                  [Options]="EmployeeFilterOptions"
+                  [SelectedOptions]="EmployeeFilterSelection"
+                  [SearchText]="EmployeeFilterSearch"
+                  [RemoteSearch]="true"
+                  [Loading]="EmployeeFilterLoading"
+                  [ErrorMessage]="EmployeeFilterError"
+                  [HasMore]="EmployeeFilterHasMore"
+                  (SearchChanged)="EmployeeFilterSearchChanged($event)"
+                  (LoadMore)="LoadMoreEmployeeOptions()"
+                  (Retry)="RetryEmployeeOptions()"
+                  (Applied)="ApplyEmployeeFilter($event)">
+                </app-table-column-filter>
+              </th>
+              <td mat-cell *matCellDef="let row">{{ row.EmployeeCode }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="EmployeeName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.overview.columns.employeeName' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.EmployeeName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="DepartmentName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                {{ 'hrm-nghi-phep.overview.columns.department' | translate }}
+                <app-table-column-filter
+                  #DepartmentTableColumnFilter
+                  [Options]="DepartmentFilterOptions"
+                  [SelectedOptions]="DepartmentFilterSelection"
+                  [Loading]="DepartmentFilterLoading"
+                  [ErrorMessage]="DepartmentFilterError"
+                  (Retry)="LoadDepartmentOptions()"
+                  (Applied)="ApplyDepartmentFilter($event)">
+                </app-table-column-filter>
+              </th>
+              <td mat-cell *matCellDef="let row">{{ row.LocalizedDepartmentName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="ChangeType">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                {{ 'hrm-nghi-phep.balance.historyColumns.changeType' | translate }}
+                <app-table-column-filter
+                  #ChangeTypeTableColumnFilter
+                  [Options]="ChangeTypeFilterOptions"
+                  [SelectedOptions]="ChangeTypeFilterSelection"
+                  (Applied)="ApplyChangeTypeFilter($event)">
+                </app-table-column-filter>
+              </th>
+              <td mat-cell *matCellDef="let row">{{ row.ChangeType }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="OldBalance">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="annualLeaveHistory-number-cell">{{ 'hrm-nghi-phep.balance.historyColumns.oldBalance' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="annualLeaveHistory-number-cell">{{ row.OldBalance | number:'1.0-2' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="ChangeAmount">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="annualLeaveHistory-number-cell">{{ 'hrm-nghi-phep.balance.historyColumns.changeAmount' | translate }}</th>
+              <td mat-cell *matCellDef="let row"
+                class="annualLeaveHistory-number-cell"
+                [ngClass]="{
+                  'annualLeaveHistory-positive': row.ChangeAmount > 0,
+                  'annualLeaveHistory-negative': row.ChangeAmount < 0
+                }">
+                {{ (row.ChangeAmount > 0 ? '+' : '') + (row.ChangeAmount | number:'1.0-2') }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="NewBalance">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="annualLeaveHistory-number-cell">{{ 'hrm-nghi-phep.balance.historyColumns.newBalance' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="annualLeaveHistory-number-cell">{{ row.NewBalance | number:'1.0-2' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="Reason">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.balance.historyColumns.reason' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.Reason || '-' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="CreatedDate">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.balance.historyColumns.createdDate' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.CreatedDate | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="CreatedBy">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.balance.historyColumns.createdBy' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.CreatedBy || '-' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="DisplayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: DisplayColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell text-center annualLeaveHistory-empty-state" [attr.colspan]="DisplayColumns.length">
+                <span *ngIf="!IsLoading && !ErrorMessage">{{ NoDataKey | translate }}</span>
+              </td>
+            </tr>
+          </table>
+          </div>
+
+          <mat-paginator class="ant-paginator" [length]="TotalCount" [pageIndex]="PageIndex" [pageSizeOptions]="[10, 20, 50]"
+            [pageSize]="PageSize" [showFirstLastButtons]="true" (page)="PageChange($event)">
+          </mat-paginator>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-loading *ngIf="IsLoading"></app-loading>

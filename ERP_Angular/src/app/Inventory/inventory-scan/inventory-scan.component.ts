@@ -143,6 +143,7 @@ export class InventoryScanComponent {
     }
     if (this.InventoryDetailBarcodeService.BaseParameter.SearchString && this.InventoryDetailBarcodeService.BaseParameter.SearchString.length > 0) {
       this.InventoryDetailBarcodeService.BaseParameter.SearchString = this.InventoryDetailBarcodeService.BaseParameter.SearchString.trim();
+      this.InventoryDetailBarcodeService.BaseParameter.SearchString = this.InventoryDetailBarcodeService.BaseParameter.SearchString.split('/').pop();
     }
     let audio = new Audio("/Media/Success.wav");
     audio.play();
@@ -166,11 +167,11 @@ export class InventoryScanComponent {
         }
         else {
           if (this.InventoryDetailBarcodeService.ListParent && this.InventoryDetailBarcodeService.ListParent.length > 0) {
-            let List = this.InventoryDetailBarcodeService.ListParent.filter(o => o.Description == this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter && o.CategoryLocationName == this.InventoryDetailBarcodeService.BaseParameter.SearchString);
+            let List = this.InventoryDetailBarcodeService.ListParent.filter(o => o.ProductName == this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter && o.CategoryLocationName == this.InventoryDetailBarcodeService.BaseParameter.SearchString);
             if (List && List.length > 0) {
             }
             else {
-              List = this.InventoryDetailBarcodeService.ListParent.filter(o => o.Description == this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter);
+              List = this.InventoryDetailBarcodeService.ListParent.filter(o => o.ProductName == this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter);
             }
             if (List && List.length > 0) {
             }
@@ -181,9 +182,7 @@ export class InventoryScanComponent {
             }
             else {
               List = this.InventoryDetailBarcodeService.ListParent.filter(o => o.Barcode == this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter);
-            }
-            console.log(this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter);
-            console.log(List);
+            }           
             if (List && List.length > 0) {
               let audio = new Audio("/Media/Success.wav");
               audio.play();
@@ -243,10 +242,10 @@ export class InventoryScanComponent {
     this.InventoryDetailService.BaseParameter.Active = InventoryDetailBarcode.IsScan;
     InventoryDetailBarcode.UpdateUserID = Number(localStorage.getItem(environment.UserID));
     InventoryDetailBarcode.CategoryLocationName = this.InventoryDetailBarcodeService.BaseParameter.SearchString;
-    if (InventoryDetailBarcode.Description && InventoryDetailBarcode.Description.length > 0) {
+    if (InventoryDetailBarcode.ProductName && InventoryDetailBarcode.ProductName.length > 0) {
     }
     else {
-      InventoryDetailBarcode.Description = InventoryDetailBarcode.CategoryLocationName;
+      InventoryDetailBarcode.ProductName = InventoryDetailBarcode.CategoryLocationName;
     }
     InventoryDetailBarcode.Barcode = this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter;
     if (InventoryDetailBarcode.MaterialName && InventoryDetailBarcode.MaterialName.length > 0) {
@@ -278,6 +277,13 @@ export class InventoryScanComponent {
         InventoryDetailBarcode.Quantity01 = Number(Quantity01);
       }
     }
+    
+    let parts = InventoryDetailBarcode.Barcode.split('$$');
+    let barcodeCheck = parts[parts.length - 1];
+    if (barcodeCheck === '00') {
+      InventoryDetailBarcode.Quantity01 = 0;
+    }
+
     InventoryDetailBarcode.ProductID = 1;
     if (this.InventoryDetailBarcodeService.ListFilter && this.InventoryDetailBarcodeService.ListFilter.length > 0) {
       InventoryDetailBarcode.ProductID = this.InventoryDetailBarcodeService.ListFilter.length + 1;
@@ -434,7 +440,7 @@ export class InventoryScanComponent {
     );
     this.SearchString.nativeElement.focus();
   }
-  DownloadByParrentID() {
+  DownloadByParentID() {
     this.InventoryDetailBarcodeService.IsShowLoading = true;
     this.InventoryService.BaseParameter.ID = this.InventoryDetailBarcodeService.BaseParameter.ParentID;
     this.InventoryService.SyncByIDAsync().subscribe(
@@ -501,9 +507,7 @@ export class InventoryScanComponent {
     this.Sync();
   }
   SaveSync() {
-    this.InventoryDetailBarcodeService.BaseParameter.List = this.InventoryDetailBarcodeService.ListChild.filter(o => o.Active == true);
-    console.log("SaveSync");
-    console.log(this.InventoryDetailBarcodeService.BaseParameter.List);
+    this.InventoryDetailBarcodeService.BaseParameter.List = this.InventoryDetailBarcodeService.ListChild.filter(o => o.Active == true);    
     this.InventoryDetailBarcodeService.SaveListAsync().subscribe(
       res => {
         this.NotificationService.warn(environment.SaveSuccess);

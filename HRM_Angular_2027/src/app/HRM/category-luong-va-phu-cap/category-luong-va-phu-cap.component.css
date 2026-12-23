@@ -1,0 +1,304 @@
+:host {
+  display: block;
+  color: #123f55;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-size: 13px;
+}
+
+.salary-page {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  background: #f4f8fa;
+}
+
+.company-filter {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  min-height: 74px;
+  padding: 12px 20px;
+  box-sizing: border-box;
+  border: 1px solid #d4e3e9;
+  border-left: 5px solid #07838c;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(18 63 85 / 7%);
+}
+
+.company-filter label {
+  flex: 0 0 205px;
+  margin: 0;
+  color: #315c6d;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.company-filter select.salary-company-select,
+.company-filter select.browser-default.salary-company-select {
+  display: block !important;
+  flex: 0 1 420px !important;
+  width: 420px !important;
+  min-width: 240px !important;
+  height: 44px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  border: 1px solid #b9d0da !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #123f55 !important;
+  font: inherit !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: normal !important;
+  cursor: pointer;
+  appearance: auto !important;
+  -webkit-appearance: menulist !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+.company-filter .salary-company-select option {
+  background: #fff !important;
+  color: #123f55 !important;
+}
+
+.company-search {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 180px;
+  gap: 8px;
+}
+
+.company-search input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  box-sizing: border-box;
+  border: 1px solid #b9d0da !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: #123f55 !important;
+  font: inherit !important;
+  font-size: 14px !important;
+}
+
+.company-search input:focus {
+  border-color: #07838c !important;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(7 131 140 / 14%);
+}
+
+.company-search__button {
+  display: inline-flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #07838c;
+  color: #fff;
+  cursor: pointer;
+}
+
+.company-search__button:hover {
+  background: #066d75;
+}
+
+.company-search__button .material-icons {
+  font-size: 21px;
+}
+
+.company-filter .salary-company-select:focus {
+  border-color: #07838c;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(7 131 140 / 14%);
+}
+
+.salary-card {
+  overflow: hidden;
+  border: 1px solid #c8dce4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.salary-card__header {
+  padding: 11px 14px;
+  background: #10465b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.salary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(180px, 0.6fr) 48px;
+  align-items: center;
+  min-height: 45px;
+  border-bottom: 1px solid #dce7eb;
+}
+
+.salary-row:last-child {
+  border-bottom: 0;
+}
+
+.salary-row > div {
+  min-width: 0;
+  padding: 5px 12px;
+}
+
+.salary-row--head {
+  min-height: 31px;
+  background: #eaf2f4;
+  color: #315c6d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.salary-row:not(.salary-row--head):nth-child(odd) {
+  background: #f8fbfc;
+}
+
+.salary-name input,
+.salary-value input {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid #c5dae3;
+  border-radius: 8px;
+  background: #fff;
+  color: #123f55;
+  font: inherit;
+  outline: none;
+}
+
+.salary-name input {
+  border-color: #c5dae3;
+  background: #fff;
+}
+
+.salary-name input::placeholder {
+  color: #91a8b1;
+}
+
+.salary-name input:focus,
+.salary-value input:focus {
+  border-color: #07838c;
+  box-shadow: 0 0 0 2px rgb(7 131 140 / 12%);
+}
+
+.salary-value--readonly {
+  color: #91a8b1;
+  text-align: center;
+}
+
+.salary-value input[type="number"] {
+  text-align: right;
+}
+
+.salary-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: #fff0f0;
+  color: #c62828;
+  cursor: pointer;
+}
+
+.delete-button:hover {
+  background: #c62828;
+  color: #fff;
+}
+
+.delete-button .material-icons {
+  font-size: 19px;
+}
+
+.salary-card__footer {
+  padding: 10px 12px;
+}
+
+.add-button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #07838c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.add-button:hover {
+  background: #066d75;
+}
+
+@media (max-width: 700px) {
+  .salary-page {
+    padding: 8px;
+    gap: 12px;
+  }
+
+  .company-filter {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .company-filter label {
+    flex-basis: auto;
+  }
+
+  .company-filter select.salary-company-select,
+  .company-filter select.browser-default.salary-company-select {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .company-search {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .salary-row {
+    grid-template-columns: minmax(0, 1.2fr) minmax(120px, 0.8fr) 42px;
+  }
+
+  .salary-row > div {
+    padding: 5px 7px;
+  }
+
+  .salary-card {
+    overflow-x: auto;
+  }
+
+  .salary-table {
+    min-width: 520px;
+  }
+}

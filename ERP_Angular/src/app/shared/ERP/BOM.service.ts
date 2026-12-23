@@ -29,10 +29,21 @@ export class BOMService extends BaseService {
     DisplayColumns017: string[] = ['No', 'ID', 'ParentID', 'ParentID01', 'ParentID02', 'ParentID03', 'ParentID04', 'Code', 'Quantity', 'Version', 'Date', 'BundleSize', 'DirT1', 'DirT2', 'Project', 'Item', 'Stage', 'Level', 'BOMCount', 'RawMaterialCount', 'IsLeadNo', 'Active'];
     DisplayColumns018: string[] = ['No', 'ID', 'CompanyName', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'Quantity', 'BundleSize', 'Level', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate', 'IsSPST', 'IsLeadNo', 'Active'];
     DisplayColumns019: string[] = ['No', 'ID', 'ParentID', 'ParentID01', 'ParentID02', 'ParentID03', 'ParentID04', 'Code', 'Quantity', 'Version', 'Date', 'BundleSize', 'DirT1', 'DirT2', 'Project', 'Item', 'Stage', 'Level', 'BOMCount', 'RawMaterialCount', 'IsSPST', 'IsLeadNo', 'Active'];
-    DisplayColumns020: string[] = ['No', 'ID', 'CompanyName', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'Quantity', 'BundleSize', 'Level', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate', 'Active'];
+    DisplayColumns020: string[] = ['No', 'Active', 'ID', 'CompanyName', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'Quantity', 'BundleSize', 'Level', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate',];
     DisplayColumns021: string[] = ['No', 'ID', 'CompanyName', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'Quantity', 'BundleSize', 'Level', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate', 'Active'];
-    DisplayColumns022: string[] = ['No', 'UpdateDate', 'Code', 'ParentID', 'ParentID01', 'ParentID02', 'ParentID03', 'ParentID04',  'IsLeadNo', 'IsSPST', 'RowVersion', 'SortOrder', 'RawMaterialCount', 'Quantity', 'BOMCount', 'Description',];
-    DisplayColumns023: string[] = ['No', 'Quantity', ];
+    DisplayColumns022: string[] = ['No', 'Code', 'ParentID', 'ParentID01', 'ParentID02', 'ParentID03', 'IsLeadNo', 'RowVersion', 'SortOrder', 'RawMaterialCount', 'Quantity', 'BOMCount', 'BundleSize', 'DirT1', 'NoT1', 'DirT2', 'NoT2', 'LeadNo', 'Project', 'Strip1', 'Strip2', 'Item', 'Group', 'WLink', 'Combination',];
+    DisplayColumns023: string[] = ['No', 'Quantity',];
+    DisplayColumns024: string[] = ['No', 'ParentID', 'ParentID01', 'ParentID02', 'ParentID03', 'ParentID04', 'IsLeadNo', 'Quantity', 'BOMCount', 'Note', 'UpdateDate', 'Project', 'Item', 'Group', 'WLink', 'Display',];
+    DisplayColumns025: string[] = ['No', 'ParentID01', 'ParentID02', 'ParentID03', 'IsLeadNo', 'RowVersion', 'SortOrder', 'RawMaterialCount', 'Quantity', 'BOMCount', 'BundleSize', 'DirT1', 'NoT1', 'DirT2', 'NoT2', 'LeadNo', 'Project', 'Strip1', 'Strip2', 'Item', 'Group', 'WLink', 'Combination', 'Code', 'ParentID',];
+    DisplayColumns026: string[] = ['No', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate', 'Active'];
+    DisplayColumns027: string[] = ['IsFinishGoods', 'No', 'Active', 'ID', 'CompanyName', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'Quantity', 'BundleSize', 'Level', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate',];
+    DisplayColumns028: string[] = ['No', 'ParentID', 'ParentID01', 'ParentID02', 'ParentID03', 'ParentID04', 'Code', 'Version', 'Date', 'Quantity', 'BundleSize', 'DirT1', 'DirT2', 'Project', 'Item', 'Stage', 'Level', 'BOMCount', 'RawMaterialCount', 'IsSPST', 'IsLeadNo', 'Active'];
+    DisplayColumns029: string[] = ['IsFinishGoods', 'No', 'Active', 'ID', 'CompanyName', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'Quantity', 'BundleSize', 'Level', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate', 'Code01', 'Code02', 'Code03', 'Code04', 'Code05', 'Code06', 'Code07', 'Code08',];
+    DisplayColumns030: string[] = ['No', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate', 'Active', 'Code01', 'Code02', 'Code03', 'Code04', 'Code05', 'Code06', 'Code07', 'Code08',];
+    DisplayColumns031: string[] = ['IsFinishGoods', 'No', 'Active', 'ID', 'CompanyName', 'OriginalEquipmentManufacturer', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'Quantity', 'BundleSize', 'Level', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate', 'Code01', 'Code02', 'Code03', 'Code04', 'Code05', 'Code06', 'Code07',];
+    DisplayColumns032: string[] = ['No', 'OriginalEquipmentManufacturer', 'Code05', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate', 'Active', 'Code01', 'Code02', 'Code03', 'Code04', 'Code06', 'Code07',];
+    DisplayColumns033: string[] = ['IsFinishGoods', 'No', 'Active', 'IsReleased', 'ID', 'CompanyName', 'OriginalEquipmentManufacturer', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'Quantity', 'BundleSize', 'Level', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate', 'Code01', 'Code02', 'Code03', 'Code04', 'Code05', 'Code06', 'Code07',];
+    DisplayColumns034: string[] = ['No', 'Active', 'IsReleased', 'OriginalEquipmentManufacturer', 'Code05', 'ParentID', 'MaterialCode', 'Code', 'Version', 'Date', 'BOMCount', 'RawMaterialCount', 'UpdateUserCode', 'UpdateDate',  'Code01', 'Code02', 'Code03', 'Code04', 'Code06', 'Code07',];
 
 
     List: BOM[] | undefined;
@@ -43,6 +54,34 @@ export class BOMService extends BaseService {
     constructor(public httpClient: HttpClient) {
         super(httpClient);
         this.Controller = "BOM";
+    }
+    WarehouseOutputDetailBarcodeSaveAndUploadFileAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/WarehouseOutputDetailBarcodeSaveAndUploadFileAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    FGSaveAndUploadFileAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/FGSaveAndUploadFileAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
     SaveListAndUploadFileAsync() {
         this.Initialization();
@@ -72,9 +111,121 @@ export class BOMService extends BaseService {
         }
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
+    SaveByLEAD2026AndUploadFileAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/SaveByLEAD2026AndUploadFileAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SaveByLEAD20260630AndUploadFileAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/SaveByLEAD20260630AndUploadFileAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SaveByLEAD20260723AndUploadFilesAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/SaveByLEAD20260723AndUploadFilesAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SaveByLEAD20260707AndUploadFileAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/SaveByLEAD20260707AndUploadFileAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SaveByBOMRawMaterial20260630AndUploadFileAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/SaveByBOMRawMaterial20260630AndUploadFileAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SaveByBOMRawMaterial20260723AndUploadFilesAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/SaveByBOMRawMaterial20260723AndUploadFilesAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SaveByBOMRawMaterial20260707AndUploadFileAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/SaveByBOMRawMaterial20260707AndUploadFileAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
     SaveByBOMRawMaterialAndUploadFileAsync() {
         this.Initialization();
         let url = this.APIURL + this.Controller + '/SaveByBOMRawMaterialAndUploadFileAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SaveByBOMRawMaterial2026AndUploadFileAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/SaveByBOMRawMaterial2026AndUploadFileAsync';
         const formUpload: FormData = new FormData();
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         if (this.FileToUpload) {
@@ -120,6 +271,12 @@ export class BOMService extends BaseService {
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
+    SyncRADInfoByCompanyIDAsync(CompanyID: number) {
+        let url = this.APIURL + this.Controller + '/SyncRADInfoByCompanyIDAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('CompanyID', String(CompanyID));
+        return this.httpClient.post<BaseResult>(url, formUpload, { headers: this.Headers });
+    }
     GetByCode_MaterialCodeToListAsync() {
         let url = this.APIURL + this.Controller + '/GetByCode_MaterialCodeToListAsync';
         const formUpload: FormData = new FormData();
@@ -141,8 +298,18 @@ export class BOMService extends BaseService {
     GetByCompanyID_PageAndPageSizeToListAsync() {
         let url = this.APIURL + this.Controller + '/GetByCompanyID_PageAndPageSizeToListAsync';
         const formUpload: FormData = new FormData();
-        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));        
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetByCompanyID_PageAndPageSizeToListAsync20261217(page: number, pageSize: number, newest: boolean) {
+        const url = this.APIURL + this.Controller + '/GetByCompanyID_PageAndPageSizeToListAsync20261217';
+        const formUpload = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify({
+            CompanyID: this.BaseParameter.CompanyID, Active: this.BaseParameter.Active,
+            IsShow: this.BaseParameter.IsShow, SearchString: this.BaseParameter.SearchString,
+            Page: page, PageSize: pageSize, IsUpload: newest
+        }));
+        return this.httpClient.post<BaseResult>(url, formUpload, { headers: this.Headers });
     }
     ExportBOMLeadByIDToExcelAsync() {
         let url = this.APIURL + this.Controller + '/ExportBOMLeadByIDToExcelAsync';
@@ -156,6 +323,12 @@ export class BOMService extends BaseService {
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
+    ExportBOMByCompanyIDToExcelAsync() {
+        let url = this.APIURL + this.Controller + '/ExportBOMByCompanyIDToExcelAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
     GettrackmtimByCompanyID_PARTNO_ECN_QuantityToListAsync() {
         let url = this.APIURL + this.Controller + '/GettrackmtimByCompanyID_PARTNO_ECN_QuantityToListAsync';
         const formUpload: FormData = new FormData();
@@ -164,6 +337,18 @@ export class BOMService extends BaseService {
     }
     SyncFinishGoodsListOftrackmtimAsync() {
         let url = this.APIURL + this.Controller + '/SyncFinishGoodsListOftrackmtimAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    Update2026Async() {
+        let url = this.APIURL + this.Controller + '/Update2026Async';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SyncERPToMESByIDAsync() {
+        let url = this.APIURL + this.Controller + '/SyncERPToMESByIDAsync';
         const formUpload: FormData = new FormData();
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });

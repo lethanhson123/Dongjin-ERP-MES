@@ -36,11 +36,9 @@ import { WarehouseInputDetailBarcodeDiagramComponent } from '../warehouse-input-
 @Component({
   selector: 'app-location-diagram',
   templateUrl: './location-diagram.component.html',
-  styleUrls: ['./location-diagram.component.css']
+  styleUrls: ['./location-diagram.component.css'],
 })
 export class LocationDiagramComponent {
-
-
   constructor(
     public Dialog: MatDialog,
     public NotificationService: NotificationService,
@@ -53,23 +51,20 @@ export class LocationDiagramComponent {
     public CategoryLocationService: CategoryLocationService,
     public CategoryLocationMaterialService: CategoryLocationMaterialService,
     public WarehouseInputDetailBarcodeService: WarehouseInputDetailBarcodeService,
-
   ) {
     this.WarehouseInputDetailBarcodeService.BaseParameter.Active = false;
+    this.CategoryLayerService.BaseParameter.Count = 200;
     this.CompanySearch();
   }
 
-  ngOnInit(): void {
-
-  }
-  ngAfterViewInit() {
-  }
+  ngOnInit(): void {}
+  ngAfterViewInit() {}
   CompanySearch() {
     this.CategoryLayerService.IsShowLoading = true;
     this.CompanyService.BaseParameter.Active = true;
     this.CompanyService.BaseParameter.MembershipID = Number(localStorage.getItem(environment.UserID));
     this.CompanyService.GetByMembershipID_ActiveToListAsync().subscribe(
-      res => {
+      (res) => {
         this.CompanyService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
         if (this.CompanyService.ListFilter) {
           if (this.CompanyService.ListFilter.length > 0) {
@@ -81,11 +76,10 @@ export class LocationDiagramComponent {
           }
         }
       },
-      err => {
-      },
+      (err) => {},
       () => {
         //this.CategoryLayerService.IsShowLoading = false;
-      }
+      },
     );
   }
   CompanyChange() {
@@ -107,33 +101,32 @@ export class LocationDiagramComponent {
     this.CategoryLocationMaterialService.BaseParameter.Active = true;
     this.CategoryLocationMaterialService.BaseParameter.CompanyID = this.CategoryLayerService.BaseParameter.CompanyID;
     this.CategoryLocationMaterialService.GetByCompanyIDToListAsync().subscribe(
-      res => {
+      (res) => {
         this.CategoryLocationMaterialService.ListParent = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
         this.CategoryLocationMaterialService.ListFilter = this.CategoryLocationMaterialService.ListParent;
         if (this.CategoryLayerService.BaseParameter.SearchString && this.CategoryLayerService.BaseParameter.SearchString.length > 0) {
           this.CategoryLayerService.BaseParameter.SearchString = this.CategoryLayerService.BaseParameter.SearchString.trim();
-          this.CategoryLocationMaterialService.ListFilter = this.CategoryLocationMaterialService.ListParent.filter(o => o.MaterialName == this.CategoryLayerService.BaseParameter.SearchString);
+          this.CategoryLocationMaterialService.ListFilter = this.CategoryLocationMaterialService.ListParent.filter((o) => o.MaterialName == this.CategoryLayerService.BaseParameter.SearchString);
         }
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.CategoryLayerService.IsShowLoading = false;
-      }
+      },
     );
   }
   CategoryLocationMaterialSearch001(CategoryLocation: CategoryLocation) {
     let List = [];
     if (this.CategoryLocationMaterialService.ListFilter) {
       if (this.CategoryLocationMaterialService.ListFilter.length > 0) {
-        List = this.CategoryLocationMaterialService.ListFilter.filter(o => o.ParentID == CategoryLocation.ID).sort((a, b) => (a.Count < b.Count ? 1 : -1));
+        List = this.CategoryLocationMaterialService.ListFilter.filter((o) => o.ParentID == CategoryLocation.ID).sort((a, b) => (a.Count < b.Count ? 1 : -1));
       }
     }
     return List;
   }
   CategoryLayerActiveChange() {
     for (let i = 0; i < this.CategoryLocationService.ListFilter.length; i++) {
-      this.CategoryLocationService.ListFilter[i].Active = this.WarehouseInputDetailBarcodeService.BaseParameter.Active;
+      this.CategoryLocationService.ListFilter[i].Active = this.CategoryLayerService.BaseParameter.Active;
     }
   }
   CategoryLocationSearch() {
@@ -141,16 +134,15 @@ export class LocationDiagramComponent {
     this.CategoryLocationService.BaseParameter.Active = true;
     this.CategoryLocationService.BaseParameter.CompanyID = this.CategoryLayerService.BaseParameter.CompanyID;
     this.CategoryLocationService.GetByCompanyIDAndActiveToListAsync().subscribe(
-      res => {
+      (res) => {
         this.CategoryLocationService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
         this.CategoryLayerActiveChange();
         this.CategoryLocationMaterialSearch();
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.CategoryLayerService.IsShowLoading = false;
-      }
+      },
     );
   }
   CategoryLocationActiveChange(CategoryLocation: CategoryLocation) {
@@ -160,7 +152,7 @@ export class LocationDiagramComponent {
     let List = [];
     if (this.CategoryLocationService.ListFilter) {
       if (this.CategoryLocationService.ListFilter.length > 0) {
-        List = this.CategoryLocationService.ListFilter.filter(o => o.ParentID == CategoryRack.ID && o.CategoryLayerID == this.CategoryLayerService.BaseParameter.BaseModel.ID);
+        List = this.CategoryLocationService.ListFilter.filter((o) => o.ParentID == CategoryRack.ID && o.CategoryLayerID == this.CategoryLayerService.BaseParameter.BaseModel.ID);
         List = List.sort((a, b) => (a.Name > b.Name ? 1 : -1));
       }
     }
@@ -171,7 +163,7 @@ export class LocationDiagramComponent {
     this.CategoryLayerService.BaseParameter.Active = true;
     this.CategoryLayerService.BaseParameter.CompanyID = this.CategoryLayerService.BaseParameter.CompanyID;
     this.CategoryLayerService.GetByCompanyIDAndActiveToListAsync().subscribe(
-      res => {
+      (res) => {
         this.CategoryLayerService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
         if (this.CategoryLayerService.ListFilter) {
           if (this.CategoryLayerService.ListFilter.length > 0) {
@@ -183,11 +175,10 @@ export class LocationDiagramComponent {
           }
         }
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.CategoryLayerService.IsShowLoading = false;
-      }
+      },
     );
   }
   CategoryRackSearch() {
@@ -196,15 +187,14 @@ export class LocationDiagramComponent {
     this.CategoryRackService.BaseParameter.CompanyID = this.CategoryLayerService.BaseParameter.CompanyID;
     this.CategoryRackService.BaseParameter.ParentID = this.CategoryLayerService.BaseParameter.CategoryDepartmentID;
     this.CategoryRackService.GetByParentIDAndCompanyIDAndActiveToListAsync().subscribe(
-      res => {
+      (res) => {
         this.CategoryRackService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
         console.log(this.CategoryRackService.ListFilter);
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.CategoryLayerService.IsShowLoading = false;
-      }
+      },
     );
   }
   CategoryLayerView(CategoryLayer: CategoryLayer) {
@@ -223,38 +213,36 @@ export class LocationDiagramComponent {
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(CategoryLocationModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-      this.CategoryLocationSearch();
-
-    });
+    dialog.afterClosed().subscribe(() => {});
+  }
+  CategoryLocationView(element: CategoryLocation) {
+    let url = environment.TraceabilityURL + 'CategoryLocation/' + element.CategoryDepartmentID + '/' + element.Name;
+    window.open(url, '_blank');
   }
   CreateAutoAsync() {
     this.CategoryLayerService.IsShowLoading = true;
     this.CategoryLocationMaterialService.BaseParameter.CompanyID = this.CategoryLayerService.BaseParameter.CompanyID;
     this.CategoryLocationMaterialService.BaseParameter.CategoryDepartmentID = this.CategoryLayerService.BaseParameter.CategoryDepartmentID;
     this.CategoryLocationMaterialService.CreateAutoAsync().subscribe(
-      res => {
+      (res) => {
         this.CategoryLocationSearch();
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.CategoryLayerService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailBarcodeModal(CategoryLocationMaterial: CategoryLocationMaterial) {
-    this.WarehouseInputDetailBarcodeService.BaseParameter.GeneralID = CategoryLocationMaterial.MaterialID;
-    this.WarehouseInputDetailBarcodeService.BaseParameter.ParentID = CategoryLocationMaterial.ParentID;
+    this.WarehouseInputDetailBarcodeService.BaseParameter.CategoryDepartmentID = this.CategoryLayerService.BaseParameter.CategoryDepartmentID;
+    this.WarehouseInputDetailBarcodeService.BaseParameter.MaterialID = CategoryLocationMaterial.MaterialID;
     this.WarehouseInputDetailBarcodeService.BaseParameter.Code = CategoryLocationMaterial.ParentName;
     this.WarehouseInputDetailBarcodeService.BaseParameter.Name = CategoryLocationMaterial.MaterialName;
-    this.WarehouseInputDetailBarcodeService.BaseParameter.CategoryDepartmentID = this.CategoryLayerService.BaseParameter.CategoryDepartmentID;
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = true;
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(WarehouseInputDetailBarcodeDiagramComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-    });
+    dialog.afterClosed().subscribe(() => {});
   }
 }

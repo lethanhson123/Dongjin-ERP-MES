@@ -1,10 +1,21 @@
 <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
     <div class="container">
         <div class="row">
-            <div class="col s12 m6 l6">
+            <div class="col s12 m6 l2">
                 <h6 class="breadcrumbs-title">
-                    Zalo
+                    Zalo <span *ngIf="ZaloPhoneService.List">({{ZaloPhoneService.List.length}} items)</span>
                 </h6>
+            </div>
+            <div class="col s12 m6 l1">
+                <label><a style="cursor: pointer;" class="link-primary" target="_blank"
+                        href="{{URLTemplate}}">Download</a></label>
+            </div>
+            <div class="col s12 m6 l2">
+                <input class="form-control" type="file" (change)="ZaloPhoneChange($event, $event.target.files)">
+            </div>
+            <div class="col s12 m12 l1">
+                <button title="Save BOM Raw Material" class="btn waves-effect waves-light cyan" style="width: 100%;"
+                    (click)="Save()"><i class="material-icons">save</i></button>
             </div>
             <div class="col s12 m6 l6 right-align-md">
                 <ol class="breadcrumbs mb-0">
@@ -26,7 +37,34 @@
 <div class="col s12 m12 l12">
     <div class="card card card-default scrollspy">
         <div class="card-content">
-            <div class="col s12 m12 l6">
+            <div class="col s12 m12 l1">
+                <select class="browser-default form-select form-control"
+                    [(ngModel)]="ZaloPhoneService.BaseParameter.CompanyID">
+                    <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                        {{item.Name}}</option>
+                </select>
+            </div>
+            <div class="col s12 m12 l2">
+                <input [ngModel]="ZaloPhoneService.BaseParameter.DateBegin | date:'yyyy-MM-dd'"
+                    style="text-align: right;" (ngModelChange)="DateBegin($event)" (keyup.enter)="ZaloPhoneSearch()"
+                    [ngModelOptions]="{ updateOn: 'blur' }" type="date" class="form-control" autocomplete="off">
+            </div>
+            <div class="col s12 m12 l2">
+                <input [ngModel]="ZaloPhoneService.BaseParameter.DateEnd | date:'yyyy-MM-dd'" style="text-align: right;"
+                    (ngModelChange)="DateEnd($event)" (keyup.enter)="ZaloPhoneSearch()"
+                    [ngModelOptions]="{ updateOn: 'blur' }" type="date" class="form-control" autocomplete="off">
+            </div>
+            <div class="col s12 m12 l3">
+                <input [(ngModel)]="ZaloPhoneService.BaseParameter.SearchString" placeholder="Search ..."
+                    class="form-control" (keyup.enter)="ZaloPhoneSearch()">
+            </div>
+            <div class="col s12 m12 l1">
+                <a title="search" (click)="ZaloPhoneSearch()" class="btn waves-effect waves-light green darken-1"
+                    style="width: 100%;">
+                    <i class="material-icons">search</i>
+                </a>
+            </div>
+            <div class="col s12 m12 l2">
                 <input [(ngModel)]="ZaloZNSService.BaseParameter.SearchString" placeholder="Phone..."
                     class="form-control" (keyup.enter)="ZaloZNSSend()">
             </div>
@@ -36,18 +74,91 @@
                     <i class="material-icons">send</i>
                 </button>
             </div>
-            <div class="col s12 m6 l1">
-                    <label><a style="cursor: pointer;" class="link-primary" target="_blank"
-                            href="{{URLTemplate}}">Download</a></label>
-                </div>
-                <div class="col s12 m6 l3">
-                    <input class="form-control" type="file" (change)="ZaloZNSChange($event, $event.target.files)">
-                </div>
-                <div class="col s12 m12 l1">
-                    <button title="Save BOM Raw Material" class="btn waves-effect waves-light cyan" style="width: 100%;"
-                        (click)="Save()"><i class="material-icons">save</i></button>
-                </div>
+            <div class="KhungOverflow70">
+                <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ZaloPhoneSort="matSort"
+                    [dataSource]="ZaloPhoneService.DataSource">
+                    <ng-container matColumnDef="No">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            No
+                        </th>
+                        <td mat-cell *matCellDef="let element; index as i;">
+                            <div *ngIf="ZaloPhonePaginator">
+                                {{
+                                ZaloPhonePaginator.pageSize *
+                                ZaloPhonePaginator.pageIndex + i + 1
+                                }}
+                            </div>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="ID">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                        <td mat-cell *matCellDef="let element">
+                            {{element.ID}}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Active">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Send</th>
+                        <td mat-cell *matCellDef="let element">{{element.Active}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="IsSync">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Sync | Liên hệ
+                        </th>
+                        <td mat-cell *matCellDef="let element">
+                            <label>
+                                <input class="form-check-input" type="checkbox" name="IsSync{{element.ID}}"
+                                    [(ngModel)]="element.IsSync">
+                                <span></span>
+                            </label>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="CompanyName">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Company</th>
+                        <td mat-cell *matCellDef="let element">{{element.CompanyName}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="Code">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Phone</th>
+                        <td mat-cell *matCellDef="let element">
+                            <div *ngIf="element.ID>0">
+                                {{element.Code}}
+                            </div>
+                            <input *ngIf="element.ID==0" class="form-control" type="text" placeholder="Phone"
+                                name="Code{{element.ID}}" [(ngModel)]="element.Code">
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="DateBegin">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                        <td mat-cell *matCellDef="let element">
+                            {{element.DateBegin |
+                            date:'dd/MM/yyyy HH:mm:ss'}}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Note">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Note</th>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="text" placeholder="Note" name="Note{{element.ID}}"
+                                [(ngModel)]="element.Note">
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Save">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                        </th>
+                        <td mat-cell *matCellDef="let element">
+                            <a (click)="CategoryDepartmentSave(element)" class="btn waves-effect waves-light cyan"
+                                title="Save">
+                                <i class="material-icons">save</i>
+                            </a>
+                        </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="ZaloPhoneService.DisplayColumns001">
+                    </tr>
+                    <tr mat-row *matRowDef="let row; columns: ZaloPhoneService.DisplayColumns001;">
+                    </tr>
+                </table>
+                <mat-paginator *ngIf="!NotificationService.IsMobile" #ZaloPhonePaginator="matPaginator"
+                    [pageSizeOptions]="[10,20,50,100]" [pageSize]="20" [showFirstLastButtons]></mat-paginator>
+            </div>
+
         </div>
     </div>
 </div>
-<app-loading *ngIf="ZaloZNSService.IsShowLoading"></app-loading>
+<app-loading *ngIf="ZaloPhoneService.IsShowLoading"></app-loading>

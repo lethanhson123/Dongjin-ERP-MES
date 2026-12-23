@@ -1,0 +1,110 @@
+<div class="row">
+    <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col s12 m6 l3">
+                    <h6 class="breadcrumbs-title">
+                        BOM: Convert to material History
+                        <span style="font-size: 30px;" *ngIf="BOMConvertToMaterialService.List">({{BOMConvertToMaterialService.List.length}}
+                            items)</span>
+                    </h6>
+                </div>
+                <div class="col s12 m6 l6 right-align-md">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col s12 m12 l12">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="col s12 m12 l2">
+                    <input [ngModel]="BOMConvertToMaterialService.BaseParameter.DateBegin | date:'yyyy-MM-dd'"
+                        style="text-align: right;" (ngModelChange)="DateBegin($event)"
+                        (keyup.enter)="BOMConvertToMaterialSearch()" [ngModelOptions]="{ updateOn: 'blur' }" type="date"
+                        class="form-control" autocomplete="off">
+                </div>
+                <div class="col s12 m12 l2">
+                    <input [ngModel]="BOMConvertToMaterialService.BaseParameter.DateEnd | date:'yyyy-MM-dd'"
+                        style="text-align: right;" (ngModelChange)="DateEnd($event)"
+                        (keyup.enter)="BOMConvertToMaterialSearch()" [ngModelOptions]="{ updateOn: 'blur' }" type="date"
+                        class="form-control" autocomplete="off">
+                </div>
+                <div class="col s12 m12 l7">
+                    <input [(ngModel)]="BOMConvertToMaterialService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="BOMConvertToMaterialSearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <a title="search" (click)="BOMConvertToMaterialSearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </a>
+                </div>
+                <div class="KhungOverflow70">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #BOMConvertToMaterialSort="matSort"
+                        class="TableMaterial" [dataSource]="BOMConvertToMaterialService.DataSource">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="BOMConvertToMaterialPaginator">
+                                    {{
+                                    BOMConvertToMaterialPaginator.pageSize *
+                                    BOMConvertToMaterialPaginator.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.ID}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="UpdateUserID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Update User</th>
+                            <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}} -
+                                {{element.UpdateUserName}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="Date">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Date |
+                                date:'dd/MM/yyyy HH:mm:ss'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="MaterialCode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                            <td mat-cell *matCellDef="let element">{{element.MaterialCode}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="BOMECN">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ECN</th>
+                            <td mat-cell *matCellDef="let element"><a style="cursor: pointer;" class="link-primary"
+                                    target="_blank"
+                                    routerLink="/BOMInfo/{{element.BOMID}}"><b>{{element.BOMECN}}</b></a></td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                            <td mat-cell *matCellDef="let element">{{element.Quantity}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="FileName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>File</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a target="_blank" class="link-primary"
+                                    href="{{element.FileName}}">Download</a>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="BOMConvertToMaterialService.DisplayColumns002">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: BOMConvertToMaterialService.DisplayColumns002;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMConvertToMaterialPaginator="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100,1000000]" [pageSize]="20"
+                        [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="BOMConvertToMaterialService.IsShowLoading"></app-loading>

@@ -1,0 +1,37 @@
+<section class="meal-choice-panel">
+  <header class="meal-choice-header">
+    <div>
+      <span class="meal-choice-eyebrow">HRM · RESTAURANT</span>
+      <h2>{{ 'hrm_chon_mon_an.title' | translate }}</h2>
+    </div>
+    <span class="meal-choice-icon" aria-hidden="true">🍽️</span>
+  </header>
+
+  <div class="meal-choice-options" role="radiogroup" [attr.aria-label]="'hrm_chon_mon_an.aria' | translate">
+    <label class="meal-choice-option" *ngFor="let category of CategoryHRMSuatAnService.ListFilter">
+      <input
+        type="radio"
+        name="CategoryHRMSuatAn"
+        [checked]="SelectedCategoryHRMSuatAn && SelectedCategoryHRMSuatAn.ID === category.ID"
+        (change)="CategoryHRMSuatAnChange(category)" />
+      <span class="meal-choice-option-name">{{category.Name}}</span>
+      <span class="meal-choice-check" aria-hidden="true">✓</span>
+    </label>
+  </div>
+
+  <footer class="meal-choice-footer">
+    <div class="meal-choice-footer-actions">
+      <div class="meal-choice-status" *ngIf="HRMChamCongNhaAnService.BaseParameter.BaseModel && HRMChamCongNhaAnService.BaseParameter.BaseModel.ID > 0">
+        {{ 'hrm_chon_mon_an.saved' | translate }} <strong>{{HRMChamCongNhaAnService.BaseParameter.BaseModel.CategoryHRMSuatAnName}}</strong>
+      </div>
+      <button *ngIf="ShowHistoryButton" type="button" class="meal-choice-history" (click)="ViewHistory()">
+        <span class="material-icons" aria-hidden="true">history</span>
+        <span>{{ 'hrm_chon_mon_an.view_history' | translate }}</span>
+      </button>
+      <button type="button" class="meal-choice-save" [disabled]="!SelectedCategoryHRMSuatAn || IsSaving" (click)="SaveSelection()">
+        <span class="material-icons" aria-hidden="true">{{IsSaving ? 'hourglass_empty' : 'save'}}</span>
+        <span>{{IsSaving ? ('hrm_chon_mon_an.saving' | translate) : ('hrm_chon_mon_an.save' | translate)}}</span>
+      </button>
+    </div>
+  </footer>
+</section>

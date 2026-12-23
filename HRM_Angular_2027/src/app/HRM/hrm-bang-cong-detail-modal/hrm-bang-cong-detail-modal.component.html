@@ -1,0 +1,230 @@
+<ng-container *ngIf="DialogData; else personalPage">
+  <mat-dialog-content class="bang-cong-detail-dialog-content">
+    <ng-container *ngTemplateOutlet="detailContent"></ng-container>
+  </mat-dialog-content>
+</ng-container>
+
+<ng-template #personalPage>
+  <section class="bang-cong-detail-page">
+    <ng-container *ngTemplateOutlet="detailContent"></ng-container>
+  </section>
+</ng-template>
+
+<ng-template #invalidPeriod>
+  <p role="alert" class="bang-cong-detail-error">Kỳ bảng công không hợp lệ. Vui lòng dùng định dạng YYYY-MM.</p>
+  <button mat-button type="button" (click)="ChangePeriod(CurrentPeriod)">Tháng hiện tại</button>
+  <ng-container *ngTemplateOutlet="closeButton"></ng-container>
+</ng-template>
+
+<ng-template #closeButton>
+  <button *ngIf="DialogData" mat-button mat-dialog-close type="button" class="bang-cong-detail-close-button">
+    <mat-icon class="bang-cong-detail-icon" aria-hidden="true">close</mat-icon>
+    Đóng
+  </button>
+</ng-template>
+
+<ng-template #detailContent>
+  <ng-container *ngIf="Detail | async as state">
+    <ng-container *ngTemplateOutlet="detail; context: { $implicit: state }"></ng-container>
+  </ng-container>
+</ng-template>
+
+<ng-template #detail let-state>
+  <div class="bang-cong-detail" *ngIf="state.Calendar as calendar; else invalidPeriod">
+    <header class="bang-cong-detail-header">
+      <h1>{{ 'hrm-bang-cong.detail.title' | translate }}</h1>
+      <div class="bang-cong-detail-period">
+        <button type="button" [attr.aria-label]="'hrm-bang-cong.detail.previousMonth' | translate"
+          [disabled]="state.Loading || calendar.Period === '0001-01'"
+          (click)="StepMonth(calendar, -1)"><mat-icon aria-hidden="true">chevron_left</mat-icon></button>
+        <label>
+          <input #periodInput type="month" [attr.aria-label]="'hrm-bang-cong.detail.selectMonth' | translate"
+            min="0001-01" max="9999-12"
+            [value]="calendar.Period" [disabled]="!!state.Loading"
+            (change)="ChangePeriod(periodInput.value); periodInput.value = calendar.Period">
+        </label>
+        <button type="button" [attr.aria-label]="'hrm-bang-cong.detail.nextMonth' | translate"
+          [disabled]="state.Loading || calendar.Period === '9999-12'"
+          (click)="StepMonth(calendar, 1)"><mat-icon aria-hidden="true">chevron_right</mat-icon></button>
+        <ng-container *ngTemplateOutlet="closeButton"></ng-container>
+      </div>
+
+      <div class="bang-cong-detail-employee-strip">
+        <dl class="bang-cong-detail-employee" [attr.aria-busy]="!!state.Loading">
+          <div>
+            <dt class="bang-cong-detail-employee-code">
+              <mat-icon class="bang-cong-detail-icon bang-cong-detail-icon-accent" aria-hidden="true">account_box</mat-icon>
+              {{ 'hrm-bang-cong.columns.employeeCode' | translate }}:
+            </dt>
+            <dd>{{ state.Employee?.EmployeeCode || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'hrm-bang-cong.detail.fullName' | translate }}:</dt>
+            <dd>{{ state.Employee?.EmployeeName || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'hrm-bang-cong.columns.department' | translate }}:</dt>
+            <dd>{{ state.Employee?.Department || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'hrm-bang-cong.detail.startDate' | translate }}:</dt>
+            <dd>{{ state.Employee?.StartDate?.split('-')?.reverse()?.join('/') || '—' }}</dd>
+          </div>
+        </dl>
+      </div>
+      <p *ngIf="state.LoadFailed" role="alert">Không thể tải chi tiết bảng công.</p>
+    </header>
+
+    <section [attr.aria-label]="'hrm-bang-cong.detail.summary.title' | translate">
+      <h2>{{ 'hrm-bang-cong.detail.summary.title' | translate }}</h2>
+      <div class="bang-cong-detail-metrics">
+        <article *ngFor="let metric of Metrics" class="bang-cong-detail-metric"
+          [class.bang-cong-detail-metric-leave]="metric.Tone === 'leave'"
+          [class.bang-cong-detail-metric-workdays]="metric.Key === 'ActualWorkdays'"
+          [class.bang-cong-detail-metric-positive]="metric.Tone !== '' && state.Employee && state.Employee[metric.Key] > 0"
+          [class.bang-cong-detail-metric-negative]="metric.Tone !== '' && state.Employee && state.Employee[metric.Key] < 0">
+          <h3>
+            <span>{{ ('hrm-bang-cong.' + metric.LabelKey) | translate }}</span>
+            <mat-icon class="bang-cong-detail-icon" aria-hidden="true">{{ metric.Icon }}</mat-icon>
+          </h3>
+          <ng-container *ngIf="metric.Key === 'MonthlyLeaveChangeDays'">
+            <ng-container *ngIf="state.Employee?.LeaveChangeBreakdown as breakdown">
+              <dl *ngIf="breakdown.MonthlyAccrualDays || breakdown.SeniorityAccrualDays || breakdown.OtherAdjustmentDays"
+                class="bang-cong-detail-leave-breakdown">
+                <ng-container *ngIf="breakdown.MonthlyAccrualDays !== 0">
+                  <dt>{{ 'hrm-bang-cong.detail.summary.monthlyAccrual' | translate }}</dt>
+                  <dd>{{ FormatLeaveChange(breakdown.MonthlyAccrualDays) }} {{ 'hrm-bang-cong.detail.units.day' | translate }}</dd>
+                </ng-container>
+                <ng-container *ngIf="breakdown.SeniorityAccrualDays !== 0">
+                  <dt>{{ 'hrm-bang-cong.detail.summary.seniorityAccrual' | translate }}</dt>
+                  <dd>{{ FormatLeaveChange(breakdown.SeniorityAccrualDays) }} {{ 'hrm-bang-cong.detail.units.day' | translate }}</dd>
+                </ng-container>
+                <ng-container *ngIf="breakdown.OtherAdjustmentDays !== 0">
+                  <dt>{{ 'hrm-bang-cong.detail.summary.otherAdjustment' | translate }}</dt>
+                  <dd>{{ FormatLeaveChange(breakdown.OtherAdjustmentDays) }} {{ 'hrm-bang-cong.detail.units.day' | translate }}</dd>
+                </ng-container>
+              </dl>
+            </ng-container>
+          </ng-container>
+          <p><strong>{{ FormatMetric(state.Employee, metric) }}</strong> {{ ('hrm-bang-cong.detail.units.' + metric.Unit) | translate }}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="bang-cong-detail-calendar" aria-label="Chi tiết công theo ngày">
+      <div class="bang-cong-detail-calendar-scroll">
+        <div class="bang-cong-detail-weekdays">
+          <div *ngFor="let weekday of WeekdayKeys">{{ ('hrm-bang-cong.weekdays.' + weekday) | translate }}</div>
+        </div>
+        <div class="bang-cong-detail-days">
+          <div *ngFor="let day of calendar.Days" class="bang-cong-detail-day"
+            [class.bang-cong-detail-day-empty]="day === null"
+            [class.bang-cong-detail-day-non-deductible-leave]="day !== null && state.DayStatuses && state.DayStatuses[day].NonDeductibleLeave"
+            [attr.data-tone]="day !== null && state.DayStatuses ? state.DayStatuses[day].Tone : null">
+            <ng-container *ngIf="day !== null">
+              <div class="bang-cong-detail-day-header">
+                <h3>{{ day | number:'2.0-0' }}</h3>
+                <span *ngIf="state.DayStatuses && state.DayStatuses[day] as status"
+                  class="bang-cong-detail-day-chip"
+                  [class.bang-cong-detail-day-chip-full-workday]="status.FullWorkday"
+                  [class.bang-cong-detail-day-chip-missing-punch]="status.MissingPunch"
+                  [class.bang-cong-detail-day-chip-day-off]="status.DayOff">
+                  {{ ('hrm-bang-cong.' + status.LabelKey) | translate }}
+                </span>
+              </div>
+              <div>
+                <ng-container *ngIf="state.DayStatuses && state.DayStatuses[day] as status">
+                  <p *ngFor="let holidayName of status.HolidayNames"
+                    class="bang-cong-detail-day-holiday-name">{{ holidayName }}</p>
+                </ng-container>
+                <ng-container *ngTemplateOutlet="dayDetail; context: {
+                  $implicit: state.DaysByNumber && state.DaysByNumber[day],
+                  status: state.DayStatuses && state.DayStatuses[day], period: calendar.Period, day: day
+                }"></ng-container>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div *ngIf="state.Loading" class="bang-cong-detail-loading">
+      <div class="bang-cong-detail-loading-status" role="status">
+        <span class="preloader-wrapper small active" aria-hidden="true">
+          <span class="spinner-layer spinner-blue-only">
+            <span class="circle-clipper left"><span class="circle"></span></span>
+            <span class="gap-patch"><span class="circle"></span></span>
+            <span class="circle-clipper right"><span class="circle"></span></span>
+          </span>
+        </span>
+        <span>{{ 'hrm-bang-cong.detail.loading' | translate }}</span>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #dayDetail let-attendance let-status="status" let-period="period" let-day="day">
+  <dl>
+    <ng-container *ngFor="let leave of status?.Leaves">
+      <div class="bang-cong-detail-day-leave">
+        <dt>{{ 'hrm-bang-cong.detail.dayDetails.leaveType' | translate }}</dt>
+        <dd>{{ leave.LeaveTypeName || leave.Code || '—' }}</dd>
+      </div>
+      <div *ngIf="leave.DurationDays === 1 || leave.TimeRange || leave.DurationDays === 0.5"
+        class="bang-cong-detail-day-leave">
+        <dt>{{ 'hrm-bang-cong.detail.dayDetails.time' | translate }}</dt>
+        <dd>
+          {{ leave.DurationDays === 1
+            ? ('hrm-bang-cong.detail.dayDetails.fullDay' | translate)
+            : (leave.TimeRange || ('hrm-bang-cong.detail.dayDetails.halfDay' | translate)) }}
+        </dd>
+      </div>
+      <div *ngIf="leave.DurationDays != null" class="bang-cong-detail-day-leave">
+        <dt>{{ (leave.IsDeduct ? 'hrm-bang-cong.detail.dayDetails.leaveUsed' : 'hrm-bang-cong.detail.dayDetails.leaveDays') | translate }}</dt>
+        <dd>{{ leave.DurationDays | number:'1.0-2':'en-US' }} {{ 'hrm-bang-cong.detail.units.day' | translate }}</dd>
+      </div>
+    </ng-container>
+    <div *ngIf="attendance?.Shift || !status?.Tone || status.Tone === 'warning'">
+      <dt>{{ 'hrm-bang-cong.detail.dayDetails.shift' | translate }}</dt>
+      <dd>{{ attendance?.Shift?.replace(' (+1)', '') || '—' }}</dd>
+    </div>
+    <ng-container *ngIf="!status?.Tone || status.Tone === 'warning' || attendance?.CheckIn || attendance?.CheckOut ||
+      attendance?.LateEarlyHours != null || attendance?.OvertimeHours != null">
+      <div>
+        <dt>{{ 'hrm-bang-cong.detail.dayDetails.checkInOut' | translate }}</dt>
+        <dd>
+          <ng-container *ngIf="attendance?.CheckIn || attendance?.CheckOut; else missingPunches">
+            <span [class.bang-cong-detail-day-value-error]="!attendance.CheckIn">{{
+              attendance.CheckIn ? FormatPunch(attendance.CheckIn, period, day) : ('hrm-bang-cong.detail.dayDetails.missing' | translate)
+            }}</span>
+            –
+            <span [class.bang-cong-detail-day-value-error]="!attendance.CheckOut">{{
+              attendance.CheckOut ? FormatPunch(attendance.CheckOut, period, day) : ('hrm-bang-cong.detail.dayDetails.missing' | translate)
+            }}</span>
+          </ng-container>
+          <ng-template #missingPunches>—</ng-template>
+        </dd>
+      </div>
+      <div *ngIf="attendance?.AdditionalPunches?.length">
+        <dt>{{ 'hrm-bang-cong.detail.dayDetails.additionalPunches' | translate }}:</dt>
+        <dd>
+          <ng-container *ngFor="let punch of attendance.AdditionalPunches; let last = last">{{
+            FormatPunch(punch, period, day) + (last ? '' : ', ')
+          }}</ng-container>
+        </dd>
+      </div>
+      <div class="bang-cong-detail-day-late-early">
+        <dt>{{ 'hrm-bang-cong.detail.dayDetails.lateEarly' | translate }}</dt>
+        <dd [class.bang-cong-detail-day-value-error]="attendance?.LateEarlyHours < 0">
+          {{ attendance?.LateEarlyHours == null ? '—' : ((attendance.LateEarlyHours | number:'1.0-1':'en-US') + ' (h)') }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'hrm-bang-cong.legend.overtime' | translate }}</dt>
+        <dd [class.bang-cong-detail-day-value-overtime]="attendance?.OvertimeHours > 0">
+          {{ attendance?.OvertimeHours == null ? '—' : ((attendance.OvertimeHours | number:'1.0-1':'en-US') + ' (h)') }}
+        </dd>
+      </div>
+    </ng-container>
+  </dl>
+</ng-template>

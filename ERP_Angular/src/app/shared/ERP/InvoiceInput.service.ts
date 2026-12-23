@@ -19,6 +19,8 @@ export class InvoiceInputService extends BaseService {
     DisplayColumns006: string[] = ['No', 'ID', 'DateETD', 'DateETA', 'Code', 'SupplierName', 'CustomerName', 'Total', 'Active', 'IsSync', 'IsFuture', 'Save'];
     DisplayColumns007: string[] = ['No', 'ID', 'DateETD', 'DateETA', 'Code', 'SupplierName', 'CustomerName', 'Total', 'TotalQuantity', 'Active', 'IsComplete', 'IsFuture', 'IsSync'];
     DisplayColumns008: string[] = ['No', 'ID', 'DateETD', 'DateETA', 'Code', 'SupplierName', 'CustomerName', 'Total', 'TotalQuantity', 'Active', 'IsComplete', 'IsFuture', 'IsSync', 'Save'];
+    DisplayColumns009: string[] = ['No', 'ID', 'DateETD', 'DateETA', 'Code', 'SupplierName', 'CustomerName', 'OriginalEquipmentManufacturer', 'Total', 'TotalQuantity', 'Active', 'IsComplete', 'IsFuture', 'IsSync'];
+    DisplayColumns010: string[] = ['No', 'ID', 'DateETD', 'DateETA', 'Code', 'SupplierName', 'CustomerName', 'OriginalEquipmentManufacturer', 'ParentName', 'Total', 'TotalQuantity', 'Active', 'IsComplete', 'IsFuture', 'IsSync'];
 
     List: InvoiceInput[] | undefined;
     ListFilter: InvoiceInput[] | undefined;

@@ -31,13 +31,29 @@
     <div class="col s12 m12 l12">
         <div class="card card card-default scrollspy">
             <div class="card-content">
+                <div class="col s12 m12 l1">
+                    <select class="browser-default form-select" (change)="CompanyChange()"
+                        [(ngModel)]="WarehouseOutputService.BaseParameter.CompanyID">
+                        <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                            {{item.Name}}
+                        </option>
+                    </select>
+                </div>
                 <div class="col s12 m12 l2">
+                    <select class="browser-default form-select"
+                        [(ngModel)]="WarehouseOutputService.BaseParameter.CategoryDepartmentID">
+                        <option *ngFor="let item of CategoryDepartmentService.ListFilter;" [value]="item.ID">
+                            {{item.Name}}
+                        </option>
+                    </select>
+                </div>
+                <div class="col s12 m12 l1">
                     <input [ngModel]="WarehouseOutputService.BaseParameter.DateBegin | date:'yyyy-MM-dd'"
                         style="text-align: right;" (ngModelChange)="DateBegin($event)"
                         (keyup.enter)="WarehouseOutputSearch()" [ngModelOptions]="{ updateOn: 'blur' }" type="date"
                         class="form-control" autocomplete="off">
                 </div>
-                <div class="col s12 m12 l2">
+                <div class="col s12 m12 l1">
                     <input [ngModel]="WarehouseOutputService.BaseParameter.DateEnd | date:'yyyy-MM-dd'"
                         style="text-align: right;" (ngModelChange)="DateEnd($event)"
                         (keyup.enter)="WarehouseOutputSearch()" [ngModelOptions]="{ updateOn: 'blur' }" type="date"
@@ -47,11 +63,11 @@
                     <input [(ngModel)]="WarehouseOutputService.BaseParameter.SearchString" placeholder="Search ..."
                         class="form-control" (keyup.enter)="WarehouseOutputSearch()">
                 </div>
-                <div class="col s12 m12 l2">
+                <div class="col s12 m12 l1">
                     <label>
                         <input type="checkbox" class="form-check-input" name="IsComplete"
                             [(ngModel)]="WarehouseOutputService.BaseParameter.IsComplete" />
-                        <span>Complete / All</span>
+                        <span>Complete</span>
                     </label>
                 </div>
                 <div class="col s12 m12 l1">
@@ -67,7 +83,7 @@
                     </a>
                 </div>
                 <div class="col s12 m12 l6">
-                    <div class="KhungOverflow">
+                    <div class="KhungOverflow70">
                         <table *ngIf="!NotificationService.IsMobile" mat-table matSort #WarehouseOutputSort="matSort"
                             [dataSource]="WarehouseOutputService.DataSource">
                             <ng-container matColumnDef="No">
@@ -297,7 +313,7 @@
                     </div>
                 </div>
                 <div class="col s12 m12 l6">
-                    <div class="KhungOverflow">
+                    <div class="KhungOverflow70">
                         <table *ngIf="!NotificationService.IsMobile" mat-table matSort #WarehouseOutputSort1="matSort"
                             [dataSource]="WarehouseOutputService.DataSourceFilter">
                             <ng-container matColumnDef="No">

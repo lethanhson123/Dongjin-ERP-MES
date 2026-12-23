@@ -3,10 +3,16 @@ import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
+import { LanguageService } from 'src/app/shared/Language.service';
 import { BaseService } from '../ERP/Base.service';
 import {
   HRMTangCaEmployeeFilter,
+  HRMTangCaEmployeeOptionsFilter,
+  HRMTangCaEmployeeOptionsResult,
+  HRMTangCaDepartmentOption,
+  HRMTangCaRequestDepartmentOption,
   HRMTangCaEmployeePagedResult,
+  HRMTangCaFilterOptions,
   HRMTangCaExcelDownload,
   HRMTangCaReport,
   HRMTangCaReportFilter,
@@ -18,15 +24,46 @@ import {
 export class ApprovalOvertimeEmployeeService extends BaseService {
   APIURL: string = environment.APIRDURL;
 
-  constructor(public httpClient: HttpClient) {
+  constructor(public httpClient: HttpClient, public LanguageService: LanguageService) {
     super(httpClient);
     this.Controller = 'ApprovalOvertimeEmployee';
+  }
+
+  GetFilterOptionsAsync(companyId: number): Observable<HRMTangCaFilterOptions> {
+    const url = this.APIURL + this.Controller + '/GetFilterOptionsAsync';
+    const formUpload = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify({
+      CompanyId: companyId,
+      Language: this.LanguageService.Language,
+    }));
+    return this.httpClient.post<HRMTangCaFilterOptions>(url, formUpload, { headers: this.Headers });
+  }
+
+  GetEmployeeOptionsAsync(filter: HRMTangCaEmployeeOptionsFilter): Observable<HRMTangCaEmployeeOptionsResult> {
+    const url = this.APIURL + this.Controller + '/GetEmployeeOptionsAsync';
+    const formUpload = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify(filter));
+    return this.httpClient.post<HRMTangCaEmployeeOptionsResult>(url, formUpload, { headers: this.Headers });
+  }
+
+  GetEmployeeDepartmentOptionsAsync(filter: HRMTangCaEmployeeFilter): Observable<HRMTangCaDepartmentOption[]> {
+    const url = this.APIURL + this.Controller + '/GetEmployeeDepartmentOptionsAsync';
+    const formUpload = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify({ ...filter, Language: this.LanguageService.Language }));
+    return this.httpClient.post<HRMTangCaDepartmentOption[]>(url, formUpload, { headers: this.Headers });
+  }
+
+  GetEmployeeRequestDepartmentOptionsAsync(filter: HRMTangCaEmployeeFilter): Observable<HRMTangCaRequestDepartmentOption[]> {
+    const url = this.APIURL + this.Controller + '/GetEmployeeRequestDepartmentOptionsAsync';
+    const formUpload = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify({ ...filter, Language: this.LanguageService.Language }));
+    return this.httpClient.post<HRMTangCaRequestDepartmentOption[]>(url, formUpload, { headers: this.Headers });
   }
 
   GetApprovedEmployeesToListAsync(filter: HRMTangCaEmployeeFilter): Observable<HRMTangCaEmployeePagedResult> {
     const url = this.APIURL + this.Controller + '/GetApprovedEmployeesToListAsync';
     const formUpload = new FormData();
-    formUpload.append('BaseParameter', JSON.stringify(filter));
+    formUpload.append('BaseParameter', JSON.stringify({ ...filter, Language: this.LanguageService.Language }));
     return this.httpClient.post<HRMTangCaEmployeePagedResult>(url, formUpload, { headers: this.Headers });
   }
 
@@ -36,7 +73,7 @@ export class ApprovalOvertimeEmployeeService extends BaseService {
   ): Observable<HRMTangCaExcelDownload> {
     const url = this.APIURL + this.Controller + '/ExportApprovedEmployeesAsync';
     const formUpload = new FormData();
-    formUpload.append('BaseParameter', JSON.stringify(filter));
+    formUpload.append('BaseParameter', JSON.stringify({ ...filter, Language: this.LanguageService.Language }));
     formUpload.append('CompanyCode', companyCode || '');
 
     return this.httpClient.post(url, formUpload, {

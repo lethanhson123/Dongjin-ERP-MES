@@ -1,0 +1,595 @@
+.annualLeaveWorker-selection-header,
+.annualLeaveWorker-selection-footer,
+.annualLeaveWorker-selected-person {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.annualLeaveWorker-selection-header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.annualLeaveWorker-user-select h6 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.annualLeaveWorker-selection-header h6 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.annualLeaveWorker-selection-body {
+  display: grid;
+  grid-template-columns: 23% 36% 1fr;
+  gap: 16px;
+  height: 65vh;
+  min-height: 240px;
+  overflow: hidden;
+  padding: 16px 0;
+}
+
+.annualLeaveWorker-department-tree,
+.annualLeaveWorker-available-users {
+  border-right: 1px solid #f0f0f0;
+  padding-right: 16px;
+  min-width: 0;
+}
+
+.annualLeaveWorker-department-tree {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.annualLeaveWorker-available-users {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.annualLeaveWorker-department-search {
+  flex: 0 0 auto;
+}
+
+.annualLeaveWorker-department-tree-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.annualLeaveWorker-mat-department-tree {
+  background: transparent;
+}
+
+.annualLeaveWorker-mat-department-tree .mat-tree-node {
+  position: relative;
+  min-height: 36px;
+}
+
+.annualLeaveWorker-tree-ancestor-line,
+.annualLeaveWorker-tree-current-line {
+  position: absolute;
+  top: 0;
+  z-index: 0;
+  border-left: 1px solid #d9d9d9;
+  pointer-events: none;
+}
+
+.annualLeaveWorker-tree-ancestor-line {
+  height: 0;
+}
+
+.annualLeaveWorker-tree-ancestor-line.annualLeaveWorker-tree-line-continuous {
+  height: 100%;
+}
+
+.annualLeaveWorker-tree-current-line {
+  height: 50%;
+}
+
+.annualLeaveWorker-tree-current-line.annualLeaveWorker-tree-line-continuous {
+  height: 100%;
+}
+
+.annualLeaveWorker-tree-current-line::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 100%;
+  width: 10px;
+  border-top: 1px solid #d9d9d9;
+}
+
+.annualLeaveWorker-tree-current-line.annualLeaveWorker-tree-line-continuous::after {
+  top: 50%;
+}
+
+.annualLeaveWorker-department-node {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  padding: 10px 4px;
+  cursor: pointer;
+  color: rgba(0,0,0,.88);
+}
+
+.annualLeaveWorker-department-child {
+  padding-left: 12px;
+}
+
+.annualLeaveWorker-tree-node {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.annualLeaveWorker-department-count {
+  flex: 0 0 auto;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #f0f0f0;
+  color: rgba(0,0,0,.65);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.annualLeaveWorker-node-active .annualLeaveWorker-department-count {
+  background: #bae0ff;
+  color: #0958d9;
+}
+
+.annualLeaveWorker-tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: rgba(0,0,0,.65);
+  background: transparent;
+  cursor: pointer;
+}
+
+.annualLeaveWorker-tree-toggle-spacer {
+  display: inline-block;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 28px;
+}
+
+.annualLeaveWorker-tree-toggle:hover,
+.annualLeaveWorker-department-node:hover {
+  background: #f5f5f5;
+}
+
+.annualLeaveWorker-node-active,
+.annualLeaveWorker-node-active:hover {
+  background: #e6f4ff;
+  color: #1677ff;
+}
+
+.annualLeaveWorker-tree-state {
+  padding: 8px 4px;
+  color: rgba(0,0,0,.45);
+  font-size: 12px;
+}
+
+.annualLeaveWorker-tree-error {
+  color: #cf1322;
+}
+
+.annualLeaveWorker-department-node i {
+  font-size: 18px;
+}
+
+.annualLeaveWorker-node-active {
+  background: #e6f4ff;
+  color: #1677ff;
+}
+
+.annualLeaveWorker-users-heading {
+  flex: 0 0 auto;
+}
+
+.annualLeaveWorker-users-heading h6 {
+  margin-bottom: 12px;
+}
+
+.annualLeaveWorker-users-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.annualLeaveWorker-person-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.annualLeaveWorker-person-avatar {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f0f0f0;
+}
+
+.annualLeaveWorker-person-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.annualLeaveWorker-person-info strong {
+  display: block;
+  overflow: hidden;
+  color: rgba(0,0,0,.88);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.annualLeaveWorker-person-info small {
+  display: block;
+  overflow: hidden;
+  color: rgba(0,0,0,.45);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.annualLeaveWorker-person-info .annualLeaveWorker-person-position {
+  color: #1677ff;
+}
+
+.annualLeaveWorker-user-select small {
+  display: block;
+  color: rgba(0,0,0,.45);
+  font-size: 12px;
+}
+
+.annualLeaveWorker-role-buttons {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  margin: 0;
+}
+
+.annualLeaveWorker-user-select .annualLeaveWorker-role-buttons .ant-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+.annualLeaveWorker-user-select .annualLeaveWorker-role-buttons .ant-btn .material-icons {
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.annualLeaveWorker-user-select .annualLeaveWorker-role-approver {
+  color: #389e0d;
+}
+
+.annualLeaveWorker-user-select .annualLeaveWorker-role-related {
+  color: #d48806;
+}
+
+.annualLeaveWorker-user-select .annualLeaveWorker-role-viewer {
+  color: #1677ff;
+}
+
+.annualLeaveWorker-user-select .annualLeaveWorker-role-selected {
+  background: #e6f4ff;
+  border-color: #1677ff;
+  color: #1677ff;
+}
+
+.annualLeaveWorker-user-select .annualLeaveWorker-role-buttons .ant-btn[disabled] {
+  cursor: default;
+  opacity: .75;
+}
+
+.annualLeaveWorker-selection-group {
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  padding: 0;
+  background: #fff;
+}
+
+.annualLeaveWorker-selected-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 8px;
+}
+
+.annualLeaveWorker-selected-header > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.annualLeaveWorker-selected-header .material-icons {
+  font-size: 15px;
+}
+
+.annualLeaveWorker-selected-header strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.annualLeaveWorker-selected-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.8);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.annualLeaveWorker-selected-approvers .annualLeaveWorker-selected-header {
+  background: rgba(25,135,84,.16);
+  color: #146c43;
+}
+
+.annualLeaveWorker-selected-related .annualLeaveWorker-selected-header {
+  background: rgba(255,193,7,.22);
+  color: #8a6d03;
+}
+
+.annualLeaveWorker-selected-viewers .annualLeaveWorker-selected-header {
+  background: rgba(13,202,240,.18);
+  color: #087990;
+}
+
+.annualLeaveWorker-selected-list {
+  min-height: 50px;
+  max-height: 160px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.annualLeaveWorker-selected-person {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+  background: #f8f9fa;
+}
+
+.annualLeaveWorker-selected-approvers .annualLeaveWorker-selected-person {
+  border-left-color: #198754;
+}
+
+.annualLeaveWorker-selected-related .annualLeaveWorker-selected-person {
+  border-left-color: #ffc107;
+}
+
+.annualLeaveWorker-selected-viewers .annualLeaveWorker-selected-person {
+  border-left-color: #0dcaf0;
+}
+
+.annualLeaveWorker-selected-person-info {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.annualLeaveWorker-selected-person-info strong {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.annualLeaveWorker-selected-person-info small {
+  display: block;
+  overflow: hidden;
+  color: #6c757d;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.annualLeaveWorker-selected-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border-color: #ffccc7;
+  color: #ff4d4f;
+}
+
+.annualLeaveWorker-selected-remove:hover,
+.annualLeaveWorker-selected-remove:focus {
+  border-color: #ff7875;
+  background: #fff2f0;
+  color: #cf1322;
+}
+
+.annualLeaveWorker-selected-remove .material-icons {
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.annualLeaveWorker-selected-empty {
+  padding: 10px 6px;
+  color: #6c757d;
+  font-size: 12px;
+}
+
+.annualLeaveWorker-viewer-list {
+  max-height: 160px;
+}
+
+.annualLeaveWorker-viewer-departments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.annualLeaveWorker-viewer-departments label {
+  flex: 0 0 100%;
+  margin: 0 0 2px;
+  color: #6c757d;
+  font-size: 11px;
+}
+
+.annualLeaveWorker-viewer-department-trigger {
+  display: flex;
+  flex: 1 1 100%;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.annualLeaveWorker-viewer-department-trigger .material-icons {
+  font-size: 18px;
+}
+
+::ng-deep .cdk-overlay-pane.annualLeaveWorker-viewer-department-panel {
+  width: 320px !important;
+  max-width: calc(100vw - 16px) !important;
+  overflow: visible !important;
+}
+
+::ng-deep .cdk-global-overlay-wrapper:has(.annualLeaveWorker-viewer-department-panel) {
+  overflow: visible !important;
+}
+
+.annualLeaveWorker-viewer-department-overlay {
+  overflow: hidden;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 3px 6px -4px rgba(0,0,0,.12), 0 6px 16px 0 rgba(0,0,0,.08);
+}
+
+.annualLeaveWorker-viewer-department-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #cff4fc;
+  color: #055160;
+  font-size: 11px;
+}
+
+.annualLeaveWorker-viewer-department-tag > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.annualLeaveWorker-viewer-department-tag > .material-icons {
+  flex: 0 0 auto;
+  font-size: 14px;
+}
+
+.annualLeaveWorker-viewer-department-tag button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #055160;
+  cursor: pointer;
+}
+
+.annualLeaveWorker-viewer-department-tag button .material-icons {
+  font-size: 14px;
+}
+
+.annualLeaveWorker-selection-footer {
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.annualLeaveWorker-selection-footer > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .annualLeaveWorker-selection-body {
+    grid-template-columns: 1fr;
+    height: 65vh;
+    overflow: auto;
+  }
+
+  .annualLeaveWorker-department-tree,
+  .annualLeaveWorker-available-users {
+    min-height: 240px;
+    border-right: 0;
+    padding-right: 0;
+  }
+
+  .annualLeaveWorker-department-tree-scroll,
+  .annualLeaveWorker-users-scroll {
+    max-height: 45vh;
+  }
+}

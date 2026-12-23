@@ -3,20 +3,14 @@
 }
 
 .annualLeaveActualWorkdays-card {
-  border-radius: 8px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-}
-
-.annualLeaveActualWorkdays-card:hover {
-  transform: none;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  margin-top: 0;
 }
 
 .annualLeaveActualWorkdays-title {
   margin: 0 0 12px;
-  font-size: 1.05rem;
+  color: rgba(0, 0, 0, 0.88);
+  font-size: 16px;
   font-weight: 600;
-  color: #333;
 }
 
 .annualLeaveActualWorkdays-search {
@@ -37,23 +31,30 @@
 }
 
 .annualLeaveActualWorkdays-employee-table tr.mat-row.selected {
-  background-color: #e8f0fe;
+  background-color: #e6f4ff !important;
+  color: rgba(0, 0, 0, 0.88) !important;
+  font-weight: 400 !important;
+}
+
+.annualLeaveActualWorkdays-employee-table tr.mat-row.selected:hover {
+  background-color: #e6f4ff !important;
+  color: rgba(0, 0, 0, 0.88) !important;
+  font-weight: 400 !important;
 }
 
 .annualLeaveActualWorkdays-paginator {
   width: 100%;
   margin-top: 8px;
-  background: transparent;
 }
 
 .annualLeaveActualWorkdays-message {
   padding: 12px;
-  color: #666;
-  font-size: 0.9rem;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 14px;
 }
 
 .annualLeaveActualWorkdays-message-error {
-  color: #b3261e;
+  color: #cf1322;
 }
 
 .annualLeaveActualWorkdays-calendar-toolbar {
@@ -74,9 +75,9 @@
 }
 
 .annualLeaveActualWorkdays-month-button {
-  height: auto;
-  padding: 6px;
-  line-height: 1;
+  width: 32px;
+  min-width: 32px;
+  padding: 0;
 }
 
 .annualLeaveActualWorkdays-month-button:hover {
@@ -86,8 +87,8 @@
 
 .annualLeaveActualWorkdays-current-month {
   min-width: 150px;
-  color: #222;
-  font-size: 1.1rem;
+  color: rgba(0, 0, 0, 0.88);
+  font-size: 16px;
   font-weight: 600;
   text-align: center;
 }
@@ -97,8 +98,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
-  color: #555;
-  font-size: 0.85rem;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
 }
 
 .annualLeaveActualWorkdays-legend-item {
@@ -119,15 +120,15 @@
 }
 
 .annualLeaveActualWorkdays-legend-dot.status-worked {
-  background-color: #2e7d32;
+  background-color: #52c41a;
 }
 
 .annualLeaveActualWorkdays-legend-dot.status-deduct {
-  background-color: #f57c00;
+  background-color: #fa8c16;
 }
 
 .annualLeaveActualWorkdays-legend-dot.status-non-deduct {
-  background-color: #d32f2f;
+  background-color: #ff4d4f;
 }
 
 .annualLeaveActualWorkdays-calendar-grid {
@@ -136,22 +137,22 @@
   grid-auto-rows: minmax(80px, 1fr);
   gap: 1px;
   overflow: hidden;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  background-color: #e0e0e0;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  background-color: #f0f0f0;
 }
 
 .annualLeaveActualWorkdays-day-header {
   padding: 8px 4px;
-  background-color: #f5f5f5;
-  color: #444;
-  font-size: 0.85rem;
+  background-color: #fafafa;
+  color: rgba(0, 0, 0, 0.88);
+  font-size: 13px;
   font-weight: 600;
   text-align: center;
 }
 
 .annualLeaveActualWorkdays-day-header.weekend {
-  color: #d32f2f;
+  color: #ff4d4f;
 }
 
 .annualLeaveActualWorkdays-calendar-cell {
@@ -163,43 +164,24 @@
 }
 
 .annualLeaveActualWorkdays-calendar-cell.weekend {
-  background-color: #fafafa;
+  background-color: #fcfcfc;
 }
 
 .annualLeaveActualWorkdays-calendar-cell.empty {
-  background-color: #f0f0f0;
+  background-color: #f5f5f5;
 }
 
 .annualLeaveActualWorkdays-cell-date {
   display: block;
   margin-bottom: 6px;
-  color: #555;
-  font-size: 0.85rem;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 13px;
   font-weight: 600;
 }
 
 .annualLeaveActualWorkdays-day-status {
   margin-top: 4px;
-  padding: 4px 6px;
-  border-radius: 4px;
   overflow-wrap: anywhere;
-  font-size: 0.75rem;
-  line-height: 1.25;
-}
-
-.annualLeaveActualWorkdays-day-status.status-worked {
-  background-color: #e8f5e9;
-  color: #2e7d32;
-}
-
-.annualLeaveActualWorkdays-day-status.status-deduct {
-  background-color: #fff3e0;
-  color: #e65100;
-}
-
-.annualLeaveActualWorkdays-day-status.status-non-deduct {
-  background-color: #ffebee;
-  color: #c62828;
 }
 
 @media (max-width: 600px) {

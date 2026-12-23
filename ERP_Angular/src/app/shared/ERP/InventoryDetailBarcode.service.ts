@@ -18,7 +18,7 @@ export class InventoryDetailBarcodeService extends BaseService {
     DisplayColumns006: string[] = ['No', 'Barcode', 'Description', 'CategoryLocationName', 'Quantity', 'Quantity01', 'Quantity02', 'Note',];
     DisplayColumns007: string[] = ['No', 'Week', 'Barcode', 'Description', 'CategoryLocationName', 'Quantity', 'Note', 'Quantity01', 'Quantity02'];
     DisplayColumns008: string[] = ['No', 'ID', 'Week', 'FileName', 'MaterialName', 'Barcode', 'CategoryLocationName', 'Description', 'Note', 'Quantity', 'Quantity01', 'QuantityGAP01', 'Date01', 'UpdateUserCode01', 'Quantity02', 'QuantityGAP02', 'Date02', 'UpdateUserCode02', 'Quantity03', 'QuantityGAP03', 'Date03', 'UpdateUserCode03', 'Active'];
-    DisplayColumns009: string[] = ['Save', 'Active', 'No', 'ID', 'Week', 'FileName', 'MaterialName', 'Barcode', 'CategoryLocationName', 'Description', 'Note', 'Quantity', 'Quantity01', 'QuantityGAP01', 'Date01', 'UpdateUserCode01', 'Quantity02', 'QuantityGAP02', 'Date02', 'UpdateUserCode02', 'Quantity03', 'QuantityGAP03', 'Date03', 'UpdateUserCode03', 'UpdateDate', 'UpdateUserCode', ];
+    DisplayColumns009: string[] = ['Save', 'Active', 'No', 'ID', 'Week', 'FileName', 'MaterialName', 'Barcode', 'CategoryLocationName', 'Description', 'Note', 'Quantity', 'Quantity01', 'QuantityGAP01', 'Date01', 'UpdateUserCode01', 'Quantity02', 'QuantityGAP02', 'Date02', 'UpdateUserCode02', 'Quantity03', 'QuantityGAP03', 'Date03', 'UpdateUserCode03', 'UpdateDate', 'UpdateUserCode',];
     DisplayColumns010: string[] = ['Save', 'No', 'ID', 'Week', 'MaterialName', 'Barcode', 'CategoryLocationName', 'Quantity', 'Quantity01', 'QuantityGAP01', 'Active'];
     DisplayColumns011: string[] = ['No', 'ID', 'Barcode', 'Description', 'CategoryLocationName', 'Quantity', 'Quantity01', 'Quantity02', 'Note',];
     DisplayColumns012: string[] = ['No', 'ID', 'Barcode', 'Description', 'CategoryLocationName', 'Quantity', 'Quantity01', 'Note',];
@@ -59,6 +59,36 @@ export class InventoryDetailBarcodeService extends BaseService {
     }
     ExportWithQuantityToExcelAsync() {
         let url = this.APIURL + this.Controller + '/ExportWithQuantityToExcelAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SyncCategoryLocationNameByParentIDAsync() {
+        let url = this.APIURL + this.Controller + '/SyncCategoryLocationNameByParentIDAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SyncQuantityByParentIDAsync() {
+        let url = this.APIURL + this.Controller + '/SyncQuantityByParentIDAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SyncByParentIDOutputBarcodeToListAsync() {
+        let url = this.APIURL + this.Controller + '/SyncByParentIDOutputBarcodeToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SaveListByParentIDViaJSONAsync() {
+        let url = this.APIURL + this.Controller + '/SaveListByParentIDViaJSONAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+     GetByParentID_Active_SearchString_EmptyToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetByParentID_Active_SearchString_EmptyToListAsync';
         const formUpload: FormData = new FormData();
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });

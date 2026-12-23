@@ -1,0 +1,44 @@
+<div class="row">
+    <div class="col s12 m12 l8">
+        <h6>조립라인 운영현황 | Chuyền lắp ráp</h6>
+    </div>
+    <div class="col s12 m12 l4 right-align-md">
+        <button title="Save" class="btn waves-effect waves-light cyan" style="margin-right: 10px;" (click)="Save()"><i
+                class="material-icons">save</i></button>
+        <button title="Close" class="btn waves-effect waves-light purple lightrn-1" (click)="Close()">
+            <i class="material-icons">close</i>
+        </button>
+    </div>
+</div>
+<div class="row">
+    <div class="col s12 m12 l12">
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Code</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Code" [(ngModel)]="CategoryChuyenLapRapService.BaseParameter.BaseModel.Code"
+                    type="text" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Việt Nam</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Việt Nam" [(ngModel)]="CategoryChuyenLapRapService.BaseParameter.BaseModel.Name"
+                    type="text" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Korea</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Korea" [(ngModel)]="CategoryChuyenLapRapService.BaseParameter.BaseModel.Description"
+                    type="text" class="form-control">
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="CategoryChuyenLapRapService.IsShowLoading"></app-loading>

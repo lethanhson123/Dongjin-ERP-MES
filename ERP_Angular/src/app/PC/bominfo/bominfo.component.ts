@@ -8,6 +8,7 @@ import { environment } from 'src/environments/environment';
 import { NotificationService } from 'src/app/shared/Notification.service';
 import { DownloadService } from 'src/app/shared/Download.service';
 import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
+import { Title } from '@angular/platform-browser';
 
 import { BOM } from 'src/app/shared/ERP/BOM.model';
 import { BOMService } from 'src/app/shared/ERP/BOM.service';
@@ -37,15 +38,20 @@ import { CompanyService } from 'src/app/shared/ERP/Company.service';
 @Component({
   selector: 'app-bominfo',
   templateUrl: './bominfo.component.html',
-  styleUrls: ['./bominfo.component.css']
+  styleUrls: ['./bominfo.component.css'],
 })
 export class BOMInfoComponent {
-
   @ViewChild('BOMSortFilter') BOMSortFilter: MatSort;
   @ViewChild('BOMPaginatorFilter') BOMPaginatorFilter: MatPaginator;
 
   @ViewChild('BOMDetailSort') BOMDetailSort: MatSort;
   @ViewChild('BOMDetailPaginator') BOMDetailPaginator: MatPaginator;
+
+  @ViewChild('BOMDetailSortFilter') BOMDetailSortFilter: MatSort;
+  @ViewChild('BOMDetailPaginatorFilter') BOMDetailPaginatorFilter: MatPaginator;
+
+  @ViewChild('BOMDetailSort01') BOMDetailSort01: MatSort;
+  @ViewChild('BOMDetailPaginator01') BOMDetailPaginator01: MatPaginator;
 
   @ViewChild('BOMTermSort') BOMTermSort: MatSort;
   @ViewChild('BOMTermPaginator') BOMTermPaginator: MatPaginator;
@@ -62,6 +68,7 @@ export class BOMInfoComponent {
     public ActiveRouter: ActivatedRoute,
     public Router: Router,
     public Dialog: MatDialog,
+    public TitleService: Title,
 
     public NotificationService: NotificationService,
     public DownloadService: DownloadService,
@@ -72,12 +79,11 @@ export class BOMInfoComponent {
     public BOMStageService: BOMStageService,
     public BOMFileService: BOMFileService,
 
-
     public CategoryUnitService: CategoryUnitService,
     public MaterialService: MaterialService,
     public CompanyService: CompanyService,
   ) {
-    this.URLTemplate = this.BOMService.APIRootURL + "Download/BOM.xlsx";
+    this.URLTemplate = this.BOMService.APIRootURL + 'Download/BOM.xlsx';
     this.BOMService.BaseParameter.SearchString = environment.InitializationString;
     this.BOMDetailService.BaseParameter.SearchString = environment.InitializationString;
     this.CompanySearch();
@@ -91,12 +97,8 @@ export class BOMInfoComponent {
     });
   }
 
-  ngOnInit(): void {
-
-  }
-  ngAfterViewInit() {
-
-  }
+  ngOnInit(): void {}
+  ngAfterViewInit() {}
   CompanySearch() {
     this.CompanyService.ComponentGetByMembershipID_ActiveToListAsync(this.BOMService);
   }
@@ -127,8 +129,9 @@ export class BOMInfoComponent {
   BOMSearch() {
     this.BOMService.IsShowLoading = true;
     this.BOMService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.BOMService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
+        this.TitleService.setTitle(this.BOMService.BaseParameter.BaseModel.MaterialCode + ' | ' + this.BOMService.BaseParameter.BaseModel.Code + ' - ' + environment.PageTitleShort);
         this.MaterialService.BaseParameter.ID = this.BOMService.BaseParameter.BaseModel.MaterialID;
         this.BOMDetailSearch();
         this.BOMTermSearch();
@@ -136,10 +139,8 @@ export class BOMInfoComponent {
         this.BOMSearch001();
         this.BOMFileSearch();
       },
-      err => {
-      },
-      () => {
-      }
+      (err) => {},
+      () => {},
     );
   }
   BOMSearch001() {
@@ -148,12 +149,11 @@ export class BOMInfoComponent {
       if (this.BOMService.DataSourceFilter) {
         this.BOMService.DataSourceFilter.filter = this.BOMService.BaseParameter.SearchString.toLowerCase();
       }
-    }
-    else {
+    } else {
       this.BOMService.IsShowLoading = true;
       this.BOMService.BaseParameter.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
       this.BOMService.GetByParentIDToListAsync().subscribe(
-        res => {
+        (res) => {
           this.BOMService.ListFilter = (res as BaseResult).List;
           this.BOMService.DataSourceFilter = new MatTableDataSource(this.BOMService.ListFilter);
           this.BOMService.DataSourceFilter.sort = this.BOMSortFilter;
@@ -161,8 +161,8 @@ export class BOMInfoComponent {
 
           this.BOMService.BaseParameter.Count = 0;
           this.BOMService.BaseParameter.Sum = 0;
-          let ListLeadNo = this.BOMService.ListFilter.filter(o => o.IsLeadNo == true);
-          let ListSPST = this.BOMService.ListFilter.filter(o => o.IsSPST == true);
+          let ListLeadNo = this.BOMService.ListFilter.filter((o) => o.IsLeadNo == true);
+          let ListSPST = this.BOMService.ListFilter.filter((o) => o.IsSPST == true);
           if (ListLeadNo && ListLeadNo.length > 0) {
             this.BOMService.BaseParameter.Count = ListLeadNo.length;
           }
@@ -170,16 +170,15 @@ export class BOMInfoComponent {
             this.BOMService.BaseParameter.Sum = ListSPST.length;
           }
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.BOMService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
   Add(ID: number) {
-    this.Router.navigateByUrl("BOMInfo/" + ID);
+    this.Router.navigateByUrl('BOMInfo/' + ID);
     this.BOMService.BaseParameter.ID = ID;
     this.BOMSearch();
   }
@@ -202,65 +201,99 @@ export class BOMInfoComponent {
     this.BOMService.BaseResult.BaseModel = this.BOMService.BaseParameter.BaseModel;
     this.BOMService.BaseParameter.BaseModel = element;
     this.BOMService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.BOMService.IsShowLoading = false;
-      }
+      },
     );
     this.BOMService.BaseParameter.BaseModel = this.BOMService.BaseResult.BaseModel;
   }
   Save() {
     this.BOMService.IsShowLoading = true;
     this.BOMService.SaveAndUploadFileAsync().subscribe(
-      res => {
+      (res) => {
+        this.BOMService.BaseResult = res as BaseResult;
         this.BOMService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.BOMService.FileToUpload = null;
         this.BOMService.BaseParameter.Event = null;
-        this.Add(this.BOMService.BaseParameter.BaseModel.ID);
+        if (this.BOMService.BaseResult.IsCheck == true) {
+          this.Add(this.BOMService.BaseParameter.BaseModel.ID);
+          this.NotificationService.warn(environment.SaveSuccess);
+        } else {
+          this.NotificationService.warn('ECN error: different');
+        }        
+      },
+      (err) => {
+        this.NotificationService.warn(environment.SaveNotSuccess);        
+      },
+      () => {
+        this.BOMService.IsShowLoading = false;
+      },
+    );
+  }
+  SyncERPToMESByIDAsync() {
+    this.BOMService.IsShowLoading = true;
+    this.BOMService.SyncERPToMESByIDAsync().subscribe(
+      (res) => {
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.BOMService.IsShowLoading = false;
-      }
+      },
     );
   }
   Copy() {
     this.BOMService.IsShowLoading = true;
     this.BOMService.CopyAsync().subscribe(
-      res => {
+      (res) => {
         this.BOMService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.Add(this.BOMService.BaseParameter.BaseModel.ID);
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.BOMService.IsShowLoading = false;
-      }
+      },
     );
   }
   BOMDownload() {
     this.BOMService.IsShowLoading = true;
     this.BOMService.ExportBOMLeadByIDToExcelAsync().subscribe(
-      res => {
+      (res) => {
         let url = (res as BaseResult).Message;
-        window.open(url, "_blank");
+        window.open(url, '_blank');
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.BOMService.IsShowLoading = false;
-      }
+      },
+    );
+  }
+  BOMDetailDownload() {
+    this.BOMService.IsShowLoading = true;
+    this.BOMDetailService.ExportByParentIDToExcelAsync().subscribe(
+      (res) => {
+        let url = (res as BaseResult).Message;
+        window.open(url, '_blank');
+      },
+      (err) => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
+      },
+      () => {
+        this.BOMService.IsShowLoading = false;
+      },
     );
   }
   BOMDetailSearch() {
@@ -269,24 +302,62 @@ export class BOMInfoComponent {
       if (this.BOMDetailService.DataSource) {
         this.BOMDetailService.DataSource.filter = this.BOMDetailService.BaseParameter.SearchString.toLowerCase();
       }
-    }
-    else {
+    } else {
       this.BOMDetailService.BaseParameter.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
       this.BOMService.IsShowLoading = true;
       this.BOMDetailService.GetByParentIDAndEmptyToListAsync().subscribe(
-        res => {
+        (res) => {
           this.BOMDetailService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
           this.BOMDetailService.DataSource = new MatTableDataSource(this.BOMDetailService.List);
           this.BOMDetailService.DataSource.sort = this.BOMDetailSort;
           this.BOMDetailService.DataSource.paginator = this.BOMDetailPaginator;
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.BOMService.IsShowLoading = false;
-        }
+        },
       );
     }
+    this.BOMDetailSearch01();
+  }
+  BOMDetailSearch01() {
+    if (this.BOMDetailService.BaseParameter.SearchString.length > 0) {
+      this.BOMDetailService.BaseParameter.SearchString = this.BOMDetailService.BaseParameter.SearchString.trim();
+      if (this.BOMDetailService.DataSource01) {
+        this.BOMDetailService.DataSource01.filter = this.BOMDetailService.BaseParameter.SearchString.toLowerCase();
+      }
+    } else {
+      this.BOMDetailService.BaseParameter.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
+      this.BOMService.IsShowLoading = true;
+      this.BOMDetailService.GetCompareByParentIDToListAsync().subscribe(
+        (res) => {
+          this.BOMDetailService.ListFilter01 = (res as BaseResult).List.sort((a, b) => (a.MaterialID02 > b.MaterialID02 ? 1 : -1));
+          this.BOMDetailService.DataSource01 = new MatTableDataSource(this.BOMDetailService.ListFilter01);
+          this.BOMDetailService.DataSource01.sort = this.BOMDetailSort01;
+          this.BOMDetailService.DataSource01.paginator = this.BOMDetailPaginator01;
+        },
+        (err) => {},
+        () => {
+          this.BOMService.IsShowLoading = false;
+        },
+      );
+    }
+  }
+  BOMDetailSearchFilter() {
+    this.BOMDetailService.BaseParameter.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
+    this.BOMService.IsShowLoading = true;
+    this.BOMDetailService.GetCompareByParentIDAndSearchStringToListAsync().subscribe(
+      (res) => {
+        this.BOMDetailService.ListFilter = (res as BaseResult).List;
+        this.BOMDetailService.DataSourceFilter = new MatTableDataSource(this.BOMDetailService.ListFilter);
+        this.BOMDetailService.DataSourceFilter.sort = this.BOMDetailSortFilter;
+        this.BOMDetailService.DataSourceFilter.paginator = this.BOMDetailPaginatorFilter;
+      },
+      (err) => {},
+      () => {
+        this.BOMService.IsShowLoading = false;
+      },
+    );
   }
   BOMDetailDelete(element: BOMDetail) {
     this.BOMService.IsShowLoading = true;
@@ -294,16 +365,16 @@ export class BOMInfoComponent {
     if (confirm(environment.DeleteConfirm)) {
       this.BOMService.IsShowLoading = true;
       this.BOMDetailService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.BOMDetailSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.BOMService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -312,17 +383,69 @@ export class BOMInfoComponent {
     element.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
     this.BOMDetailService.BaseParameter.BaseModel = element;
     this.BOMDetailService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.BOMDetailSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.BOMService.IsShowLoading = false;
-      }
+      },
     );
+  }
+  BOMDetailSaveList() {
+    this.BOMService.IsShowLoading = true;
+    this.BOMDetailService.BaseParameter.List = this.BOMDetailService.List;
+    this.BOMDetailService.SaveListAsync().subscribe(
+      (res) => {
+        this.BOMDetailSearch();
+        this.NotificationService.warn(environment.SaveSuccess);
+      },
+      (err) => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
+      },
+      () => {
+        this.BOMService.IsShowLoading = false;
+      },
+    );
+  }
+  BOMDetailDeleteList() {
+    if (confirm(environment.DeleteConfirm)) {
+      this.BOMService.IsShowLoading = true;
+      this.BOMDetailService.BaseParameter.List = this.BOMDetailService.List;
+      this.BOMDetailService.Update2026Async().subscribe(
+        (res) => {
+          this.BOMDetailSearch();
+          this.NotificationService.warn(environment.DeleteSuccess);
+        },
+        (err) => {
+          this.NotificationService.warn(environment.DeleteNotSuccess);
+        },
+        () => {
+          this.BOMService.IsShowLoading = false;
+        },
+      );
+    }
+  }
+  BOMDeleteList() {
+    if (confirm(environment.DeleteConfirm)) {
+      this.BOMService.IsShowLoading = true;
+      this.BOMService.BaseParameter.List = this.BOMService.ListFilter;
+      this.BOMService.Update2026Async().subscribe(
+        (res) => {
+          this.BOMSearch001();
+          this.NotificationService.warn(environment.DeleteSuccess);
+        },
+        (err) => {
+          this.NotificationService.warn(environment.DeleteNotSuccess);
+        },
+        () => {
+          this.BOMService.IsShowLoading = false;
+        },
+      );
+    }
   }
   BOMTermSearch() {
     if (this.BOMTermService.BaseParameter.SearchString.length > 0) {
@@ -330,22 +453,20 @@ export class BOMInfoComponent {
       if (this.BOMTermService.DataSource) {
         this.BOMTermService.DataSource.filter = this.BOMTermService.BaseParameter.SearchString.toLowerCase();
       }
-    }
-    else {
+    } else {
       this.BOMTermService.BaseParameter.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
       this.BOMService.IsShowLoading = true;
       this.BOMTermService.GetByParentIDAndEmptyToListAsync().subscribe(
-        res => {
+        (res) => {
           this.BOMTermService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
           this.BOMTermService.DataSource = new MatTableDataSource(this.BOMTermService.List);
           this.BOMTermService.DataSource.sort = this.BOMTermSort;
           this.BOMTermService.DataSource.paginator = this.BOMTermPaginator;
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.BOMService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -355,16 +476,16 @@ export class BOMInfoComponent {
     if (confirm(environment.DeleteConfirm)) {
       this.BOMService.IsShowLoading = true;
       this.BOMTermService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.BOMTermSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.BOMService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -373,16 +494,16 @@ export class BOMInfoComponent {
     element.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
     this.BOMTermService.BaseParameter.BaseModel = element;
     this.BOMTermService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.BOMTermSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.BOMService.IsShowLoading = false;
-      }
+      },
     );
   }
   BOMStageSearch() {
@@ -391,22 +512,20 @@ export class BOMInfoComponent {
       if (this.BOMStageService.DataSource) {
         this.BOMStageService.DataSource.filter = this.BOMStageService.BaseParameter.SearchString.toLowerCase();
       }
-    }
-    else {
+    } else {
       this.BOMStageService.BaseParameter.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
       this.BOMService.IsShowLoading = true;
       this.BOMStageService.GetByParentIDAndEmptyToListAsync().subscribe(
-        res => {
+        (res) => {
           this.BOMStageService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
           this.BOMStageService.DataSource = new MatTableDataSource(this.BOMStageService.List);
           this.BOMStageService.DataSource.sort = this.BOMStageSort;
           this.BOMStageService.DataSource.paginator = this.BOMStagePaginator;
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.BOMService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -416,16 +535,16 @@ export class BOMInfoComponent {
     if (confirm(environment.DeleteConfirm)) {
       this.BOMService.IsShowLoading = true;
       this.BOMStageService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.BOMStageSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.BOMService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -434,16 +553,16 @@ export class BOMInfoComponent {
     element.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
     this.BOMStageService.BaseParameter.BaseModel = element;
     this.BOMStageService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.BOMStageSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.BOMService.IsShowLoading = false;
-      }
+      },
     );
   }
   MaterialModalOpen(element: Material) {
@@ -453,24 +572,27 @@ export class BOMInfoComponent {
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(MaterialModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-
-    });
+    dialog.afterClosed().subscribe(() => {});
   }
   MaterialModal(ID: number) {
     this.BOMService.IsShowLoading = true;
     this.MaterialService.BaseParameter.ID = ID;
     this.MaterialService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.MaterialModalOpen(this.MaterialService.BaseParameter.BaseModel);
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.BOMService.IsShowLoading = false;
-      }
+      },
     );
+  }
+  BOMFileChange(event, files: FileList) {
+    if (files) {
+      this.BOMFileService.FileToUpload = files;
+      this.BOMFileService.BaseParameter.Event = event;
+    }
   }
   BOMFileSearch() {
     if (this.BOMService.BaseParameter.BaseModel.ID > 0) {
@@ -479,27 +601,24 @@ export class BOMInfoComponent {
         if (this.BOMFileService.DataSource) {
           this.BOMFileService.DataSource.filter = this.BOMFileService.BaseParameter.SearchString.toLowerCase();
         }
-      }
-      else {
+      } else {
         this.BOMFileService.List = [];
         this.BOMFileService.BaseParameter.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
         this.BOMService.IsShowLoading = true;
         this.BOMFileService.GetByParentIDAndEmptyToListAsync().subscribe(
-          res => {
+          (res) => {
             this.BOMFileService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
             this.BOMFileService.DataSource = new MatTableDataSource(this.BOMFileService.List);
             this.BOMFileService.DataSource.sort = this.BOMFileSort;
             this.BOMFileService.DataSource.paginator = this.BOMFilePaginator;
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.BOMService.IsShowLoading = false;
-          }
+          },
         );
       }
-    }
-    else {
+    } else {
       this.BOMFileService.List = [];
       this.BOMFileService.DataSource = new MatTableDataSource(this.BOMFileService.List);
       this.BOMFileService.DataSource.sort = this.BOMFileSort;
@@ -511,16 +630,16 @@ export class BOMInfoComponent {
     if (confirm(environment.DeleteConfirm)) {
       this.BOMService.IsShowLoading = true;
       this.BOMFileService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.BOMFileSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.BOMService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -529,16 +648,16 @@ export class BOMInfoComponent {
     element.ParentID = this.BOMService.BaseParameter.BaseModel.ID;
     this.BOMFileService.BaseParameter.BaseModel = element;
     this.BOMFileService.SaveAndUploadFilesAsync().subscribe(
-      res => {
+      (res) => {
         this.BOMFileSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.BOMService.IsShowLoading = false;
-      }
+      },
     );
   }
 }

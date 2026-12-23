@@ -27,6 +27,7 @@ export class BaseParameter extends Base {
     Active001?: boolean;
     Active002?: boolean;
     Active003?: boolean;
+    Active004?: boolean;
     Date?: Date;
     DateBegin?: Date;
     DateEnd?: Date;   

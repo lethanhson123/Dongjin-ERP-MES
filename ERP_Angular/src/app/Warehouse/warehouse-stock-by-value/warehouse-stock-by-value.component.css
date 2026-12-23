@@ -1,0 +1,128 @@
+.warehouseStockByValue-filter-row .mat-header-cell {
+    padding: 4px 8px;
+    background-color: #ffffff;
+    vertical-align: middle;
+}
+
+.warehouseStockByValue-filter-row .warehouseStockByValue-filter-field {
+    display: none;
+    width: 100%;
+    min-width: 90px;
+    font-size: 12px;
+}
+
+.warehouseStockByValue-search-input {
+    width: 100% !important;
+    min-width: 0;
+    height: 36px !important;
+    line-height: 34px !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 4px !important;
+    padding: 0 8px !important;
+    font-size: 13px !important;
+    color: #495057 !important;
+    background-color: #ffffff !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.warehouseStockByValue-toolbar-input {
+    width: 100% !important;
+    height: 36px !important;
+    line-height: 34px !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 4px !important;
+    padding: 0 8px !important;
+    font-size: 13px !important;
+    color: #495057 !important;
+    background-color: #ffffff !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+}
+
+::ng-deep .warehouseStockByValue-filter-field .mat-form-field-infix {
+    width: auto;
+    min-width: 0;
+}
+
+::ng-deep .warehouseStockByValue-filter-panel {
+    width: 240px !important;
+    min-width: 240px !important;
+    max-width: 240px !important;
+    margin: 0;
+    visibility: hidden;
+    background-color: #ffffff;
+    border: 1px solid #bdbdbd;
+    border-radius: 4px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+::ng-deep .warehouseStockByValue-filter-panel.warehouseStockByValue-filter-panel-positioned {
+    visibility: visible;
+}
+
+::ng-deep .warehouseStockByValue-filter-panel .mat-select-search-inner {
+    width: 240px !important;
+    max-width: 240px !important;
+}
+
+::ng-deep .warehouseStockByValue-filter-panel .mat-option.contains-mat-select-search {
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 !important;
+}
+
+.warehouseStockByValue-filter-row .mat-select-trigger {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.warehouseStockByValue-reset-button {
+    width: 100%;
+}
+
+/* Đồng bộ chiều cao các dropdown với thanh công cụ WarehouseStockByQuantity. */
+.warehouseStockByValue-toolbar-select {
+    width: 100% !important;
+    height: 36px !important;
+    line-height: 36px !important;
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+}
+
+/* Đồng bộ chiều cao với các ô lọc trên thanh công cụ WarehouseStockByQuantity. */
+.warehouseStockByValue-oem-select {
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+}
+
+::ng-deep .warehouseStockByValue-oem-select .ng-select-container {
+    height: 36px !important;
+    min-height: 36px !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 4px !important;
+    box-sizing: border-box !important;
+    padding: 0 8px !important;
+    align-items: center;
+}
+
+::ng-deep .warehouseStockByValue-oem-select .ng-value-container {
+    height: 34px;
+    min-width: 0;
+    flex-wrap: nowrap !important;
+    padding: 0 !important;
+    align-items: center;
+}
+
+::ng-deep .warehouseStockByValue-oem-select .ng-placeholder {
+    position: static !important;
+    color: #6c757d !important;
+    opacity: 1 !important;
+    line-height: normal !important;
+    padding: 0 !important;
+    transform: none !important;
+    z-index: 1;
+}

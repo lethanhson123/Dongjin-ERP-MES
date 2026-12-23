@@ -1,0 +1,28 @@
+{
+  "hrm-cham-cong-theo-lich": {
+    "employeeList": "Employee list",
+    "searchEmployee": "Search employee code or name",
+    "loadingEmployees": "Loading employees...",
+    "noEmployees": "No employees found",
+    "employee": "Employee",
+    "total": "Total",
+    "employeeCount": "employees",
+    "month": "Month",
+    "weekday": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "notUpdated": "Not updated",
+    "noShift": "No shift",
+    "standard": "Scheduled",
+    "actual": "Actual",
+    "workday": "Workday",
+    "overtime": "Overtime",
+    "noData": "No data"
+  }
+}

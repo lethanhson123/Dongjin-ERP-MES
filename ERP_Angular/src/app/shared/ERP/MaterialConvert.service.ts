@@ -14,6 +14,7 @@ export class MaterialConvertService extends BaseService {
     DisplayColumns002: string[] = ['No', 'Code', 'Save'];
     DisplayColumns003: string[] = ['No', 'ID','Code', 'SortOrder', 'Active', 'Save'];
     DisplayColumns004: string[] = ['No', 'ID','Code', 'SortOrder', 'UpdateUserCode', 'UpdateDate', 'Active', 'Save'];
+    DisplayColumns005: string[] = ['No', 'ID','Code', 'Quantity', 'SortOrder', 'UpdateUserCode', 'UpdateDate', 'Active', 'Save'];
 
     List: MaterialConvert[] | undefined;
     ListFilter: MaterialConvert[] | undefined;

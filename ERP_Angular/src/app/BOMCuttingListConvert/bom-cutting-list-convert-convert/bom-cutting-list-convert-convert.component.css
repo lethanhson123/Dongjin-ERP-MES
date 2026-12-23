@@ -1,0 +1,216 @@
+/* Sao chép kích thước và căn chỉnh control từ toolbar Compare. */
+.cuttingListConvert-toolbar-row {
+    align-items: flex-end !important;
+}
+
+.cuttingListConvert-toolbar-col {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    min-height: 58px;
+    margin-bottom: 8px !important;
+    box-sizing: border-box;
+}
+
+.cuttingListConvert-toolbar-label {
+    display: block;
+    width: 100%;
+    height: 18px;
+    min-height: 18px;
+    line-height: 18px;
+    margin: 0 0 4px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cuttingListConvert-toolbar-file-input,
+.cuttingListConvert-toolbar-select,
+.cuttingListConvert-toolbar-input {
+    display: block;
+    width: 100% !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    line-height: 34px !important;
+    padding: 0 8px !important;
+    margin: 0 !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 4px !important;
+    box-sizing: border-box !important;
+    background-color: #ffffff !important;
+    font-size: 13px !important;
+}
+
+.cuttingListConvert-toolbar-file-input {
+    line-height: normal !important;
+    padding: 4px 6px !important;
+}
+
+.cuttingListConvert-toolbar-file-input.is-invalid,
+.cuttingListConvert-toolbar-select.is-invalid,
+.cuttingListConvert-toolbar-input.is-invalid {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+}
+
+.cuttingListConvert-toolbar-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px;
+    width: 100%;
+    height: 36px !important;
+    min-height: 36px !important;
+    line-height: 36px !important;
+    padding: 0 4px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    white-space: nowrap;
+}
+
+.cuttingListConvert-toolbar-btn i {
+    height: 36px;
+    line-height: 36px;
+    font-size: 16px !important;
+    margin: 0 !important;
+}
+
+.cuttingListConvert-toolbar-btn:hover {
+    transform: none;
+    box-shadow: none !important;
+}
+
+.convert-freeze-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin-bottom: 0 !important;
+    cursor: pointer;
+    user-select: none;
+}
+
+.convert-freeze-label span {
+    width: auto;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #333 !important;
+}
+
+.convert-table-search {
+    height: 36px !important;
+}
+
+::ng-deep tr.mat-row:hover,
+::ng-deep tr.mat-row:hover td {
+    background-color: #f5f5f5 !important;
+}
+
+::ng-deep tr.mat-row.RowActive,
+::ng-deep tr.mat-row.RowActive td {
+    background-color: #bbdefb !important;
+    color: #0d47a1 !important;
+}
+
+/* Tô xanh các dòng Bundle hoặc dây được tạo mới (chưa có trong Data Source). */
+::ng-deep tr.mat-row.RowNewCreated,
+::ng-deep tr.mat-row.RowNewCreated td {
+    background-color: #f1f8e9 !important;
+    color: #2e7d32 !important;
+}
+
+/* Bộ chọn cột hiển thị (Column Picker) */
+.convert-column-picker-container {
+    position: relative;
+    z-index: 20;
+}
+
+.convert-column-picker-button {
+    width: 100%;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 4px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px;
+    white-space: nowrap;
+    box-shadow: none !important;
+    font-size: 12px;
+}
+
+.convert-column-picker-button:hover {
+    transform: none;
+    box-shadow: none !important;
+}
+
+.convert-column-picker-button i {
+    font-size: 16px;
+}
+
+.convert-column-picker-panel {
+    width: 260px;
+    max-width: 90vw;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+}
+
+.convert-column-picker-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 8px;
+}
+
+.convert-column-picker-actions .btn {
+    height: auto;
+    padding: 2px 4px;
+    min-width: auto;
+    font-size: 12px;
+    color: #1976d2;
+}
+
+.convert-column-picker-search {
+    width: 100%;
+    height: 30px !important;
+    min-height: 30px !important;
+    margin-bottom: 8px;
+    padding: 0 6px !important;
+    font-size: 12px;
+}
+
+.convert-column-picker-list {
+    max-height: 300px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px 8px;
+}
+
+.convert-column-picker-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #333;
+}
+
+.convert-column-picker-option:hover {
+    background: #f1f3f5;
+}
+
+/* Overlay pane của bộ chọn cột: dùng chung panelClass với tab Compare. */
+::ng-deep .cdk-overlay-pane.convert-column-picker-overlay-pane {
+    width: auto !important;
+    max-width: 90vw !important;
+    overflow: visible !important;
+}

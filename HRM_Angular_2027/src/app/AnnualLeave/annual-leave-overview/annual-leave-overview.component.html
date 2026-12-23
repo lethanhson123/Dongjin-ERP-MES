@@ -1,0 +1,175 @@
+<div class="row annualLeaveOverview-page ant-app">
+  <div class="col s12">
+    <div class="card card-default scrollspy ant-card">
+      <div class="card-content">
+        <div class="row annualLeaveOverview-filter-row">
+          <div class="col s12 m6 l1">
+            <mat-select id="annualLeaveOverviewCompany" class="ant-select" panelClass="ant-select-dropdown"
+              [disableOptionCentering]="true" [(ngModel)]="SelectedCompanyID"
+              (selectionChange)="CompanyChange()">
+              <mat-option *ngFor="let company of CompanyService.ListFilter" [value]="company.ID">
+                {{ company.Name }}
+              </mat-option>
+            </mat-select>
+          </div>
+          <div class="col s12 m6 l1">
+            <div class="annualLeaveOverview-year-picker">
+              <input matInput id="annualLeaveOverviewYear" class="ant-input"
+                [matDatepicker]="AnnualLeaveOverviewYearPicker" [value]="SelectedYearDate" readonly
+                (click)="AnnualLeaveOverviewYearPicker.open()">
+              <mat-datepicker-toggle [for]="AnnualLeaveOverviewYearPicker"></mat-datepicker-toggle>
+              <mat-datepicker #AnnualLeaveOverviewYearPicker panelClass="annualLeaveOverview-year-picker-panel"
+                startView="multi-year" [startAt]="SelectedYearDate"
+                (yearSelected)="YearSelected($event, AnnualLeaveOverviewYearPicker)">
+              </mat-datepicker>
+            </div>
+          </div>
+          <div class="col s12 m6 l1 annualLeaveOverview-office-filter">
+            <mat-select id="annualLeaveOverviewOffice" class="ant-select" panelClass="ant-select-dropdown"
+              [disableOptionCentering]="true" [ngModel]="SelectedIsOfficeOption" (ngModelChange)="OfficeFilterChange($event)">
+              <mat-option value="all">All</mat-option>
+              <mat-option [value]="true">Office</mat-option>
+              <mat-option [value]="false">Production</mat-option>
+            </mat-select>
+          </div>
+          <div class="col s12 m6 l5">
+            <input id="annualLeaveOverviewSearch" type="text" class="ant-input" placeholder="Search"
+              [(ngModel)]="SearchString" (keyup.enter)="SearchWithOptions()">
+          </div>
+          <div class="col s12 m6 l1 annualLeaveOverview-filter-action">
+            <button type="button" class="ant-btn ant-btn-primary annualLeaveOverview-filter-button"
+              [title]="'hrm-nghi-phep.overview.search' | translate" (click)="SearchWithOptions()">
+              <i class="material-icons">search</i>
+            </button>
+          </div>
+          <div class="col s12 m6 l1 annualLeaveOverview-filter-action">
+            <button type="button" class="ant-btn ant-btn-default annualLeaveOverview-filter-button"
+              [title]="'hrm-nghi-phep.overview.reset' | translate" (click)="ResetFilters()">
+              <i class="material-icons">refresh</i>
+            </button>
+          </div>
+          <div class="col s12 m6 l1 annualLeaveOverview-export-action">
+            <button type="button" class="ant-btn ant-btn-success annualLeaveOverview-filter-button"
+              [disabled]="IsLoading || IsExporting || SelectedCompanyID <= 0"
+              (click)="ExportExcel()">
+              <i class="material-icons">cloud_download</i> Export
+            </button>
+          </div>
+          <div class="col s12 m6 l1 annualLeaveOverview-sync-action">
+            <button type="button" class="ant-btn ant-btn-primary annualLeaveOverview-filter-button"
+              [disabled]="IsSyncing || IsLoading || SelectedCompanyID <= 0"
+              title="Sync" (click)="SyncBalance()">
+              <i class="material-icons" [class.annualLeaveOverview-sync-icon-spinning]="IsSyncing">sync</i> Sync
+            </button>
+          </div>
+        </div>
+
+        <div class="annualLeaveOverview-table-container">
+          <div class="annualLeaveOverview-table-scroll">
+          <table mat-table matSort class="TableMaterial ant-table annualLeaveOverview-table" [dataSource]="DataSource"
+            [matSortActive]="SortBy" [matSortDirection]="SortDirection" (matSortChange)="SortChange($event)">
+            <ng-container matColumnDef="No">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">{{ 'hrm-nghi-phep.overview.columns.no' | translate }}</th>
+              <td mat-cell *matCellDef="let row; index as i">
+                {{ PageIndex * PageSize + i + 1 }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="EmployeeCode">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                {{ 'hrm-nghi-phep.overview.columns.employeeCode' | translate }}
+                <app-table-column-filter
+                  #EmployeeTableColumnFilter
+                  [Options]="EmployeeFilterOptions"
+                  [SelectedOptions]="EmployeeFilterSelection"
+                  [SearchText]="EmployeeFilterSearch"
+                  [RemoteSearch]="true"
+                  [Loading]="EmployeeFilterLoading"
+                  [ErrorMessage]="EmployeeFilterError"
+                  [HasMore]="EmployeeFilterHasMore"
+                  [HasActiveFilter]="EmployeeFilterSelection.length > 0"
+                  (SearchChanged)="EmployeeFilterSearchChanged($event)"
+                  (LoadMore)="LoadMoreEmployeeOptions()"
+                  (Retry)="RetryEmployeeOptions()"
+                  (Applied)="ApplyEmployeeFilter($event)">
+                </app-table-column-filter>
+              </th>
+              <td mat-cell *matCellDef="let row">{{ row.EmployeeCode }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="EmployeeName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.overview.columns.employeeName' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.EmployeeName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="DepartmentName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                {{ 'hrm-nghi-phep.overview.columns.department' | translate }}
+                <app-table-column-filter
+                  #DepartmentTableColumnFilter
+                  [Options]="DepartmentFilterOptions"
+                  [SelectedOptions]="DepartmentFilterSelection"
+                  [Loading]="DepartmentFilterLoading"
+                  [ErrorMessage]="DepartmentFilterError"
+                  [HasActiveFilter]="DepartmentFilterSelection.length > 0"
+                  (Retry)="LoadDepartmentOptions()"
+                  (Applied)="ApplyDepartmentFilter($event)">
+                </app-table-column-filter>
+              </th>
+              <td mat-cell *matCellDef="let row">{{ row.LocalizedDepartmentName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="OpeningDate">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.overview.columns.openingDate' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.OpeningDate ? (row.OpeningDate | date:'dd/MM/yyyy HH:mm:ss') : '-' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="OpeningBalance">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.overview.columns.openingBalance' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.OpeningBalance | number:'1.0-2' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="MonthlyAccruedDays">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.overview.columns.monthlyAccrued' | translate }}</th>
+              <td mat-cell *matCellDef="let row" [ngClass]="{'annualLeaveOverview-positive-value': row.MonthlyAccruedDays > 0}">{{ row.MonthlyAccruedDays | number:'1.0-2' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="SeniorityLeaveDays">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.overview.columns.seniority' | translate }}</th>
+              <td mat-cell *matCellDef="let row" [ngClass]="{'annualLeaveOverview-positive-value': row.SeniorityLeaveDays > 0}">{{ row.SeniorityLeaveDays | number:'1.0-2' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="UsedDays">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.overview.columns.used' | translate }}</th>
+              <td mat-cell *matCellDef="let row" [ngClass]="{'annualLeaveOverview-negative-value': row.UsedLeaveDays > 0}">{{ (row.UsedLeaveDays || 0) | number:'1.0-2' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="ManualAdjustmentDays">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.overview.columns.adjustment' | translate }}</th>
+              <td mat-cell *matCellDef="let row" [ngClass]="{'annualLeaveOverview-positive-value': row.ManualAdjustmentDays > 0, 'annualLeaveOverview-negative-value': row.ManualAdjustmentDays < 0}">{{ row.ManualAdjustmentDays | number:'1.0-2' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="CurrentBalance">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.overview.columns.current' | translate }}</th>
+              <td mat-cell *matCellDef="let row" [ngClass]="{'annualLeaveOverview-positive-value': row.CurrentBalance > 0, 'annualLeaveOverview-negative-value': row.CurrentBalance < 0}">{{ row.CurrentBalance | number:'1.0-2' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="DisplayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: DisplayColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell text-center annualLeaveOverview-empty-state" [attr.colspan]="DisplayColumns.length">
+                <span *ngIf="!IsLoading">{{ NoDataKey | translate }}</span>
+              </td>
+            </tr>
+          </table>
+          </div>
+
+          <mat-paginator class="ant-paginator" [length]="TotalCount" [pageIndex]="PageIndex" [pageSizeOptions]="[10, 20, 50]"
+            [pageSize]="PageSize" [showFirstLastButtons]="true" (page)="PageChange($event)">
+          </mat-paginator>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-loading *ngIf="IsLoading"></app-loading>

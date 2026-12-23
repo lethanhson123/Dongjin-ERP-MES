@@ -1,6 +1,6 @@
 <div class="row">
     <div class="col s12 m12 l8">
-        <h6><b>Master Data</b></h6>
+        <h6><b>Material</b></h6>
     </div>
     <div class="col s12 m12 l1">
         <label>
@@ -85,8 +85,7 @@
                     class="form-control">
             </div>
         </div>
-
-        <div class="row">
+        <!-- <div class="row">
             <div class="col s4 m4 l4">
                 <label>Parent</label>
             </div>
@@ -94,7 +93,78 @@
                 <input disabled placeholder="Parent" [(ngModel)]="MaterialService.BaseParameter.BaseModel.ParentName"
                     type="text" class="form-control">
             </div>
+        </div> -->
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Quantity SNP</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Quantity SNP" [(ngModel)]="MaterialService.BaseParameter.BaseModel.QuantitySNP"
+                    type="number" class="form-control">
+            </div>
         </div>
+        <!-- <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Quantity SNP Last</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Quantity SNP Last"
+                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.QuantitySNP_TMMTIN_Last" type="number"
+                    class="form-control">
+            </div>
+        </div> -->
+    </div>
+    <div class="col s4 m4 l4">
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Code</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Code" [(ngModel)]="MaterialService.BaseParameter.BaseModel.Code" type="text"
+                    class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Name</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Name" [(ngModel)]="MaterialService.BaseParameter.BaseModel.Name" type="text"
+                    class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Display</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Display" [(ngModel)]="MaterialService.BaseParameter.BaseModel.Display" type="text"
+                    class="form-control">
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>OEM</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="OEM"
+                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.OriginalEquipmentManufacturer" type="text"
+                    class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Location</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Location" [(ngModel)]="MaterialService.BaseParameter.BaseModel.CategoryLocationName"
+                    type="text" class="form-control">
+            </div>
+        </div>
+
+    </div>
+    <div class="col s4 m4 l4">
         <div class="row">
             <div class="col s4 m4 l4">
                 <label>Company</label>
@@ -124,92 +194,16 @@
                 <label>Family</label>
             </div>
             <div class="col s8 m8 l8">
-                <!-- <select class="browser-default form-select"
+                <select class="browser-default form-select"
                     [(ngModel)]="MaterialService.BaseParameter.BaseModel.CategoryFamilyID">
                     <option *ngFor="let item of CategoryFamilyService.ListFilter;" [value]="item.ID">
                         {{item.Name}}</option>
-                </select> -->
-                <input placeholder="Family" [(ngModel)]="MaterialService.BaseParameter.BaseModel.CategoryFamilyName"
-                    type="text" class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Line</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input placeholder="Line" [(ngModel)]="MaterialService.BaseParameter.BaseModel.CategoryLineName"
-                    type="text" class="form-control">
-            </div>
-        </div>
-    </div>
-    <div class="col s4 m4 l4">
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Code</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input placeholder="Code" [(ngModel)]="MaterialService.BaseParameter.BaseModel.Code" type="text"
-                    class="form-control">
+                </select>
+                <!-- <input placeholder="Family" [(ngModel)]="MaterialService.BaseParameter.BaseModel.CategoryFamilyName"
+                    type="text" class="form-control"> -->
             </div>
         </div>
         <!-- <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Part Number</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input placeholder="Part Number" [(ngModel)]="MaterialService.BaseParameter.BaseModel.PartNumber"
-                    type="text" class="form-control">
-            </div>
-        </div> -->
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Name</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input placeholder="Name" [(ngModel)]="MaterialService.BaseParameter.BaseModel.Name" type="text"
-                    class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Display</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input placeholder="Display" [(ngModel)]="MaterialService.BaseParameter.BaseModel.Display" type="text"
-                    class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Quantity SNP</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input placeholder="QuantitySNP" [(ngModel)]="MaterialService.BaseParameter.BaseModel.QuantitySNP"
-                    type="number" class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Quantity SNP Last</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input placeholder="Quantity SNP Last"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.QuantitySNP_TMMTIN_Last" type="number"
-                    class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>OEM</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input placeholder="OEM"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.OriginalEquipmentManufacturer" type="text"
-                    class="form-control">
-            </div>
-        </div>
-        <div class="row">
             <div class="col s4 m4 l4">
                 <label>Car Maker</label>
             </div>
@@ -220,144 +214,31 @@
         </div>
         <div class="row">
             <div class="col s4 m4 l4">
-                <label>Car Name</label>
+                <label>Vehicle Code</label>
             </div>
             <div class="col s8 m8 l8">
-                <input placeholder="Car Name" [(ngModel)]="MaterialService.BaseParameter.BaseModel.CarType" type="text"
-                    class="form-control">
+                <input placeholder="Vehicle Code" [(ngModel)]="MaterialService.BaseParameter.BaseModel.VehicleCode"
+                    type="text" class="form-control">
             </div>
         </div>
         <div class="row">
             <div class="col s4 m4 l4">
-                <label>Item</label>
+                <label>Sub Model</label>
             </div>
             <div class="col s8 m8 l8">
-                <input placeholder="Item" [(ngModel)]="MaterialService.BaseParameter.BaseModel.Item" type="text"
-                    class="form-control">
+                <input placeholder="Sub Model" [(ngModel)]="MaterialService.BaseParameter.BaseModel.SubModel"
+                    type="text" class="form-control">
             </div>
         </div>
-        <!-- <div class="row">
+        <div class="row">
             <div class="col s4 m4 l4">
-                <label>Development Stage</label>
+                <label>Process</label>
             </div>
             <div class="col s8 m8 l8">
-                <input placeholder="Development Stage"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.DevelopmentStage" type="text"
+                <input placeholder="Process" [(ngModel)]="MaterialService.BaseParameter.BaseModel.Process" type="text"
                     class="form-control">
             </div>
         </div> -->
-        <!-- <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Family</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input placeholder="Family" [(ngModel)]="MaterialService.BaseParameter.BaseModel.CategoryFamilyName" type="text"
-                    class="form-control">
-            </div>
-        </div> -->
-
-    </div>
-    <div class="col s4 m4 l4">
-        <!-- <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Location</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <select class="browser-default form-select"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.CategoryLocationID">
-                    <option *ngFor="let item of CategoryLocationService.ListFilter;" [value]="item.ID">
-                        {{item.Name}}</option>
-                </select>
-            </div>
-        </div> -->
-        <!--  <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Quantity Output</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input disabled placeholder="QuantityOutput"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.QuantityOutput" type="number"
-                    class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Quantity</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input disabled placeholder="Quantity" [(ngModel)]="MaterialService.BaseParameter.BaseModel.Quantity"
-                    type="number" class="form-control">
-            </div>
-        </div> -->
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>MES ID</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input disabled placeholder="MES ID" [(ngModel)]="MaterialService.BaseParameter.BaseModel.MESID"
-                    type="number" class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>MESCreateDate</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input disabled placeholder="MESCreateDate"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.MESCreateDate" type="text"
-                    class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>MESCreateUserCode</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input disabled placeholder="MESCreateUserCode"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.MESCreateUserCode" type="text"
-                    class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>MESCreateUserName</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input disabled placeholder="MESCreateUserName"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.MESCreateUserName" type="text"
-                    class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>MESUpdateDate</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input disabled placeholder="MESUpdateDate"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.MESUpdateDate" type="text"
-                    class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>MESUpdateUserCode</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input disabled placeholder="MESUpdateUserCode"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.MESUpdateUserCode" type="text"
-                    class="form-control">
-            </div>
-        </div>
-        <div class="row">
-            <div class="col s4 m4 l4">
-                <label>MESUpdateUserName</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input disabled placeholder="MESUpdateUserName"
-                    [(ngModel)]="MaterialService.BaseParameter.BaseModel.MESUpdateUserName" type="text"
-                    class="form-control">
-            </div>
-        </div>
         <div class="row">
             <div class="col s4 m4 l4">
                 <label>Description</label>
@@ -369,22 +250,13 @@
         </div>
         <div class="row">
             <div class="col s4 m4 l4">
-                <label>Location</label>
+                <label>Source</label>
             </div>
             <div class="col s8 m8 l8">
-                <input placeholder="Location" [(ngModel)]="MaterialService.BaseParameter.BaseModel.CategoryLocationName"
-                    type="text" class="form-control">
+                <input placeholder="Source" [(ngModel)]="MaterialService.BaseParameter.BaseModel.Source" type="text"
+                    class="form-control">
             </div>
         </div>
-        <!-- <div class="row">
-            <div class="col s4 m4 l4">
-                <label>Location HOOK_RACK</label>
-            </div>
-            <div class="col s8 m8 l8">
-                <input placeholder="Location HOOK_RACK" [(ngModel)]="MaterialService.BaseParameter.BaseModel.CategoryLocationName01"
-                    type="text" class="form-control">
-            </div>
-        </div> -->
     </div>
 </div>
 <hr />
@@ -464,14 +336,15 @@
     </div> -->
     <div class="col s12 m12 l12">
         <div class="col s12 m12 l5">
-            <h6>Material Convert <span *ngIf="MaterialConvertService.List">({{MaterialConvertService.List.length}}
+            <h6>Material Convert <span *ngIf="MaterialConvertService.List"
+                    style="font-size: 30px;">({{MaterialConvertService.List.length}}
                     items)</span></h6>
         </div>
-        <div class="col s12 m12 l5">
+        <div class="col s12 m12 l6">
             <input [(ngModel)]="MaterialConvertService.BaseParameter.SearchString" placeholder="Search ..."
                 class="form-control" (keyup.enter)="MaterialConvertSearch()">
         </div>
-        <div class="col s12 m12 l2">
+        <div class="col s12 m12 l1">
             <a title="search" (click)="MaterialConvertSearch()" class="btn waves-effect waves-light green darken-1"
                 style="width: 100%;">
                 <i class="material-icons">search</i>
@@ -506,6 +379,13 @@
                             [(ngModel)]="element.Code">
                     </td>
                 </ng-container>
+                <ng-container matColumnDef="Quantity">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                    <td mat-cell *matCellDef="let element">
+                        <input class="form-control" type="number" placeholder="Quantity" name="Quantity{{element.ID}}"
+                            [(ngModel)]="element.Quantity">
+                    </td>
+                </ng-container>
                 <ng-container matColumnDef="SortOrder">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Sort Order</th>
                     <td mat-cell *matCellDef="let element">
@@ -521,9 +401,8 @@
                 </ng-container>
                 <ng-container matColumnDef="UpdateDate">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Update Date</th>
-                    <td mat-cell *matCellDef="let element">
-                        {{element.UpdateDate}}
-                    </td>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateDate |
+                        date:'dd/MM/yyyy HH:mm:ss'}}</td>
                 </ng-container>
                 <ng-container matColumnDef="Active">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Active
@@ -550,13 +429,13 @@
                         </button>
                     </td>
                 </ng-container>
-                <tr mat-header-row *matHeaderRowDef="MaterialConvertService.DisplayColumns004">
+                <tr mat-header-row *matHeaderRowDef="MaterialConvertService.DisplayColumns005">
                 </tr>
-                <tr mat-row *matRowDef="let row; columns: MaterialConvertService.DisplayColumns004;">
+                <tr mat-row *matRowDef="let row; columns: MaterialConvertService.DisplayColumns005;">
                 </tr>
             </table>
             <mat-paginator *ngIf="!NotificationService.IsMobile" #MaterialConvertPaginator="matPaginator"
-                [pageSizeOptions]="[10,20,50,100]" [pageSize]="8" [showFirstLastButtons]></mat-paginator>
+                [pageSizeOptions]="[10,20,50,100]" [pageSize]="7" [showFirstLastButtons]></mat-paginator>
         </div>
     </div>
 </div>

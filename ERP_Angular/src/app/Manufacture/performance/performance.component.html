@@ -1,0 +1,1549 @@
+<div class="row">
+    <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col s12 m12 l12">
+                    <h6 class="breadcrumbs-title">
+                        생산 인원 및 성과 통합 관리 시스템 🖥️ [공장별 독립 운영체제] | Hệ thống Quản lý Nhân sự & Hiệu suất Sản xuất [Hệ thống
+                        Vận hành Độc lập] | 💾 시스템 데이터 관리 | Quản lý dữ liệu
+                    </h6>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col s12 m12 l12">
+            <ul class="tabs" style="height: 70px !important;">
+                <li class="tab col l2 p-0" style="height: 70px !important;">
+                    <a id="ATag201" class="active p-0" href="#Tag201">📊 통합 종합 대시보드 <br /> Dashboard Tổng Hợp Toàn Nhà
+                        Máy</a>
+                </li>
+                <li class="tab col l2 p-0" style="height: 70px !important;" (click)="CompanyClick(16)">
+                    <a id="ATag202" class="p-0" href="#Tag202">🏭 베트남 제 DJG 공장 독립 관리 <br /> Quản lý DJG (phản ánh công
+                        đoạn riêng)</a>
+                </li>
+                <li class="tab col l2 p-0" style="height: 70px !important;" (click)="CompanyClick(17)">
+                    <a id="ATag202" class="p-0" href="#Tag202">🏭 베트남 제 DJM 공장 독립 관리 <br /> Quản lý DJM (phản ánh công
+                        đoạn riêng)</a>
+                </li>
+                <li class="tab col l2 p-0" style="height: 70px !important;" (click)="CompanyClick(17)">
+                    <a class="p-0" (click)="CompanyClick(0)">List tag</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div id="Tag201">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="col s12 m12 l12">
+                    <h6>📊 전사 실시간 종합 현황판 | Dữ liệu thống kê thời gian thực từ hệ thống cơ sở dữ liệu gốc</h6>
+                </div>
+                <div id="card-stats">
+                    <div class="col s12 m12 l3">
+                        <div class="card animate fadeLeft">
+                            <div class="card-content cyan white-text">
+                                <p class="card-stats-title">총 가동 인원 (주/야 합산) <br /> Tổng số nhân sự đang đi làm</p>
+                                <h4 class="card-stats-number white-text">13</h4>
+                                <p class="card-stats-compare">
+                                    <span class="cyan text text-lighten-5"></span>
+                                </p>
+                            </div>
+                            <div class="card-action cyan darken-1">
+                                <div id="clients-bar" class="center-align"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l3">
+                        <div class="card animate fadeRight">
+                            <div class="card-content orange lighten-1 white-text">
+                                <p class="card-stats-title">제1공장 배치 충족률 <br /> Tỷ lệ đáp ứng mục tiêu DJG</p>
+                                <h4 class="card-stats-number white-text">2%</h4>
+                                <p class="card-stats-compare">
+                                    <span class="orange-text text-lighten-5"></span>
+                                </p>
+                            </div>
+                            <div class="card-action orange">
+                                <div id="profit-tristate" class="center-align"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l3">
+                        <div class="card animate fadeRight">
+                            <div class="card-content green lighten-1 white-text">
+                                <p class="card-stats-title">제2공장 배치 충족률 <br /> Tỷ lệ đáp ứng mục tiêu DJM</p>
+                                <h4 class="card-stats-number white-text">3%</h4>
+                                <p class="card-stats-compare">
+                                    <span class="green-text text-lighten-5"></span>
+                                </p>
+                            </div>
+                            <div class="card-action green">
+                                <div id="invoice-line" class="center-align"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l3">
+                        <div class="card animate fadeRight">
+                            <div class="card-content pink lighten-1 white-text">
+                                <p class="card-stats-title">안정성 주의 요망 공정수 <br /> Số công đoạn cảnh báo</p>
+                                <h4 class="card-stats-number white-text">158</h4>
+                                <p class="card-stats-compare">
+                                    <span class="green-text text-lighten-5"></span>
+                                </p>
+                            </div>
+                            <div class="card-action pink">
+                                <div id="invoice-line" class="center-align"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col s12 m12 l12">
+                    <h6>📈 양대 공장별 인원 할당 및 매핑 대조 현황 | Đối chiếu phân bổ và bố trí nhân sự theo từng nhà máy</h6>
+                </div>
+                <div class="KhungOverflow20">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                        #HRMNhanSuKeHoachCaLamViecSort04="matSort"
+                        [dataSource]="HRMNhanSuKeHoachCaLamViecService.DataSource04">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="HRMNhanSuKeHoachCaLamViecPaginator04">
+                                    {{
+                                    HRMNhanSuKeHoachCaLamViecPaginator04.pageSize *
+                                    HRMNhanSuKeHoachCaLamViecPaginator04.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryDepartmentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공장 구분 <br /> Nhà máy</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryDepartmentName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>등록 총원 <br /> Tổng số DB</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity01 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>금일 출근 사원 <br /> Tổng đi làm</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity02 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>배치 총 목표 인원 <br /> Tổng mục tiêu</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity03 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>현재 라인 투입 합계 <br /> Bố trí hiện tại
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity04 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>전체 과부족 현황 <br /> Thừa / Thiếu
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <b *ngIf="element.Quantity05>=0" style="color: green;">{{element.Quantity05 |
+                                    number:
+                                    '1.0-0'}}</b>
+                                <b *ngIf="element.Quantity05<0" style="color: red;">{{element.Quantity05 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Note">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>가동 모니터링 상태 <br /> Trạng thái</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b *ngIf="element.Quantity05>=0" style="color: green;">안정 / Ổn định</b>
+                                <b *ngIf="element.Quantity05<0" style="color: red;">경고 (Thiếu nhân sự)</b>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="HRMNhanSuKeHoachCaLamViecService.DisplayColumns005">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: HRMNhanSuKeHoachCaLamViecService.DisplayColumns005;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile"
+                        #HRMNhanSuKeHoachCaLamViecPaginator04="matPaginator" [pageSizeOptions]="[10,20,50,100]"
+                        [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+                </div>
+                <div class="col s12 m12 l12">
+                    <h6>🛠️ 공정 그룹별 배치 분배 요약 | Tóm tắt phân bổ nhân sự theo nhóm công đoạn</h6>
+                </div>
+                <div class="KhungOverflow20">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                        #HRMNhanSuKeHoachCaLamViecSort04="matSort"
+                        [dataSource]="HRMNhanSuKeHoachCaLamViecService.DataSource04">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="HRMNhanSuKeHoachCaLamViecPaginator04">
+                                    {{
+                                    HRMNhanSuKeHoachCaLamViecPaginator04.pageSize *
+                                    HRMNhanSuKeHoachCaLamViecPaginator04.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryDepartmentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공장 구분 <br /> Nhà máy</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryDepartmentName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>조립 라인군 투입 <br /> Lắp ráp</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity01 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>가공 라인군 투입 <br /> Gia công</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity02 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>SUB 라인군 투입 <br /> Chuyền phụ</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity03 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>현재 라인 투입 합계 <br /> Bố trí hiện tại
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity04 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>전체 과부족 현황 <br /> Thừa / Thiếu
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <b *ngIf="element.Quantity05>=0" style="color: green;">{{element.Quantity05 |
+                                    number:
+                                    '1.0-0'}}</b>
+                                <b *ngIf="element.Quantity05<0" style="color: red;">{{element.Quantity05 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Note">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>가동 모니터링 상태 <br /> Thừa/Thiếu</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b *ngIf="element.Quantity05>=0" style="color: green;">안정 / Ổn định</b>
+                                <b *ngIf="element.Quantity05<0" style="color: red;">경고 (Thiếu nhân sự)</b>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="HRMNhanSuKeHoachCaLamViecService.DisplayColumns006">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: HRMNhanSuKeHoachCaLamViecService.DisplayColumns006;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile"
+                        #HRMNhanSuKeHoachCaLamViecPaginator04="matPaginator" [pageSizeOptions]="[10,20,50,100]"
+                        [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="Tag202">
+        <div class="row">
+            <div class="col s12 m12 l12">
+                <ul class="tabs" style="height: 70px !important;">
+                    <ng-container *ngFor="let Membership of MembershipService.ListFilter01">
+                        <li *ngIf="Membership.Active" class="tab col l2 p-0" style="height: 70px !important;">
+                            <a [id]="'ATag' + Membership.ID" class="p-0" [href]="'#' + Membership.Code"
+                                style="font-size: 14px; position: relative; display: block; height: 100%;">
+                                {{ Membership.Name }} <br /> {{ Membership.Display }}
+                                <span (click)="ButtonCloseClick(Membership.ID)" class="ButtonClose"
+                                    style="position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-size: 18px; color: red;">
+                                    X
+                                </span>
+                            </a>
+                        </li>
+                    </ng-container>
+                    <!-- <li class="tab col l2 p-0" style="height: 70px !important;">
+                        <a id="ATag101" class="active p-0" href="#Tag101"
+                            style="font-size: 14px; position: relative; display: block; height: 100%;">
+                            조립라인 운영현황 <br /> Hiện trạng chuyền lắp ráp
+                            <span (click)="ButtonCloseClick(101)" class="ButtonClose"
+                                style="position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-size: 18px;">X</span>
+                        </a>
+                    </li>
+                    <li class="tab col l2 p-0" style="height: 70px !important;">
+                        <a id="ATag102" class="p-0" href="#Tag102"
+                            style="font-size: 14px; position: relative; display: block; height: 100%;">
+                            가공라인 운영현황 <br /> Hiện trạng chuyền gia công
+                            <span (click)="ButtonCloseClick(102)" class="ButtonClose"
+                                style="position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-size: 18px;">X</span>
+                        </a>
+                    </li>
+                    <li class="tab col l2 p-0" style="height: 70px !important;">
+                        <a id="ATag103" class="p-0" href="#Tag103"
+                            style="font-size: 14px; position: relative; display: block; height: 100%;">
+                            SUB 라인 운영현황 <br /> Hiện trạng chuyền SUB
+                            <span (click)="ButtonCloseClick(103)" class="ButtonClose"
+                                style="position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-size: 18px;">X</span>
+                        </a>
+                    </li>
+                    <li class="tab col l2 p-0" style="height: 70px !important;">
+                        <a id="ATag104" class="p-0" href="#Tag104" style="font-size: 14px; position: relative; display: block; height: 100%;">
+                            실시간 인원배치 시트 <br /> Sơ đồ bố trí nhân sự realtime
+                            <span (click)="ButtonCloseClick(104)" class="ButtonClose"
+                                style="position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-size: 18px;">X</span>
+                        </a>
+                    </li>
+                    <li class="tab col l2 p-0" style="height: 70px !important;">
+                        <a id="ATag002" class="p-0" href="#Tag002" style="font-size: 14px; position: relative; display: block; height: 100%;">
+                            📊 숙련도 분석 리포트 <br /> Báo cáo phân tích tay nghề
+                            <span (click)="ButtonCloseClick(2)" class="ButtonClose"
+                                style="position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-size: 18px;">X</span>
+                        </a>
+                    </li>
+                    <li class="tab col l2 p-0" style="height: 70px !important;">
+                        <a id="ATag004" class="p-0" href="#Tag004" style="font-size: 14px; position: relative; display: block; height: 100%;">
+                            📋 숙련도 기준표 <br /> Bảng tiêu chuẩn tay nghề
+                            <span (click)="ButtonCloseClick(4)" class="ButtonClose"
+                                style="position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-size: 18px;">X</span>
+                        </a>
+                    </li>
+                    <li class="tab col l2 p-0" style="height: 70px !important;">
+                        <a id="ATag001" class="p-0" href="#Tag001" style="font-size: 14px; position: relative; display: block; height: 100%;">
+                            📅 일·월별 인원 분석 시트 <br /> Báo cáo nhân sự ngày/tháng
+                            <span (click)="ButtonCloseClick(1)" class="ButtonClose"
+                                style="position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-size: 18px;">X</span>
+                        </a>
+                    </li>
+                    <li class="tab col l2 p-0" style="height: 70px !important;">
+                        <a id="ATag003" class="p-0" href="#Tag003" style="font-size: 14px; position: relative; display: block; height: 100%;">
+                            📁 {{CompanyService.BaseParameter.BaseModel.Code}} 공장 전용 마스터 DB <br /> DB nhân viên riêng nhà máy {{CompanyService.BaseParameter.BaseModel.Code}}
+                            <span (click)="ButtonCloseClick(3)" class="ButtonClose"
+                                style="position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-size: 18px;">X</span>
+                        </a>
+                    </li> -->
+                </ul>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s12 m12 l6">
+                <h6>조립라인 | Chuyền lắp ráp</h6>
+                <ng-container *ngFor="let CategoryChuyenLapRap of CategoryChuyenLapRapService.ListFilter; index as i;">
+                    <div *ngIf="CategoryChuyenLapRap.Active" style="cursor: pointer;" class="chip cyan white-text"
+                        (click)="CategoryChuyenLapRapClick(CategoryChuyenLapRap.ID)">
+                        {{CategoryChuyenLapRap.Name}}
+                    </div>
+                    <div *ngIf="!CategoryChuyenLapRap.Active" style="cursor: pointer;" class="chip purple white-text"
+                        (click)="CategoryChuyenLapRapClick(CategoryChuyenLapRap.ID)">
+                        {{CategoryChuyenLapRap.Name}}
+                    </div>
+                </ng-container>
+                <div (click)="CategoryChuyenLapRapAdd()" style="cursor: pointer;" class="chip green white-text">
+                    + 추가 Thêm
+                </div>
+                <div (click)="CategoryChuyenLapRapRemove()" style="cursor: pointer;" class="chip red white-text">
+                    - 삭제 Xoá
+                </div>
+            </div>
+            <div class="col s12 m12 l6">
+                <h6>SUB 라인 | Chuyền SUB</h6>
+                <ng-container *ngFor="let CategorySUB of CategorySUBService.ListFilter; index as i;">
+                    <div *ngIf="CategorySUB.Active" style="cursor: pointer;" class="chip cyan white-text"
+                        (click)="CategorySUBClick(CategorySUB.ID)">
+                        {{CategorySUB.Name}}
+                    </div>
+                    <div *ngIf="!CategorySUB.Active" style="cursor: pointer;" class="chip purple white-text"
+                        (click)="CategorySUBClick(CategorySUB.ID)">
+                        {{CategorySUB.Name}}
+                    </div>
+                </ng-container>
+                <div (click)="CategorySUBAdd()" style="cursor: pointer;" class="chip green white-text">
+                    + 추가 Thêm
+                </div>
+                <div (click)="CategorySUBRemove()" style="cursor: pointer;" class="chip red white-text">
+                    - 삭제 Xoá
+                </div>
+            </div>
+        </div>
+        <div class="card card card-default scrollspy" id="Tag103">
+            <div class="card-content">
+                <div class="col s12 m12 l2">
+                    <h6>{{CompanyService.BaseParameter.BaseModel.Code}}: Quản lý SUB / SUB 관리</h6>
+                </div>
+                <div class="col s12 m12 l1">
+                    <label>Quantity</label>
+                </div>
+                <div class="col s12 m12 l1">
+                    <input [(ngModel)]="HRMNhanSuKeHoachCaLamViecService.BaseParameter.Quantity03" placeholder="100"
+                        class="form-control" type="number">
+                </div>
+                <div class="col s12 m12 l1">
+                    <label>Hour</label>
+                </div>
+                <div class="col s12 m12 l1">
+                    <input [(ngModel)]="HRMNhanSuKeHoachCaLamViecService.BaseParameter.Quantity04" placeholder="8"
+                        class="form-control" type="number">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button class="btn waves-effect waves-light green" style="width: 100%;" title="Add"
+                        (click)="HRMNhanSuKeHoachCaLamViecSearch03Add()">
+                        <i class="material-icons">add</i>
+                    </button>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button class="btn waves-effect waves-light cyan" style="width: 100%;" title="Save"
+                        (click)="HRMNhanSuKeHoachCaLamViecSearch03SaveList()">
+                        <i class="material-icons">save</i>
+                    </button>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="Excel" (click)="HRMNhanSuKeHoachCaLamViecDownload(3)"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">cloud_download</i>
+                    </button>
+                </div>
+                <div class="col s12 m6 l1">
+                    <label><a style="cursor: pointer;" class="link-primary" target="_blank"
+                            href="{{URLTemplate003}}">Excel</a></label>
+                </div>
+                <div class="col s12 m6 l1">
+                    <input class="form-control" type="file"
+                        (change)="HRMNhanSuKeHoachCaLamViecChange($event, $event.target.files)">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="Save Semi-Finished" class="btn waves-effect waves-light cyan" style="width: 100%;"
+                        (click)="SaveAndUploadFile003()">Save</button>
+                </div>
+                <div class="KhungOverflow50">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                        #HRMNhanSuKeHoachCaLamViecSort03="matSort"
+                        [dataSource]="HRMNhanSuKeHoachCaLamViecService.DataSource03">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="HRMNhanSuKeHoachCaLamViecPaginator03">
+                                    {{
+                                    HRMNhanSuKeHoachCaLamViecPaginator03.pageSize *
+                                    HRMNhanSuKeHoachCaLamViecPaginator03.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Save">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <button (click)="HRMNhanSuKeHoachCaLamViecSearch03Save(element)"
+                                    class="btn waves-effect waves-light cyan" title="Save">
+                                    <i class="material-icons">save</i>
+                                </button>&nbsp;&nbsp;&nbsp;
+                                <button (click)="HRMNhanSuKeHoachCaLamViecSearch03Delete(element)"
+                                    class="btn-floating waves-effect waves-light red" title="Delete">
+                                    <i class="material-icons">delete_outline</i>
+                                </button>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryDepartmentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>SUB 공정 <br /> Quy trình SUB</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategorySUBName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Display">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정구분 <br /> Phân loại công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                <select class="browser-default form-select form-control" [(ngModel)]="element.Display">
+                                    <option *ngFor="let item of CategoryProcedureService.ListFilter;"
+                                        [value]="item.Name">
+                                        {{item.Name}} / {{item.Display}}</option>
+                                </select>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryProcessName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정명 <br /> Tên công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="text" placeholder="공정명 | Tên công đoạn"
+                                    name="CategoryProcessName{{element.ID}}" [(ngModel)]="element.CategoryProcessName">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>C/T (초) <br /> C/T (giây)</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity01{{element.ID}}" [(ngModel)]="element.Quantity01">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>목표인원 <br /> Nhân sự mục tiêu</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity02{{element.ID}}" [(ngModel)]="element.Quantity02">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>선정인원 <br /> Nhân sự được chọn</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity03{{element.ID}}" [(ngModel)]="element.Quantity03">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>금일 주간투입 (S1) <br /> Nhân sự ca ngày
+                                hôm
+                                nay</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity04{{element.ID}}" [(ngModel)]="element.Quantity04">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>금일 야간투입 (S3) <br /> Nhân sự ca đêm hôm
+                                nay
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity05{{element.ID}}" [(ngModel)]="element.Quantity05">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>과부족 현황 <br /> Thừa/Thiếu</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b *ngIf="element.Quantity06>=0" style="color: green;">{{element.Quantity06 |
+                                    number:
+                                    '1.0-0'}}</b>
+                                <b *ngIf="element.Quantity06<0" style="color: red;">{{element.Quantity06 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="HRMNhanSuKeHoachCaLamViecService.DisplayColumns011">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: HRMNhanSuKeHoachCaLamViecService.DisplayColumns011;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile"
+                        #HRMNhanSuKeHoachCaLamViecPaginator03="matPaginator" [pageSizeOptions]="[10,20,50,100]"
+                        [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+        <div class="card card card-default scrollspy" id="Tag102">
+            <div class="card-content">
+                <div class="col s12 m12 l2">
+                    <h6>{{CompanyService.BaseParameter.BaseModel.Code}}: Gia công / 가공</h6>
+                </div>
+                <div class="col s12 m12 l1">
+                    <label>Quantity</label>
+                </div>
+                <div class="col s12 m12 l1">
+                    <input [(ngModel)]="HRMNhanSuKeHoachCaLamViecService.BaseParameter.Quantity05" placeholder="1000"
+                        class="form-control" type="number">
+                </div>
+                <div class="col s12 m12 l1">
+                    <label>Hour</label>
+                </div>
+                <div class="col s12 m12 l1">
+                    <input [(ngModel)]="HRMNhanSuKeHoachCaLamViecService.BaseParameter.Quantity06" placeholder="8"
+                        class="form-control" type="number">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button class="btn waves-effect waves-light green" style="width: 100%;" title="Add"
+                        (click)="HRMNhanSuKeHoachCaLamViecSearch02Add()">
+                        <i class="material-icons">add</i>
+                    </button>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button class="btn waves-effect waves-light cyan" style="width: 100%;" title="Save"
+                        (click)="HRMNhanSuKeHoachCaLamViecSearch02SaveList()">
+                        <i class="material-icons">save</i>
+                    </button>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="Excel" (click)="HRMNhanSuKeHoachCaLamViecDownload(2)"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">cloud_download</i>
+                    </button>
+                </div>
+                <div class="col s12 m6 l1">
+                    <label><a style="cursor: pointer;" class="link-primary" target="_blank"
+                            href="{{URLTemplate002}}">Excel</a></label>
+                </div>
+                <div class="col s12 m6 l1">
+                    <input class="form-control" type="file"
+                        (change)="HRMNhanSuKeHoachCaLamViecChange($event, $event.target.files)">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="Save Semi-Finished" class="btn waves-effect waves-light cyan" style="width: 100%;"
+                        (click)="SaveAndUploadFile002()">Save</button>
+                </div>
+                <div class="KhungOverflow50">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                        #HRMNhanSuKeHoachCaLamViecSort02="matSort"
+                        [dataSource]="HRMNhanSuKeHoachCaLamViecService.DataSource02">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="HRMNhanSuKeHoachCaLamViecPaginator02">
+                                    {{
+                                    HRMNhanSuKeHoachCaLamViecPaginator02.pageSize *
+                                    HRMNhanSuKeHoachCaLamViecPaginator02.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Save">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <button (click)="HRMNhanSuKeHoachCaLamViecSearch02Save(element)"
+                                    class="btn waves-effect waves-light cyan" title="Save">
+                                    <i class="material-icons">save</i>
+                                </button>&nbsp;&nbsp;&nbsp;
+                                <button (click)="HRMNhanSuKeHoachCaLamViecSearch02Delete(element)"
+                                    class="btn-floating waves-effect waves-light red" title="Delete">
+                                    <i class="material-icons">delete_outline</i>
+                                </button>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryDepartmentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>조립 공정 <br /> Quy trình lắp rắp</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryChuyenLapRapName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Display">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정구분 <br /> Phân loại công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                <select class="browser-default form-select form-control" [(ngModel)]="element.Display">
+                                    <option *ngFor="let item of CategoryProcedureService.ListFilter;"
+                                        [value]="item.Name">
+                                        {{item.Name}} / {{item.Display}}</option>
+                                </select>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryProcessName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정명 <br /> Tên công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="text" placeholder="공정명 | Tên công đoạn"
+                                    name="CategoryProcessName{{element.ID}}" [(ngModel)]="element.CategoryProcessName">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity11">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>보유 설비 <br /> Thiết bị hiện có</th>
+                            <td mat-cell *matCellDef="let element" style="width: 100px;">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity11{{element.ID}}" [(ngModel)]="element.Quantity11">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity12">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>목표 UPH <br /> UPH mục tiêu</th>
+                            <td mat-cell *matCellDef="let element" style="width: 100px;">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity12{{element.ID}}" [(ngModel)]="element.Quantity12">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity13">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>평균 UPH <br /> UPH trung bình</th>
+                            <td mat-cell *matCellDef="let element" style="width: 100px;">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity13{{element.ID}}" [(ngModel)]="element.Quantity13">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>목표인원 <br /> Nhân sự mục tiêu</th>
+                            <td mat-cell *matCellDef="let element" style="width: 100px;">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity02{{element.ID}}" [(ngModel)]="element.Quantity02">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>선정인원 <br /> Nhân sự được chọn
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity03{{element.ID}}" [(ngModel)]="element.Quantity03">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>금일 주간투입 <br /> Nhân sự ca ngày hôm nay
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity04{{element.ID}}" [(ngModel)]="element.Quantity04">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>금일 야간투입 <br /> Nhân sự ca đêm hôm nay
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity05{{element.ID}}" [(ngModel)]="element.Quantity05">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>과부족 <br /> Thừa/Thiếu</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b *ngIf="element.Quantity06>=0" style="color: green;">{{element.Quantity06 |
+                                    number:
+                                    '1.0-0'}}</b>
+                                <b *ngIf="element.Quantity06<0" style="color: red;">{{element.Quantity06 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="HRMNhanSuKeHoachCaLamViecService.DisplayColumns008">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: HRMNhanSuKeHoachCaLamViecService.DisplayColumns008;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile"
+                        #HRMNhanSuKeHoachCaLamViecPaginator02="matPaginator" [pageSizeOptions]="[10,20,50,100]"
+                        [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+        <div class="card card card-default scrollspy" id="Tag101">
+            <div class="card-content">
+                <div class="col s12 m12 l2">
+                    <h6>{{CompanyService.BaseParameter.BaseModel.Code}}: Lắp ráp / 조립</h6>
+                </div>
+                <div class="col s12 m12 l1">
+                    <label>Quantity</label>
+                </div>
+                <div class="col s12 m12 l1">
+                    <input [(ngModel)]="HRMNhanSuKeHoachCaLamViecService.BaseParameter.Quantity01" placeholder="100"
+                        class="form-control" type="number">
+                </div>
+                <div class="col s12 m12 l1">
+                    <label>Hour</label>
+                </div>
+                <div class="col s12 m12 l1">
+                    <input [(ngModel)]="HRMNhanSuKeHoachCaLamViecService.BaseParameter.Quantity02" placeholder="8"
+                        class="form-control" type="number">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button class="btn waves-effect waves-light green" style="width: 100%;" title="Add"
+                        (click)="HRMNhanSuKeHoachCaLamViecSearch01Add()">
+                        <i class="material-icons">add</i>
+                    </button>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button class="btn waves-effect waves-light cyan" style="width: 100%;" title="Save"
+                        (click)="HRMNhanSuKeHoachCaLamViecSearch01SaveList()">
+                        <i class="material-icons">save</i>
+                    </button>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="Excel" (click)="HRMNhanSuKeHoachCaLamViecDownload(1)"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">cloud_download</i>
+                    </button>
+                </div>
+                <div class="col s12 m6 l1">
+                    <label><a style="cursor: pointer;" class="link-primary" target="_blank"
+                            href="{{URLTemplate001}}">Excel</a></label>
+                </div>
+                <div class="col s12 m6 l1">
+                    <input class="form-control" type="file"
+                        (change)="HRMNhanSuKeHoachCaLamViecChange($event, $event.target.files)">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="Save Semi-Finished" class="btn waves-effect waves-light cyan" style="width: 100%;"
+                        (click)="SaveAndUploadFile001()">Save</button>
+                </div>
+                <div class="KhungOverflow50">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                        #HRMNhanSuKeHoachCaLamViecSort01="matSort"
+                        [dataSource]="HRMNhanSuKeHoachCaLamViecService.DataSource01">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="HRMNhanSuKeHoachCaLamViecPaginator01">
+                                    {{
+                                    HRMNhanSuKeHoachCaLamViecPaginator01.pageSize *
+                                    HRMNhanSuKeHoachCaLamViecPaginator01.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Save">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <button (click)="HRMNhanSuKeHoachCaLamViecSearch01Save(element)"
+                                    class="btn waves-effect waves-light cyan" title="Save">
+                                    <i class="material-icons">save</i>
+                                </button>&nbsp;&nbsp;&nbsp;
+                                <button (click)="HRMNhanSuKeHoachCaLamViecSearch01Delete(element)"
+                                    class="btn-floating waves-effect waves-light red" title="Delete">
+                                    <i class="material-icons">delete_outline</i>
+                                </button>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryDepartmentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>조립 공정 <br /> Quy trình lắp rắp</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryChuyenLapRapName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Display">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정구분 <br /> Phân loại công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                <select class="browser-default form-select form-control" [(ngModel)]="element.Display">
+                                    <option *ngFor="let item of CategoryProcedureService.ListFilter;"
+                                        [value]="item.Name">
+                                        {{item.Name}} / {{item.Display}}</option>
+                                </select>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryProcessName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정명 <br /> Tên công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="text" placeholder="공정명 | Tên công đoạn"
+                                    name="CategoryProcessName{{element.ID}}" [(ngModel)]="element.CategoryProcessName">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>C/T (초) <br /> C/T (giây)</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity01{{element.ID}}" [(ngModel)]="element.Quantity01">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>목표인원 <br /> Nhân sự mục tiêu</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity02{{element.ID}}" [(ngModel)]="element.Quantity02">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>선정인원 <br /> Nhân sự được chọn</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity03{{element.ID}}" [(ngModel)]="element.Quantity03">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>금일 주간투입 (S1) <br /> Nhân sự ca ngày
+                                hôm
+                                nay</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity04{{element.ID}}" [(ngModel)]="element.Quantity04">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>금일 야간투입 (S3) <br /> Nhân sự ca đêm hôm
+                                nay
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="0"
+                                    name="Quantity05{{element.ID}}" [(ngModel)]="element.Quantity05">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>과부족 현황 <br /> Thừa/Thiếu</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b *ngIf="element.Quantity06>=0" style="color: green;">{{element.Quantity06 |
+                                    number:
+                                    '1.0-0'}}</b>
+                                <b *ngIf="element.Quantity06<0" style="color: red;">{{element.Quantity06 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="HRMNhanSuKeHoachCaLamViecService.DisplayColumns009">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: HRMNhanSuKeHoachCaLamViecService.DisplayColumns009;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile"
+                        #HRMNhanSuKeHoachCaLamViecPaginator01="matPaginator" [pageSizeOptions]="[10,20,50,100]"
+                        [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+        <div class="card card card-default scrollspy" id="Tag104">
+            <div class="card-content">
+                <div class="col s12 m12 l12">
+                    <h6>베트남 {{CompanyService.BaseParameter.BaseModel.Code}} 공장 - 현장 실배치 지시서 (독립 배정) /
+                        {{CompanyService.BaseParameter.BaseModel.Code}} - Phiếu chỉ thị bố trí thực tế</h6>
+                </div>
+                <div class="col s12 m12 l3">
+                    <label>⚙️ {{CompanyService.BaseParameter.BaseModel.Code}} 공장 버퍼율 / Tỷ lệ buffer
+                        {{CompanyService.BaseParameter.BaseModel.Code}}:</label>
+                </div>
+                <div class="col s12 m12 l1">
+                    <input [(ngModel)]="HRMNhanSuKeHoachCaLamViecService.BaseParameter.Count" type="number"
+                        class="form-control">
+                </div>
+                <div class="col s12 m12 l1">
+                    <label>%</label>
+                </div>
+                <div class="col s12 m12 l2">
+                    <button title="search" (click)="HRMNhanSuKeHoachCaLamViecSearch01SaveBuffer()"
+                        class="btn waves-effect waves-light cyan darken-1" style="width: 100%;">
+                        버퍼 갱신 / Cập nhật buffer
+                    </button>
+                </div>
+                <div class="col s12 m12 l4">
+                    <button title="공장 출근자 자동 매핑 / Tự động bố trí người đi làm"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        {{CompanyService.BaseParameter.BaseModel.Code}} 공장 출근자 자동 매핑 / Tự động bố trí người đi làm
+                        {{CompanyService.BaseParameter.BaseModel.Code}}
+                    </button>
+                </div>
+                <div class="KhungOverflow">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                        #HRMNhanSuKeHoachCaLamViecSort01="matSort"
+                        [dataSource]="HRMNhanSuKeHoachCaLamViecService.DataSource01">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="HRMNhanSuKeHoachCaLamViecPaginator01">
+                                    {{
+                                    HRMNhanSuKeHoachCaLamViecPaginator01.pageSize *
+                                    HRMNhanSuKeHoachCaLamViecPaginator01.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryDepartmentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>조립 공정 <br /> Quy trình lắp rắp</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryChuyenLapRapName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Display">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정구분 <br /> Phân loại công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Display}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryProcessName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정명 <br /> Tên công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryProcessName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>기준목표 <br /> Mục tiêu chuẩn</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity02 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity10">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>버퍼목표 <br /> Mục tiêu gồm buffer</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity10 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>주간 근무 명단 (Shift 1) <br /> Danh sách ca
+                                ngày</th>
+                            <td mat-cell *matCellDef="let element">
+                                <button (click)="HRMNhanSuKeHoachCaLamViecDetailModal(element)" style="width: 100px;"
+                                    class="btn waves-effect waves-light green darken-1" title="Save">
+                                    <b>{{element.Quantity04 |
+                                        number:
+                                        '1.0-0'}}</b>
+                                </button>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>야간 근무 명단 (Shift 3) <br /> Danh sách ca
+                                đêm
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <button (click)="HRMNhanSuKeHoachCaLamViecDetailModal(element)" style="width: 100px;"
+                                    class="btn waves-effect waves-light green darken-1" title="Save">
+                                    <b>{{element.Quantity05 |
+                                        number:
+                                        '1.0-0'}}</b>
+                                </button>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="HRMNhanSuKeHoachCaLamViecService.DisplayColumns007">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: HRMNhanSuKeHoachCaLamViecService.DisplayColumns007;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile"
+                        #HRMNhanSuKeHoachCaLamViecPaginator01="matPaginator" [pageSizeOptions]="[10,20,50,100]"
+                        [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+        <div class="card card card-default scrollspy" id="Tag001">
+            <div class="card-content">
+                <div id="card-stats">
+                    <div class="col s12 m12 l12">
+                        <h6>📅 베트남 {{CompanyService.BaseParameter.BaseModel.Code}} 공장 - 일별 / 월별 인원 가동 현황 분석 대시보드 /
+                            Dashboard
+                            phân tích nhân sự ngày/tháng - {{CompanyService.BaseParameter.BaseModel.Code}}</h6>
+                    </div>
+                    <div class="col s12 m12 l4">
+                        <div class="card animate fadeLeft">
+                            <div class="card-content cyan white-text">
+                                <p class="card-stats-title">일별 당일 출근율 (금일 기준) <br /> Tỷ lệ đi làm trong ngày</p>
+                                <h4 class="card-stats-number white-text">100%</h4>
+                                <p class="card-stats-compare">
+                                    <span class="cyan text text-lighten-5">8 / 8 명 가동 중 / đang vận hành</span>
+                                </p>
+                            </div>
+                            <div class="card-action cyan darken-1">
+                                <div id="clients-bar" class="center-align"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l4">
+                        <div class="card animate fadeRight">
+                            <div class="card-content orange lighten-1 white-text">
+                                <p class="card-stats-title">당월 예상 가동 총 공수 (월 누적) <br /> Tổng công dự kiến trong tháng
+                                </p>
+                                <h4 class="card-stats-number white-text">1,408 MH</h4>
+                                <p class="card-stats-compare">
+                                    <span class="orange-text text-lighten-5">일 8시간, 월 22일 가동 기준 연산 / Tính theo 8
+                                        giờ/ngày,
+                                        22 ngày/tháng</span>
+                                </p>
+                            </div>
+                            <div class="card-action orange">
+                                <div id="profit-tristate" class="center-align"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l4">
+                        <div class="card animate fadeRight">
+                            <div class="card-content green lighten-1 white-text">
+                                <p class="card-stats-title">공정 성격별 인원 배치 비율 <br /> Tỷ lệ bố trí theo tính chất công đoạn
+                                </p>
+                                <h4 class="card-stats-number white-text">100% / 0%</h4>
+                                <p class="card-stats-compare">
+                                    <span class="green-text text-lighten-5">직접 공정 비율 / 간접 공정 비율 | Tỷ lệ trực tiếp / gián
+                                        tiếp</span>
+                                </p>
+                            </div>
+                            <div class="card-action green">
+                                <div id="invoice-line" class="center-align"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l12">
+                        <h6>📊 요일별 현장 인원 투입 변동성 지표 (추이 분석) / Chỉ số biến động nhân sự theo ngày trong tuần</h6>
+                    </div>
+                    <div class="col s12 m12 l2 card-width">
+                        <div class="card gradient-45deg-blue-indigo gradient-shadow white-text padding-4 mt-5">
+                            <div class="col s7 m7">
+                                <i class="material-icons background-round mt-5 mb-5">perm_identity</i>
+                                <p>월요일 / Thứ hai</p>
+                            </div>
+                            <div class="col s5 m5 right-align">
+                                <h5 class="mb-0 white-text">94%</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l2 card-width">
+                        <div class="card gradient-45deg-green-teal gradient-shadow white-text padding-4 mt-5">
+                            <div class="col s7 m7">
+                                <i class="material-icons background-round mt-5 mb-5">perm_identity</i>
+                                <p>월요일 / Thứ ba</p>
+                            </div>
+                            <div class="col s5 m5 right-align">
+                                <h5 class="mb-0 white-text">98%</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l2 card-width">
+                        <div class="card gradient-45deg-red-pink gradient-shadow white-text padding-4 mt-5">
+                            <div class="col s7 m7">
+                                <i class="material-icons background-round mt-5 mb-5">perm_identity</i>
+                                <p>월요일 / Thứ tư</p>
+                            </div>
+                            <div class="col s5 m5 right-align">
+                                <h5 class="mb-0 white-text">100%</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l2 card-width">
+                        <div class="card gradient-45deg-indigo-purple gradient-shadow white-text padding-4 mt-5">
+                            <div class="col s7 m7">
+                                <i class="material-icons background-round mt-5 mb-5">perm_identity</i>
+                                <p>월요일 / Thứ năm</p>
+                            </div>
+                            <div class="col s5 m5 right-align">
+                                <h5 class="mb-0 white-text">96%</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l2 card-width">
+                        <div class="card gradient-45deg-purple-amber gradient-shadow white-text padding-4 mt-5">
+                            <div class="col s7 m7">
+                                <i class="material-icons background-round mt-5 mb-5">perm_identity</i>
+                                <p>월요일 / Thứ sáu</p>
+                            </div>
+                            <div class="col s5 m5 right-align">
+                                <h5 class="mb-0 white-text">92%</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l2 card-width">
+                        <div class="card gradient-45deg-deep-orange-orange gradient-shadow white-text padding-4 mt-5">
+                            <div class="col s7 m7">
+                                <i class="material-icons background-round mt-5 mb-5">perm_identity</i>
+                                <p>월요일 / Thứ bảy</p>
+                            </div>
+                            <div class="col s5 m5 right-align">
+                                <h5 class="mb-0 white-text">84%</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card card card-default scrollspy" id="Tag002">
+            <div class="card-content">
+                <div class="col s12 m12 l12">
+                    <h6>📊 베트남 {{CompanyService.BaseParameter.BaseModel.Code}} 공장 - 공정별 숙련도 기준 대비 현황 분석 시트 /
+                        {{CompanyService.BaseParameter.BaseModel.Code}} - Phân tích hiện trạng so với tiêu chuẩn tay
+                        nghề
+                    </h6>
+                </div>
+                <div class="KhungOverflow">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #HRMKyNangSort="matSort"
+                        [dataSource]="HRMKyNangService.DataSource">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="HRMKyNangPaginator">
+                                    {{
+                                    HRMKyNangPaginator.pageSize *
+                                    HRMKyNangPaginator.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryDepartmentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정 구분 <br /> Phân loại công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryDepartmentName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Display">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정 구분 <br /> Phân loại công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Display}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryProcessName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>공정명 <br /> Tên công đoạn</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryProcessName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>총 투입 인원 <br /> Tổng nhân sự bố trí
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity02 |
+                                    number:
+                                    '1.0-0'}} / {{element.Quantity01 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>숙련도 구성 분포 (S) <br /> Cơ cấu tay nghề
+                                (S)
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity03 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>숙련도 구성 분포 (A) <br /> Cơ cấu tay nghề
+                                (A)
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity04 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>숙련도 구성 분포 (B) <br /> Cơ cấu tay nghề
+                                (B)
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity05 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>숙련도 구성 분포 (C) <br /> Cơ cấu tay nghề
+                                (C)
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.Quantity06 |
+                                    number:
+                                    '1.0-0'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Note">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>밸런스 안정성 평가 <br /> Đánh giá cân
+                                bằng</th>
+                            <td mat-cell *matCellDef="let element">
+                                <div *ngIf="element.Quantity08==0" style="color: orange;">{{element.Note}}</div>
+                                <div *ngIf="element.Quantity08==1" style="color: green;">{{element.Note}}</div>
+                                <div *ngIf="element.Quantity08==2" style="color: green;">{{element.Note}}</div>
+                                <div *ngIf="element.Quantity08==3" style="color: red;">{{element.Note}}</div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Active">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="RD">밸런스 안정성 평가 <br /> Đánh giá
+                                cân
+                                bằng
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <label>
+                                    <input class="form-check-input" type="checkbox" name="Active{{element.ID}}"
+                                        [(ngModel)]="element.Active">
+                                    <span style="color: green;">안정 / Ổn định <br /> S+A 100%</span>
+                                </label>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="HRMKyNangService.DisplayColumns002">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: HRMKyNangService.DisplayColumns002;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #HRMKyNangPaginator="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100]" [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+        <div class="card card card-default scrollspy" id="Tag003">
+            <div class="card-content">
+                <div class="col s12 m12 l12">
+                    <h6>📁 베트남 {{CompanyService.BaseParameter.BaseModel.Code}} 공장 소속 전용 근로자 DB / DB công nhân riêng nhà
+                        máy
+                        {{CompanyService.BaseParameter.BaseModel.Code}}</h6>
+                </div>
+                <div class="col s12 m12 l7">
+                    <input [(ngModel)]="MembershipService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="MembershipSearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <label>
+                        <input type="checkbox" class="form-check-input" name="Active"
+                            [(ngModel)]="MembershipService.BaseParameter.Active" />
+                        <span>FA / All</span>
+                    </label>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="search" (click)="MembershipSearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="col s12 m12 l3">
+                    <a title="사원 추가 / Thêm nhân viên" class="btn waves-effect waves-light green darken-1"
+                        target="_blank" routerLink="/EmployeeInfo/0" style="width: 100%;">
+                        ➕ 사원 추가 / Thêm nhân viên
+                    </a>
+                </div>
+                <div class="KhungOverflow70">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #MembershipSort="matSort"
+                        [dataSource]="MembershipService.DataSource">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="MembershipPaginator">
+                                    {{
+                                    MembershipPaginator.pageSize *
+                                    MembershipPaginator.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    routerLink="/EmployeeInfo/{{element.ID}}"><b>{{element.ID}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="UserName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>사원번호 <br /> Mã nhân viên</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    routerLink="/EmployeeInfo/{{element.ID}}"><b>{{element.UserName}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Name">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>성명 <br /> Họ tên</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Name}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryHRMKyNangName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>숙련 등급 <br /> Cấp tay nghề</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.CategoryHRMKyNangName}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryDepartmentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Department</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryDepartmentName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryProcessName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>1차 기본 배치 공정 <br /> Công đoạn bố trí
+                                mặc
+                                định</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryProcessName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryHRMCaLamViecName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>기본 Shift <br /> Ca mặc định</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryHRMCaLamViecName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="NgayVaoLam">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date Begin</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.NgayVaoLam |
+                                date:'dd/MM/yyyy'}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Year">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Year</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Year}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Month">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Month</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Month}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Day">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Day</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Day}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="IsOnline">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>당일 근태 상태 <br /> Trạng thái đi làm hôm
+                                nay
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <div *ngIf="element.IsOnline" style="color: green;">🟢 출근 / Đi làm</div>
+                                <div *ngIf="!element.IsOnline" style="color: red;">🔴 휴가 / Nghỉ phép</div>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="MembershipService.DisplayColumns006">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: MembershipService.DisplayColumns006;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #MembershipPaginator="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100]" [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+        <div class="card card card-default scrollspy" id="Tag004">
+            <div class="card-content">
+                <div class="col s12 m12 l12">
+                    <h6>📋 베트남 {{CompanyService.BaseParameter.BaseModel.Code}} 공장 - 숙련도 기준표 및 판정 기준 관리 |
+                        {{CompanyService.BaseParameter.BaseModel.Code}} Quản lý bảng tiêu chuẩn và tiêu chí đánh giá tay
+                        nghề. Bảng tiêu chuẩn tay nghề và tiêu chí đánh giá</h6>
+                </div>
+                <div class="row">
+                    <div class="col s12 m12 l12" style="border: 2px solid #000000;">
+                        <h6>사용 방법 / Cách dùng: S/A/B/C 등급별 기준을 수정하면 DB의 숙련 등급</h6>
+                        <h6>Cấp tay nghề과 분석 리포트 평가 기준에 바로 반영됩니다. / Khi chỉnh tiêu chuẩn S/A/B/C, hệ thống sẽ áp
+                            dụng
+                            ngay
+                            vào
+                            DB và báo cáo phân tích.</h6>
+                        <div class="row">
+                            <div class="col s12 m12 l12" style="border: 2px solid green; padding: 10px !important;">
+                                <div class="col s12 m12 l4">
+                                    <h6>공정 안정 판정 기준 / Tiêu chí ổn định công đoạn:
+                                        S+A 최소 비율</h6>
+                                </div>
+                                <div class="col s12 m12 l1">
+                                    <input class="form-control" type="number" value="50">
+                                </div>
+                                <div class="col s12 m12 l2">
+                                    <h6>% C급 위험 비율</h6>
+                                </div>
+                                <div class="col s12 m12 l1">
+                                    <input class="form-control" type="number" value="40">
+                                </div>
+                                <div class="col s12 m12 l1">
+                                    <h6>%</h6>
+                                </div>
+                                <div class="col s12 m12 l3">
+                                    <button title="기준 초기화 / Reset tiêu chuẩn"
+                                        class="btn waves-effect waves-light cyan darken-1">기준
+                                        초기화 /
+                                        Reset tiêu chuẩn
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="KhungOverflow">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #CategoryHRMKyNangSort="matSort"
+                        [dataSource]="CategoryHRMKyNangService.DataSource">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="CategoryHRMKyNangPaginator">
+                                    {{
+                                    CategoryHRMKyNangPaginator.pageSize *
+                                    CategoryHRMKyNangPaginator.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.ID}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Code">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>등급 <br /> Cấp bậc</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="text" placeholder="등급 Cấp bậc"
+                                    name="Code{{element.ID}}" [(ngModel)]="element.Code">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Name">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>정의 <br /> Định nghĩa</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="text" placeholder="정의 Định nghĩa"
+                                    name="Name{{element.ID}}" [(ngModel)]="element.Name">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Display">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>작업 가능 범위 <br /> Phạm vi thao tác</th>
+                            <td mat-cell *matCellDef="let element">
+                                <select class="browser-default form-select form-control" [(ngModel)]="element.Display">
+                                    <option value="All">전체 공정 / Toàn bộ</option>
+                                    <option value="MainProcess">주요 공정 / Công đoạn chính</option>
+                                    <option value="SpecifiedProcess">지정 공정 / Công đoạn được chỉ định</option>
+                                    <option value="SimpleSupport">단순 보조 / Hỗ trợ đơn giản</option>
+                                </select>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Description">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>교육 필요도 <br /> Nhu cầu đào tạo</th>
+                            <td mat-cell *matCellDef="let element">
+                                <select class="browser-default form-select form-control"
+                                    [(ngModel)]="element.Description">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                    <option value="Preferred">Preferred</option>
+                                </select>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Note">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>상세 기준 <br /> Tiêu chuẩn chi tiết</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="text" placeholder="상세 기준 Tiêu chuẩn chi tiết"
+                                    name="Note{{element.ID}}" [(ngModel)]="element.Note">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Month">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>최소 경력(개월) <br /> Kinh nghiệm tối thiểu
+                                (Tháng)</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="number" placeholder="최소 경력(개월) Kinh nghiệm tối thiểu"
+                                    name="Month{{element.ID}}" [(ngModel)]="element.Month">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Save">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <a (click)="CategoryHRMKyNangSave(element)" class="btn waves-effect waves-light cyan"
+                                    title="Save">
+                                    <i class="material-icons">save</i>
+                                </a>&nbsp;&nbsp;&nbsp;
+                                <a *ngIf="element.ID>0" (click)="CategoryHRMKyNangDelete(element)"
+                                    class="btn-floating waves-effect waves-light red" title="Delete">
+                                    <i class="material-icons">delete_outline</i>
+                                </a>
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="CategoryHRMKyNangService.DisplayColumns001">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: CategoryHRMKyNangService.DisplayColumns001;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #CategoryHRMKyNangPaginator="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="HRMNhanSuKeHoachCaLamViecService.IsShowLoading"></app-loading>

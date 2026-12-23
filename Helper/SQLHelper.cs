@@ -392,6 +392,61 @@
             }
             return model;
         }
+        public static T InitializationQuantityGAP105<T>(T model)
+        {
+            if (model != null)
+            {
+                var type = model.GetType();
+                for (int i = 0; i <= 105; i++)
+                {
+                    string Index = i.ToString("D2");
+                    var QuantityProp = type.GetProperty($"Quantity{Index}");
+                    var QuantityActualProp = type.GetProperty($"QuantityActual{Index}");
+                    var QuantityGAPProp = type.GetProperty($"QuantityGAP{Index}");
+                    var Quantity = (int)QuantityProp.GetValue(model);
+                    var QuantityActual = (int)QuantityActualProp.GetValue(model);
+                    var QuantityGAP = Quantity - QuantityActual;
+                    QuantityGAPProp.SetValue(model, QuantityGAP);
+                }
+            }
+            return model;
+        }
+        public static T InitializationQuantity00105<T>(T model)
+        {
+            if (model != null)
+            {
+                var type = model.GetType();
+                var Quantity00 = 0;
+                for (int i = 1; i <= 105; i++)
+                {
+                    string Index = i.ToString("D2");
+                    var QuantityProp = type.GetProperty($"Quantity{Index}");
+                    var Quantity = (int)QuantityProp.GetValue(model);
+                    Quantity00 = Quantity00 + Quantity;
+                }
+                var Quantity00Prop = type.GetProperty($"Quantity00");
+                Quantity00Prop.SetValue(model, Quantity00);
+            }
+            return model;
+        }
+        public static T InitializationQuantityActual00105<T>(T model)
+        {
+            if (model != null)
+            {
+                var type = model.GetType();
+                var QuantityActual00 = 0;
+                for (int i = 1; i <= 105; i++)
+                {
+                    string Index = i.ToString("D2");
+                    var QuantityActualProp = type.GetProperty($"QuantityActual{Index}");
+                    var QuantityActual = (int)QuantityActualProp.GetValue(model);
+                    QuantityActual00 = QuantityActual00 + QuantityActual;
+                }
+                var QuantityActual00Prop = type.GetProperty($"QuantityActual00");
+                QuantityActual00Prop.SetValue(model, QuantityActual00);
+            }
+            return model;
+        }
         public static T InitializationQuantityGAP<T>(T model)
         {
             if (model != null)
@@ -450,7 +505,7 @@
                         proQuantityGAP.SetValue(model, QuantityGAP, null);
                         Index = Index + 1;
                     }
-                }              
+                }
             }
             return model;
         }
@@ -490,7 +545,7 @@
                         }
                         proQuantity00.SetValue(model, Quantity00, null);
                     }
-                }              
+                }
             }
             return model;
         }
@@ -529,7 +584,7 @@
                         }
                         proQuantityActual00.SetValue(model, QuantityActual00, null);
                     }
-                }              
+                }
             }
             return model;
         }
@@ -568,7 +623,7 @@
                         }
                         proQuantityCut00.SetValue(model, QuantityCut00, null);
                     }
-                }             
+                }
             }
             return model;
         }

@@ -1,0 +1,115 @@
+<div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+    <div class="container">
+        <div class="row">
+            <div class="col s12 m6 l3">
+                <h6 class="breadcrumbs-title">
+                    Membership Menu Group
+                    <span *ngIf="MembershipMenuGroupService.List" class="membership-menu-group-item-count">({{MembershipMenuGroupService.List.length}})</span>
+                </h6>
+            </div>
+            <div class="col s12 m6 l9 right-align-md">
+                <ol class="breadcrumbs mb-0">
+                    <li class="breadcrumb-item">
+                        <a href="javascript:history.back()" title="Back">
+                            <<< Back </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a routerLink="/Homepage" title="Home">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a routerLink="/MembershipMenuGroup" title="MembershipMenuGroup">MembershipMenuGroup</a>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col s12 m12 l12">
+    <div class="card card card-default scrollspy">
+        <div class="card-content">
+            <div class="col s12 m12 l10">
+                <input [(ngModel)]="MembershipMenuGroupService.BaseParameter.SearchString" placeholder="Search..."
+                    class="form-control" (keyup.enter)="MembershipSearch()">
+            </div>
+            <div class="col s12 m12 l1">
+                <button title="search" (click)="MembershipSearch()" class="btn waves-effect waves-light green darken-1"
+                    style="width: 100%;">
+                    <i class="material-icons">search</i>
+                </button>
+            </div>
+            <div class="col s12 m12 l1">
+                <button title="Add" (click)="Add()" class="btn waves-effect waves-light green darken-1"
+                    style="width: 100%;">
+                    <i class="material-icons">add</i>
+                </button>
+            </div>
+            <div class="KhungOverflow70">
+                <table *ngIf="!NotificationService.IsMobile" mat-table matSort #MembershipMenuGroupSort="matSort"
+                    class="TableMaterial" [dataSource]="MembershipMenuGroupService.DataSource">
+                    <ng-container matColumnDef="No">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            No
+                        </th>
+                        <td mat-cell *matCellDef="let element; index as i;">
+                            {{ (MembershipMenuGroupService.DataSource?.paginator ? MembershipMenuGroupService.DataSource.paginator.pageSize * MembershipMenuGroupService.DataSource.paginator.pageIndex : 0) + i + 1 }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="ID">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                        <td mat-cell *matCellDef="let element">{{element.ID}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="Name">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                        <td mat-cell *matCellDef="let element" class="membership-menu-group-name-cell">
+                            <a (click)="MembershipModal(element)" title="Open">{{element.Name}}</a>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Active">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Active</th>
+                        <td mat-cell *matCellDef="let element">
+                            <label>
+                                <input type="checkbox" class="form-check-input" [checked]="element.Active"
+                                    (change)="MembershipMenuGroupActiveChange(element, $event)" />
+                                <span></span>
+                            </label>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Action">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header disabled>Action</th>
+                        <td mat-cell *matCellDef="let element" class="membership-menu-group-action-cell">
+                            <button type="button" title="Copy Group" class="btn waves-effect waves-light cyan darken-1"
+                                (click)="MembershipMenuGroupCopy(element, $event)">
+                                <i class="material-icons">content_copy</i>
+                            </button>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="CreateDate">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Create Date</th>
+                        <td mat-cell *matCellDef="let element">{{element.CreateDate | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="CreateUserName">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserName</th>
+                        <td mat-cell *matCellDef="let element">{{element.CreateUserName}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="UpdateDate">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Update Date</th>
+                        <td mat-cell *matCellDef="let element">{{element.UpdateDate | date:'yyyy-MM-dd HH:mm:ss'}}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="UpdateUserName">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserName</th>
+                        <td mat-cell *matCellDef="let element">{{element.UpdateUserName}}</td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="MembershipMenuGroupService.DisplayColumns001">
+                    </tr>
+                    <tr mat-row *matRowDef="let row; columns: MembershipMenuGroupService.DisplayColumns001;"
+                        class="membership-menu-group-row" (click)="MembershipMenuGroupRowClick(row, $event)">
+                    </tr>
+                </table>
+                <mat-paginator *ngIf="!NotificationService.IsMobile" #MembershipMenuGroupPaginator="matPaginator"
+                    [pageSizeOptions]="[10,20,50,100,200,500,1000,10000]" [pageSize]="20"
+                    [showFirstLastButtons]></mat-paginator>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="MembershipMenuGroupService.IsShowLoading"></app-loading>

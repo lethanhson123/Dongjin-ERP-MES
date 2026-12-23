@@ -8,7 +8,7 @@ import { BaseService } from './Base.service';
     providedIn: 'root'
 })
 export class MembershipHistoryURLService extends BaseService {
-    DisplayColumns001: string[] = ['No', 'ID', 'Code', 'ParentName', 'Name', 'Date', 'URL', 'IPAddress', 'IPAddressLocal', 'Type', 'Longitude', 'Latitude', 'Country', 'Region', 'City', 'Token',];
+    DisplayColumns001: string[] = ['No', 'ID', 'Code', 'ParentName', 'Name', 'Date',  'IPAddress', 'IPAddressLocal', 'Type', 'Longitude', 'Latitude', 'Country', 'Region', 'City', 'URL', 'Token',];
 
     List: MembershipHistoryURL[] | undefined;
     ListFilter: MembershipHistoryURL[] | undefined;

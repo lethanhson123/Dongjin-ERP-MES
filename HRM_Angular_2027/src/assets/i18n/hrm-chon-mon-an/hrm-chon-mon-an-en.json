@@ -1,0 +1,17 @@
+{
+  "hrm_chon_mon_an": {
+    "title": "Choose a meal",
+    "aria": "Choose a meal",
+    "selected": "Selected:",
+    "unsaved": "Not saved",
+    "saved": "Saved:",
+    "save": "Save selection",
+    "saving": "Saving…",
+    "view_history": "View meal history",
+    "history": {
+      "employee": "Employee",
+      "time": "Time",
+      "meal": "Meal"
+    }
+  }
+}

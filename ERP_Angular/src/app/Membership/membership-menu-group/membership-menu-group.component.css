@@ -1,0 +1,22 @@
+.membership-menu-group-row {
+    cursor: pointer;
+}
+
+.membership-menu-group-action-cell {
+    text-align: center;
+}
+
+.membership-menu-group-name-cell {
+    text-align: left;
+}
+
+.membership-menu-group-name-cell a {
+    font-size: 16px !important;
+    font-weight: 600;
+}
+
+.membership-menu-group-item-count {
+    font-size: 20px;
+    font-weight: 600;
+    margin-left: 4px;
+}

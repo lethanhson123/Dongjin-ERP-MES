@@ -2,6 +2,8 @@ export class AnnualLeaveBalanceFilter {
   CompanyID: number = 0;
   Year: number = new Date().getFullYear();
   DepartmentID?: number;
+  DepartmentIds?: number[];
+  EmployeeCodes?: string[];
   IsOffice?: boolean;
   SearchString: string = '';
   PageIndex: number = 0;
@@ -10,11 +12,24 @@ export class AnnualLeaveBalanceFilter {
   SortDirection: string = 'asc';
 }
 
+export class AnnualLeaveBalanceEmployeeOptionsFilter extends AnnualLeaveBalanceFilter {
+  EmployeeSearchString?: string;
+}
+
+export class AnnualLeaveBalanceEmployeeOptionsResult {
+  StatusCode?: number;
+  Message?: string;
+  List: { EmployeeCode: string; EmployeeName?: string }[] = [];
+  Count: number = 0;
+}
+
 export class AnnualLeaveBalance {
   MembershipId: number = 0;
   EmployeeCode: string = '';
   EmployeeName?: string;
   DepartmentName?: string;
+  DepartmentId?: number;
+  LocalizedDepartmentName: string = '';
   OpeningBalance: number = 0;
   OpeningDate?: string;
   CurrentBalance: number = 0;

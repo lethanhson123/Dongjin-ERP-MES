@@ -1,0 +1,98 @@
+<div class="row attendance-by-calendar-page">
+  <div class="col s12">
+    <div class="card card-default attendance-by-calendar-card">
+      <div class="card-content">
+        <div class="attendance-by-calendar-layout">
+          <aside class="attendance-employee-panel">
+            <h6>{{ 'hrm-cham-cong-theo-lich.employeeList' | translate }}</h6>
+            <input class="form-control" [(ngModel)]="SearchString" (input)="FilterEmployees()"
+              [placeholder]="'hrm-cham-cong-theo-lich.searchEmployee' | translate">
+            <div *ngIf="IsLoadingEmployees" class="attendance-calendar-message">{{ 'hrm-cham-cong-theo-lich.loadingEmployees' | translate }}</div>
+            <div *ngIf="!IsLoadingEmployees && !FilteredEmployees.length" class="attendance-calendar-message">
+              {{ 'hrm-cham-cong-theo-lich.noEmployees' | translate }}
+            </div>
+            <div class="attendance-employee-list">
+              <button type="button" *ngFor="let employee of FilteredEmployees"
+                class="attendance-employee-item"
+                [class.selected]="SelectedEmployee?.ID === employee.ID"
+                (click)="SelectEmployee(employee)">
+                <img class="attendance-employee-avatar"
+                  [src]="employee.FileName || 'assets/images/user.png'"
+                  [alt]="employee.Name || employee.UserName || ('hrm-cham-cong-theo-lich.employee' | translate)"
+                  (error)="$event.target.src = 'assets/images/user.png'">
+                <span class="attendance-employee-info">
+                  <strong>{{ employee.Name || employee.UserName }}</strong>
+                  <small>{{ employee.UserName || employee.Code }}</small>
+                </span>
+              </button>
+            </div>
+            <div class="attendance-employee-total">{{ 'hrm-cham-cong-theo-lich.total' | translate }}: {{ EmployeeTotalCount }} {{ 'hrm-cham-cong-theo-lich.employeeCount' | translate }}</div>
+            <mat-paginator class="attendance-employee-paginator"
+              [length]="EmployeeTotalCount"
+              [pageIndex]="EmployeePageIndex"
+              [pageSize]="EmployeePageSize"
+              [pageSizeOptions]="[10, 20, 50]"
+              [showFirstLastButtons]="true"
+              (page)="EmployeePageChange($event)">
+            </mat-paginator>
+          </aside>
+
+          <section class="attendance-calendar-panel">
+            <div class="attendance-calendar-header">
+              <div class="attendance-calendar-navigation">
+                <button type="button" class="btn-flat btn-small" (click)="PreviousMonth()">
+                  <i class="material-icons">chevron_left</i>
+                </button>
+                <select class="browser-default attendance-calendar-select" [ngModel]="CurrentMonthNumber"
+                  (change)="MonthChange($event.target.value)">
+                  <option *ngFor="let month of MonthOptions" [value]="month">{{ 'hrm-cham-cong-theo-lich.month' | translate }} {{ month }}</option>
+                </select>
+                <select class="browser-default attendance-calendar-select" [ngModel]="CurrentYear"
+                  (change)="YearChange($event.target.value)">
+                  <option *ngFor="let year of YearOptions" [value]="year">{{ year }}</option>
+                </select>
+                <button type="button" class="btn-flat btn-small" (click)="NextMonth()">
+                  <i class="material-icons">chevron_right</i>
+                </button>
+              </div>
+            </div>
+
+            <div class="attendance-calendar-month-label">{{ CurrentMonthLabel }}</div>
+            <div class="attendance-calendar-weekdays">
+              <div>{{ 'hrm-cham-cong-theo-lich.weekday.mon' | translate }}</div><div>{{ 'hrm-cham-cong-theo-lich.weekday.tue' | translate }}</div><div>{{ 'hrm-cham-cong-theo-lich.weekday.wed' | translate }}</div><div>{{ 'hrm-cham-cong-theo-lich.weekday.thu' | translate }}</div>
+              <div>{{ 'hrm-cham-cong-theo-lich.weekday.fri' | translate }}</div><div>{{ 'hrm-cham-cong-theo-lich.weekday.sat' | translate }}</div><div class="sunday">{{ 'hrm-cham-cong-theo-lich.weekday.sun' | translate }}</div>
+            </div>
+            <div class="attendance-calendar-grid" [class.loading]="IsLoadingCalendar">
+              <div *ngFor="let cell of CalendarCells" class="attendance-calendar-cell"
+                [class.empty]="!cell.Date" [class.sunday]="IsSunday(cell.Date)"
+                [class.holiday-cell]="!!cell.Holidays?.length">
+                <ng-container *ngIf="cell.Date as date">
+                  <div class="attendance-calendar-date">{{ date.getDate() }}</div>
+                  <div *ngFor="let holiday of cell.Holidays" class="attendance-holiday"
+                    [title]="GetHolidayName(holiday)">
+                    <span class="attendance-holiday-label">NGÀY LỄ</span>
+                    <span>{{ GetHolidayName(holiday) }}</span>
+                  </div>
+                  <ng-container *ngIf="cell.Row as row; else noAttendance">
+                    <div class="attendance-status" [ngStyle]="GetStatusBadgeStyle(row.Status)">{{ GetStatusName(row.Status) | translate }}</div>
+                    <div class="attendance-shift">{{ row.CategoryHRMCaLamViecName || ('hrm-cham-cong-theo-lich.noShift' | translate) }}</div>
+                    <div class="attendance-time">
+                      <span>{{ 'hrm-cham-cong-theo-lich.standard' | translate }}: {{ row.StandardCheckIn || '--:--' }} - {{ row.StandardCheckOut || '--:--' }}</span>
+                      <span>{{ 'hrm-cham-cong-theo-lich.actual' | translate }}: {{ row.CheckIn01 || '--:--' }} - {{ row.CheckOut01 || '--:--' }}</span>
+                    </div>
+                    <div class="attendance-metrics">
+                      <span>{{ 'hrm-cham-cong-theo-lich.workday' | translate }}: <b>{{ row.Workday | number:'1.2-2' }}</b></span>
+                      <span>{{ 'hrm-cham-cong-theo-lich.overtime' | translate }}: <b>{{ row.OvertimeHour | number:'1.2-2' }}</b></span>
+                    </div>
+                  </ng-container>
+                  <ng-template #noAttendance><div class="attendance-no-data">{{ 'hrm-cham-cong-theo-lich.noData' | translate }}</div></ng-template>
+                </ng-container>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-loading *ngIf="HRMChamCongTongHopService.IsShowLoading"></app-loading>

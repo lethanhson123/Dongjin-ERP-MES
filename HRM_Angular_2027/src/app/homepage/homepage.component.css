@@ -1,0 +1,192 @@
+.homepage-shell {
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.homepage-layout {
+  align-items: flex-start;
+  padding: 0;
+}
+
+.homepage-profile,
+.homepage-main {
+  min-width: 0;
+}
+
+.homepage-profile {
+  margin-bottom: 14px;
+}
+
+.homepage-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.homepage-profile-card,
+.homepage-gallery-item,
+.homepage-menu {
+  border: 1px solid #d8e6e8;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 6px 18px #173f5210;
+}
+
+.homepage-profile-card {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 15px;
+  text-align: center;
+}
+
+.homepage-avatar-wrap {
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 190px;
+  overflow: hidden;
+  border: 3px solid #e6f3f1;
+  border-radius: 50%;
+  background: #f1f7f7;
+}
+
+.homepage-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.homepage-profile-card h2 {
+  margin: 2px 0 0;
+  color: #153f50;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.homepage-employee-code {
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: #e6f3f1;
+  color: #12616b;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: .05em;
+}
+
+.homepage-barcode {
+  width: 78%;
+  margin-top: 5px;
+}
+
+.homepage-barcode img {
+  display: block;
+  width: 100%;
+  max-height: 18vh;
+  object-fit: contain;
+}
+
+.homepage-main {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+.homepage-meal {
+  min-width: 0;
+  border: 1px solid #d8e6e8;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 6px 18px #173f5210;
+}
+
+.homepage-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.homepage-gallery-item {
+  display: grid;
+  min-height: 120px;
+  overflow: hidden;
+  place-items: center;
+  padding: 8px;
+}
+
+.homepage-gallery-item img {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  object-fit: contain;
+}
+
+.homepage-menu {
+  overflow: hidden;
+  padding: 10px;
+}
+
+.homepage-menu a {
+  display: block;
+  text-align: center;
+}
+
+.homepage-menu img {
+  display: inline-block;
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  vertical-align: middle;
+}
+
+@media (max-width: 760px) {
+  .homepage-profile-card {
+    position: static;
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    justify-items: start;
+    column-gap: 12px;
+    padding: 12px;
+    text-align: left;
+  }
+
+  .homepage-avatar-wrap {
+    grid-row: span 2;
+    width: 112px;
+    height: 112px;
+  }
+
+  .homepage-profile-card h2 {
+    align-self: end;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .homepage-employee-code {
+    align-self: start;
+  }
+
+  .homepage-barcode {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+  }
+
+  .homepage-barcode img {
+    max-height: 22vh;
+  }
+
+  .homepage-gallery {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .homepage-menu img {
+    max-height: none;
+  }
+}

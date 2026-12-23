@@ -17,6 +17,9 @@ export class InvoiceInputDetailService extends BaseService {
     DisplayColumns004: string[] = ['No', 'MaterialName', 'Display', 'CategoryUnitName', 'Description', 'Note', 'QuantitySNP', 'QuantityInvoice', 'Quantity', 'Price', 'Total', 'IsNew', 'Active', 'Save'];
     DisplayColumns005: string[] = ['No', 'MaterialID', 'MaterialName', 'Display', 'CategoryUnitName', 'Description', 'Note', 'QuantitySNP', 'QuantityInvoice', 'Quantity', 'Price', 'Total', 'IsNew', 'Active', 'Save'];
     DisplayColumns006: string[] = ['No', 'ID', 'MaterialName', 'Display', 'CategoryUnitName', 'Description', 'Note', 'QuantitySNP', 'QuantityInvoice', 'Quantity', 'Price', 'Total', 'IsNew', 'Active', 'Save'];
+    DisplayColumns007: string[] = ['No', 'ID', 'MaterialName', 'Display', 'CategoryUnitName', 'Description', 'Maker', 'Note', 'QuantitySNP', 'QuantityInvoice', 'Quantity', 'Price', 'Total', 'IsNew', 'Active', 'Save'];
+    DisplayColumns008: string[] = ['No', 'ID', 'MaterialName', 'Display', 'CategoryUnitName', 'Description', 'Maker', 'Note', 'QuantitySNP', 'QuantityInvoice', 'Quantity', 'Price', 'Total', 'IsNew', 'IsSNP', 'Active', 'Save'];
+    DisplayColumns009: string[] = ['Save', 'No', 'ID', 'Display', 'MaterialName', 'Name',  'CategoryUnitName', 'Description', 'Maker', 'Note', 'QuantitySNP', 'QuantityInvoice', 'Quantity', 'Price', 'Total', 'IsNew', 'IsSNP', 'Active', ];
 
     List: InvoiceInputDetail[] | undefined;
     ListFilter: InvoiceInputDetail[] | undefined;

@@ -28,14 +28,14 @@ import { CompanyService } from 'src/app/shared/ERP/Company.service';
 @Component({
   selector: 'app-material',
   templateUrl: './material.component.html',
-  styleUrls: ['./material.component.css']
+  styleUrls: ['./material.component.css'],
 })
 export class MaterialComponent {
-
   @ViewChild('MaterialSort') MaterialSort: MatSort;
   @ViewChild('MaterialPaginator') MaterialPaginator: MatPaginator;
 
-  URLTemplate: string;
+  URLTemplateCovert: string;
+  URLTemplateSNP: string;
 
   constructor(
     public Dialog: MatDialog,
@@ -47,16 +47,15 @@ export class MaterialComponent {
     public CategoryMaterialService: CategoryMaterialService,
     public CompanyService: CompanyService,
   ) {
-    //this.URLTemplate = this.MaterialService.APIRootURL + "Download/MaterialCovert.xlsx";
+    this.URLTemplateCovert = this.MaterialService.APIRootURL + 'Download/MaterialCovert.xlsx';
+    this.URLTemplateSNP = this.MaterialService.APIRootURL + 'Download/MaterialSNP.xlsx';
     //this.URLTemplate = this.MaterialService.APIRootURL + "Download/Material.xlsx";
-    this.URLTemplate = this.MaterialService.APIRootURL + "Download/MaterialLocaltion.xlsx";
+    //this.URLTemplate = this.MaterialService.APIRootURL + "Download/MaterialLocaltion.xlsx";
     this.CompanySearch();
     this.CategoryMaterialSearch();
   }
 
-  ngOnInit(): void {
-
-  }
+  ngOnInit(): void {}
   ngAfterViewInit() {
     this.MaterialService.BaseParameter.GeneralID = 9;
     //this.MaterialConvertSearch();
@@ -71,73 +70,90 @@ export class MaterialComponent {
     if (files) {
       this.MaterialService.FileToUpload = files;
       this.MaterialService.BaseParameter.Event = event;
+
+      this.MaterialConvertService.FileToUpload = files;
+      this.MaterialConvertService.BaseParameter.Event = event;
     }
   }
-  MaterialSaveAndUploadFile() {
+  MaterialSaveSNPAndUploadFile() {
     this.MaterialService.IsShowLoading = true;
-    this.MaterialService.SaveAndUploadFileAsync().subscribe(
-      res => {
+    this.MaterialService.SaveSNPAndUploadFileAsync().subscribe(
+      (res) => {
         this.MaterialConvertService.FileToUpload = null;
         this.MaterialConvertService.BaseParameter.Event = null;
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.MaterialService.IsShowLoading = false;
-      }
+      },
+    );
+  }
+  MaterialSaveAndUploadFile() {
+    this.MaterialService.IsShowLoading = true;
+    this.MaterialService.SaveAndUploadFileAsync().subscribe(
+      (res) => {
+        this.MaterialConvertService.FileToUpload = null;
+        this.MaterialConvertService.BaseParameter.Event = null;
+        this.NotificationService.warn(environment.SaveSuccess);
+      },
+      (err) => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
+      },
+      () => {
+        this.MaterialService.IsShowLoading = false;
+      },
     );
   }
   MaterialLocaltionSaveAndUploadFile() {
     this.MaterialService.IsShowLoading = true;
     this.MaterialService.SaveFamilyAndUploadFileAsync().subscribe(
-      res => {       
+      (res) => {
         this.MaterialConvertService.FileToUpload = null;
         this.MaterialConvertService.BaseParameter.Event = null;
         this.NotificationService.warn(environment.SaveSuccess);
-
-
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.MaterialService.IsShowLoading = false;
-      }
+      },
     );
   }
   MaterialLineSaveAndUploadFile() {
     this.MaterialService.IsShowLoading = true;
     this.MaterialService.SaveLineAndUploadFileAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialConvertService.FileToUpload = null;
         this.MaterialConvertService.BaseParameter.Event = null;
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.MaterialService.IsShowLoading = false;
-      }
+      },
     );
   }
   MaterialCovertSaveAndUploadFile() {
     this.MaterialService.IsShowLoading = true;
     this.MaterialConvertService.BaseParameter.CompanyID = this.MaterialService.BaseParameter.CompanyID;
     this.MaterialConvertService.SaveAndUploadFileAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialConvertService.FileToUpload = null;
         this.MaterialConvertService.BaseParameter.Event = null;
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.MaterialService.IsShowLoading = false;
-      }
+      },
     );
   }
   CompanySearch() {
@@ -149,30 +165,27 @@ export class MaterialComponent {
   }
   MaterialConvertSearch() {
     this.MaterialConvertService.GetAllToListAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialConvertService.ListFilter001 = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
       },
-      err => {
-      },
-      () => {
-      }
+      (err) => {},
+      () => {},
     );
   }
   MaterialSearch() {
     this.MaterialService.IsShowLoading = true;
     this.MaterialService.BaseParameter.SearchString = this.MaterialService.BaseParameter.SearchString.trim();
     this.MaterialService.GetByCompanyID_CategoryMaterialID_SearchStringToListAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialService.List = (res as BaseResult).List;
         this.MaterialService.DataSource = new MatTableDataSource(this.MaterialService.List);
         this.MaterialService.DataSource.sort = this.MaterialSort;
         this.MaterialService.DataSource.paginator = this.MaterialPaginator;
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.MaterialService.IsShowLoading = false;
-      }
+      },
     );
   }
   MaterialModalOpen(element: Material) {
@@ -190,82 +203,92 @@ export class MaterialComponent {
     this.MaterialService.IsShowLoading = true;
     this.MaterialService.BaseParameter.ID = ID;
     this.MaterialService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.MaterialModalOpen(this.MaterialService.BaseParameter.BaseModel);
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.MaterialService.IsShowLoading = false;
-      }
+      },
     );
   }
   MaterialAdd() {
     this.MaterialService.IsShowLoading = true;
     this.MaterialService.BaseParameter.ID = environment.InitializationNumber;
     this.MaterialService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.MaterialModalOpen(this.MaterialService.BaseParameter.BaseModel);
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.MaterialService.IsShowLoading = false;
-      }
+      },
     );
   }
   CreateAutoAsync() {
     this.MaterialService.IsShowLoading = true;
-    this.MaterialService.CreateAutoAsync().subscribe(
-      res => {
-        this.MaterialSearch();
+    this.MaterialService.SyncCategoryMaterialNameAsync().subscribe(
+      (resCategory) => {
+        if ((resCategory as BaseResult).StatusCode != 200) {
+          this.NotificationService.warn((resCategory as BaseResult).Message || environment.SaveNotSuccess);
+          this.MaterialService.IsShowLoading = false;
+          return;
+        }
+        this.MaterialService.CreateAutoAsync().subscribe(
+          (res) => {
+            if ((res as BaseResult).StatusCode != 200) {
+              this.NotificationService.warn((res as BaseResult).Message || environment.SaveNotSuccess);
+              this.MaterialService.IsShowLoading = false;
+              return;
+            }
+            this.MaterialSearch();
+          },
+          (err) => {
+            this.NotificationService.warn(environment.SaveNotSuccess);
+            this.MaterialService.IsShowLoading = false;
+          },
+        );
       },
-      err => {
-      },
-      () => {
+      (err) => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
         this.MaterialService.IsShowLoading = false;
-      }
+      },
     );
   }
   SyncParentChildAsync() {
     this.MaterialService.IsShowLoading = true;
     this.MaterialService.SyncParentChildAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialSearch();
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.MaterialService.IsShowLoading = false;
-      }
+      },
     );
   }
-  @ViewChild("TABLE") table: ElementRef;
+  @ViewChild('TABLE') table: ElementRef;
   MaterialExcel() {
-
     const ws: XLSX.WorkSheet = XLSX.utils.table_to_sheet(this.table.nativeElement);
     const wb: XLSX.WorkBook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
 
-    let filename = "Material.xlsx";
+    let filename = 'Material.xlsx';
     XLSX.writeFile(wb, filename);
-
-
   }
   ExportToExcel() {
     this.MaterialService.IsShowLoading = true;
     this.MaterialService.ExportToExcelAsync().subscribe(
-      res => {
+      (res) => {
         let url = (res as BaseResult).Message;
-        window.open(url, "_blank");
+        window.open(url, '_blank');
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.MaterialService.IsShowLoading = false;
-      }
+      },
     );
   }
 }

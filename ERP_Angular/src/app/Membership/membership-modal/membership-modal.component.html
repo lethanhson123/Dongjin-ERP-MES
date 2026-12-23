@@ -89,12 +89,23 @@
                     type="text" class="form-control">
             </div>
         </div>
+        <!--
         <div class="row">
             <div class="col s4 m4 l4">
                 <label>Note</label>
             </div>
             <div class="col s8 m8 l8">
                 <input placeholder="Note" [(ngModel)]="MembershipService.BaseParameter.BaseModel.Note" type="text"
+                    class="form-control">
+            </div>
+        </div>
+        -->
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Email</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input placeholder="Email" [(ngModel)]="MembershipService.BaseParameter.BaseModel.Email" type="text"
                     class="form-control">
             </div>
         </div>
@@ -138,201 +149,32 @@
         </div>
         <div class="row">
             <div class="col s4 m4 l4">
-                <label>Email</label>
+                <label>Group</label>
             </div>
             <div class="col s8 m8 l8">
-                <input placeholder="Email" [(ngModel)]="MembershipService.BaseParameter.BaseModel.Email" type="text"
-                    class="form-control">
+                <select class="browser-default form-select form-control"
+                    [(ngModel)]="MembershipService.BaseParameter.BaseModel.MembershipMenuGroupID">
+                    <option [ngValue]="null">--Select Menu Group--</option>
+                    <option *ngFor="let group of PermissionGroupList" [ngValue]="group.ID">
+                        {{group.Name}}
+                    </option>
+                </select>
             </div>
         </div>
     </div>
 </div>
 <hr />
 <div class="row">
-    <div class="col s12 m12 l4">
-        <div class="col s12 m12 l3">
-            <h6>Menu</h6>
-        </div>
-        <div class="col s12 m12 l2">
-            <label>
-                <input name="IsMembershipMenuActiveAll" [(ngModel)]="IsMembershipMenuActiveAll"
-                    (change)="MembershipMenuActiveAllChange()" type="checkbox" class="form-check-input" />
-                <span>All</span>
-            </label>
+    <div class="col s12 m12 l2">
+        <div class="col s12 m12 l8">
+            <h6>Company ({{MembershipCompanyService.List.length}})</h6>
         </div>
         <div class="col s12 m12 l4">
-            <input [(ngModel)]="MembershipMenuService.BaseParameter.SearchString" placeholder="Search ..."
-                class="form-control" (keyup.enter)="MembershipMenuSearch()">
-        </div>
-        <div class="col s12 m12 l3">
-            <button title="search" (click)="MembershipMenuSearch()" style="width: 100%;"
-                class="btn waves-effect waves-light green darken-1">
-                <i class="material-icons">search</i>
-            </button>
-        </div>
-        <div class="KhungOverflow">
-            <table *ngIf="!NotificationService.IsMobile" mat-table matSort #MembershipMenuSort="matSort"
-                [dataSource]="MembershipMenuService.DataSource">
-                <ng-container matColumnDef="No">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                        No
-                    </th>
-                    <td mat-cell *matCellDef="let element; index as i;">
-                        <div *ngIf="MembershipMenuPaginator">
-                            {{
-                            MembershipMenuPaginator.pageSize *
-                            MembershipMenuPaginator.pageIndex + i + 1
-                            }}
-                        </div>
-                    </td>
-                </ng-container>
-                <ng-container matColumnDef="ID">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
-                    <td mat-cell *matCellDef="let element">{{element.ID}}</td>
-                </ng-container>
-                <ng-container matColumnDef="ParentID">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentID</th>
-                    <td mat-cell *matCellDef="let element">{{element.ParentID}}</td>
-                </ng-container>
-                <ng-container matColumnDef="ParentName">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentName</th>
-                    <td mat-cell *matCellDef="let element">{{element.ParentName}}</td>
-                </ng-container>
-                <ng-container matColumnDef="CreateDate">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateDate</th>
-                    <td mat-cell *matCellDef="let element">{{element.CreateDate}}</td>
-                </ng-container>
-                <ng-container matColumnDef="CreateUserID">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserID</th>
-                    <td mat-cell *matCellDef="let element">{{element.CreateUserID}}</td>
-                </ng-container>
-                <ng-container matColumnDef="CreateUserCode">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserCode</th>
-                    <td mat-cell *matCellDef="let element">{{element.CreateUserCode}}</td>
-                </ng-container>
-                <ng-container matColumnDef="CreateUserName">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserName</th>
-                    <td mat-cell *matCellDef="let element">{{element.CreateUserName}}</td>
-                </ng-container>
-                <ng-container matColumnDef="UpdateDate">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateDate</th>
-                    <td mat-cell *matCellDef="let element">{{element.UpdateDate}}</td>
-                </ng-container>
-                <ng-container matColumnDef="UpdateUserID">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserID</th>
-                    <td mat-cell *matCellDef="let element">{{element.UpdateUserID}}</td>
-                </ng-container>
-                <ng-container matColumnDef="UpdateUserCode">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserCode</th>
-                    <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}}</td>
-                </ng-container>
-                <ng-container matColumnDef="UpdateUserName">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserName</th>
-                    <td mat-cell *matCellDef="let element">{{element.UpdateUserName}}</td>
-                </ng-container>
-                <ng-container matColumnDef="RowVersion">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>RowVersion</th>
-                    <td mat-cell *matCellDef="let element">{{element.RowVersion}}</td>
-                </ng-container>
-                <ng-container matColumnDef="SortOrder">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Sort Order</th>
-                    <td mat-cell *matCellDef="let element">{{element.SortOrder}}</td>
-                </ng-container>
-                <ng-container matColumnDef="Active">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Active</th>
-                    <td mat-cell *matCellDef="let element">
-                        <label>
-                            <input type="checkbox" class="form-check-input" [(ngModel)]="element.Active"
-                                (change)="MembershipMenuActiveChange(element)" />
-                            <span></span>
-                        </label>
-                    </td>
-                </ng-container>
-                <ng-container matColumnDef="Code">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
-                    <td mat-cell *matCellDef="let element">{{element.Code}}</td>
-                </ng-container>
-                <ng-container matColumnDef="Name">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
-                    <td mat-cell *matCellDef="let element">{{element.Name}}</td>
-                </ng-container>
-                <ng-container matColumnDef="Display">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Parent</th>
-                    <td mat-cell *matCellDef="let element" style="text-align: left;">{{element.Display}}</td>
-                </ng-container>
-                <ng-container matColumnDef="Description">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
-                    <td mat-cell *matCellDef="let element">{{element.Description}}</td>
-                </ng-container>
-                <ng-container matColumnDef="Note">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Note</th>
-                    <td mat-cell *matCellDef="let element">{{element.Note}}</td>
-                </ng-container>
-                <ng-container matColumnDef="FileName">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>FileName</th>
-                    <td mat-cell *matCellDef="let element">{{element.FileName}}</td>
-                </ng-container>
-                <ng-container matColumnDef="CompanyID">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CompanyID</th>
-                    <td mat-cell *matCellDef="let element">{{element.CompanyID}}</td>
-                </ng-container>
-                <ng-container matColumnDef="CompanyName">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CompanyName</th>
-                    <td mat-cell *matCellDef="let element">{{element.CompanyName}}</td>
-                </ng-container>
-                <ng-container matColumnDef="CategoryMenuID">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CategoryMenuID</th>
-                    <td mat-cell *matCellDef="let element">{{element.CategoryMenuID}}</td>
-                </ng-container>
-                <ng-container matColumnDef="CategoryMenuName">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Menu</th>
-                    <td mat-cell *matCellDef="let element" style="text-align: left; font-weight: bold;">
-                        {{element.CategoryMenuName}}</td>
-                </ng-container>
-
-                <ng-container matColumnDef="Save">
-                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                    </th>
-                    <td mat-cell *matCellDef="let element">
-                        <a (click)="MembershipMenuSave(element)" class="btn-floating waves-effect waves-light cyan"
-                            title="Save">
-                            <i class="material-icons">save</i>
-                        </a>&nbsp;&nbsp;&nbsp;
-                        <a *ngIf="element.ID>0" (click)="MembershipMenuDelete(element)"
-                            class="btn-floating waves-effect waves-light red" style="padding-top: 3px;" title="Delete">
-                            <i class="material-icons">delete_outline</i>
-                        </a>
-                    </td>
-                </ng-container>
-                <tr mat-header-row *matHeaderRowDef="MembershipMenuService.DisplayColumns001">
-                </tr>
-                <tr mat-row *matRowDef="let row; columns: MembershipMenuService.DisplayColumns001;">
-                </tr>
-            </table>
-            <mat-paginator *ngIf="!NotificationService.IsMobile" #MembershipMenuPaginator="matPaginator"
-                [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
-        </div>
-    </div>
-    <div class="col s12 m12 l4">
-        <div class="col s12 m12 l3">
-            <h6>Company</h6>
-        </div>
-        <div class="col s12 m12 l2">
             <label>
                 <input name="IsMembershipCompanyActiveAll" [(ngModel)]="IsMembershipCompanyActiveAll"
                     (change)="MembershipCompanyActiveAllChange()" type="checkbox" class="form-check-input" />
                 <span>All</span>
             </label>
-        </div>
-        <div class="col s12 m12 l4">
-            <input [(ngModel)]="MembershipCompanyService.BaseParameter.SearchString" placeholder="Search ..."
-                class="form-control" (keyup.enter)="MembershipCompanySearch()">
-        </div>
-        <div class="col s12 m12 l3">
-            <button title="search" (click)="MembershipCompanySearch()" style="width: 100%;"
-                class="btn waves-effect waves-light green darken-1">
-                <i class="material-icons">search</i>
-            </button>
         </div>
         <div class="KhungOverflow">
             <table *ngIf="!NotificationService.IsMobile" mat-table matSort #MembershipCompanySort="matSort"
@@ -469,26 +311,16 @@
                 [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
         </div>
     </div>
-    <div class="col s12 m12 l4">
-        <div class="col s12 m12 l3">
-            <h6>Department</h6>
+    <div class="col s12 m12 l3">
+        <div class="col s12 m12 l6">
+            <h6>Department ({{MembershipDepartmentService.List.length}})</h6>
         </div>
-        <div class="col s12 m12 l2">
+        <div class="col s12 m12 l6">
             <label>
                 <input name="IsMembershipDepartmentActiveAll" [(ngModel)]="IsMembershipDepartmentActiveAll"
                     (change)="MembershipDepartmentActiveAllChange()" type="checkbox" class="form-check-input" />
                 <span>All</span>
             </label>
-        </div>
-        <div class="col s12 m12 l4">
-            <input [(ngModel)]="MembershipDepartmentService.BaseParameter.SearchString" placeholder="Search ..."
-                class="form-control" (keyup.enter)="MembershipDepartmentSearch()">
-        </div>
-        <div class="col s12 m12 l3">
-            <button title="search" (click)="MembershipDepartmentSearch()" style="width: 100%;"
-                class="btn waves-effect waves-light green darken-1">
-                <i class="material-icons">search</i>
-            </button>
         </div>
         <div class="KhungOverflow">
             <table *ngIf="!NotificationService.IsMobile" mat-table matSort #MembershipDepartmentSort="matSort"
@@ -626,6 +458,352 @@
                 </tr>
             </table>
             <mat-paginator *ngIf="!NotificationService.IsMobile" #MembershipDepartmentPaginator="matPaginator"
+                [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
+        </div>
+    </div>
+    <div class="col s12 m12 l2">
+        <div class="col s12 m12 l8">
+            <h6>Application ({{MembershipApplicationService.List.length}})</h6>
+        </div>
+        <div class="col s12 m12 l4">
+            <label>
+                <input name="IsMembershipApplicationActiveAll" [(ngModel)]="IsMembershipApplicationActiveAll"
+                    (change)="MembershipApplicationActiveAllChange()" type="checkbox" class="form-check-input" />
+                <span>All</span>
+            </label>
+        </div>
+        <div class="KhungOverflow">
+            <table *ngIf="!NotificationService.IsMobile" mat-table matSort #MembershipApplicationSort="matSort"
+                [dataSource]="MembershipApplicationService.DataSource">
+                <ng-container matColumnDef="No">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                        No
+                    </th>
+                    <td mat-cell *matCellDef="let element; index as i;">
+                        <div *ngIf="MembershipApplicationPaginator">
+                            {{
+                            MembershipApplicationPaginator.pageSize *
+                            MembershipApplicationPaginator.pageIndex + i + 1
+                            }}
+                        </div>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="ID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                    <td mat-cell *matCellDef="let element">{{element.ID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="ParentID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentID</th>
+                    <td mat-cell *matCellDef="let element">{{element.ParentID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="ParentName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentName</th>
+                    <td mat-cell *matCellDef="let element">{{element.ParentName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CreateDate">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateDate</th>
+                    <td mat-cell *matCellDef="let element">{{element.CreateDate}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CreateUserID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserID</th>
+                    <td mat-cell *matCellDef="let element">{{element.CreateUserID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CreateUserCode">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserCode</th>
+                    <td mat-cell *matCellDef="let element">{{element.CreateUserCode}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CreateUserName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserName</th>
+                    <td mat-cell *matCellDef="let element">{{element.CreateUserName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="UpdateDate">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateDate</th>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateDate}}</td>
+                </ng-container>
+                <ng-container matColumnDef="UpdateUserID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserID</th>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateUserID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="UpdateUserCode">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserCode</th>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}}</td>
+                </ng-container>
+                <ng-container matColumnDef="UpdateUserName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserName</th>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateUserName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="RowVersion">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>RowVersion</th>
+                    <td mat-cell *matCellDef="let element">{{element.RowVersion}}</td>
+                </ng-container>
+                <ng-container matColumnDef="SortOrder">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>SortOrder</th>
+                    <td mat-cell *matCellDef="let element">{{element.SortOrder}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Active">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Active</th>
+                    <td mat-cell *matCellDef="let element">
+                        <label>
+                            <input type="checkbox" class="form-check-input" [(ngModel)]="element.Active"
+                                (change)="MembershipApplicationActiveChange(element)" />
+                            <span></span>
+                        </label>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Code">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                    <td mat-cell *matCellDef="let element">{{element.Code}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Name">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                    <td mat-cell *matCellDef="let element">{{element.Name}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Display">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Display</th>
+                    <td mat-cell *matCellDef="let element">{{element.Display}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Description">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+                    <td mat-cell *matCellDef="let element">{{element.Description}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Note">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Note</th>
+                    <td mat-cell *matCellDef="let element">{{element.Note}}</td>
+                </ng-container>
+                <ng-container matColumnDef="FileName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>FileName</th>
+                    <td mat-cell *matCellDef="let element">{{element.FileName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CompanyID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CompanyID</th>
+                    <td mat-cell *matCellDef="let element">{{element.CompanyID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CompanyName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Company</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: left; font-weight: bold;">
+                        {{element.CompanyName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="ApplicationName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Application</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: left; font-weight: bold;">
+                        {{element.ApplicationName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Save">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    </th>
+                    <td mat-cell *matCellDef="let element">
+                        <a (click)="MembershipApplicationSave(element)"
+                            class="btn-floating waves-effect waves-light cyan" title="Save">
+                            <i class="material-icons">save</i>
+                        </a>&nbsp;&nbsp;&nbsp;
+                        <a *ngIf="element.ID>0" (click)="MembershipApplicationDelete(element)"
+                            class="btn-floating waves-effect waves-light red" style="padding-top: 3px;" title="Delete">
+                            <i class="material-icons">delete_outline</i>
+                        </a>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="MembershipApplicationService.DisplayColumns001">
+                </tr>
+                <tr mat-row *matRowDef="let row; columns: MembershipApplicationService.DisplayColumns001;">
+                </tr>
+            </table>
+            <mat-paginator *ngIf="!NotificationService.IsMobile" #MembershipApplicationPaginator="matPaginator"
+                [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
+        </div>
+    </div>
+    <div class="col s12 m12 l5">
+        <div class="col s12 m12 l3">
+            <h6 *ngIf="!IsExternalRoleApplication()">Menu ({{MembershipMenuService.List ? MembershipMenuService.List.length : 0}})</h6>
+            <h6 *ngIf="IsExternalRoleApplication()">Role Group ({{ExternalRoleList ? ExternalRoleList.length : 0}})</h6>
+        </div>
+        <div class="col s12 m12 l3">
+            <select class="browser-default form-select form-control"
+                [(ngModel)]="MembershipMenuService.BaseParameter.ApplicationID" (change)="MembershipMenuSearch()">
+                <option *ngFor="let item of ApplicationService.ListFilter;" [value]="item.ID">
+                    {{item.Name}}</option>
+            </select>
+        </div>
+        <div class="col s12 m12 l1">
+            <label *ngIf="!IsExternalRoleApplication()">
+                <input name="IsMembershipMenuActiveAll" [(ngModel)]="IsMembershipMenuActiveAll"
+                    (change)="MembershipMenuActiveAllChange()" type="checkbox" class="form-check-input" />
+                <span>All</span>
+            </label>
+        </div>
+        <div class="col s12 m12 l3">
+            <input [(ngModel)]="MembershipMenuService.BaseParameter.SearchString" placeholder="Search..."
+                class="form-control" (keyup.enter)="MembershipMenuCopy()">
+        </div>
+        <div class="col s12 m12 l2">
+            <button *ngIf="!IsExternalRoleApplication()" title="Copy" (click)="MembershipMenuCopy()" class="btn waves-effect waves-light cyan darken-1"
+                style="width: 100%;">
+                <i class="material-icons">content_copy</i>
+            </button>
+        </div>
+        <div class="KhungOverflow">
+            <!-- BẢNG 1: Dành cho ERP và các app thường (Menu list chi tiết) -->
+            <table *ngIf="!NotificationService.IsMobile && !IsExternalRoleApplication()" mat-table matSort #MembershipMenuSort="matSort"
+                [dataSource]="MembershipMenuService.DataSource">
+                <ng-container matColumnDef="No">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                        No
+                    </th>
+                    <td mat-cell *matCellDef="let element; index as i;">
+                        {{ (MembershipMenuService.DataSource?.paginator ? MembershipMenuService.DataSource.paginator.pageSize * MembershipMenuService.DataSource.paginator.pageIndex : 0) + i + 1 }}
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="ID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                    <td mat-cell *matCellDef="let element">{{element.ID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="ParentID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentID</th>
+                    <td mat-cell *matCellDef="let element">{{element.ParentID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="ParentName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentName</th>
+                    <td mat-cell *matCellDef="let element">{{element.ParentName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CreateDate">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateDate</th>
+                    <td mat-cell *matCellDef="let element">{{element.CreateDate}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CreateUserID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserID</th>
+                    <td mat-cell *matCellDef="let element">{{element.CreateUserID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CreateUserCode">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserCode</th>
+                    <td mat-cell *matCellDef="let element">{{element.CreateUserCode}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CreateUserName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateUserName</th>
+                    <td mat-cell *matCellDef="let element">{{element.CreateUserName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="UpdateDate">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateDate</th>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateDate}}</td>
+                </ng-container>
+                <ng-container matColumnDef="UpdateUserID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserID</th>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateUserID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="UpdateUserCode">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserCode</th>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}}</td>
+                </ng-container>
+                <ng-container matColumnDef="UpdateUserName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserName</th>
+                    <td mat-cell *matCellDef="let element">{{element.UpdateUserName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="RowVersion">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>RowVersion</th>
+                    <td mat-cell *matCellDef="let element">{{element.RowVersion}}</td>
+                </ng-container>
+                <ng-container matColumnDef="SortOrder">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Sort Order</th>
+                    <td mat-cell *matCellDef="let element">{{element.SortOrder}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Active">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Active</th>
+                    <td mat-cell *matCellDef="let element">
+                        <label>
+                            <input type="checkbox" class="form-check-input" [(ngModel)]="element.Active"
+                                (change)="MembershipMenuActiveChange(element)" />
+                            <span></span>
+                        </label>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="Code">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                    <td mat-cell *matCellDef="let element">{{element.Code}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Name">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                    <td mat-cell *matCellDef="let element">{{element.Name}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Display">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Parent</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: left;">{{element.Display}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Description">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+                    <td mat-cell *matCellDef="let element">{{element.Description}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Note">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Note</th>
+                    <td mat-cell *matCellDef="let element">{{element.Note}}</td>
+                </ng-container>
+                <ng-container matColumnDef="FileName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>FileName</th>
+                    <td mat-cell *matCellDef="let element">{{element.FileName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CompanyID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CompanyID</th>
+                    <td mat-cell *matCellDef="let element">{{element.CompanyID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CompanyName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CompanyName</th>
+                    <td mat-cell *matCellDef="let element">{{element.CompanyName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CategoryMenuID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>CategoryMenuID</th>
+                    <td mat-cell *matCellDef="let element">{{element.CategoryMenuID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="CategoryMenuName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Menu</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: left; font-weight: bold;">
+                        {{element.CategoryMenuName}}</td>
+                </ng-container>
+
+                <ng-container matColumnDef="Save">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    </th>
+                    <td mat-cell *matCellDef="let element">
+                        <a (click)="MembershipMenuSave(element)" class="btn-floating waves-effect waves-light cyan"
+                            title="Save">
+                            <i class="material-icons">save</i>
+                        </a>&nbsp;&nbsp;&nbsp;
+                        <a *ngIf="element.ID>0" (click)="MembershipMenuDelete(element)"
+                            class="btn-floating waves-effect waves-light red" style="padding-top: 3px;" title="Delete">
+                            <i class="material-icons">delete_outline</i>
+                        </a>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="MembershipMenuService.DisplayColumns001">
+                </tr>
+                <tr mat-row *matRowDef="let row; columns: MembershipMenuService.DisplayColumns001;">
+                </tr>
+            </table>
+            <mat-paginator *ngIf="!NotificationService.IsMobile && !IsExternalRoleApplication()" #MembershipMenuPaginator="matPaginator"
+                [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
+
+            <!-- BẢNG 2: Dành cho R&D (16), MES DJG (14), MES DJM (18) — Nhóm quyền định nghĩa sẵn -->
+            <table *ngIf="!NotificationService.IsMobile && IsExternalRoleApplication()" mat-table matSort #MembershipExternalRoleSort="matSort"
+                [dataSource]="ExternalRoleDataSource">
+                <ng-container matColumnDef="RoleCode">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header style="width: 140px;">Code</th>
+                    <td mat-cell *matCellDef="let element" style="font-weight: bold;">{{element.RoleCode}}</td>
+                </ng-container>
+                <ng-container matColumnDef="RoleName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Group Name</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: left;">{{element.RoleName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Active">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header style="width: 80px; text-align: center;">Active</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: center;">
+                        <label>
+                            <input type="radio" name="externalRoleRadio" [checked]="element.Active"
+                                [disabled]="IsExternalRoleUpdating" (change)="MembershipExternalRoleActiveChange(element)"
+                                class="with-gap" />
+                            <span></span>
+                        </label>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="ExternalRoleDisplayColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: ExternalRoleDisplayColumns;"></tr>
+            </table>
+            <mat-paginator *ngIf="!NotificationService.IsMobile && IsExternalRoleApplication()" #MembershipExternalRolePaginator="matPaginator"
                 [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
         </div>
     </div>

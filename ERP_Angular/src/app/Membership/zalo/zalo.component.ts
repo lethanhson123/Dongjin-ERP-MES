@@ -11,6 +11,12 @@ import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 import { ZaloZNS } from 'src/app/shared/ERP/ZaloZNS.model';
 import { ZaloZNSService } from 'src/app/shared/ERP/ZaloZNS.service';
 
+import { ZaloPhone } from 'src/app/shared/ERP/ZaloPhone.model';
+import { ZaloPhoneService } from 'src/app/shared/ERP/ZaloPhone.service';
+
+import { Company } from 'src/app/shared/ERP/Company.model';
+import { CompanyService } from 'src/app/shared/ERP/Company.service';
+
 @Component({
   selector: 'app-zalo',
   templateUrl: './zalo.component.html',
@@ -18,8 +24,8 @@ import { ZaloZNSService } from 'src/app/shared/ERP/ZaloZNS.service';
 })
 export class ZaloComponent implements OnInit {
 
-  @ViewChild('ZaloZNSSort') ZaloZNSSort: MatSort;
-  @ViewChild('ZaloZNSPaginator') ZaloZNSPaginator: MatPaginator;
+  @ViewChild('ZaloPhoneSort') ZaloPhoneSort: MatSort;
+  @ViewChild('ZaloPhonePaginator') ZaloPhonePaginator: MatPaginator;
 
   URLTemplate: string;
 
@@ -28,23 +34,33 @@ export class ZaloComponent implements OnInit {
     public NotificationService: NotificationService,
     public DownloadService: DownloadService,
 
-
     public ZaloZNSService: ZaloZNSService,
+    public ZaloPhoneService: ZaloPhoneService,
+    public CompanyService: CompanyService,
 
   ) {
     this.URLTemplate = this.ZaloZNSService.APIRootURL + "Download/Zalo.xlsx";
   }
 
   ngOnInit(): void {
-
+    this.CompanySearch();
   }
   ngAfterViewInit() {
   }
   ngOnDestroy(): void {
 
   }
+  CompanySearch() {
+    this.CompanyService.ComponentGetByMembershipID_ActiveToListAsync(this.ZaloPhoneService);
+  }
+  DateBegin(value) {
+    this.ZaloPhoneService.BaseParameter.DateBegin = new Date(value);
+  }
+  DateEnd(value) {
+    this.ZaloPhoneService.BaseParameter.DateEnd = new Date(value);
+  }
   ZaloZNSSend() {
-    this.ZaloZNSService.IsShowLoading = true;
+    this.ZaloPhoneService.IsShowLoading = true;
     this.ZaloZNSService.SendZaloTuyenDungCongNhan2026Async().subscribe(
       res => {
         this.NotificationService.warn(environment.SaveSuccess);
@@ -52,57 +68,74 @@ export class ZaloComponent implements OnInit {
       err => {
       },
       () => {
-        this.ZaloZNSService.IsShowLoading = false;
+        this.ZaloPhoneService.IsShowLoading = false;
       }
     );
   }
-  ZaloZNSChange(event, files: FileList) {
+  ZaloPhoneChange(event, files: FileList) {
     if (files) {
-      this.ZaloZNSService.FileToUpload = files;
-      this.ZaloZNSService.BaseParameter.Active = false;
-      this.ZaloZNSService.BaseParameter.Event = event;
+      this.ZaloPhoneService.FileToUpload = files;
+      this.ZaloPhoneService.BaseParameter.Active = false;
+      this.ZaloPhoneService.BaseParameter.Event = event;
     }
   }
   Save() {
-    this.ZaloZNSService.IsShowLoading = true;
-    this.ZaloZNSService.SaveAndUploadFileAsync().subscribe(
+    this.ZaloPhoneService.IsShowLoading = true;
+    this.ZaloPhoneService.SaveAndUploadFileAsync().subscribe(
       res => {
-        this.ZaloZNSService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
-        this.ZaloZNSSearch();
-        this.ZaloZNSService.FileToUpload = null;
-        this.ZaloZNSService.BaseParameter.Event = null;
+        this.ZaloPhoneService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
+        this.ZaloPhoneSearch();
+        this.ZaloPhoneService.FileToUpload = null;
+        this.ZaloPhoneService.BaseParameter.Event = null;
         this.NotificationService.warn(environment.SaveSuccess);
       },
       err => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
-        this.ZaloZNSService.IsShowLoading = false;
+        this.ZaloPhoneService.IsShowLoading = false;
       }
     );
   }
-  ZaloZNSSearch() {
-    this.ZaloZNSService.IsShowLoading = true;
-    if (this.ZaloZNSService.BaseParameter.SearchString.length > 0) {
-      this.ZaloZNSService.BaseParameter.SearchString = this.ZaloZNSService.BaseParameter.SearchString.trim();
-      if (this.ZaloZNSService.DataSource) {
-        this.ZaloZNSService.DataSource.filter = this.ZaloZNSService.BaseParameter.SearchString.toLowerCase();
+  ZaloPhoneSearch() {
+    if (this.ZaloPhoneService.BaseParameter.SearchString.length > 0) {
+      this.ZaloPhoneService.BaseParameter.SearchString = this.ZaloPhoneService.BaseParameter.SearchString.trim();
+      if (this.ZaloPhoneService.DataSource) {
+        this.ZaloPhoneService.DataSource.filter = this.ZaloPhoneService.BaseParameter.SearchString.toLowerCase();
       }
     }
     else {
-      this.ZaloZNSService.GetByCodeToListAsync().subscribe(
+      this.ZaloPhoneService.IsShowLoading = true;
+      this.ZaloPhoneService.GetByCompanyID_DateBegin_DateEndToListAsync().subscribe(
         res => {
-          this.ZaloZNSService.List = (res as BaseResult).List.sort((a, b) => (a.UpdateDate < b.UpdateDate ? 1 : -1));
-          this.ZaloZNSService.DataSource = new MatTableDataSource(this.ZaloZNSService.List);
-          this.ZaloZNSService.DataSource.sort = this.ZaloZNSSort;
-          this.ZaloZNSService.DataSource.paginator = this.ZaloZNSPaginator;
+          this.ZaloPhoneService.List = (res as BaseResult).List.sort((a, b) => (a.DateBegin < b.DateBegin ? 1 : -1));
+          this.ZaloPhoneService.DataSource = new MatTableDataSource(this.ZaloPhoneService.List);
+          this.ZaloPhoneService.DataSource.sort = this.ZaloPhoneSort;
+          this.ZaloPhoneService.DataSource.paginator = this.ZaloPhonePaginator;
         },
         err => {
         },
         () => {
-          this.ZaloZNSService.IsShowLoading = false;
+          this.ZaloPhoneService.IsShowLoading = false;
         }
       );
     }
+  }
+  ZaloPhoneSave(element: ZaloPhone) {
+    this.ZaloPhoneService.IsShowLoading = true;
+    element.CompanyID = this.ZaloPhoneService.BaseParameter.CompanyID;
+    this.ZaloPhoneService.BaseParameter.BaseModel = element;
+    this.ZaloPhoneService.SaveAsync().subscribe(
+      res => {
+        this.NotificationService.warn(environment.SaveSuccess);
+        this.ZaloPhoneSearch();
+      },
+      err => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
+      },
+      () => {
+        this.ZaloPhoneService.IsShowLoading = false;
+      }
+    );
   }
 }

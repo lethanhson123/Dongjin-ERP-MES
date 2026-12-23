@@ -1,0 +1,188 @@
+<div class="row annualLeaveBalance-page">
+  <div class="col s12">
+    <div class="card card-default scrollspy ant-card">
+      <div class="card-content">
+        <div class="row annualLeaveBalance-filter-row">
+          <div class="col s12 m6 l1">
+            <mat-select id="annualLeaveBalanceCompany" class="ant-select" panelClass="ant-select-dropdown"
+              [disableOptionCentering]="true" [(ngModel)]="SelectedCompanyID"
+              (selectionChange)="CompanyChange()">
+              <mat-option *ngFor="let company of CompanyService.ListFilter" [value]="company.ID">
+                {{ company.Name }}
+              </mat-option>
+            </mat-select>
+          </div>
+
+          <div class="col s12 m6 l1">
+            <div class="annualLeaveBalance-year-picker">
+              <input matInput id="annualLeaveBalanceYear" class="ant-input"
+                [matDatepicker]="AnnualLeaveBalanceYearPicker" [value]="SelectedYearDate" readonly
+                (click)="AnnualLeaveBalanceYearPicker.open()">
+              <mat-datepicker-toggle [for]="AnnualLeaveBalanceYearPicker"></mat-datepicker-toggle>
+              <mat-datepicker #AnnualLeaveBalanceYearPicker panelClass="annualLeaveBalance-year-picker-panel"
+                startView="multi-year" [startAt]="SelectedYearDate"
+                (yearSelected)="YearSelected($event, AnnualLeaveBalanceYearPicker)">
+              </mat-datepicker>
+            </div>
+          </div>
+
+          <div class="col s12 m6 l1 annualLeaveBalance-office-filter">
+            <mat-select id="annualLeaveBalanceOffice" class="ant-select" panelClass="ant-select-dropdown"
+              [disableOptionCentering]="true" [ngModel]="SelectedIsOfficeOption"
+              (ngModelChange)="OfficeFilterChange($event)">
+              <mat-option value="all">All</mat-option>
+              <mat-option [value]="true">Office</mat-option>
+              <mat-option [value]="false">Production</mat-option>
+            </mat-select>
+          </div>
+
+          <div class="col s12 m6 l5">
+            <input id="annualLeaveBalanceSearch" type="text" class="ant-input" placeholder="Search"
+              [(ngModel)]="SearchString" (keyup.enter)="SearchWithOptions()">
+          </div>
+
+          <div class="col s12 m6 l1 annualLeaveBalance-filter-action">
+            <button type="button" class="ant-btn ant-btn-primary annualLeaveBalance-filter-button"
+              [title]="'hrm-nghi-phep.overview.search' | translate" (click)="SearchWithOptions()">
+              <i class="material-icons">search</i>
+            </button>
+          </div>
+          <div class="col s12 m6 l1 annualLeaveBalance-filter-action">
+            <button type="button" class="ant-btn ant-btn-default annualLeaveBalance-filter-button"
+              [title]="'hrm-nghi-phep.overview.reset' | translate" (click)="ResetFilters()">
+              <i class="material-icons">refresh</i>
+            </button>
+          </div>
+          <div class="col s12 m6 l1 annualLeaveBalance-action-col">
+            <button type="button" class="ant-btn ant-btn-primary annualLeaveBalance-action-button"
+              (click)="OnOpenImportDialog()" [disabled]="SelectedCompanyID <= 0 || IsLoading">
+              <i class="material-icons">cloud_upload</i> Import
+            </button>
+          </div>
+          <div class="col s12 m6 l1 annualLeaveBalance-action-col">
+            <button type="button" class="ant-btn ant-btn-success annualLeaveBalance-action-button"
+              (click)="OnExportExcel()" [disabled]="SelectedCompanyID <= 0 || IsLoading">
+              <i class="material-icons">description</i> Export
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="FilterError" class="ant-alert ant-alert-error" role="alert">
+          <i class="material-icons ant-alert-icon">error_outline</i>
+          <div class="ant-alert-content">
+            <div class="ant-alert-message">{{ FilterError }}</div>
+          </div>
+        </div>
+
+        <div class="annualLeaveBalance-table-container">
+          <div class="annualLeaveBalance-table-scroll">
+          <table mat-table matSort class="TableMaterial ant-table annualLeaveBalance-table" [dataSource]="DataSource"
+            [matSortActive]="SortBy" [matSortDirection]="SortDirection" (matSortChange)="SortChange($event)">
+            <ng-container matColumnDef="No">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">{{ 'hrm-nghi-phep.overview.columns.no' | translate }}</th>
+              <td mat-cell *matCellDef="let row; index as i">{{ PageIndex * PageSize + i + 1 }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="EmployeeCode">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                {{ 'hrm-nghi-phep.overview.columns.employeeCode' | translate }}
+                <app-table-column-filter
+                  #EmployeeTableColumnFilter
+                  [Options]="EmployeeFilterOptions"
+                  [SelectedOptions]="EmployeeFilterSelection"
+                  [SearchText]="EmployeeFilterSearch"
+                  [RemoteSearch]="true"
+                  [Loading]="EmployeeFilterLoading"
+                  [ErrorMessage]="EmployeeFilterError"
+                  [HasMore]="EmployeeFilterHasMore"
+                  (SearchChanged)="EmployeeFilterSearchChanged($event)"
+                  (LoadMore)="LoadMoreEmployeeOptions()"
+                  (Retry)="RetryEmployeeOptions()"
+                  (Applied)="ApplyEmployeeFilter($event)">
+                </app-table-column-filter>
+              </th>
+              <td mat-cell *matCellDef="let row">{{ row.EmployeeCode }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="EmployeeName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.overview.columns.employeeName' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.EmployeeName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="DepartmentName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                {{ 'hrm-nghi-phep.overview.columns.department' | translate }}
+                <app-table-column-filter
+                  #DepartmentTableColumnFilter
+                  [Options]="DepartmentFilterOptions"
+                  [SelectedOptions]="DepartmentFilterSelection"
+                  [Loading]="DepartmentFilterLoading"
+                  [ErrorMessage]="DepartmentFilterError"
+                  (Retry)="LoadDepartmentOptions()"
+                  (Applied)="ApplyDepartmentFilter($event)">
+                </app-table-column-filter>
+              </th>
+              <td mat-cell *matCellDef="let row">{{ row.LocalizedDepartmentName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="OpeningDate">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.balance.columns.openingDate' | translate }}</th>
+              <td mat-cell *matCellDef="let row">
+                {{ row.OpeningDate ? (row.OpeningDate | date:'dd/MM/yyyy HH:mm:ss') : '-' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="OpeningBalance">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="annualLeaveBalance-number-cell">{{ 'hrm-nghi-phep.balance.columns.openingBalance' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="annualLeaveBalance-number-cell">
+                {{ row.OpeningBalance | number:'1.0-2' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="CurrentBalance">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="annualLeaveBalance-number-cell">{{ 'hrm-nghi-phep.balance.columns.currentBalance' | translate }}</th>
+              <td mat-cell *matCellDef="let row" class="annualLeaveBalance-number-cell">
+                {{ row.CurrentBalance | number:'1.0-2' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="UpdatedDate">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.balance.columns.updatedDate' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.UpdatedDate ? (row.UpdatedDate | date:'dd/MM/yyyy HH:mm:ss') : '-' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="UpdatedBy">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-nghi-phep.balance.columns.updatedBy' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.UpdatedBy || '-' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="Action">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">{{ 'hrm-nghi-phep.balance.columns.action' | translate }}</th>
+              <td mat-cell *matCellDef="let row">
+                <button type="button" class="ant-btn ant-btn-primary annualLeaveBalance-edit-button"
+                  [title]="'hrm-nghi-phep.balance.actions.adjust' | translate"
+                  (click)="OnOpenEditDialog(row)" [disabled]="IsLoading">
+                  <i class="material-icons">edit</i>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="DisplayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: DisplayColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell text-center annualLeaveBalance-empty-state" [attr.colspan]="DisplayColumns.length">
+                <span *ngIf="!IsLoading">{{ NoDataKey | translate }}</span>
+              </td>
+            </tr>
+          </table>
+          </div>
+
+          <mat-paginator class="ant-paginator" [length]="TotalCount" [pageIndex]="PageIndex" [pageSizeOptions]="[10, 20, 50, 100]"
+            [pageSize]="PageSize" [showFirstLastButtons]="true" (page)="PageChange($event)">
+          </mat-paginator>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-loading *ngIf="IsLoading"></app-loading>

@@ -5,7 +5,7 @@
                 <div class="col s12 m6 l6">
                     <h6 class="breadcrumbs-title">
                         Warehouse Request | Phiếu soạn liệu
-                        <span *ngIf="WarehouseRequestService.List">({{WarehouseRequestService.List.length}}
+                        <span style="font-size: 30px;" *ngIf="WarehouseRequestService.List">({{WarehouseRequestService.List.length}}
                             items)</span>
                     </h6>
                 </div>
@@ -32,13 +32,29 @@
     <div class="col s12 m12 l12">
         <div class="card card card-default scrollspy">
             <div class="card-content">
+                <div class="col s12 m12 l1">
+                    <select class="browser-default form-select" (change)="CompanyChange()"
+                        [(ngModel)]="WarehouseRequestService.BaseParameter.CompanyID">
+                        <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                            {{item.Name}}
+                        </option>
+                    </select>
+                </div>
                 <div class="col s12 m12 l2">
+                    <select class="browser-default form-select"
+                        [(ngModel)]="WarehouseRequestService.BaseParameter.CategoryDepartmentID">
+                        <option *ngFor="let item of CategoryDepartmentService.ListFilter;" [value]="item.ID">
+                            {{item.Name}}
+                        </option>
+                    </select>
+                </div>
+                <div class="col s12 m12 l1">
                     <input [ngModel]="WarehouseRequestService.BaseParameter.DateBegin | date:'yyyy-MM-dd'"
                         style="text-align: right;" (ngModelChange)="DateBegin($event)"
                         (keyup.enter)="WarehouseRequestSearch()" [ngModelOptions]="{ updateOn: 'blur' }" type="date"
                         class="form-control" autocomplete="off">
                 </div>
-                <div class="col s12 m12 l2">
+                <div class="col s12 m12 l1">
                     <input [ngModel]="WarehouseRequestService.BaseParameter.DateEnd | date:'yyyy-MM-dd'"
                         style="text-align: right;" (ngModelChange)="DateEnd($event)"
                         (keyup.enter)="WarehouseRequestSearch()" [ngModelOptions]="{ updateOn: 'blur' }" type="date"
@@ -48,11 +64,11 @@
                     <input [(ngModel)]="WarehouseRequestService.BaseParameter.SearchString" placeholder="Search ..."
                         class="form-control" (keyup.enter)="WarehouseRequestSearch()">
                 </div>
-                <div class="col s12 m12 l2">
+                <div class="col s12 m12 l1">
                     <label>
                         <input type="checkbox" class="form-check-input" name="IsComplete"
                             [(ngModel)]="WarehouseRequestService.BaseParameter.IsComplete" />
-                        <span>Complete / All</span>
+                        <span>Complete</span>
                     </label>
                 </div>
                 <div class="col s12 m12 l1">
@@ -68,7 +84,7 @@
                     </a>
                 </div>
                 <div class="col s12 m12 l6">
-                    <div class="KhungOverflow">
+                    <div class="KhungOverflow70">
                         <table *ngIf="!NotificationService.IsMobile" mat-table matSort #WarehouseRequestSort="matSort"
                             [dataSource]="WarehouseRequestService.DataSource">
                             <ng-container matColumnDef="No">
@@ -160,7 +176,7 @@
                             </ng-container>
                             <ng-container matColumnDef="Code">
                                 <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
-                                <td mat-cell *matCellDef="let element">
+                                <td mat-cell *matCellDef="let element" style="text-align: left;">
                                     <div *ngIf="element.IsComplete==true">
                                         <a style="cursor: pointer; color: green;" target="_blank"
                                             routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Code}}</b></a>
@@ -173,14 +189,14 @@
                             </ng-container>
                             <ng-container matColumnDef="Name">
                                 <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
-                                <td mat-cell *matCellDef="let element">
+                                <td mat-cell *matCellDef="let element" style="text-align: left;">
                                     <div *ngIf="element.IsManagerSupplier==true">
                                         <a style="cursor: pointer; color: green;" target="_blank"
-                                            routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Name}}</b></a>
+                                            routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Code}}</b></a>
                                     </div>
                                     <div *ngIf="element.IsManagerSupplier!=true">
                                         <a style="cursor: pointer;" class="link-primary" target="_blank"
-                                            routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Name}}</b></a>
+                                            routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Code}}</b></a>
                                     </div>
                                 </td>
                             </ng-container>
@@ -298,17 +314,17 @@
                                     </a>
                                 </td>
                             </ng-container>
-                            <tr mat-header-row *matHeaderRowDef="WarehouseRequestService.DisplayColumns007">
+                            <tr mat-header-row *matHeaderRowDef="WarehouseRequestService.DisplayColumns009">
                             </tr>
-                            <tr mat-row *matRowDef="let row; columns: WarehouseRequestService.DisplayColumns007;">
+                            <tr mat-row *matRowDef="let row; columns: WarehouseRequestService.DisplayColumns009;">
                             </tr>
                         </table>
                         <mat-paginator *ngIf="!NotificationService.IsMobile" #WarehouseRequestPaginator="matPaginator"
-                            [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
+                            [pageSizeOptions]="[10,20,50,100]" [pageSize]="20" [showFirstLastButtons]></mat-paginator>
                     </div>
                 </div>
                 <div class="col s12 m12 l6">
-                    <div class="KhungOverflow">
+                    <div class="KhungOverflow70">
                         <table *ngIf="!NotificationService.IsMobile" mat-table matSort #WarehouseRequestSort1="matSort"
                             [dataSource]="WarehouseRequestService.DataSourceFilter">
                             <ng-container matColumnDef="No">
@@ -400,12 +416,12 @@
                             </ng-container>
                             <ng-container matColumnDef="Code">
                                 <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
-                                <td mat-cell *matCellDef="let element">
-                                    <div *ngIf="element.IsComplete==true">
+                                <td mat-cell *matCellDef="let element" style="text-align: left;">
+                                    <div *ngIf="element.IsManagerSupplier==true">
                                         <a style="cursor: pointer; color: green;" target="_blank"
                                             routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Code}}</b></a>
                                     </div>
-                                    <div *ngIf="element.IsComplete!=true">
+                                    <div *ngIf="element.IsManagerSupplier!=true">
                                         <a style="cursor: pointer;" class="link-primary" target="_blank"
                                             routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Code}}</b></a>
                                     </div>
@@ -413,14 +429,14 @@
                             </ng-container>
                             <ng-container matColumnDef="Name">
                                 <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
-                                <td mat-cell *matCellDef="let element">
+                                <td mat-cell *matCellDef="let element" style="text-align: left;">
                                     <div *ngIf="element.IsManagerSupplier==true">
                                         <a style="cursor: pointer; color: green;" target="_blank"
-                                            routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Name}}</b></a>
+                                            routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Code}}</b></a>
                                     </div>
                                     <div *ngIf="element.IsManagerSupplier!=true">
                                         <a style="cursor: pointer;" class="link-primary" target="_blank"
-                                            routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Name}}</b></a>
+                                            routerLink="/WarehouseRequestInfo/{{element.ID}}"><b>{{element.Code}}</b></a>
                                     </div>
                                 </td>
                             </ng-container>
@@ -538,13 +554,13 @@
                                     </a>
                                 </td>
                             </ng-container>
-                            <tr mat-header-row *matHeaderRowDef="WarehouseRequestService.DisplayColumns007">
+                            <tr mat-header-row *matHeaderRowDef="WarehouseRequestService.DisplayColumns009">
                             </tr>
-                            <tr mat-row *matRowDef="let row; columns: WarehouseRequestService.DisplayColumns007;">
+                            <tr mat-row *matRowDef="let row; columns: WarehouseRequestService.DisplayColumns009;">
                             </tr>
                         </table>
                         <mat-paginator *ngIf="!NotificationService.IsMobile" #WarehouseRequestPaginator1="matPaginator"
-                            [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
+                            [pageSizeOptions]="[10,20,50,100]" [pageSize]="20" [showFirstLastButtons]></mat-paginator>
                     </div>
                 </div>
 

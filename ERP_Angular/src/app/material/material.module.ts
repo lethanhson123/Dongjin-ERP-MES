@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { OverlayModule } from '@angular/cdk/overlay';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -20,6 +21,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 
 const MaterialComponents = [
   CommonModule,
+  OverlayModule,
   MatToolbarModule,
   MatGridListModule,
   MatFormFieldModule,

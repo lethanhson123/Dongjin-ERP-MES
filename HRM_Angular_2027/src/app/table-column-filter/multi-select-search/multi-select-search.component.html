@@ -1,0 +1,52 @@
+<div class="multiSelectSearch-panel">
+  <input
+    #searchInput
+    class="ant-input multiSelectSearch-input"
+    type="text"
+    placeholder="Search"
+    [value]="RemoteSearch ? SearchText : LocalSearchText"
+    (input)="HandleSearchChange($any($event.target).value)">
+
+  <div class="multiSelectSearch-options" role="group" [attr.aria-busy]="Loading">
+    <div class="multiSelectSearch-status" role="status" aria-live="polite" *ngIf="Loading">
+      {{ 'common.columnFilter.loadingOptions' | translate }}
+    </div>
+    <div class="multiSelectSearch-error" role="alert" *ngIf="ErrorMessage">
+      <span>{{ ErrorMessage }}</span>
+      <button type="button" class="multiSelectSearch-text-button" (click)="Retry.emit()">
+        {{ 'common.columnFilter.retry' | translate }}
+      </button>
+    </div>
+    <label
+      class="ant-checkbox-wrapper multiSelectSearch-option"
+      *ngFor="let option of VisibleOptions">
+      <input
+        type="checkbox"
+        class="ant-checkbox"
+        [checked]="IsSelected(option)"
+        (change)="OptionToggled.emit({ option: option, checked: $any($event.target).checked })">
+      <span>{{ option.label }}</span>
+    </label>
+    <div class="multiSelectSearch-status" role="status" *ngIf="!Loading && !ErrorMessage && VisibleOptions.length === 0">
+      {{ 'common.columnFilter.noOptions' | translate }}
+    </div>
+  </div>
+
+  <button
+    *ngIf="RemoteSearch && HasMore"
+    type="button"
+    class="multiSelectSearch-text-button"
+    [disabled]="Loading"
+    (click)="LoadMore.emit()">
+    {{ 'common.columnFilter.loadMore' | translate }}
+  </button>
+
+  <div class="multiSelectSearch-actions">
+    <button type="button" class="ant-btn ant-btn-default" (click)="ClearRequested.emit()">
+      {{ 'common.columnFilter.clear' | translate }}
+    </button>
+    <button type="button" class="ant-btn ant-btn-primary" (click)="ApplyRequested.emit()">
+      {{ 'common.columnFilter.apply' | translate }}
+    </button>
+  </div>
+</div>

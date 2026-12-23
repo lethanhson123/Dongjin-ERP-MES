@@ -9,7 +9,6 @@ import { NotificationService } from 'src/app/shared/Notification.service';
 import { DownloadService } from 'src/app/shared/Download.service';
 import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 
-
 import { Inventory } from 'src/app/shared/ERP/Inventory.model';
 import { InventoryService } from 'src/app/shared/ERP/Inventory.service';
 
@@ -19,17 +18,15 @@ import { InventoryDetailService } from 'src/app/shared/ERP/InventoryDetail.servi
 import { InventoryDetailBarcode } from 'src/app/shared/ERP/InventoryDetailBarcode.model';
 import { InventoryDetailBarcodeService } from 'src/app/shared/ERP/InventoryDetailBarcode.service';
 
-
 import { CategoryDepartment } from 'src/app/shared/ERP/CategoryDepartment.model';
 import { CategoryDepartmentService } from 'src/app/shared/ERP/CategoryDepartment.service';
 
 @Component({
   selector: 'app-inventory-scan-mobile',
   templateUrl: './inventory-scan-mobile.component.html',
-  styleUrls: ['./inventory-scan-mobile.component.css']
+  styleUrls: ['./inventory-scan-mobile.component.css'],
 })
 export class InventoryScanMobileComponent {
-
   @ViewChild('InventoryDetailBarcodeSort') InventoryDetailBarcodeSort: MatSort;
   @ViewChild('InventoryDetailBarcodePaginator') InventoryDetailBarcodePaginator: MatPaginator;
 
@@ -51,13 +48,11 @@ export class InventoryScanMobileComponent {
     public NotificationService: NotificationService,
     public DownloadService: DownloadService,
 
-
     public InventoryService: InventoryService,
     public InventoryDetailService: InventoryDetailService,
     public InventoryDetailBarcodeService: InventoryDetailBarcodeService,
 
     public CategoryDepartmentService: CategoryDepartmentService,
-
   ) {
     this.InventoryDetailService.BaseParameter.Active = false;
     this.InventoryDetailActiveChange();
@@ -67,8 +62,7 @@ export class InventoryScanMobileComponent {
     this.CategoryDepartmentSearch();
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
   ngAfterViewInit() {
     this.SearchString.nativeElement.focus();
     this.InventoryDetailBarcodeService.ListFilter = [];
@@ -80,8 +74,7 @@ export class InventoryScanMobileComponent {
     if (this.InventoryDetailService.BaseParameter.Active == true) {
       this.InventoryDetailService.APIURL = environment.PrintURL;
       this.InventoryDetailService.APIRootURL = environment.PrintRootURL;
-    }
-    else {
+    } else {
       this.InventoryDetailService.APIURL = environment.APIReportURL;
       this.InventoryDetailService.APIRootURL = environment.APIReportRootURL;
     }
@@ -92,12 +85,12 @@ export class InventoryScanMobileComponent {
     this.CategoryDepartmentService.BaseParameter.Active = true;
     this.CategoryDepartmentService.BaseParameter.MembershipID = Number(localStorage.getItem(environment.UserID));
     this.CategoryDepartmentService.GetByMembershipID_ActiveToListAsync().subscribe(
-      res => {
+      (res) => {
         this.CategoryDepartmentService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
         if (this.CategoryDepartmentService.ListFilter && this.CategoryDepartmentService.ListFilter.length > 0) {
           this.InventoryDetailBarcodeService.BaseParameter.CategoryDepartmentID = this.CategoryDepartmentService.ListFilter[0].ID;
           if (this.CategoryDepartmentService.ListFilter.length > 1) {
-            let List = this.CategoryDepartmentService.ListFilter.filter(o => o.Code.includes("Warehouse") || o.Code.includes("FinishGoods") || o.Code.includes("HOOKRACK"));
+            let List = this.CategoryDepartmentService.ListFilter.filter((o) => o.Code.includes('Warehouse') || o.Code.includes('FinishGoods') || o.Code.includes('HOOKRACK'));
             if (List && List.length > 0) {
               this.InventoryDetailBarcodeService.BaseParameter.CategoryDepartmentID = List[0].ID;
               this.CategoryDepartmentChange();
@@ -105,10 +98,8 @@ export class InventoryScanMobileComponent {
           }
         }
       },
-      err => {
-      },
-      () => {
-      }
+      (err) => {},
+      () => {},
     );
   }
   CategoryDepartmentChange() {
@@ -117,16 +108,14 @@ export class InventoryScanMobileComponent {
   InventorySearch() {
     this.InventoryService.BaseParameter.CategoryDepartmentID = this.InventoryDetailBarcodeService.BaseParameter.CategoryDepartmentID;
     this.InventoryService.GetByCategoryDepartmentIDToListAsync().subscribe(
-      res => {
+      (res) => {
         this.InventoryService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.Date < b.Date ? 1 : -1));
         if (this.InventoryService.ListFilter && this.InventoryService.ListFilter.length > 0) {
           this.InventoryDetailBarcodeService.BaseParameter.ParentID = this.InventoryService.ListFilter[0].ID;
         }
       },
-      err => {
-      },
-      () => {
-      }
+      (err) => {},
+      () => {},
     );
   }
   InventoryDetailBarcodeSearchString() {
@@ -135,8 +124,9 @@ export class InventoryScanMobileComponent {
     }
     if (this.InventoryDetailBarcodeService.BaseParameter.SearchString && this.InventoryDetailBarcodeService.BaseParameter.SearchString.length > 0) {
       this.InventoryDetailBarcodeService.BaseParameter.SearchString = this.InventoryDetailBarcodeService.BaseParameter.SearchString.trim();
+      this.InventoryDetailBarcodeService.BaseParameter.SearchString = this.InventoryDetailBarcodeService.BaseParameter.SearchString.split('/').pop();
     }
-    let audio = new Audio("/Media/Success.wav");
+    let audio = new Audio('/Media/Success.wav');
     audio.play();
     this.SearchStringFilter.nativeElement.focus();
 
@@ -146,25 +136,23 @@ export class InventoryScanMobileComponent {
     this.InventoryDetailService.DataSource.paginator = this.InventoryDetailPaginator;
   }
   InventoryDetailBarcodeSearchStringFilter() {
-
     if (this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter && this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter.length > 0) {
       if (this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter == this.InventoryDetailBarcodeService.BaseParameter.SearchString) {
         this.Save();
-      }
-      else {
+      } else {
         this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter = this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter.trim();
-        if (this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter.includes("$$")) {
+        if (this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter.includes('$$')) {
           let InventoryDetailBarcode: InventoryDetailBarcode;
-          InventoryDetailBarcode = {
-          };
+          InventoryDetailBarcode = {};
           InventoryDetailBarcode.IsScan = true;
           InventoryDetailBarcode.Quantity = 0;
           if (this.InventoryDetailBarcodeService.ListParent && this.InventoryDetailBarcodeService.ListParent.length > 0) {
-            let List = this.InventoryDetailBarcodeService.ListParent.filter(o => o.Barcode == this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter && o.CategoryLocationName == this.InventoryDetailBarcodeService.BaseParameter.SearchString);
+            let List = this.InventoryDetailBarcodeService.ListParent.filter(
+              (o) => o.Barcode == this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter && o.CategoryLocationName == this.InventoryDetailBarcodeService.BaseParameter.SearchString,
+            );
             if (List && List.length > 0) {
-            }
-            else {
-              List = this.InventoryDetailBarcodeService.ListParent.filter(o => o.Barcode == this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter);
+            } else {
+              List = this.InventoryDetailBarcodeService.ListParent.filter((o) => o.Barcode == this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter);
             }
             if (List && List.length > 0) {
               InventoryDetailBarcode = List[0];
@@ -176,18 +164,15 @@ export class InventoryScanMobileComponent {
 
           InventoryDetailBarcode.UpdateUserID = Number(localStorage.getItem(environment.UserID));
 
-
           InventoryDetailBarcode.CategoryLocationName = this.InventoryDetailBarcodeService.BaseParameter.SearchString;
-          if (InventoryDetailBarcode.Description && InventoryDetailBarcode.Description.length > 0) {
-          }
-          else {
-            InventoryDetailBarcode.Description = InventoryDetailBarcode.CategoryLocationName;
+          if (InventoryDetailBarcode.ProductName && InventoryDetailBarcode.ProductName.length > 0) {
+          } else {
+            InventoryDetailBarcode.ProductName = InventoryDetailBarcode.CategoryLocationName;
           }
           InventoryDetailBarcode.Barcode = this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter;
           if (InventoryDetailBarcode.MaterialName && InventoryDetailBarcode.MaterialName.length > 0) {
-          }
-          else {
-            var List = InventoryDetailBarcode.Barcode.split("$$");
+          } else {
+            var List = InventoryDetailBarcode.Barcode.split('$$');
             if (List.length > 0) {
               InventoryDetailBarcode.MaterialName = List[0];
             }
@@ -195,36 +180,39 @@ export class InventoryScanMobileComponent {
           if (InventoryDetailBarcode.Quantity01 == null) {
             if (InventoryDetailBarcode.ID > 0) {
               InventoryDetailBarcode.Quantity01 = InventoryDetailBarcode.Quantity;
-            }
-            else {
-              var List = InventoryDetailBarcode.Barcode.split("$$");
+            } else {
+              var List = InventoryDetailBarcode.Barcode.split('$$');
               if (List.length > 1) {
                 InventoryDetailBarcode.Quantity01 = Number(List[1]);
               }
             }
           }
+
+          let parts = InventoryDetailBarcode.Barcode.split('$$');
+          let barcodeCheck = parts[parts.length - 1];
+          if (barcodeCheck === '00') {
+            InventoryDetailBarcode.Quantity01 = 0;
+          }
+          
           InventoryDetailBarcode.ProductID = 1;
           if (this.InventoryDetailBarcodeService.ListFilter && this.InventoryDetailBarcodeService.ListFilter.length > 0) {
             InventoryDetailBarcode.ProductID = this.InventoryDetailBarcodeService.ListFilter.length + 1;
           }
 
-          let ListCheck = this.InventoryDetailBarcodeService.ListFilter.filter(o => o.Barcode == InventoryDetailBarcode.Barcode);
+          let ListCheck = this.InventoryDetailBarcodeService.ListFilter.filter((o) => o.Barcode == InventoryDetailBarcode.Barcode);
           if (ListCheck && ListCheck.length > 0) {
-            let audio = new Audio("/Media/SuccessNot.wav");
+            let audio = new Audio('/Media/SuccessNot.wav');
             audio.play();
-          }
-          else {
+          } else {
             if (InventoryDetailBarcode.Active == true) {
-              let audio = new Audio("/Media/SuccessNot.wav");
+              let audio = new Audio('/Media/SuccessNot.wav');
               audio.play();
-            }
-            else {
-              let audio = new Audio("/Media/Success.wav");
+            } else {
+              let audio = new Audio('/Media/Success.wav');
               audio.play();
             }
             InventoryDetailBarcode.Active = true;
             this.InventoryDetailBarcodeService.ListFilter.push(InventoryDetailBarcode);
-
           }
 
           this.InventoryDetailBarcodeService.ListFilter = this.InventoryDetailBarcodeService.ListFilter.sort((a, b) => (a.ProductID < b.ProductID ? 1 : -1));
@@ -232,9 +220,7 @@ export class InventoryScanMobileComponent {
           this.InventoryDetailBarcodeService.DataSource.sort = this.InventoryDetailBarcodeSort;
           this.InventoryDetailBarcodeService.DataSource.paginator = this.InventoryDetailBarcodePaginator;
 
-
           this.InventoryDetail(0);
-
 
           this.InventoryDetailBarcodeService.BaseParameter.SearchStringFilter = environment.InitializationString;
           this.SearchStringFilter.nativeElement.focus();
@@ -248,30 +234,27 @@ export class InventoryScanMobileComponent {
 
     let key = 'MaterialName';
 
-    let ListInventoryDetailBarcodeMaterialName = [...new Map(this.InventoryDetailBarcodeService.ListFilter.map(item =>
-      [item[key], item])).values()];
+    let ListInventoryDetailBarcodeMaterialName = [...new Map(this.InventoryDetailBarcodeService.ListFilter.map((item) => [item[key], item])).values()];
 
     if (ListInventoryDetailBarcodeMaterialName && ListInventoryDetailBarcodeMaterialName.length > 0) {
       for (let i = 0; i < ListInventoryDetailBarcodeMaterialName.length; i++) {
         let InventoryDetail: InventoryDetail;
-        InventoryDetail = {
-        };
+        InventoryDetail = {};
         InventoryDetail.CreateDate = new Date();
         InventoryDetail.CreateUserID = Number(localStorage.getItem(environment.UserID));
         InventoryDetail.CreateUserCode = localStorage.getItem(environment.UserName);
         InventoryDetail.CreateUserName = localStorage.getItem(environment.FullName);
-        InventoryDetail.UpdateUserID = InventoryDetail.CreateUserID
+        InventoryDetail.UpdateUserID = InventoryDetail.CreateUserID;
         InventoryDetail.UpdateUserCode = InventoryDetail.CreateUserCode;
-        InventoryDetail.UpdateUserName = InventoryDetail.CreateUserName
+        InventoryDetail.UpdateUserName = InventoryDetail.CreateUserName;
         InventoryDetail.ParentID = this.InventoryService.BaseParameter.BaseModel.ID;
         InventoryDetail.MaterialName = ListInventoryDetailBarcodeMaterialName[i].MaterialName;
         if (InventoryDetail.CategoryLocationName && InventoryDetail.CategoryLocationName.length > 0) {
-        }
-        else {
+        } else {
           InventoryDetail.CategoryLocationName = this.InventoryDetailBarcodeService.BaseParameter.SearchString;
         }
         InventoryDetail.Quantity = 0;
-        let ListInventoryDetailBarcode = this.InventoryDetailBarcodeService.ListFilter.filter(o => o.MaterialName == InventoryDetail.MaterialName);
+        let ListInventoryDetailBarcode = this.InventoryDetailBarcodeService.ListFilter.filter((o) => o.MaterialName == InventoryDetail.MaterialName);
         if (ListInventoryDetailBarcode && ListInventoryDetailBarcode.length > 0) {
           for (let j = 0; j < ListInventoryDetailBarcode.length; j++) {
             if (ListInventoryDetailBarcode[j].Quantity01 > 0) {
@@ -280,7 +263,6 @@ export class InventoryScanMobileComponent {
           }
         }
         this.InventoryDetailService.ListFilter.push(InventoryDetail);
-
       }
     }
 
@@ -298,7 +280,6 @@ export class InventoryScanMobileComponent {
     this.InventoryDetailService.DataSource = new MatTableDataSource(this.InventoryDetailService.ListFilter);
     this.InventoryDetailService.DataSource.sort = this.InventoryDetailSort;
     this.InventoryDetailService.DataSource.paginator = this.InventoryDetailPaginator;
-
   }
   Save() {
     this.InventoryDetailSave(1);
@@ -319,7 +300,9 @@ export class InventoryScanMobileComponent {
     }
 
     for (let j = 0; j < this.InventoryDetailBarcodeService.ListParent.length; j++) {
-      let List = this.InventoryDetailService.ListFilter.filter(o => o.MaterialName == this.InventoryDetailBarcodeService.ListParent[j].MaterialName && o.CategoryLocationName == this.InventoryDetailBarcodeService.ListParent[j].CategoryLocationName);
+      let List = this.InventoryDetailService.ListFilter.filter(
+        (o) => o.MaterialName == this.InventoryDetailBarcodeService.ListParent[j].MaterialName && o.CategoryLocationName == this.InventoryDetailBarcodeService.ListParent[j].CategoryLocationName,
+      );
       if (List && List.length > 0) {
         this.InventoryDetailBarcodeService.ListParent[j].Week = List[0].Week;
       }
@@ -335,7 +318,6 @@ export class InventoryScanMobileComponent {
     this.SearchString.nativeElement.focus();
     this.InventoryDetailBarcodeService.IsShowLoading = false;
 
-
     this.Print();
     //this.PrintLocal();
     this.SaveSync();
@@ -343,138 +325,126 @@ export class InventoryScanMobileComponent {
   Download() {
     this.InventoryDetailBarcodeService.IsShowLoading = true;
     this.InventoryService.GetByCategoryDepartmentIDAsync().subscribe(
-      res => {
+      (res) => {
         this.InventoryService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.InventoryDetailBarcodeService.GetByCategoryDepartmentIDToListAsync().subscribe(
-          res => {
+          (res) => {
             this.InventoryDetailBarcodeService.ListParent = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
-            let ListActive = this.InventoryDetailBarcodeService.ListParent.filter(o => o.Active == true);
+            let ListActive = this.InventoryDetailBarcodeService.ListParent.filter((o) => o.Active == true);
             if (ListActive && ListActive.length > 0) {
               this.QuantityActive = ListActive.length;
             }
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.InventoryDetailBarcodeService.IsShowLoading = false;
-          }
+          },
         );
       },
-      err => {
-      },
-      () => {
-      }
+      (err) => {},
+      () => {},
     );
     this.SearchString.nativeElement.focus();
   }
-  DownloadByParrentID() {
+  DownloadByParentID() {
     this.InventoryDetailBarcodeService.IsShowLoading = true;
     this.InventoryService.BaseParameter.ID = this.InventoryDetailBarcodeService.BaseParameter.ParentID;
     this.InventoryService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.InventoryDetailBarcodeService.GetByParentIDToListAsync().subscribe(
-          res => {
+          (res) => {
             this.InventoryDetailBarcodeService.ListParent = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
-            let ListActive = this.InventoryDetailBarcodeService.ListParent.filter(o => o.Active == true);
+            let ListActive = this.InventoryDetailBarcodeService.ListParent.filter((o) => o.Active == true);
             if (ListActive && ListActive.length > 0) {
               this.QuantityActive = ListActive.length;
             }
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.InventoryDetailBarcodeService.IsShowLoading = false;
-          }
+          },
         );
       },
-      err => {
-      },
+      (err) => {},
       () => {
         //this.InventoryDetailBarcodeService.IsShowLoading = false;
-      }
+      },
     );
     this.SearchString.nativeElement.focus();
   }
   Sync() {
     this.InventoryDetailBarcodeService.IsShowLoading = true;
-    this.InventoryDetailBarcodeService.BaseParameter.List = this.InventoryDetailBarcodeService.ListParent.filter(o => o.Active == true);
+    this.InventoryDetailBarcodeService.BaseParameter.List = this.InventoryDetailBarcodeService.ListParent.filter((o) => o.Active == true);
     this.InventoryDetailBarcodeService.SaveListAsync().subscribe(
-      res => {
+      (res) => {
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.InventoryDetailBarcodeService.IsShowLoading = false;
-      }
+      },
     );
     this.SearchString.nativeElement.focus();
   }
   LocalStorageSync() {
-
-    let InventoryDetailBarcodeLocalStorageName = "InventoryDetailBarcode";
+    let InventoryDetailBarcodeLocalStorageName = 'InventoryDetailBarcode';
     let InventoryDetailBarcodeLocalStorageNameValue = localStorage.getItem(InventoryDetailBarcodeLocalStorageName);
     if (InventoryDetailBarcodeLocalStorageNameValue && InventoryDetailBarcodeLocalStorageNameValue.length > 0) {
       let ListInventoryDetailBarcode = JSON.parse(InventoryDetailBarcodeLocalStorageNameValue);
       if (ListInventoryDetailBarcode && ListInventoryDetailBarcode.length > 0) {
         for (let j = 0; j < ListInventoryDetailBarcode.length; j++) {
-          let ListFilter = this.InventoryDetailBarcodeService.ListParent.filter(o => o.ID == ListInventoryDetailBarcode[j].ID);
+          let ListFilter = this.InventoryDetailBarcodeService.ListParent.filter((o) => o.ID == ListInventoryDetailBarcode[j].ID);
           if (ListFilter && ListFilter.length > 0) {
-          }
-          else {
+          } else {
             this.InventoryDetailBarcodeService.ListParent.push(ListInventoryDetailBarcode[j]);
           }
         }
       }
     }
-    let ListActive = this.InventoryDetailBarcodeService.ListParent.filter(o => o.Active == true);
-    console.log("LocalStorageSync");
+    let ListActive = this.InventoryDetailBarcodeService.ListParent.filter((o) => o.Active == true);
+    console.log('LocalStorageSync');
     console.log(ListActive);
     this.Sync();
   }
   SaveSync() {
-    this.InventoryDetailBarcodeService.BaseParameter.List = this.InventoryDetailBarcodeService.ListChild.filter(o => o.Active == true);
-    console.log("SaveSync");
+    this.InventoryDetailBarcodeService.BaseParameter.List = this.InventoryDetailBarcodeService.ListChild.filter((o) => o.Active == true);
+    console.log('SaveSync');
     console.log(this.InventoryDetailBarcodeService.BaseParameter.List);
     this.InventoryDetailBarcodeService.SaveListAsync().subscribe(
-      res => {
+      (res) => {
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.InventoryDetailBarcodeService.IsShowLoading = false;
-      }
+      },
     );
     this.SearchString.nativeElement.focus();
 
-    let ListActive = this.InventoryDetailBarcodeService.ListParent.filter(o => o.Active == true);
-    let InventoryDetailBarcodeLocalStorageName = "InventoryDetailBarcode";
+    let ListActive = this.InventoryDetailBarcodeService.ListParent.filter((o) => o.Active == true);
+    let InventoryDetailBarcodeLocalStorageName = 'InventoryDetailBarcode';
     localStorage.setItem(InventoryDetailBarcodeLocalStorageName, JSON.stringify(ListActive));
-
   }
 
   Print() {
     this.InventoryDetailService.BaseParameter.List = this.InventoryDetailService.ListFilter;
 
     this.InventoryDetailService.Print2025ByListAsync().subscribe(
-      res => {
-        this.InventoryDetailService.BaseResult = (res as BaseResult);
+      (res) => {
+        this.InventoryDetailService.BaseResult = res as BaseResult;
         this.NotificationService.OpenWindowByURL2025(this.InventoryDetailService.BaseResult.Message);
       },
-      err => {
-
-      },
+      (err) => {},
       () => {
         this.InventoryDetailBarcodeService.IsShowLoading = false;
-      }
+      },
     );
   }
-  HTML() {
-
-  }
+  HTML() {}
   PrintLocal() {
     let ListWeek = environment.InitializationString;
     let ListMaterialName = environment.InitializationString;
@@ -484,14 +454,14 @@ export class InventoryScanMobileComponent {
     let ListCreateUserName = environment.InitializationString;
 
     for (let i = 0; i < this.InventoryDetailService.ListFilter.length; i++) {
-      ListWeek = ListWeek + this.InventoryDetailService.ListFilter[i].Week.toString() + ",";
-      ListMaterialName = ListMaterialName + this.InventoryDetailService.ListFilter[i].MaterialName.toString() + ",";
-      ListCategoryLocationName = ListCategoryLocationName + this.InventoryDetailService.ListFilter[i].CategoryLocationName.toString() + ",";
-      ListQuantity = ListQuantity + this.InventoryDetailService.ListFilter[i].Quantity.toString() + ",";
-      ListCreateUserCode = this.InventoryDetailService.ListFilter[0].CreateUserCode.toString() + ",";
-      ListCreateUserName = this.InventoryDetailService.ListFilter[0].CreateUserName.toString() + ",";
+      ListWeek = ListWeek + this.InventoryDetailService.ListFilter[i].Week.toString() + ',';
+      ListMaterialName = ListMaterialName + this.InventoryDetailService.ListFilter[i].MaterialName.toString() + ',';
+      ListCategoryLocationName = ListCategoryLocationName + this.InventoryDetailService.ListFilter[i].CategoryLocationName.toString() + ',';
+      ListQuantity = ListQuantity + this.InventoryDetailService.ListFilter[i].Quantity.toString() + ',';
+      ListCreateUserCode = this.InventoryDetailService.ListFilter[0].CreateUserCode.toString() + ',';
+      ListCreateUserName = this.InventoryDetailService.ListFilter[0].CreateUserName.toString() + ',';
     }
-    this.PrintURL = this.PrintURL + "/" + ListWeek + "/" + ListMaterialName + "/" + ListCategoryLocationName + "/" + ListQuantity + "/" + ListCreateUserCode + "/" + ListCreateUserName;
+    this.PrintURL = this.PrintURL + '/' + ListWeek + '/' + ListMaterialName + '/' + ListCategoryLocationName + '/' + ListQuantity + '/' + ListCreateUserCode + '/' + ListCreateUserName;
     this.NotificationService.OpenWindowByURL2025(this.PrintURL);
   }
 }

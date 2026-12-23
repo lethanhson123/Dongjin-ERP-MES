@@ -12,6 +12,7 @@ import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 export class InvoiceInputFileService extends BaseService {
     DisplayColumns001: string[] = ['No', 'ID', 'Display', 'Save'];
     DisplayColumns002: string[] = ['No', 'ID', 'Name', 'FileName', 'Save'];
+    DisplayColumns003: string[] = ['No', 'ID', 'UpdateDate', 'FileName',];
 
     List: InvoiceInputFile[] | undefined;
     ListFilter: InvoiceInputFile[] | undefined;

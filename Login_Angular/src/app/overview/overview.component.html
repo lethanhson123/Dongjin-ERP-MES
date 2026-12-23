@@ -1,13 +1,14 @@
 <div class="row" id="ecommerce-products"
     style="display: flex; align-items: center; justify-content: center; min-height: 100vh; flex-wrap: wrap;">
-    <div class="col s12 m12 l12">
+    <div class="col s12 m12" [ngClass]="IsTickerPanelHidden ? 'l12' : 'l9'">
         <div class="col s12 m12 l2" *ngFor="let Application of ApplicationService.List;">
             <a target="_blank" href="{{Application.Code}}" title="{{ApplicationService.BaseParameter.Code}}">
                 <div class="card animate fadeLeft">
                     <div class="card-badge"><a class="white-text"> <b>{{Application.Name}}</b> </a></div>
                     <div class="card-content">
                         <img src="{{Application.FileName}}" alt="{{ApplicationService.BaseParameter.Code}}"
-                            title="{{ApplicationService.BaseParameter.Code}}" class="responsive-img">
+                            title="{{ApplicationService.BaseParameter.Code}}" class="responsive-img"
+                            style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;">
                         <div class="row">
                             <h4 class="deep-purple-text text-darken-3 mt-5" style="text-align: center;">
                                 {{Application.Name}}
@@ -19,7 +20,7 @@
                 </div>
             </a>
         </div>
-        <div class="col s12 m12 l2">
+        <div class="col s12 m12 l4">
             <div class="card animate fadeLeft">
                 <div class="card-badge"><a class="white-text"><b>System</b> </a></div>
                 <div class="card-content">
@@ -31,15 +32,61 @@
                             {{MembershipService.BaseParameter.Name}}
                         </h6>
                         <div class="input-field col s12">
+                            <a href="../../image/DongjinPolicy.pdf" target="_blank"
+                                class="btn waves-effect waves-light border-round gradient-45deg-amber-amber col s12">Policy</a>
+                        </div>
+                        <div class="input-field col s12">
                             <button (click)="Membership()"
                                 class="btn waves-effect waves-light border-round gradient-45deg-green-teal col s12">Change
                                 passwword</button>
                         </div>
                         <div class="input-field col s12">
                             <button (click)="Logout()"
-                                class="btn waves-effect waves-light border-round gradient-45deg-purple-deep-orange col s12">Logout</button>                           
+                                class="btn waves-effect waves-light border-round gradient-45deg-purple-deep-orange col s12">Logout</button>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col s12 m12 l3">
+        <button type="button" class="ticker-toggle" [class.ticker-toggle-hidden]="IsTickerPanelHidden" (click)="IsTickerPanelHidden = !IsTickerPanelHidden"
+            [attr.aria-label]="IsTickerPanelHidden ? 'Hiện thông báo' : 'Ẩn thông báo'"
+            [attr.title]="IsTickerPanelHidden ? 'Hiện thông báo' : 'Ẩn thông báo'">
+            {{IsTickerPanelHidden ? '‹' : '›'}}
+        </button>
+        <div class="side-panel" [class.side-panel-hidden]="IsTickerPanelHidden">
+            <div class="marquee-container" (mouseenter)="OnTickerMouseEnter()" (mouseleave)="OnTickerMouseLeave()" (mousedown)="StartTickerDrag($event)" (mousemove)="MoveTickerDrag($event)"
+                (mouseup)="EndTickerDrag()" (window:mouseup)="EndTickerDragOnWindow()"
+                (touchstart)="StartTickerTouch($event)" (touchmove)="MoveTickerTouch($event)"
+                (touchend)="EndTickerDrag()" [style.cursor]="IsTickerDragging ? 'grabbing' : 'grab'"
+                style="user-select: none; touch-action: none; overflow: hidden;">
+                <div class="marquee-content" [style.animation-play-state]="IsTickerDragging || IsTickerHovered ? 'paused' : 'running'">
+                    <h6 *ngFor="let BOM of BOMService.List;">
+                        <ng-container [ngSwitch]="BOM.Display">
+                            <ng-container *ngSwitchCase="'Approval Request'">
+                                {{BOM.Display}}: <a href="{{RADURL}}Approval/ApprovalDetail/{{BOM.ID}}" target="_blank" style="color:crimson;"><b>{{BOM.Code}}</b></a> - <b>{{BOM.MaterialCode}}</b>
+                                duyệt lúc <b>{{BOM.UpdateDate | date:'dd/MM/yyyy HH:mm:ss'}}</b>
+                            </ng-container>
+                            <ng-container *ngSwitchCase="'Annual Leave'">
+                                {{BOM.Display}}: <a href="{{RADURL}}AnnualLeave/AnnualLeaveDetail/{{BOM.ID}}" target="_blank" style="color: #2e7d32;"><b>{{BOM.Code}}</b></a> - <b>{{BOM.MaterialCode}} ({{BOM.Version}})</b>
+                                từ <b>{{BOM.Date | date:'dd/MM/yyyy'}}</b>, duyệt lúc <b>{{BOM.UpdateDate | date:'dd/MM/yyyy HH:mm:ss'}}</b>
+                            </ng-container>
+                            <ng-container *ngSwitchCase="'Approval Overtime'">
+                                {{BOM.Display}}: <a href="{{RADURL}}ApprovalOvertime/Detail/{{BOM.ID}}" target="_blank" style="color: #ef6c00;"><b>{{BOM.Code}}</b></a> - <b>{{BOM.MaterialCode}}</b>
+                                ngày <b>{{BOM.Date | date:'dd/MM/yyyy'}}</b>, duyệt lúc <b>{{BOM.UpdateDate | date:'dd/MM/yyyy HH:mm:ss'}}</b>
+                            </ng-container>
+                            <ng-container *ngSwitchCase="'Annual Leave Worker'">
+                                {{BOM.Display}}: <a href="{{RADURL}}AnnualLeaveWorker/Detail/{{BOM.ID}}" target="_blank" style="color: #8e24aa;"><b>{{BOM.Code}}</b></a> - <b>{{BOM.MaterialCode}}<ng-container *ngIf="BOM.Version"> ({{BOM.Version}})</ng-container></b>
+                                <ng-container *ngIf="BOM.Date">ngày <b>{{BOM.Date | date:'dd/MM/yyyy'}}</b>, </ng-container>
+                                duyệt lúc <b>{{BOM.UpdateDate | date:'dd/MM/yyyy HH:mm:ss'}}</b>
+                            </ng-container>
+                            <ng-container *ngSwitchDefault>
+                                {{BOM.Display}}: <a href="{{TraceabilityURL}}BOMInfo/{{BOM.ID}}" target="_blank" class="link-primary"><b>{{BOM.MaterialCode}} - {{BOM.Code}} - {{BOM.Version}}</b></a>
+                                đã được phê duyệt lúc <b>{{BOM.UpdateDate | date:'dd/MM/yyyy HH:mm:ss'}}</b>
+                            </ng-container>
+                        </ng-container>
+                    </h6>
                 </div>
             </div>
         </div>

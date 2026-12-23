@@ -1,0 +1,45 @@
+.mat-column-Check {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.mat-column-Check.mat-cell {
+  padding-left: 10px;
+  text-align: left;
+}
+
+.production-plan-check-required:not(:checked) + span:not(.lever)::before {
+  border-color: #f44336;
+}
+
+.check-header-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 10px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.check-header-cell input[type='checkbox'] + span:not(.lever) {
+  height: 18px;
+  padding-left: 18px;
+  line-height: 18px;
+}
+
+.check-header-cell input[type='checkbox']:not(:checked) + span:not(.lever)::before {
+  border-color: #ffffff;
+}
+
+.check-header-cell input[type='checkbox']:checked + span:not(.lever)::before {
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+.check-header-text {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-transform: uppercase;
+}

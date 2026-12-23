@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort } from '@angular/material/sort';
@@ -20,10 +20,26 @@ import { HRMSoDoToChucModalComponent } from '../hrmso-do-to-chuc-modal/hrmso-do-
   templateUrl: './hrmso-do-to-chuc001.component.html',
   styleUrls: ['./hrmso-do-to-chuc001.component.css']
 })
-export class HRMSoDoToChuc001Component implements OnInit {
+export class HRMSoDoToChuc001Component implements OnInit, OnDestroy {
 
- @ViewChild('HRMSoDoToChucSort') HRMSoDoToChucSort: MatSort;
+  @ViewChild('HRMSoDoToChucSort') HRMSoDoToChucSort: MatSort;
   @ViewChild('HRMSoDoToChucPaginator') HRMSoDoToChucPaginator: MatPaginator;
+  @ViewChild('KhungOverflowParent') KhungOverflowParentRef: ElementRef;
+  @ViewChild('KhungOverflowChild') KhungOverflowChildRef: ElementRef;
+  @ViewChild('KhungOverflow1') KhungOverflow1Ref: ElementRef;
+  @ViewChild('ChartContent') ChartContentRef: ElementRef;
+
+  isSpaceDown = false;
+  isPanning = false;
+  private isFirstFit = true;
+  private panStartX = 0;
+  private panStartY = 0;
+  private panStartScrollLeft = 0;
+  private panStartScrollTop = 0;
+  private boundKeyDown = (e: KeyboardEvent) => this.onKeyDown(e);
+  private boundKeyUp = (e: KeyboardEvent) => this.onKeyUp(e);
+  private boundMouseMove = (e: MouseEvent) => this.onPanMove(e);
+  private boundMouseUp = () => this.onPanEnd();
 
   constructor(
     public Dialog: MatDialog,
@@ -37,9 +53,87 @@ export class HRMSoDoToChuc001Component implements OnInit {
     this.CompanySearch();
   }
 
-  ngOnInit(): void {}
-  ngAfterViewInit() {}
-  zoomLevel: number = 1;  
+  ngOnInit(): void {
+    window.addEventListener('keydown', this.boundKeyDown);
+    window.addEventListener('keyup', this.boundKeyUp);
+  }
+
+  ngOnDestroy(): void {
+    window.removeEventListener('keydown', this.boundKeyDown);
+    window.removeEventListener('keyup', this.boundKeyUp);
+    window.removeEventListener('mousemove', this.boundMouseMove);
+    window.removeEventListener('mouseup', this.boundMouseUp);
+  }
+
+  ngAfterViewInit(): void {}
+
+  onKeyDown(e: KeyboardEvent): void {
+    const target = e.target as HTMLElement;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+    if (e.code === 'Space') {
+      this.isSpaceDown = true;
+      e.preventDefault();
+    }
+  }
+
+  onKeyUp(e: KeyboardEvent): void {
+    if (e.code === 'Space') {
+      this.isSpaceDown = false;
+      if (this.isPanning) this.onPanEnd();
+    }
+  }
+
+  onPanStart(e: MouseEvent): void {
+    if (!this.isSpaceDown || e.button !== 0) return;
+    const parent = this.KhungOverflowParentRef.nativeElement as HTMLElement;
+    this.isPanning = true;
+    this.panStartX = e.clientX;
+    this.panStartY = e.clientY;
+    this.panStartScrollLeft = parent.scrollLeft;
+    this.panStartScrollTop = parent.scrollTop;
+    e.preventDefault();
+    window.addEventListener('mousemove', this.boundMouseMove);
+    window.addEventListener('mouseup', this.boundMouseUp);
+  }
+
+  onPanMove(e: MouseEvent): void {
+    if (!this.isPanning) return;
+    const parent = this.KhungOverflowParentRef.nativeElement as HTMLElement;
+    parent.scrollLeft = this.panStartScrollLeft - (e.clientX - this.panStartX);
+    parent.scrollTop = this.panStartScrollTop - (e.clientY - this.panStartY);
+    e.preventDefault();
+  }
+
+  onPanEnd(): void {
+    this.isPanning = false;
+    window.removeEventListener('mousemove', this.boundMouseMove);
+    window.removeEventListener('mouseup', this.boundMouseUp);
+  }
+
+  onWheel(e: WheelEvent): void {
+    if (!this.isSpaceDown) return;
+    e.preventDefault();
+    const parent = this.KhungOverflowParentRef.nativeElement as HTMLElement;
+    const content = this.KhungOverflow1Ref.nativeElement as HTMLElement;
+    const oldZoom = this.zoomLevel;
+    const newZoom = Math.max(0.1, Math.min(oldZoom + (e.deltaY < 0 ? 0.1 : -0.1), 2));
+    if (newZoom === oldZoom) return;
+
+    const rect = parent.getBoundingClientRect();
+    const pointerX = e.clientX - rect.left + parent.scrollLeft;
+    const pointerY = e.clientY - rect.top + parent.scrollTop;
+    const marginLeft = parseFloat(content.style.marginLeft) || 0;
+    const marginTop = parseFloat(content.style.marginTop) || 0;
+    const contentX = (pointerX - marginLeft * oldZoom) / oldZoom;
+    const contentY = (pointerY - marginTop * oldZoom) / oldZoom;
+    this.zoomLevel = newZoom;
+    setTimeout(() => {
+      parent.scrollLeft = contentX * newZoom + marginLeft * newZoom - (e.clientX - rect.left);
+      parent.scrollTop = contentY * newZoom + marginTop * newZoom - (e.clientY - rect.top);
+    });
+  }
+
+  zoomLevel: number = 1;
   zoomIn() {
     this.zoomLevel = Math.min(this.zoomLevel + 0.1, 2);
   }
@@ -96,17 +190,17 @@ export class HRMSoDoToChuc001Component implements OnInit {
         for (let i = 0; i < this.HRMSoDoToChucService.List.length; i++) {
           switch (this.HRMSoDoToChucService.BaseParameter.LanguageID) {
             case 1:
-              this.HRMSoDoToChucService.List[i].CategoryDepartmentName = this.HRMSoDoToChucService.List[i].CategoryDepartmentName01;
+              this.HRMSoDoToChucService.List[i].CategoryHRMPhongBanName = this.HRMSoDoToChucService.List[i].CategoryHRMPhongBanName01;
               this.HRMSoDoToChucService.List[i].CategoryPositionName = this.HRMSoDoToChucService.List[i].CategoryPositionName01;
               this.HRMSoDoToChucService.List[i].Mission = this.HRMSoDoToChucService.List[i].Mission01;
               break;
             case 2:
-              this.HRMSoDoToChucService.List[i].CategoryDepartmentName = this.HRMSoDoToChucService.List[i].CategoryDepartmentName02;
+              this.HRMSoDoToChucService.List[i].CategoryHRMPhongBanName = this.HRMSoDoToChucService.List[i].CategoryHRMPhongBanName03;
               this.HRMSoDoToChucService.List[i].CategoryPositionName = this.HRMSoDoToChucService.List[i].CategoryPositionName02;
               this.HRMSoDoToChucService.List[i].Mission = this.HRMSoDoToChucService.List[i].Mission02;
               break;
             case 3:
-              this.HRMSoDoToChucService.List[i].CategoryDepartmentName = this.HRMSoDoToChucService.List[i].CategoryDepartmentName03;
+              this.HRMSoDoToChucService.List[i].CategoryHRMPhongBanName = this.HRMSoDoToChucService.List[i].CategoryHRMPhongBanName02;
               this.HRMSoDoToChucService.List[i].CategoryPositionName = this.HRMSoDoToChucService.List[i].CategoryPositionName03;
               this.HRMSoDoToChucService.List[i].Mission = this.HRMSoDoToChucService.List[i].Mission03;
               break;
@@ -116,8 +210,51 @@ export class HRMSoDoToChuc001Component implements OnInit {
       (err) => {},
       () => {
         this.HRMSoDoToChucService.IsShowLoading = false;
+        if (this.isFirstFit) {
+          this.isFirstFit = false;
+          setTimeout(() => this.autoFit());
+        }
       },
     );
+  }
+
+  autoFit(): void {
+    if (!this.KhungOverflowParentRef || !this.KhungOverflowChildRef || !this.KhungOverflow1Ref) return;
+    const parent = this.KhungOverflowParentRef.nativeElement as HTMLElement;
+    const child = this.KhungOverflowChildRef.nativeElement as HTMLElement;
+    const content = this.KhungOverflow1Ref.nativeElement as HTMLElement;
+
+    const parentWidth = parent.clientWidth;
+    const parentHeight = parent.clientHeight;
+
+    // Đo kích thước thật của nội dung (bỏ scale tạm thời)
+    const prevTransform = child.style.transform;
+    child.style.transform = 'none';
+    const contentNode = this.ChartContentRef?.nativeElement as HTMLElement;
+    const contentWidth = Math.max(child.scrollWidth, contentNode?.scrollWidth || 0);
+    const contentHeight = Math.max(child.scrollHeight, contentNode?.scrollHeight || 0);
+    child.style.transform = prevTransform;
+
+    if (!contentWidth || !contentHeight || !parentWidth || !parentHeight) return;
+
+    // Fit cả ngang lẫn dọc, chừa 4% lề
+    const scaleX = parentWidth / contentWidth;
+    const scaleY = parentHeight / contentHeight;
+    const newZoom = Math.max(0.1, Math.min(Math.min(scaleX, scaleY) * 0.96, 2));
+    this.zoomLevel = newZoom;
+
+    // Canh giữa nội dung (margin tính theo px gốc rồi bù scale)
+    const scaledWidth = contentWidth * newZoom;
+    const scaledHeight = contentHeight * newZoom;
+    content.style.marginLeft = scaledWidth < parentWidth ? (parentWidth - scaledWidth) / 2 / newZoom + 'px' : '0px';
+    content.style.marginRight = content.style.marginLeft;
+    content.style.marginTop = scaledHeight < parentHeight ? (parentHeight - scaledHeight) / 2 / newZoom + 'px' : '0px';
+    content.style.marginBottom = '0px';
+
+    setTimeout(() => {
+      parent.scrollLeft = 0;
+      parent.scrollTop = 0;
+    });
   }
   HRMSoDoToChucSearch001(ID: number) {
     let List = this.HRMSoDoToChucService.List.filter((o) => o.ParentID == ID).sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));    

@@ -1,0 +1,256 @@
+<div class="row">
+    <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col s12 m6 l4">
+                    <h6 class="breadcrumbs-title">
+                        Inventory Quantity Trend Report
+                        <span *ngIf="WarehouseStockService.List" style="font-size: 20px; font-weight: 600; margin-left: 4px;">({{GetWarehouseStockByValueFilteredItemCount()}})</span>
+                    </h6>
+                </div>
+                <div class="col s12 m6 l4"></div>
+                <div class="col s12 m6 l4 right-align-md">
+                    <ol class="breadcrumbs mb-0">
+                        <li class="breadcrumb-item">
+                            <a href="javascript:history.back()" title="Back">
+                                <<< Back </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a routerLink="/Homepage" title="Home">Home</a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a title="Dashboard">Dashboard</a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a routerLink="/WarehouseStockByQuantity" title="Inventory Quantity Trend Report">Inventory
+                                Quantity Trend Report</a>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col s12 m12 l12">
+        <div class="card card card-default scrollspy toolbar-card">
+            <div class="card-content toolbar-card-content">
+                <div class="col s12 m12 l1 toolbar-col">
+                    <select class="browser-default form-select toolbar-select" (change)="CompanyChange()"
+                        [(ngModel)]="WarehouseStockService.BaseParameter.CompanyID">
+                        <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                            {{item.Name}}
+                        </option>
+                    </select>
+                </div>
+                <div class="col s12 m12 l2 toolbar-col">
+                    <select class="browser-default form-select toolbar-select" (change)="DepartmentChange()"
+                        [(ngModel)]="WarehouseStockService.BaseParameter.CategoryDepartmentID">
+                        <option *ngFor="let item of CategoryDepartmentService.ListFilter;" [value]="item.ID">
+                            {{item.Name}}
+                        </option>
+                    </select>
+                </div>
+                <div class="col s12 m12 l3 toolbar-col period-control-col">
+                    <div class="period-control" id="periodControl">
+                        <button type="button" data-period="day" (click)="OnPeriodChange('day')"
+                            [class.active]="SelectedPeriod === 'day'">Day</button>
+                        <button type="button" data-period="week" (click)="OnPeriodChange('week')"
+                            [class.active]="SelectedPeriod === 'week'">Week</button>
+                        <button type="button" data-period="month" (click)="OnPeriodChange('month')"
+                            [class.active]="SelectedPeriod === 'month'">Month</button>
+                        <button type="button" data-period="quarter" (click)="OnPeriodChange('quarter')"
+                            [class.active]="SelectedPeriod === 'quarter'">Quarter</button>
+                        <button type="button" data-period="year" (click)="OnPeriodChange('year')"
+                            [class.active]="SelectedPeriod === 'year'">Year</button>
+                    </div>
+                </div>
+                <div class="col s12 m12 l2 toolbar-col range-control-col">
+                    <!-- Day Range -->
+                    <div class="range-wrapper" *ngIf="SelectedPeriod === 'day'">
+                        <div class="range-field">
+                            <input type="date" [(ngModel)]="DateFrom" [min]="MinSystemDate" (keyup.enter)="WarehouseStockByValueSearch()"
+                                class="browser-default range-input" aria-label="Start date">
+                            <span class="range-separator">–</span>
+                            <input type="date" [(ngModel)]="DateTo" [min]="DateFrom || MinSystemDate" (keyup.enter)="WarehouseStockByValueSearch()"
+                                class="browser-default range-input" aria-label="End date">
+                        </div>
+                    </div>
+                    <!-- Week Range -->
+                    <div class="range-wrapper" *ngIf="SelectedPeriod === 'week'">
+                        <div class="range-field">
+                            <input type="week" [(ngModel)]="WeekFrom" [min]="MinSystemWeek" (keyup.enter)="WarehouseStockByValueSearch()"
+                                class="browser-default range-input" aria-label="Start week">
+                            <span class="range-separator">–</span>
+                            <input type="week" [(ngModel)]="WeekTo" [min]="WeekFrom || MinSystemWeek" (keyup.enter)="WarehouseStockByValueSearch()"
+                                class="browser-default range-input" aria-label="End week">
+                        </div>
+                    </div>
+                    <!-- Month Range -->
+                    <div class="range-wrapper" *ngIf="SelectedPeriod === 'month'">
+                        <div class="range-field">
+                            <input type="month" [(ngModel)]="MonthFrom" [min]="MinSystemMonth" (keyup.enter)="WarehouseStockByValueSearch()"
+                                class="browser-default range-input" aria-label="Start month">
+                            <span class="range-separator">–</span>
+                            <input type="month" [(ngModel)]="MonthTo" [min]="MonthFrom || MinSystemMonth" (keyup.enter)="WarehouseStockByValueSearch()"
+                                class="browser-default range-input" aria-label="End month">
+                        </div>
+                    </div>
+                    <!-- Quarter Range -->
+                    <div class="range-wrapper" *ngIf="SelectedPeriod === 'quarter'">
+                        <div class="range-field">
+                            <select class="browser-default form-select range-select" [(ngModel)]="QuarterFrom"
+                                aria-label="Start quarter">
+                                <option *ngFor="let item of ListQuarters;" [value]="item.value">
+                                    {{item.label}}
+                                </option>
+                            </select>
+                            <span class="range-separator">–</span>
+                            <select class="browser-default form-select range-select" [(ngModel)]="QuarterTo"
+                                aria-label="End quarter">
+                                <option *ngFor="let item of ListQuarters;" [value]="item.value">
+                                    {{item.label}}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Year Range -->
+                    <div class="range-wrapper" *ngIf="SelectedPeriod === 'year'">
+                        <div class="range-field">
+                            <select class="browser-default form-select range-select" [(ngModel)]="YearFrom"
+                                aria-label="Start year">
+                                <option *ngFor="let item of ListYears;" [value]="item">
+                                    {{item}}
+                                </option>
+                            </select>
+                            <span class="range-separator">–</span>
+                            <select class="browser-default form-select range-select" [(ngModel)]="YearTo"
+                                aria-label="End year">
+                                <option *ngFor="let item of ListYears;" [value]="item">
+                                    {{item}}
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col s12 m12 l2 toolbar-col">
+                    <input type="text" placeholder="Search..." [(ngModel)]="WarehouseStockService.BaseParameter.SearchString"
+                        (keyup.enter)="WarehouseStockByValueSearch()" class="browser-default toolbar-input"
+                        aria-label="Material Code Search">
+                </div>
+                <div class="col s12 m12 l1 toolbar-col">
+                    <button title="Search" (click)="WarehouseStockByValueSearch()"
+                        class="btn waves-effect waves-light cyan darken-1 toolbar-btn" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="col s12 m12 l1 toolbar-col">
+                    <button title="Excel" (click)="WarehouseStockByValueExcel()"
+                        class="btn waves-effect waves-light green darken-1 toolbar-btn" style="width: 100%;">
+                        <i class="material-icons">cloud_download</i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="KhungOverflow70">
+                    <table #table *ngIf="!NotificationService.IsMobile" mat-table matSort #WarehouseStockSort="matSort"
+                        [dataSource]="WarehouseStockService.DataSource">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                {{
+                                (WarehouseStockService.DataSource?.paginator ?
+                                WarehouseStockService.DataSource.paginator.pageSize * WarehouseStockService.DataSource.paginator.pageIndex : 0) + i + 1
+                                }}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="PeriodName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Period</th>
+                            <td mat-cell *matCellDef="let element">
+                                <b>{{element.PeriodName}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="DateRange">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date Range</th>
+                            <td mat-cell *matCellDef="let element">{{element.DateRange}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="BeginningStockQuantity">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header style="text-align: right;">Begin Stock (Qty)</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.BeginningStockQuantity | number:'1.0-2'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="TotalInputQuantity">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header style="text-align: right;">In (Qty)</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <a style="cursor: pointer;" class="link-primary"
+                                    (click)="InputDetailModal(element)"><b>{{element.TotalInputQuantity |
+                                        number:'1.0-2'}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="TotalOutputQuantity">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header style="text-align: right;">Out (Qty)</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <a style="cursor: pointer;" class="link-primary"
+                                    (click)="OutputDetailModal(element)"><b>{{element.TotalOutputQuantity |
+                                        number:'1.0-2'}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="GapQuantity">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header style="text-align: right;">GAP (Qty)</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;"
+                                [style.color]="element.GapQuantity >= 0 ? 'green' : 'red'">
+                                <b>{{(element.GapQuantity >= 0 ? '+' : '')}}{{element.GapQuantity | number:'1.0-2'}}</b>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="EndingStockQuantity">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header style="text-align: right;">End Stock (Qty)</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                <b>{{element.EndingStockQuantity | number:'1.0-2'}}</b>
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumns;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #WarehouseStockPaginator="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100,1000000]" [pageSize]="20"
+                        [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-default scrollspy mt-2">
+            <div class="card-content">
+                <div class="row" style="margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+                    <div class="col s12 m6 l6">
+                        <h6 class="breadcrumbs-title" style="margin: 0; line-height: 32px;">
+                            <b>Stock Movement & Trend (USD)</b>
+                        </h6>
+                    </div>
+                    <div class="col s12 m6 l6 right-align-md" style="display: flex; justify-content: flex-end; align-items: center;">
+                        <label for="chartMode" style="font-size: 13px; color: #555; margin: 0 8px 0 0; line-height: 32px;">Chart Mode:</label>
+                        <select class="browser-default select-small form-control" id="chartMode" aria-label="Chart Display Mode"
+                            [(ngModel)]="ChartMode" (change)="UpdateChartData()"
+                            style="width: 170px; height: 32px; padding: 2px 8px; font-size: 13px; cursor: pointer;">
+                            <option value="all">Stock + In / Out</option>
+                            <option value="stock">Stock Quantity Only</option>
+                            <option value="flow">In / Out Only</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="height: 450px; position: relative;">
+                    <canvas baseChart [datasets]="ChartData" [labels]="ChartLabels" [options]="ChartOptions"
+                        [chartType]="ChartType" [legend]="ChartLegend">
+                    </canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="IsShowLoading"></app-loading>

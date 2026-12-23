@@ -40,10 +40,9 @@ import { ProductionOrderService } from 'src/app/shared/ERP/ProductionOrder.servi
 @Component({
   selector: 'app-warehouse-request-info',
   templateUrl: './warehouse-request-info.component.html',
-  styleUrls: ['./warehouse-request-info.component.css']
+  styleUrls: ['./warehouse-request-info.component.css'],
 })
 export class WarehouseRequestInfoComponent {
-
   @ViewChild('WarehouseRequestDetailSort') WarehouseRequestDetailSort: MatSort;
   @ViewChild('WarehouseRequestDetailPaginator') WarehouseRequestDetailPaginator: MatPaginator;
 
@@ -54,6 +53,8 @@ export class WarehouseRequestInfoComponent {
   @ViewChild('WarehouseRequestFilePaginator') WarehouseRequestFilePaginator: MatPaginator;
 
   URLTemplate: string;
+
+  ProductionOrderURL: string = environment.ProductionOrderURL;
 
   IsSNPAll: boolean = false;
 
@@ -75,12 +76,10 @@ export class WarehouseRequestInfoComponent {
     public MaterialService: MaterialService,
     public CategoryUnitService: CategoryUnitService,
     public ProductionOrderService: ProductionOrderService,
-
   ) {
-    this.URLTemplate = this.WarehouseRequestService.APIRootURL + "Download/WarehouseRequest.xlsx";
+    this.URLTemplate = this.WarehouseRequestService.APIRootURL + 'Download/WarehouseRequest.xlsx';
 
-    this.WarehouseRequestService.BaseParameter.BaseModel = {
-    };
+    this.WarehouseRequestService.BaseParameter.BaseModel = {};
 
     this.WarehouseRequestDetailService.List = [];
     this.WarehouseRequestDetailService.DataSource = new MatTableDataSource(this.WarehouseRequestDetailService.List);
@@ -104,12 +103,9 @@ export class WarehouseRequestInfoComponent {
     });
   }
 
-  ngOnInit(): void {
+  ngOnInit(): void {}
+  ngAfterViewInit() {}
 
-  }
-  ngAfterViewInit() {
-  }
- 
   WarehouseRequestChange(event, files: FileList) {
     if (files) {
       this.WarehouseRequestService.FileToUpload = files;
@@ -154,41 +150,43 @@ export class WarehouseRequestInfoComponent {
   WarehouseRequestSearch() {
     this.WarehouseRequestService.IsShowLoading = true;
     this.WarehouseRequestService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseRequestService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.CompanyChange();
         this.WarehouseRequestDetailSearch();
         this.WarehouseRequestFileSearch();
         //this.WarehouseRequestConfirmSearch();
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.WarehouseRequestService.IsShowLoading = false;
-      }
+      },
     );
   }
   Add(ID: number) {
-    this.Router.navigateByUrl("WarehouseRequestInfo/" + ID);
+    this.Router.navigateByUrl('WarehouseRequestInfo/' + ID);
     this.WarehouseRequestService.BaseParameter.ID = ID;
     this.WarehouseRequestSearch();
   }
   Save() {
     this.WarehouseRequestService.IsShowLoading = true;
+    this.WarehouseRequestService.BaseParameter.ID = this.WarehouseRequestService.BaseParameter.BaseModel.ID;
     this.WarehouseRequestService.SaveAndUploadFilesAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseRequestService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.WarehouseRequestService.FileToUpload = null;
         this.WarehouseRequestService.BaseParameter.Event = null;
-        this.Add(this.WarehouseRequestService.BaseParameter.BaseModel.ID);
         this.NotificationService.warn(environment.SaveSuccess);
+        if (this.WarehouseRequestService.BaseParameter.ID == 0) {
+          this.Add(this.WarehouseRequestService.BaseParameter.BaseModel.ID);
+        }
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseRequestService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseRequestDetailSearch() {
@@ -199,16 +197,15 @@ export class WarehouseRequestInfoComponent {
         if (this.WarehouseRequestDetailService.DataSource) {
           this.WarehouseRequestDetailService.DataSource.filter = this.WarehouseRequestDetailService.BaseParameter.SearchString.toLowerCase();
         }
-      }
-      else {
+      } else {
         this.WarehouseRequestDetailService.BaseParameter.ParentID = this.WarehouseRequestService.BaseParameter.BaseModel.ID;
         this.WarehouseRequestService.IsShowLoading = true;
         this.WarehouseRequestDetailService.GetByParentIDAndEmptyToListAsync().subscribe(
-          res => {
-            this.WarehouseRequestDetailService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
+          (res) => {
+            this.WarehouseRequestDetailService.List = (res as BaseResult).List.sort((a, b) => (a.Code > b.Code ? 1 : -1));
 
-            this.WarehouseRequestDetailService.ListFilter = this.WarehouseRequestDetailService.List.filter(o => o.ID == 0).sort((a, b) => (a.FileName > b.FileName ? 1 : -1));
-            let List = this.WarehouseRequestDetailService.List.filter(o => o.ID > 0).sort((a, b) => (a.FileName > b.FileName ? 1 : -1));
+            this.WarehouseRequestDetailService.ListFilter = this.WarehouseRequestDetailService.List.filter((o) => o.ID == 0).sort((a, b) => (a.FileName > b.FileName ? 1 : -1));
+            let List = this.WarehouseRequestDetailService.List.filter((o) => o.ID > 0).sort((a, b) => (a.FileName > b.FileName ? 1 : -1));
             for (let i = 0; i < List.length; i++) {
               this.WarehouseRequestDetailService.ListFilter.push(List[i]);
             }
@@ -216,15 +213,13 @@ export class WarehouseRequestInfoComponent {
             this.WarehouseRequestDetailService.DataSource.sort = this.WarehouseRequestDetailSort;
             this.WarehouseRequestDetailService.DataSource.paginator = this.WarehouseRequestDetailPaginator;
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.WarehouseRequestService.IsShowLoading = false;
-          }
+          },
         );
       }
-    }
-    else {
+    } else {
       this.WarehouseRequestDetailService.List = [];
       this.WarehouseRequestDetailService.DataSource = new MatTableDataSource(this.WarehouseRequestDetailService.List);
       this.WarehouseRequestDetailService.DataSource.sort = this.WarehouseRequestDetailSort;
@@ -237,16 +232,16 @@ export class WarehouseRequestInfoComponent {
     if (confirm(environment.DeleteConfirm)) {
       this.WarehouseRequestService.IsShowLoading = true;
       this.WarehouseRequestDetailService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.WarehouseRequestDetailSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.WarehouseRequestService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -255,16 +250,16 @@ export class WarehouseRequestInfoComponent {
     element.ParentID = this.WarehouseRequestService.BaseParameter.BaseModel.ID;
     this.WarehouseRequestDetailService.BaseParameter.BaseModel = element;
     this.WarehouseRequestDetailService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseRequestDetailSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseRequestService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseRequestConfirmSearch() {
@@ -273,22 +268,20 @@ export class WarehouseRequestInfoComponent {
       if (this.WarehouseRequestConfirmService.DataSource) {
         this.WarehouseRequestConfirmService.DataSource.filter = this.WarehouseRequestConfirmService.BaseParameter.SearchString.toLowerCase();
       }
-    }
-    else {
+    } else {
       this.WarehouseRequestConfirmService.BaseParameter.ParentID = this.WarehouseRequestService.BaseParameter.BaseModel.ID;
       this.WarehouseRequestService.IsShowLoading = true;
       this.WarehouseRequestConfirmService.GetByParentIDAndEmptyToListAsync().subscribe(
-        res => {
+        (res) => {
           this.WarehouseRequestConfirmService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
           this.WarehouseRequestConfirmService.DataSource = new MatTableDataSource(this.WarehouseRequestConfirmService.List);
           this.WarehouseRequestConfirmService.DataSource.sort = this.WarehouseRequestConfirmSort;
           this.WarehouseRequestConfirmService.DataSource.paginator = this.WarehouseRequestConfirmPaginator;
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.WarehouseRequestService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -298,16 +291,16 @@ export class WarehouseRequestInfoComponent {
     if (confirm(environment.DeleteConfirm)) {
       this.WarehouseRequestService.IsShowLoading = true;
       this.WarehouseRequestConfirmService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.WarehouseRequestSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.WarehouseRequestService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -317,16 +310,16 @@ export class WarehouseRequestInfoComponent {
     element.MembershipID = this.WarehouseRequestConfirmService.BaseParameter.BaseModel.UpdateUserID;
     this.WarehouseRequestConfirmService.BaseParameter.BaseModel = element;
     this.WarehouseRequestConfirmService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseRequestSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseRequestService.IsShowLoading = false;
-      }
+      },
     );
   }
   MaterialModalOpen(element: Material) {
@@ -336,27 +329,23 @@ export class WarehouseRequestInfoComponent {
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(MaterialModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-
-    });
+    dialog.afterClosed().subscribe(() => {});
   }
   MaterialModal(element: WarehouseRequestDetail) {
     this.WarehouseRequestService.IsShowLoading = true;
     this.MaterialService.BaseParameter.ID = element.MaterialID;
     this.MaterialService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.MaterialModalOpen(this.MaterialService.BaseParameter.BaseModel);
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.WarehouseRequestService.IsShowLoading = false;
-      }
+      },
     );
   }
-  PlannedOrderModal() {
-  }
+  PlannedOrderModal() {}
   IsSNPAllChange() {
     if (this.WarehouseRequestDetailService.List) {
       if (this.WarehouseRequestDetailService.List.length > 0) {
@@ -372,51 +361,61 @@ export class WarehouseRequestInfoComponent {
   }
   WarehouseRequestDetailIsSNPChange(element: WarehouseRequestDetail) {
     if (element.IsSNP == true) {
+      element.QuantityCheck = element.Quantity;
       if (element.QuantitySNP == 0 || element.QuantitySNP == null) {
         element.QuantitySNP = 1;
       }
-      let Part = Math.floor(element.QuantityInvoice / element.QuantitySNP);
-      let Remainder = element.QuantityInvoice % element.QuantitySNP;
+      let Part = Math.floor(element.Quantity / element.QuantitySNP);
+      let Remainder = element.Quantity % element.QuantitySNP;
       if (Remainder > 0) {
         Part = Part + 1;
       }
       element.Quantity = element.QuantitySNP * Part;
-    }
-    else {
-      element.Quantity = element.QuantityInvoice;
+    } else {
+      element.Quantity = element.QuantityCheck;
     }
   }
   WarehouseRequestDetailSaveList() {
     this.WarehouseRequestService.IsShowLoading = true;
-    this.WarehouseRequestDetailService.BaseParameter.List = this.WarehouseRequestDetailService.List.filter(o => o.ID > 0);
+    this.WarehouseRequestDetailService.BaseParameter.List = this.WarehouseRequestDetailService.List.filter((o) => o.ID > 0);
     this.WarehouseRequestDetailService.SaveListAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseRequestDetailService.BaseParameter.SearchString = environment.InitializationString;
         this.WarehouseRequestDetailSearch();
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.WarehouseRequestService.IsShowLoading = false;
-      }
+      },
+    );
+  }
+  WarehouseRequestDetailSync() {
+    this.WarehouseRequestService.IsShowLoading = true;
+    this.WarehouseRequestDetailService.SyncWIPByParentIDListAsync().subscribe(
+      (res) => {
+        this.WarehouseRequestDetailSearch();
+      },
+      (err) => {},
+      () => {
+        this.WarehouseRequestService.IsShowLoading = false;
+      },
     );
   }
   ExportToExcel() {
     this.WarehouseRequestService.IsShowLoading = true;
     this.WarehouseRequestService.BaseParameter.ID = this.WarehouseRequestService.BaseParameter.BaseModel.ID;
     this.WarehouseRequestService.ExportToExcelAsync().subscribe(
-      res => {
+      (res) => {
         let url = (res as BaseResult).Message;
-        window.open(url, "_blank");
+        window.open(url, '_blank');
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.WarehouseRequestService.IsShowLoading = false;
-      }
+      },
     );
   }
-   WarehouseRequestFileChange(event, files: FileList) {
+  WarehouseRequestFileChange(event, files: FileList) {
     if (files) {
       this.WarehouseRequestFileService.FileToUpload = files;
       this.WarehouseRequestFileService.BaseParameter.Event = event;
@@ -429,48 +428,45 @@ export class WarehouseRequestInfoComponent {
         if (this.WarehouseRequestFileService.DataSource) {
           this.WarehouseRequestFileService.DataSource.filter = this.WarehouseRequestFileService.BaseParameter.SearchString.toLowerCase();
         }
-      }
-      else {
+      } else {
         this.WarehouseRequestFileService.BaseParameter.ParentID = this.WarehouseRequestService.BaseParameter.BaseModel.ID;
         this.WarehouseRequestService.IsShowLoading = true;
         this.WarehouseRequestFileService.GetByParentIDAndEmptyToListAsync().subscribe(
-          res => {
+          (res) => {
             this.WarehouseRequestFileService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
             this.WarehouseRequestFileService.DataSource = new MatTableDataSource(this.WarehouseRequestFileService.List);
             this.WarehouseRequestFileService.DataSource.sort = this.WarehouseRequestFileSort;
             this.WarehouseRequestFileService.DataSource.paginator = this.WarehouseRequestFilePaginator;
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.WarehouseRequestService.IsShowLoading = false;
-          }
+          },
         );
       }
-    }
-    else {
+    } else {
       this.WarehouseRequestFileService.List = [];
       this.WarehouseRequestFileService.DataSource = new MatTableDataSource(this.WarehouseRequestFileService.List);
       this.WarehouseRequestFileService.DataSource.sort = this.WarehouseRequestFileSort;
       this.WarehouseRequestFileService.DataSource.paginator = this.WarehouseRequestFilePaginator;
     }
   }
-  
+
   WarehouseRequestFileSave(element: WarehouseRequestFile) {
     this.WarehouseRequestService.IsShowLoading = true;
     element.ParentID = this.WarehouseRequestService.BaseParameter.BaseModel.ID;
     this.WarehouseRequestFileService.BaseParameter.BaseModel = element;
     this.WarehouseRequestFileService.SaveAndUploadFilesAsync().subscribe(
-      res => {
+      (res) => {
         this.WarehouseRequestFileSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseRequestService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseRequestFileDelete(element: WarehouseRequestFile) {
@@ -478,16 +474,16 @@ export class WarehouseRequestInfoComponent {
     if (confirm(environment.DeleteConfirm)) {
       this.WarehouseRequestService.IsShowLoading = true;
       this.WarehouseRequestFileService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.WarehouseRequestFileSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.WarehouseRequestService.IsShowLoading = false;
-        }
+        },
       );
     }
   }

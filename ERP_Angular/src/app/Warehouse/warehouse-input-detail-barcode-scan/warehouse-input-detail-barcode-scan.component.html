@@ -6,16 +6,27 @@
     </div>
 </div>
 <div class="row">
-    <div class="col s12 m12 l12">
+    <div class="col s12 m12 l6">
         <button title="Save" class="btn waves-effect waves-light cyan" style="width: 100%;" (click)="Save()"><i
                 class="material-icons">save</i> Save</button>
+    </div>
+    <div class="col s12 m12 l6">
+        <button title="Save" class="btn waves-effect waves-light green" style="width: 100%;" (click)="Print()"><i
+                class="material-icons">print</i> Print</button>
     </div>
 </div>
 <div class="row">
     <div class="col s4 m4 l4">
         <label>Department</label>
     </div>
-    <div class="col s8 m8 l8">
+    <div class="col s4 m4 l2">
+        <label>
+            <input type="checkbox" class="form-check-input" name="Active"
+                [(ngModel)]="WarehouseInputDetailBarcodeService.BaseParameter.Active" />
+            <span>PART NO / Barcode</span>
+        </label>
+    </div>
+    <div class="col s4 m4 l6">
         <select class="browser-default form-select"
             [(ngModel)]="WarehouseInputDetailBarcodeService.BaseParameter.CategoryDepartmentID">
             <option *ngFor="let item of CategoryDepartmentService.ListFilter;" [value]="item.ID">
@@ -35,12 +46,20 @@
 </div>
 <div class="row">
     <div class="col s4 m4 l4">
-        <label>Barcode</label>
+        <label>PART NO / Barcode</label>
     </div>
     <div class="col s8 m8 l8">
-        <input #SearchStringFilter placeholder="Barcode"
+        <input #SearchStringFilter placeholder="PART NO/Barcode"
             [(ngModel)]="WarehouseInputDetailBarcodeService.BaseParameter.SearchStringFilter" type="text"
             class="form-control" (keyup.enter)="WarehouseInputDetailBarcodeSearchStringFilter()">
+    </div>
+</div>
+<div class="row">
+    <div class="col s4 m4 l4">
+        <label><a style="cursor: pointer;" class="link-primary" target="_blank" href="{{URLTemplate}}">Excel</a></label>
+    </div>
+    <div class="col s8 m8 l8">
+        <input class="form-control" type="file" (change)="WarehouseInputDetailBarcodeChange($event, $event.target.files)">
     </div>
 </div>
 <!-- <div class="row">
@@ -69,7 +88,7 @@
             </td>
         </ng-container>
         <ng-container matColumnDef="Barcode">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO/Barcode</th>
             <td mat-cell *matCellDef="let element">
                 <b>{{element.Barcode}}</b>
             </td>

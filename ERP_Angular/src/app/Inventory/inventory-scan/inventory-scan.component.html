@@ -2,23 +2,20 @@
     <div class="col s6 m6 l2">
         <h6>
             Total <span *ngIf="InventoryDetailBarcodeService.ListParent"
-                style="font-size: 18px;">({{InventoryDetailBarcodeService.ListParent.length}}
-                items)</span>
+                style="font-size: 30px;">({{InventoryDetailBarcodeService.ListParent.length}})</span>
         </h6>
     </div>
     <div class="col s6 m6 l2">
         <h6>Barcode <span *ngIf="InventoryDetailBarcodeService.ListFilter"
-                style="font-size: 18px;">({{InventoryDetailBarcodeService.ListFilter.length}}
-                items)</span></h6>
+                style="font-size: 30px;">({{InventoryDetailBarcodeService.ListFilter.length}})</span></h6>
     </div>
     <div class="col s6 m6 l2">
         <h6>PART NO <span *ngIf="InventoryDetailService.ListFilter"
-                style="font-size: 18px;">({{InventoryDetailService.ListFilter.length}}
-                items)</span></h6>
+                style="font-size: 30px;">({{InventoryDetailService.ListFilter.length}})</span></h6>
     </div>
     <div class="col s6 m6 l2">
         <button title="Save" class="btn waves-effect waves-light purple" style="width: 100%;"
-            (click)="DownloadByParrentID()"><i class="material-icons">cloud_download</i> Download</button>
+            (click)="DownloadByParentID()"><i class="material-icons">cloud_download</i> Download</button>
     </div>
 
     <div class="col s6 m6 l1">
@@ -147,13 +144,13 @@
                 <ng-container matColumnDef="Quantity">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
                     <td mat-cell *matCellDef="let element">
-                        <b style="color: green;">{{element.Quantity}}</b>
+                        <b style="color: green; font-size: 16px;">{{element.Quantity}}</b>
                     </td>
                 </ng-container>
                 <ng-container matColumnDef="Count">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Count</th>
                     <td mat-cell *matCellDef="let element">
-                        <b style="color: green;">{{element.Count}}</b>
+                        <b style="color: green; font-size: 16px;">{{element.Count}}</b>
                     </td>
                 </ng-container>
                 <ng-container matColumnDef="CreateUserCode">
@@ -227,9 +224,9 @@
                 <ng-container matColumnDef="Description">
                     <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
                     <td mat-cell *matCellDef="let element">
-                        <b *ngIf="element.Description==element.CategoryLocationName">{{element.Description}}</b>
-                        <b *ngIf="element.Description!=element.CategoryLocationName"
-                            style="color: red;">{{element.Description}}</b>
+                        <b *ngIf="element.ProductName==element.CategoryLocationName">{{element.ProductName}}</b>
+                        <b *ngIf="element.ProductName!=element.CategoryLocationName"
+                            style="color: red;">{{element.ProductName}}</b>
                     </td>
                 </ng-container>
                 <ng-container matColumnDef="CategoryLocationName">

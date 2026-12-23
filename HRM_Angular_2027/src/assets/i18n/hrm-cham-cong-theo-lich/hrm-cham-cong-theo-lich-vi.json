@@ -1,0 +1,28 @@
+{
+  "hrm-cham-cong-theo-lich": {
+    "employeeList": "Danh sách nhân viên",
+    "searchEmployee": "Tìm mã hoặc tên nhân viên",
+    "loadingEmployees": "Đang tải nhân viên...",
+    "noEmployees": "Không có nhân viên",
+    "employee": "Nhân viên",
+    "total": "Tổng số",
+    "employeeCount": "nhân viên",
+    "month": "Tháng",
+    "weekday": {
+      "mon": "Thứ 2",
+      "tue": "Thứ 3",
+      "wed": "Thứ 4",
+      "thu": "Thứ 5",
+      "fri": "Thứ 6",
+      "sat": "Thứ 7",
+      "sun": "Chủ nhật"
+    },
+    "notUpdated": "Chưa cập nhật",
+    "noShift": "Chưa có ca",
+    "standard": "Chuẩn",
+    "actual": "Thực tế",
+    "workday": "Công",
+    "overtime": "Tăng ca",
+    "noData": "Chưa có dữ liệu"
+  }
+}

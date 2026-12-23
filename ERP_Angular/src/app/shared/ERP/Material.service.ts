@@ -25,8 +25,12 @@ export class MaterialService extends BaseService {
     DisplayColumns008: string[] = ['No', 'ID', 'CompanyName', 'CategoryMaterialName', 'Code', 'Name', 'QuantitySNP', 'IsSNP', 'Active', 'MESID'];
     DisplayColumns009: string[] = ['No', 'ID', 'CompanyName', 'CategoryMaterialName', 'Code', 'Name', 'QuantitySNP', 'QuantitySNP_TMMTIN_Last', 'IsSNP', 'Active', 'MESID'];
     DisplayColumns010: string[] = ['No', 'ID', 'CompanyName', 'CategoryMaterialName', 'CategoryFamilyName', 'Code', 'Name', 'QuantitySNP', 'QuantitySNP_TMMTIN_Last', 'IsSNP', 'Active', 'MESID'];
-    DisplayColumns011: string[] = ['No', 'ID', 'CompanyName', 'CategoryMaterialName', 'CategoryFamilyName', 'OriginalEquipmentManufacturer', 'CarMaker', 'CarType', 'Item', 'DevelopmentStage', 'Code', 'Name', 'QuantitySNP', 'QuantitySNP_TMMTIN_Last', 'IsSNP', 'Active', 'MESID'];
-    DisplayColumns012: string[] = ['No', 'ID', 'CompanyName', 'CategoryMaterialName', 'CategoryFamilyName', 'OriginalEquipmentManufacturer', 'CarMaker', 'CarType', 'Item', 'DevelopmentStage', 'Code', 'Name', 'QuantitySNP', 'QuantitySNP_TMMTIN_Last', 'CategoryLineName', 'CategoryLocationName', 'IsSNP', 'Active', 'MESID'];
+    DisplayColumns011: string[] = ['No', 'ID', 'CompanyName', 'CategoryMaterialName', 'CategoryFamilyName', 'OriginalEquipmentManufacturer', 'CarMaker', 'CarType', 'VehicleCode', 'SubModel', 'Item', 'DevelopmentStage', 'Code', 'Name', 'QuantitySNP', 'QuantitySNP_TMMTIN_Last', 'IsSNP', 'Active', 'MESID'];
+    DisplayColumns012: string[] = ['No', 'ID', 'CompanyName', 'CategoryMaterialName', 'CategoryFamilyName', 'OriginalEquipmentManufacturer', 'CarMaker', 'CarType', 'VehicleCode', 'SubModel', 'Item', 'DevelopmentStage', 'Code', 'Name', 'QuantitySNP', 'QuantitySNP_TMMTIN_Last', 'CategoryLineName', 'CategoryLocationName', 'IsSNP', 'Active', 'MESID'];
+    DisplayColumns013: string[] = ['No', 'ID', 'CompanyName', 'CategoryMaterialName', 'CategoryFamilyName', 'OriginalEquipmentManufacturer', 'CategoryLocationName', 'Process', 'Code', 'Name', 'QuantitySNP', 'QuantitySNP_TMMTIN_Last', 'IsSNP', 'Active', 'MESID'];
+    DisplayColumns014: string[] = ['No', 'ID', 'CompanyName', 'CategoryMaterialName', 'CategoryFamilyName', 'OriginalEquipmentManufacturer', 'CategoryLocationName', 'Code', 'Name', 'QuantitySNP', 'IsSNP', 'Active',];
+    DisplayColumns015: string[] = ['No', 'ID', 'Source', 'CompanyName', 'CategoryMaterialName', 'CategoryFamilyName', 'OriginalEquipmentManufacturer', 'CategoryLocationName', 'Code', 'Name', 'QuantitySNP', 'IsSNP', 'Active',];
+    DisplayColumns016: string[] = ['No', 'ID', 'Source', 'CompanyName', 'CategoryMaterialName', 'CategoryFamilyName', 'OriginalEquipmentManufacturer', 'CategoryLocationName', 'Code', 'Name', 'QuantitySNP', 'IsSNP', 'Active', 'UpdateDate', 'UpdateUserCode',];
 
     List: Material[] | undefined;
     ListFilter: Material[] | undefined;
@@ -189,6 +193,12 @@ export class MaterialService extends BaseService {
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
+    SyncCategoryMaterialNameAsync() {
+        let url = this.APIURL + this.Controller + '/SyncCategoryMaterialNameAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
     SyncParentChildAsync() {
         let url = this.APIURL + this.Controller + '/SyncParentChildAsync';
         const formUpload: FormData = new FormData();
@@ -252,7 +262,7 @@ export class MaterialService extends BaseService {
     GetByCompanyID_CategoryMaterialID_SearchStringToListAsync() {
         let url = this.APIURL + this.Controller + '/GetByCompanyID_CategoryMaterialID_SearchStringToListAsync';
         const formUpload: FormData = new FormData();
-        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));        
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
     GetByCompanyID_CategoryMaterialID_ActiveToListAsync() {
@@ -344,6 +354,20 @@ export class MaterialService extends BaseService {
                 );
             }
         }
+    }    
+    SaveSNPAndUploadFileAsync() {
+        this.Initialization();
+        let url = this.APIURL + this.Controller + '/SaveSNPAndUploadFileAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        if (this.FileToUpload) {
+            if (this.FileToUpload.length > 0) {
+                for (var i = 0; i < this.FileToUpload.length; i++) {
+                    formUpload.append('file[]', this.FileToUpload[i]);
+                }
+            }
+        }
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
 }
 

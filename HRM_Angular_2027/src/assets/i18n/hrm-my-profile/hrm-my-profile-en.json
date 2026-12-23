@@ -1,0 +1,25 @@
+{
+  "my_profile": {
+    "eyebrow": "DONGJIN GLOBAL · SMART HR TEST",
+    "title": "Edit my profile",
+    "description": "Your photo, approval signature, name, date of birth, email, and address are updated when you save.",
+    "employee_code": "Employee ID",
+    "department": "Department",
+    "position": "Position",
+    "employee_type": "Employee type",
+    "indirect": "Indirect workforce",
+    "direct": "Direct workforce",
+    "korean_name": "Name in Korean",
+    "vietnamese_name": "Name in Vietnamese",
+    "birth_date": "Date of birth",
+    "email": "Email",
+    "address": "Address",
+    "photo": "Photo",
+    "approval_signature": "Approval signature",
+    "no_image": "No image available",
+    "choose_image": "Choose image",
+    "remove_image": "Remove image",
+    "reset": "Reset",
+    "save": "Save changes"
+  }
+}

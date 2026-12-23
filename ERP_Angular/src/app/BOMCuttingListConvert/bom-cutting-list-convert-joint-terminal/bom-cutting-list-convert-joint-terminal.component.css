@@ -1,0 +1,10 @@
+.joint-terminal-error {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid #dc3545;
+    border-radius: 4px;
+    background: #f8d7da;
+    color: #842029;
+    white-space: pre-wrap;
+    user-select: text;
+}

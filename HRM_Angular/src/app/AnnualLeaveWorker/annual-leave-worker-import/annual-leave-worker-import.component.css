@@ -1,0 +1,113 @@
+.annualLeaveWorker-import-muted {
+  color: #595959;
+}
+
+.annualLeaveWorker-import-alert {
+  margin-top: 12px;
+  white-space: pre-wrap;
+}
+
+.annualLeaveWorker-import-dialog .ant-table-scroll {
+  overflow-x: auto;
+}
+
+.annualLeaveWorker-import-table {
+  min-width: 1100px;
+}
+
+.annualLeaveWorker-import-error-column {
+  width: 300px;
+  min-width: 300px;
+  max-width: 300px;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.annualLeaveWorker-import-dialog .annualLeaveWorker-input-table th.mat-header-cell {
+  background: #063b6a;
+  color: #fff;
+}
+
+.annualLeaveWorker-import-dialog .ant-table tr.annualLeaveWorker-invalid-row,
+.annualLeaveWorker-import-dialog .ant-table tr.annualLeaveWorker-invalid-row:hover {
+  background: #fff2f0;
+}
+
+.annualLeaveWorker-import-dialog .annualLeaveWorker-field-error {
+  color: #a8071a;
+}
+
+.annualLeaveWorker-import-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.annualLeaveWorker-import-action-spacer {
+  flex: 1 1 auto;
+}
+
+.annualLeaveWorker-import-template-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: auto;
+  color: #1677ff;
+  text-decoration: none;
+}
+
+.annualLeaveWorker-import-template-link:hover {
+  color: #4096ff;
+  text-decoration: underline;
+}
+
+.annualLeaveWorker-import-template-link-disabled {
+  pointer-events: none;
+  color: #bfbfbf;
+}
+
+.annualLeaveWorker-import-input {
+  display: none;
+}
+
+.annualLeaveWorker-import-dragger {
+  display: flex;
+  min-height: 160px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0;
+  padding: 20px;
+  border: 1px dashed #d9d9d9;
+  border-radius: 8px;
+  background: #fafafa;
+  color: rgba(0, 0, 0, 0.88);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.annualLeaveWorker-import-dragger:hover,
+.annualLeaveWorker-import-dragger-active {
+  border-color: #1677ff;
+  background: #f0f7ff;
+}
+
+.annualLeaveWorker-import-dragger-disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.annualLeaveWorker-import-dragger p {
+  margin: 4px 0;
+}
+
+.annualLeaveWorker-import-dragger-icon {
+  margin-bottom: 8px;
+  color: #1677ff;
+  font-size: 36px;
+}
+
+.annualLeaveWorker-import-selected-file {
+  font-weight: 600;
+}

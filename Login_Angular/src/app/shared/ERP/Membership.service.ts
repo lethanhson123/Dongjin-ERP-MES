@@ -112,5 +112,12 @@ export class MembershipService extends BaseService {
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
+    ChangePasswordAsync(model: { OldPassword?: string; NewPassword?: string; ConfirmPassword?: string }) {
+        this.InitializationHeaders();
+        let url = this.APIURL + this.Controller + '/ChangePasswordAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(model));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
 }
 

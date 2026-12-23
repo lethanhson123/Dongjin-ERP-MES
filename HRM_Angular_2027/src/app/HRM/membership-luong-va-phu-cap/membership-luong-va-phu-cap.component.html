@@ -1,0 +1,61 @@
+<section class="compensation-panel">
+  <header class="compensation-header">
+    <div>
+      <h3>💰 Lương và phụ cấp</h3>
+      <small>{{ membershipName }} · {{ membershipCode }}</small>
+    </div>
+  </header>
+
+  <div class="compensation-filters">
+    <div class="shared-date-filter">
+      <label for="compensation-month">Tháng áp dụng / tháng lọc</label>
+      <input id="compensation-month" type="month" [ngModel]="selectedMonth" (ngModelChange)="onSelectedMonthChange($event)"
+        name="compensationMonth">
+    </div>
+    <div class="compensation-search">
+      <input type="search" [(ngModel)]="searchText" name="compensationSearch" placeholder="Tìm theo tên phụ cấp..."
+        aria-label="Tìm theo tháng và tên phụ cấp" (keyup.enter)="search()">
+      <button type="button" class="search-button" (click)="search()" aria-label="Tìm kiếm" title="Tìm kiếm">
+        <span class="material-icons">search</span>
+      </button>
+    </div>
+  </div>
+
+  <section class="salary-card">
+    <header class="salary-card__header">Thông tin lương trên HĐLĐ</header>
+    <div class="salary-table">
+      <div class="salary-row salary-row--head"><div>Tên khoản</div><div class="salary-amount-heading">Số tiền</div><div class="salary-actions-heading">Thao tác</div></div>
+      <div class="salary-row" *ngFor="let item of contractItems; let i = index" [class.default-row]="item.isDefault">
+        <div class="salary-name">{{ item.CategoryHRMLuongvaPhucapName }} <small *ngIf="item.isDefault" class="default-label">Mức mặc định</small></div>
+        <div class="salary-value"><input #amountInput type="text" inputmode="numeric" [value]="amountInputValue(item, amountInput)" [name]="'contractPrice' + i" (focus)="onAmountFocus(amountInput)" (input)="onAmountInput(item, amountInput)" (blur)="onAmountBlur(item, amountInput)"></div>
+        <div class="salary-actions"><button type="button" class="save-button" title="Lưu" aria-label="Lưu khoản" (click)="save(item)"><span class="material-icons">save</span></button><button type="button" class="delete-button" title="Xóa" aria-label="Xóa khoản" (click)="remove(item)"><span class="material-icons">delete</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="salary-card">
+    <header class="salary-card__header">Lương thực tế phát sinh (A)</header>
+    <div class="salary-table">
+      <div class="salary-row salary-row--actual salary-row--head"><div>Tên khoản</div><div class="salary-quantity-heading">Số lượng/giờ</div><div class="salary-amount-heading">Thành tiền</div><div class="salary-actions-heading">Thao tác</div></div>
+      <div class="salary-row salary-row--actual" *ngFor="let item of actualItems; let i = index" [class.default-row]="item.isDefault">
+        <div class="salary-name">{{ item.CategoryHRMLuongvaPhucapName }} <small *ngIf="item.isDefault" class="default-label">Mức mặc định</small></div>
+        <div class="salary-quantity"><input *ngIf="isWorkdayItem(item)" type="number" min="0" step="0.01" [ngModel]="actualQuantity(item)" (ngModelChange)="setActualQuantity(item, $event)" [name]="'actualQuantity' + i" aria-label="Số ngày công tính lương" placeholder="Theo chấm công"><span *ngIf="!isWorkdayItem(item)">{{ actualQuantity(item) }}</span></div>
+        <div class="salary-value"><input #amountInput type="text" inputmode="numeric" [value]="amountInputValue(item, amountInput)" [name]="'actualPrice' + i" (focus)="onAmountFocus(amountInput)" (input)="onAmountInput(item, amountInput)" (blur)="onAmountBlur(item, amountInput)"></div>
+        <div class="salary-actions"><button type="button" class="save-button" title="Lưu" aria-label="Lưu khoản" (click)="save(item)"><span class="material-icons">save</span></button><button type="button" class="delete-button" title="Xóa" aria-label="Xóa khoản" (click)="remove(item)"><span class="material-icons">delete</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="salary-card">
+    <header class="salary-card__header">Khấu trừ (B)</header>
+    <div class="salary-table">
+      <div class="salary-row salary-row--head"><div>Tên khoản</div><div class="salary-amount-heading">Số tiền</div><div class="salary-actions-heading">Thao tác</div></div>
+      <div class="salary-row" *ngFor="let item of deductionItems; let i = index" [class.default-row]="item.isDefault">
+        <div class="salary-name">{{ item.CategoryHRMLuongvaPhucapName }} <small *ngIf="item.isDefault" class="default-label">Mức mặc định</small></div>
+        <div class="salary-value"><input #amountInput type="text" inputmode="numeric" [value]="amountInputValue(item, amountInput)" [name]="'deductionPrice' + i" (focus)="onAmountFocus(amountInput)" (input)="onAmountInput(item, amountInput)" (blur)="onAmountBlur(item, amountInput)"></div>
+        <div class="salary-actions"><button type="button" class="save-button" title="Lưu" aria-label="Lưu khoản" (click)="save(item)"><span class="material-icons">save</span></button><button type="button" class="delete-button" title="Xóa" aria-label="Xóa khoản" (click)="remove(item)"><span class="material-icons">delete</span></button></div>
+      </div>
+    </div>
+  </section>
+  <p *ngIf="categories.length === 0" class="empty">Công ty chưa có danh mục lương và phụ cấp.</p>
+</section>

@@ -120,8 +120,11 @@
                             <td mat-cell *matCellDef="let element">{{element.ParentID}}</td>
                         </ng-container>
                         <ng-container matColumnDef="ParentName">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ParentName</th>
-                            <td mat-cell *matCellDef="let element">{{element.ParentName}}</td>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PO</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                    routerLink="/ProductionOrderInfo/{{element.ParentID}}"><b>{{element.ParentName}}</b></a>
+                            </td>
                         </ng-container>
                         <ng-container matColumnDef="CreateDate">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>CreateDate</th>
@@ -283,20 +286,20 @@
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>
                             </th>
                             <td mat-cell *matCellDef="let element">
-                                <a *ngIf="element.ID>0" (click)="WarehouseOutputDelete(element)"
+                                <button *ngIf="element.ID>0" (click)="WarehouseOutputDelete(element)"
                                     class="btn-floating waves-effect waves-light red" style="padding-top: 3px;"
                                     title="Delete">
                                     <i class="material-icons">delete_outline</i>
-                                </a>
+                                </button>
                             </td>
                         </ng-container>
-                        <tr mat-header-row *matHeaderRowDef="WarehouseOutputService.DisplayColumns013">
+                        <tr mat-header-row *matHeaderRowDef="WarehouseOutputService.DisplayColumns015">
                         </tr>
-                        <tr mat-row *matRowDef="let row; columns: WarehouseOutputService.DisplayColumns013;">
+                        <tr mat-row *matRowDef="let row; columns: WarehouseOutputService.DisplayColumns015;">
                         </tr>
                     </table>
                     <mat-paginator *ngIf="!NotificationService.IsMobile" #WarehouseOutputPaginator="matPaginator"
-                        [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
+                        [pageSizeOptions]="[10,20,50,100]" [pageSize]="12" [showFirstLastButtons]></mat-paginator>
                 </div>
             </div>
         </div>

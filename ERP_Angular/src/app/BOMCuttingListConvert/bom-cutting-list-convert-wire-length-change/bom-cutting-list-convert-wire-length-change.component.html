@@ -1,0 +1,82 @@
+<div class="row">
+    <div class="card card-default scrollspy">
+        <div class="card-content">
+            <div class="row align-items-center">
+                <div class="col s12 m12 l3">
+                    <h6>Wire Length Change <span *ngIf="BOMCuttingListConvertWireLengthChangeService.List"
+                            style="font-size: 24px;">({{BOMCuttingListConvertWireLengthChangeService.List.length}})</span></h6>
+                </div>
+                <div class="col s12 m12 l8">
+                    <input [(ngModel)]="BOMCuttingListConvertWireLengthChangeService.BaseParameter.SearchString"
+                        placeholder="Search ..." class="form-control" (keyup.enter)="WireLengthChangeSearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="Search" (click)="WireLengthChangeSearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+            </div>
+
+            <div *ngIf="ErrorMessage" class="red-text red lighten-5" role="alert" style="padding: 8px 12px;">{{ErrorMessage}}</div>
+
+            <div class="KhungOverflow70">
+                <table *ngIf="!NotificationService.IsMobile" mat-table matSort #WireLengthChangeSort="matSort"
+                    [dataSource]="BOMCuttingListConvertWireLengthChangeService.DataSource">
+                    <ng-container matColumnDef="No">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>No</th>
+                        <td mat-cell *matCellDef="let element; index as i;">
+                            {{ (BOMCuttingListConvertWireLengthChangeService.DataSource?.paginator ? BOMCuttingListConvertWireLengthChangeService.DataSource.paginator.pageSize * BOMCuttingListConvertWireLengthChangeService.DataSource.paginator.pageIndex : 0) + i + 1 }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="LeadNo">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Wire Name</th>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="text" placeholder="Wire Name" name="LeadNo{{element.ID}}"
+                                [(ngModel)]="element.LeadNo" (ngModelChange)="WireLengthChangeLeadNoChange(element)" maxlength="255">
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Cir_no">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Cir_no</th>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="text" placeholder="Cir_no" name="CirNo{{element.ID}}"
+                                [ngModel]="element.Cir_no" readonly>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="OriginalLength">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Original Length</th>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="number" placeholder="Original Length" name="OriginalLength{{element.ID}}"
+                                [(ngModel)]="element.OriginalLength" min="0.001" step="0.001">
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="ChangedLength">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Changed Length</th>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="number" placeholder="Changed Length" name="ChangedLength{{element.ID}}"
+                                [(ngModel)]="element.ChangedLength" min="0.001" step="0.001">
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Action">
+                        <th mat-header-cell *matHeaderCellDef></th>
+                        <td mat-cell *matCellDef="let element">
+                            <a (click)="WireLengthChangeSave(element)"
+                                class="btn waves-effect waves-light cyan" title="Save">
+                                <i class="material-icons">save</i>
+                            </a>
+                            <a (click)="WireLengthChangeDelete(element)"
+                                class="btn waves-effect waves-light red darken-1" title="Delete" style="margin-left: 6px;">
+                                <i class="material-icons">delete</i>
+                            </a>
+                        </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="BOMCuttingListConvertWireLengthChangeService.DisplayColumns001"></tr>
+                    <tr mat-row *matRowDef="let row; columns: BOMCuttingListConvertWireLengthChangeService.DisplayColumns001;"></tr>
+                </table>
+                <mat-paginator *ngIf="!NotificationService.IsMobile" #WireLengthChangePaginator="matPaginator"
+                    [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="BOMCuttingListConvertWireLengthChangeService.IsShowLoading"></app-loading>

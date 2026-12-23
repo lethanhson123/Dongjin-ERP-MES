@@ -19,10 +19,9 @@ import { MembershipModalComponent } from '../membership-modal/membership-modal.c
 @Component({
   selector: 'app-membership-history-url',
   templateUrl: './membership-history-url.component.html',
-  styleUrls: ['./membership-history-url.component.css']
+  styleUrls: ['./membership-history-url.component.css'],
 })
 export class MembershipHistoryURLComponent {
-
   @ViewChild('MembershipHistoryURLSort') MembershipHistoryURLSort: MatSort;
   @ViewChild('MembershipHistoryURLPaginator') MembershipHistoryURLPaginator: MatPaginator;
 
@@ -33,20 +32,13 @@ export class MembershipHistoryURLComponent {
 
     public MembershipHistoryURLService: MembershipHistoryURLService,
     public MembershipService: MembershipService,
+  ) {}
 
-  ) {
-
-  }
-
-  ngOnInit(): void {
-
-  }
+  ngOnInit(): void {}
   ngAfterViewInit() {
     this.MembershipHistoryURLSearch();
   }
-  ngOnDestroy(): void {
-
-  }
+  ngOnDestroy(): void {}
   DateBegin(value) {
     this.MembershipHistoryURLService.BaseParameter.DateBegin = new Date(value);
   }
@@ -62,21 +54,22 @@ export class MembershipHistoryURLComponent {
       if (this.MembershipHistoryURLService.DataSource) {
         this.MembershipHistoryURLService.DataSource.filter = this.MembershipHistoryURLService.BaseParameter.SearchString.toLowerCase();
       }
-    }
-    else {
+    } else {
       this.MembershipHistoryURLService.IsShowLoading = true;
       this.MembershipHistoryURLService.GetByParentName_DateBegin_DateEndToListAsync().subscribe(
-        res => {
-          this.MembershipHistoryURLService.List = (res as BaseResult).List.sort((a, b) => (a.Date < b.Date ? 1 : -1));;
+        (res) => {
+          this.MembershipHistoryURLService.List = (res as BaseResult).List.sort((a, b) => (a.Date < b.Date ? 1 : -1));
+          for (let i = 0; i < this.MembershipHistoryURLService.List.length; i++) {
+            this.MembershipHistoryURLService.List[i].URL = this.MembershipHistoryURLService.List[i].URL.split('?')[0];
+          }
           this.MembershipHistoryURLService.DataSource = new MatTableDataSource(this.MembershipHistoryURLService.List);
           this.MembershipHistoryURLService.DataSource.sort = this.MembershipHistoryURLSort;
           this.MembershipHistoryURLService.DataSource.paginator = this.MembershipHistoryURLPaginator;
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.MembershipHistoryURLService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -84,20 +77,17 @@ export class MembershipHistoryURLComponent {
     this.MembershipService.BaseParameter.ID = element.ParentID;
     if (this.MembershipService.BaseParameter.ID > 0) {
       this.MembershipService.GetByIDAsync().subscribe(
-        res => {
+        (res) => {
           this.MembershipService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
           const dialogConfig = new MatDialogConfig();
           dialogConfig.disableClose = true;
           dialogConfig.autoFocus = true;
           dialogConfig.width = environment.DialogConfigWidth;
           const dialog = this.Dialog.open(MembershipModalComponent, dialogConfig);
-          dialog.afterClosed().subscribe(() => {
-          });
+          dialog.afterClosed().subscribe(() => {});
         },
-        err => {
-        },
-        () => {
-        }
+        (err) => {},
+        () => {},
       );
     }
   }

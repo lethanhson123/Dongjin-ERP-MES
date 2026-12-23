@@ -1,0 +1,179 @@
+<div class="row">
+    <div class="card card-default">
+        <div class="card-content">
+            <!-- PANEL NHẬP LIỆU NHANH TRÊN CÙNG -->
+            <div class="row align-items-center direction-input-panel">
+                <div class="col s12 m12 l4 direction-radio-group">
+                    <label class="direction-group-title">Chọn nhóm:</label>
+                    <div class="direction-radio-options">
+                        <label class="direction-radio-label">
+                            <input name="directionGroup" type="radio" value="A" [(ngModel)]="SelectedDirection" />
+                            <span class="group-badge-radio group-a-color">Nhóm A (Trái)</span>
+                        </label>
+                        <label class="direction-radio-label">
+                            <input name="directionGroup" type="radio" value="B" [(ngModel)]="SelectedDirection" />
+                            <span class="group-badge-radio group-b-color">Nhóm B (Phải)</span>
+                        </label>
+                        <label class="direction-radio-label">
+                            <input name="directionGroup" type="radio" value="Both" [(ngModel)]="SelectedDirection" />
+                            <span class="group-badge-radio group-both-color">Cả hai (A/B)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col s12 m6 l3">
+                    <label class="direction-field-label">Ký hiệu Symbol (copy từ Excel):</label>
+                    <input class="form-control direction-symbol-input" type="text"
+                        placeholder="Ví dụ:  ◀┒ ,    ┠▶ ,  ◁-▷"
+                        [(ngModel)]="SymbolInput"
+                        (keyup.enter)="SaveSymbol()">
+                </div>
+
+                <div class="col s12 m4 l3">
+                    <label class="direction-field-label">Ghi chú / Mô tả (tùy chọn):</label>
+                    <input class="form-control" type="text"
+                        placeholder="Mô tả nhánh..."
+                        [(ngModel)]="DescriptionInput"
+                        (keyup.enter)="SaveSymbol()">
+                </div>
+
+                <div class="col s12 m2 l2 direction-btn-container">
+                    <button type="button" (click)="SaveSymbol()"
+                        class="btn waves-effect waves-light cyan direction-save-btn"
+                        title="Lưu ký hiệu">
+                        <i class="material-icons left">add_circle</i>
+                        <span>Thêm</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BA CỘT DANH SÁCH SONG SONG CHO NHÓM A, B VÀ CẢ HAI (A/B) -->
+            <div class="row direction-columns-container">
+                <!-- CỘT NHÓM A -->
+                <div class="col s12 m4 l4">
+                    <div class="card direction-bucket-card card-group-a">
+                        <div class="direction-bucket-header header-group-a">
+                            <div class="bucket-title">
+                                <i class="material-icons">arrow_back</i>
+                                <span>NHÓM A (Rẽ trái)</span>
+                            </div>
+                            <span class="bucket-count-badge">{{ListGroupA.length}} ký hiệu</span>
+                        </div>
+
+                        <div class="direction-bucket-body KhungOverflow50">
+                            <div *ngIf="ListGroupA.length === 0" class="direction-empty-state">
+                                Chưa có ký hiệu nào
+                            </div>
+
+                            <div *ngFor="let item of ListGroupA" class="direction-item-card">
+                                <div class="item-symbol-wrapper">
+                                    <span class="item-symbol-tag">{{item.Code}}</span>
+                                    <span *ngIf="item.Description" class="item-desc-text" [title]="item.Description">
+                                        {{item.Description}}
+                                    </span>
+                                </div>
+                                <div class="item-actions-wrapper">
+                                    <button type="button" class="btn btn-small waves-effect waves-light amber darken-2 switch-btn"
+                                        title="Chuyển sang Nhóm B hoặc Cả hai"
+                                        (click)="CycleDirection(item)">
+                                        <i class="material-icons left">swap_horiz</i>
+                                        <span>Đổi</span>
+                                    </button>
+                                    <button type="button" class="btn btn-small waves-effect waves-light red darken-1 delete-btn"
+                                        title="Xóa ký hiệu"
+                                        (click)="DeleteItem(item)">
+                                        <i class="material-icons">delete</i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT NHÓM B -->
+                <div class="col s12 m4 l4">
+                    <div class="card direction-bucket-card card-group-b">
+                        <div class="direction-bucket-header header-group-b">
+                            <div class="bucket-title">
+                                <i class="material-icons">arrow_forward</i>
+                                <span>NHÓM B (Rẽ phải)</span>
+                            </div>
+                            <span class="bucket-count-badge">{{ListGroupB.length}} ký hiệu</span>
+                        </div>
+
+                        <div class="direction-bucket-body KhungOverflow50">
+                            <div *ngIf="ListGroupB.length === 0" class="direction-empty-state">
+                                Chưa có ký hiệu nào
+                            </div>
+
+                            <div *ngFor="let item of ListGroupB" class="direction-item-card">
+                                <div class="item-symbol-wrapper">
+                                    <span class="item-symbol-tag">{{item.Code}}</span>
+                                    <span *ngIf="item.Description" class="item-desc-text" [title]="item.Description">
+                                        {{item.Description}}
+                                    </span>
+                                </div>
+                                <div class="item-actions-wrapper">
+                                    <button type="button" class="btn btn-small waves-effect waves-light amber darken-2 switch-btn"
+                                        title="Chuyển sang Cả hai hoặc Nhóm A"
+                                        (click)="CycleDirection(item)">
+                                        <i class="material-icons left">swap_horiz</i>
+                                        <span>Đổi</span>
+                                    </button>
+                                    <button type="button" class="btn btn-small waves-effect waves-light red darken-1 delete-btn"
+                                        title="Xóa ký hiệu"
+                                        (click)="DeleteItem(item)">
+                                        <i class="material-icons">delete</i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT CẢ HAI (A/B) -->
+                <div class="col s12 m4 l4">
+                    <div class="card direction-bucket-card card-group-both">
+                        <div class="direction-bucket-header header-group-both">
+                            <div class="bucket-title">
+                                <i class="material-icons">sync_alt</i>
+                                <span>CẢ HAI (A hoặc B)</span>
+                            </div>
+                            <span class="bucket-count-badge">{{ListGroupBoth.length}} ký hiệu</span>
+                        </div>
+
+                        <div class="direction-bucket-body KhungOverflow50">
+                            <div *ngIf="ListGroupBoth.length === 0" class="direction-empty-state">
+                                Chưa có ký hiệu nào
+                            </div>
+
+                            <div *ngFor="let item of ListGroupBoth" class="direction-item-card">
+                                <div class="item-symbol-wrapper">
+                                    <span class="item-symbol-tag tag-both">{{item.Code}}</span>
+                                    <span *ngIf="item.Description" class="item-desc-text" [title]="item.Description">
+                                        {{item.Description}}
+                                    </span>
+                                </div>
+                                <div class="item-actions-wrapper">
+                                    <button type="button" class="btn btn-small waves-effect waves-light amber darken-2 switch-btn"
+                                        title="Chuyển sang Nhóm A hoặc B"
+                                        (click)="CycleDirection(item)">
+                                        <i class="material-icons left">swap_horiz</i>
+                                        <span>Đổi</span>
+                                    </button>
+                                    <button type="button" class="btn btn-small waves-effect waves-light red darken-1 delete-btn"
+                                        title="Xóa ký hiệu"
+                                        (click)="DeleteItem(item)">
+                                        <i class="material-icons">delete</i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

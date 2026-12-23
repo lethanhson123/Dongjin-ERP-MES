@@ -1,7 +1,6 @@
 /*--------------------------------------------------------------
 	Materialize file contain extended material ui based on theme
 ---------------------------------------------------------------*/
-@import url(https://fonts.googleapis.com/css?family=Muli:300,300i,400,400i,500,600);
 .materialize-red
 {
     background-color: #e51c23 !important;
@@ -7449,11 +7448,11 @@ body.keyboard-focused .dropdown-content li:focus
 
     overflow-y: auto; 
 
-    width: 100%;
+   /* width: 100%;
     height: -webkit-calc(100% - 56px);
     height:    -moz-calc(100% - 56px);
     height:         calc(100% - 56px);
-    max-height: 100%;
+    max-height: 100%;*/
 }
 .modal.modal-fixed-footer .modal-footer
 {

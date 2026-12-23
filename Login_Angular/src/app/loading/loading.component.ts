@@ -17,14 +17,11 @@ export class LoadingComponent implements OnInit {
     let windowWidth = Math.floor(window.innerWidth);
     let top = (windowHeight - 200) / 2;
     let left = (windowWidth - 200) / 2;
-    this.cssDim = 'z-index:2000; position:absolute; top:' + top + 'px;left:' + left + 'px;';
+    // Small centered spinner: no full-screen gray overlay, does not block
+    // clicks or hide the page layout while data is loading.
+    this.cssDim = 'z-index:2000; position:fixed; top:' + top + 'px;left:' + left + 'px; pointer-events:none;';
     this.cssDim = this.sanitizer.bypassSecurityTrustStyle(this.cssDim);
-    let height = 100;
-    if (screen.height > window.innerHeight) {
-      height = 400;
-    }
-    height = 1000;
-    this.cssBackGround = 'width:100%; height:' + height + '%; z-index:1000; background-color: #eeeeee; opacity: 0.5; position:absolute; top:' + 0 + 'px; left:' + 0 + 'px; text-align: center;';
+    this.cssBackGround = 'width:100%; height:100%; z-index:1000; background-color: transparent; position:fixed; top:0; left:0; text-align:center; pointer-events:none;';
     this.cssBackGround = this.sanitizer.bypassSecurityTrustStyle(this.cssBackGround);
   }
 

@@ -1,0 +1,822 @@
+<div class="row">
+    <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col s12 m6 l6">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <h6 class="breadcrumbs-title" style="margin: 0;">
+                            {{ 'page.membership_title' | translate }}
+                            <span *ngIf="MembershipService.List">({{MembershipService.List.length}}
+                                {{ 'common.items' | translate }})</span>
+                        </h6>
+                        <button title="{{ 'common.translate_korean' | translate }}"
+                            class="btn waves-effect waves-light blue darken-1" (click)="MembershipTranslate()"><i
+                                class="material-icons">translate</i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col s12 m6 l6 right-align-md">
+                    <ol class="breadcrumbs mb-0">
+                        <li class="breadcrumb-item">
+                            <a title="{{ 'common.hrm' | translate }}">{{ 'common.hrm' | translate }}</a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a routerLink="/Membership" title="{{ 'page.membership_title' | translate }}">{{
+                                'page.membership_title' | translate }} </a>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col s12 m12 l12">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="membership-report row">
+                    <div class="col s12 m8 l8">
+                        <div class="membership-report-card">
+                            <div class="membership-report-card-title">{{ 'membership.report.department_distribution' | translate }}</div>
+                            <div class="membership-chart-wrap department-chart-wrap" *ngIf="DepartmentChartLabels.length > 0">
+                                <div class="department-chart-canvas">
+                                    <canvas baseChart [datasets]="DepartmentChartData" [labels]="DepartmentChartLabels" [chartType]="DepartmentChartType" [options]="DepartmentChartOptions" [legend]="false"></canvas>
+                                </div>
+                                <div class="department-chart-legend">
+                                    <div class="department-chart-legend-item" *ngFor="let label of DepartmentChartLabels; let i = index">
+                                        <span class="department-chart-legend-color" [style.backgroundColor]="DepartmentChartData[0].backgroundColor[i]"></span>
+                                        <span>{{label}} ({{DepartmentChartData[0].data[i] || 0}})</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="membership-chart-empty" *ngIf="DepartmentChartLabels.length === 0">{{ 'membership.report.no_data' | translate }}</div>
+                        </div>
+                    </div>
+                    <div class="col s12 m4 l4">
+                        <div class="membership-report-card status-report-card">
+                            <div class="membership-report-card-title">{{ 'membership.report.employee_status' | translate }}</div>
+                            <div class="status-summary">
+                                <div class="status-summary-item status-working">
+                                    <span class="status-summary-dot"></span>
+                                    <span>{{ 'membership.filter.working' | translate }}</span>
+                                    <strong>{{StatusChartData[0].data[0] || 0}}</strong>
+                                </div>
+                                <div class="status-summary-item status-resigned">
+                                    <span class="status-summary-dot"></span>
+                                    <span>{{ 'membership.filter.resigned' | translate }}</span>
+                                    <strong>{{StatusChartData[0].data[1] || 0}}</strong>
+                                </div>
+                            </div>
+                            <div class="membership-chart-wrap status-chart-wrap">
+                                <canvas baseChart [datasets]="StatusChartData" [labels]="StatusChartLabels" [chartType]="StatusChartType" [options]="StatusChartOptions" [legend]="false"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="membership-toolbar">
+                    <div class="membership-toolbar-company">
+                        <select class="browser-default form-select" [(ngModel)]="MembershipService.BaseParameter.CompanyID"
+                            (change)="MembershipActionChange(0)">
+                            <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                                {{item.Name}}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="membership-toolbar-search">
+                        <input [(ngModel)]="MembershipService.BaseParameter.SearchString"
+                            [placeholder]="'common.search' | translate" class="form-control"
+                            (keyup.enter)="MembershipSearch()">
+                    </div>
+                    <div class="membership-list-filters">
+                        <select class="browser-default form-select" aria-label="Loại nhân sự"
+                            [(ngModel)]="EmployeeTypeFilter" (change)="MembershipFilterChange()">
+                            <option value="all">{{ 'membership.filter.all_employees' | translate }}</option>
+                            <option value="office">{{ 'membership.filter.office' | translate }}</option>
+                            <option value="worker">{{ 'membership.filter.worker' | translate }}</option>
+                        </select>
+                        <select class="browser-default form-select" [attr.aria-label]="'membership.report.employee_status' | translate"
+                            [(ngModel)]="EmploymentStatusFilter" (change)="MembershipFilterChange()">
+                            <option value="all">{{ 'membership.filter.all_statuses' | translate }}</option>
+                            <option value="working">{{ 'membership.filter.working' | translate }}</option>
+                            <option value="resigned">{{ 'membership.filter.resigned' | translate }}</option>
+                        </select>
+                        <select class="browser-default form-select" [attr.aria-label]="'membership.filter.nationality' | translate"
+                            [(ngModel)]="NationalityFilter" (change)="MembershipFilterChange()">
+                            <option [ngValue]="null">{{ 'membership.filter.all_nationalities' | translate }}</option>
+                            <option *ngFor="let item of CategoryHRMQuocGiaService.ListFilter || []" [ngValue]="item.ID">
+                                {{item.Name}}
+                            </option>
+                        </select>
+                    </div>
+                    <label class="membership-view-toggle">
+                        <input type="checkbox" class="form-check-input" name="Active"
+                            [(ngModel)]="MembershipService.BaseParameter.Active" />
+                        <span>{{ 'common.view' | translate }}</span>
+                    </label>
+                    <button [title]="'common.upload_excel' | translate" (click)="MembershipListModal01()"
+                        class="btn waves-effect waves-light green darken-1">
+                        <i class="material-icons">import_export</i>
+                    </button>
+                    <button [title]="'common.save' | translate" class="btn waves-effect waves-light cyan"
+                        (click)="MembershipListSave()">
+                        <i class="material-icons">save</i>
+                    </button>
+                    <button [title]="'common.add' | translate" (click)="MembershipListModalAdd()"
+                        class="btn waves-effect waves-light green darken-1">
+                        <i class="material-icons">add</i>
+                    </button>
+                    <button [title]="'common.resignation_upload' | translate" (click)="MembershipListModal02()"
+                        class="btn waves-effect waves-light green darken-1">
+                        <i class="material-icons">exit_to_app</i>
+                    </button>
+                    <button [title]="'common.print' | translate" class="btn waves-effect waves-light green"
+                        (click)="MembershipPrint()"><i class="material-icons">print</i></button>
+                </div>
+                <div class="row mb-0">
+                    <div class="col s12 m12 l12">
+                        <div class="KhungOverflow80">
+                            <table *ngIf="!NotificationService.IsMobile" mat-table matSort #MembershipSort="matSort"
+                                class="TableMaterial" [dataSource]="MembershipService.DataSource">
+                                <ng-container matColumnDef="Edit">
+                                    <th mat-header-cell *matHeaderCellDef></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <label style="margin: 0; cursor: pointer;">
+                                            <input type="checkbox" class="form-check-input"
+                                                [(ngModel)]="element.IsEdit" />
+                                            <span></span>
+                                        </label>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="Active">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.active' |
+                                        translate }}</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <label style="margin: 0; cursor: pointer;">
+                                            <input type="checkbox" class="form-check-input" disabled
+                                                [(ngModel)]="element.Active" />
+                                            <span></span>
+                                        </label>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="No">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.no' |
+                                        translate }}</th>
+                                    <td mat-cell *matCellDef="let element; index as i;">
+                                        {{ (MembershipService.DataSource?.paginator
+                                            ? MembershipService.DataSource.paginator.pageSize * MembershipService.DataSource.paginator.pageIndex
+                                            : 0) + i + 1 }}
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="UserName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.username' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('UserName', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element" style="cursor: pointer;"
+                                        (click)="(!MembershipService.BaseParameter.Active && !element.IsEdit) && MembershipListModal(element)">
+                                        <b><a>{{element.UserName}}</a></b>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="Name">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.name' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                            (click)="OpenColumnFilter('Name', $event)"
+                                            title="Lọc cột"><i class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.Name}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.Name"
+                                            style="width: 100%" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="FileName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.filename' |
+                                        translate }}</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <img style="width: 100px; height: 100px;" src="{{element.FileName}}" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="Display">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.display' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('Display', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.Display}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.Display" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CategoryHRMKhoiName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.khoi' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('CategoryHRMKhoiName', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CategoryHRMKhoiName}}</span>
+                                        <select *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            class="browser-default form-select form-control"
+                                            [(ngModel)]="element.CategoryHRMKhoiName"
+                                            (change)="element.CategoryHRMKhoiID = null">
+                                            <option value="Gián tiếp">Gián tiếp</option>
+                                            <option value="Trực tiếp">Trực tiếp</option>
+                                        </select>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="DepartmentKorean">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.department_korean' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('DepartmentKorean', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span>{{GetDepartmentKoreanDisplay(element)}}</span>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CategoryHRMPhongBanName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.phongban' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('CategoryHRMPhongBanName', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{GetDepartmentDisplay(element)}}</span>
+                                        <select *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            class="browser-default form-select form-control"
+                                            [(ngModel)]="element.CategoryHRMPhongBanID"
+                                            (change)="element.CategoryHRMPhongBanName = $event.target.options[$event.target.selectedIndex].text">
+                                            <option *ngFor="let item of CategoryHRMPhongBanService.ListFilter;"
+                                                [value]="item.ID">
+                                                {{item.Name}}
+                                            </option>
+                                        </select>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="PositionKorean">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.position_korean' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('PositionKorean', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span></span>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CategoryHRMChucDanhName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.chucdanh' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('CategoryHRMChucDanhName', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CategoryHRMChucDanhName}}</span>
+                                        <select *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            class="browser-default form-select form-control"
+                                            [(ngModel)]="element.CategoryHRMChucDanhID"
+                                            (change)="element.CategoryHRMChucDanhName = $event.target.options[$event.target.selectedIndex].text">
+                                            <option *ngFor="let item of CategoryHRMChucDanhService.ListFilter;"
+                                                [value]="item.ID">
+                                                {{item.Name}}
+                                            </option>
+                                        </select>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="Rank">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.rank' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                            (click)="OpenColumnFilter('Rank', $event)"
+                                            title="Lọc cột"><i class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.Rank}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.Rank" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="RankKorean">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.rank_korean' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('RankKorean', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span>{{GetPositionDisplay(element)}}</span>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="NgayVaoLam">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.ngayvaolam'
+                                        | translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('NgayVaoLam', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.NgayVaoLam
+                                            |
+                                            date:'dd/MM/yyyy'}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="date" class="form-control"
+                                            [ngModel]="element.NgayVaoLam | date:'yyyy-MM-dd'"
+                                            (ngModelChange)="element.NgayVaoLam = $event" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CategoryHRMGioiTinhName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.gioitinh' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('CategoryHRMGioiTinhName', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CategoryHRMGioiTinhName}}</span>
+                                        <select *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            class="browser-default form-select form-control"
+                                            [(ngModel)]="element.CategoryHRMGioiTinhID"
+                                            (change)="element.CategoryHRMGioiTinhName = $event.target.options[$event.target.selectedIndex].text">
+                                            <option *ngFor="let item of CategoryHRMGioiTinhService.ListFilter;"
+                                                [value]="item.ID">
+                                                {{item.Name}}
+                                            </option>
+                                        </select>
+                                    </td>
+                                </ng-container>>
+
+                                <ng-container matColumnDef="CategoryHRMTrinhDoName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.trinhdo' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('CategoryHRMTrinhDoName', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CategoryHRMTrinhDoName}}</span>
+                                        <select *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            class="browser-default form-select form-control"
+                                            [(ngModel)]="element.CategoryHRMTrinhDoID"
+                                            (change)="element.CategoryHRMTrinhDoName = $event.target.options[$event.target.selectedIndex].text">
+                                            <option *ngFor="let item of CategoryHRMTrinhDoService.ListFilter;"
+                                                [value]="item.ID">
+                                                {{item.Name}}
+                                            </option>
+                                        </select>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CategoryHRMChuyenNganhName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.chuyennganh' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('CategoryHRMChuyenNganhName', $event)"
+                                            title="Lọc cột"><i class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CategoryHRMChuyenNganhName}}</span>
+                                        <select *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            class="browser-default form-select form-control"
+                                            [(ngModel)]="element.CategoryHRMChuyenNganhID"
+                                            (change)="element.CategoryHRMChuyenNganhName = $event.target.options[$event.target.selectedIndex].text">
+                                            <option *ngFor="let item of CategoryHRMChuyenNganhService.ListFilter;"
+                                                [value]="item.ID">
+                                                {{item.Name}}
+                                            </option>
+                                        </select>
+                                    </td>
+                                </ng-container>
+
+
+                                <ng-container matColumnDef="EmploymentType">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.employmenttype' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('EmploymentType', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.EmploymentType}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.EmploymentType" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CCCDNoiSinh">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.cccdnoisinh' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('CCCDNoiSinh', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CCCDNoiSinh}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.CCCDNoiSinh" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="NgaySinh">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.ngaysinh' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('NgaySinh', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.NgaySinh
+                                            |
+                                            date:'dd/MM/yyyy'}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="date" class="form-control"
+                                            [ngModel]="element.NgaySinh | date:'yyyy-MM-dd'"
+                                            (ngModelChange)="element.NgaySinh = $event" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="NguyenQuanName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.nguyenquan'
+                                        | translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('NguyenQuanName', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.NguyenQuanName}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.NguyenQuanName" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CategoryHRMQuocGiaName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.quocgia' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('CategoryHRMQuocGiaName', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CategoryHRMQuocGiaName}}</span>
+                                        <select *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            class="browser-default form-select form-control"
+                                            [(ngModel)]="element.CategoryHRMQuocGiaID"
+                                            (change)="element.CategoryHRMQuocGiaName = $event.target.options[$event.target.selectedIndex].text">
+                                            <option *ngFor="let item of CategoryHRMQuocGiaService.ListFilter;"
+                                                [value]="item.ID">
+                                                {{item.Name}}
+                                            </option>
+                                        </select>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CategoryHRMDanTocName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.dantoc' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('CategoryHRMDanTocName', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CategoryHRMDanTocName}}</span>
+                                        <select *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            class="browser-default form-select form-control"
+                                            [(ngModel)]="element.CategoryHRMDanTocID"
+                                            (change)="element.CategoryHRMDanTocName = $event.target.options[$event.target.selectedIndex].text">
+                                            <option *ngFor="let item of CategoryHRMDanTocService.ListFilter;"
+                                                [value]="item.ID">
+                                                {{item.Name}}
+                                            </option>
+                                        </select>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CCCD">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.cccd' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                            (click)="OpenColumnFilter('CCCD', $event)"
+                                            title="Lọc cột"><i class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CCCD}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.CCCD" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CCCDNgayCap">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.cccdngaycap' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('CCCDNgayCap', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CCCDNgayCap
+                                            |
+                                            date:'dd/MM/yyyy'}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="date" class="form-control"
+                                            [ngModel]="element.CCCDNgayCap | date:'yyyy-MM-dd'"
+                                            (ngModelChange)="element.CCCDNgayCap = $event" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CCCDNgayHetHan">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.cccdngayhethan' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('CCCDNgayHetHan', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CCCDNgayHetHan
+                                            |
+                                            date:'dd/MM/yyyy'}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="date" class="form-control"
+                                            [ngModel]="element.CCCDNgayHetHan | date:'yyyy-MM-dd'"
+                                            (ngModelChange)="element.CCCDNgayHetHan = $event" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CCCDNoiCap">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.cccdnoicap'
+                                        | translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('CCCDNoiCap', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CCCDNoiCap}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.CCCDNoiCap" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CCCDiaChi">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.cccddiachi'
+                                        | translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('CCCDiaChi', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CCCDiaChi}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.CCCDiaChi" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="DiaChi">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.diachi' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('DiaChi', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.DiaChi}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.DiaChi" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="Phone">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.phone' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                            (click)="OpenColumnFilter('Phone', $event)"
+                                            title="Lọc cột"><i class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.Phone}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.Phone" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="Email">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.email' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                            (click)="OpenColumnFilter('Email', $event)"
+                                            title="Lọc cột"><i class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.Email}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.Email" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CategoryHRMTinhTrangLamViecName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.tinhtrang'
+                                        | translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('CategoryHRMTinhTrangLamViecName', $event)"
+                                            title="Lọc cột"><i class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CategoryHRMTinhTrangLamViecName}}</span>
+                                        <select *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            class="browser-default form-select form-control"
+                                            [(ngModel)]="element.CategoryHRMTinhTrangLamViecID"
+                                            (change)="element.CategoryHRMTinhTrangLamViecName = $event.target.options[$event.target.selectedIndex].text">
+                                            <option *ngFor="let item of CategoryHRMTinhTrangLamViecService.ListFilter;"
+                                                [value]="item.ID">
+                                                {{item.Name}}
+                                            </option>
+                                        </select>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="NgayNghiViec">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.ngghiviec'
+                                        | translate }}<button type="button" class="column-filter-button"
+                                                                                        (click)="OpenColumnFilter('NgayNghiViec', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.NgayNghiViec
+                                            |
+                                            date:'dd/MM/yyyy'}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="date" class="form-control"
+                                            [ngModel]="element.NgayNghiViec | date:'yyyy-MM-dd'"
+                                            (ngModelChange)="element.NgayNghiViec = $event" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="LyDoNghiViec">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.lydonghiviec' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('LyDoNghiViec', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.LyDoNghiViec}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.LyDoNghiViec" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="Certificate">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.certificate' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('Certificate', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.Certificate}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.Certificate" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="OverseasExperience">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.overseasexperience' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('OverseasExperience', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.OverseasExperience}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.OverseasExperience" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="ForeignLanguageLevel">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.foreignlanguage' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('ForeignLanguageLevel', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.ForeignLanguageLevel}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control"
+                                            [(ngModel)]="element.ForeignLanguageLevel" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="CategoryHRMDieuKienHopDongName">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.contractcondition' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('CategoryHRMDieuKienHopDongName', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.CategoryHRMDieuKienHopDongName}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.CategoryHRMDieuKienHopDongName" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="RewardsDiscipline">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.rewardsdiscipline' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('RewardsDiscipline', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.RewardsDiscipline}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.RewardsDiscipline" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="PromotionHistory">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.promotionhistory' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('PromotionHistory', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.PromotionHistory}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.PromotionHistory" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="TrainingDate">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.trainingdate' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('TrainingDate', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.TrainingDate
+                                            |
+                                            date:'dd/MM/yyyy'}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="date" class="form-control"
+                                            [ngModel]="element.TrainingDate | date:'yyyy-MM-dd'"
+                                            (ngModelChange)="element.TrainingDate = $event" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="WorkExperience">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{
+                                        'membership.col.workexperience' | translate }}<button type="button"
+                                            class="column-filter-button"                                             (click)="OpenColumnFilter('WorkExperience', $event)" title="Lọc cột"><i
+                                                class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span>{{element.Year}}
+                                            năm -{{element.Month}} tháng -{{element.Day}} ngày
+                                        </span>
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="Other">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.other' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                            (click)="OpenColumnFilter('Other', $event)"
+                                            title="Lọc cột"><i class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.Other}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.Other" />
+                                    </td>
+                                </ng-container>
+
+                                <ng-container matColumnDef="Note">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'membership.col.note' |
+                                        translate }}<button type="button" class="column-filter-button"
+                                            (click)="OpenColumnFilter('Note', $event)"
+                                            title="Lọc cột"><i class="material-icons">filter_list</i></button></th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <span
+                                            *ngIf="!MembershipService.BaseParameter.Active && !element.IsEdit">{{element.Note}}</span>
+                                        <input *ngIf="MembershipService.BaseParameter.Active || element.IsEdit"
+                                            type="text" class="form-control" [(ngModel)]="element.Note" />
+                                    </td>
+                                </ng-container>
+
+                                <tr mat-header-row *matHeaderRowDef="MembershipService.DisplayColumns004">
+                                </tr>
+                                <tr mat-row *matRowDef="let row; columns: MembershipService.DisplayColumns004;">
+                                </tr>
+                            </table>
+                            <mat-paginator *ngIf="!NotificationService.IsMobile" #MembershipPaginator="matPaginator"
+                                [pageSizeOptions]="[5,10,20,50,100,1000000]" [pageSize]="5"
+                                [showFirstLastButtons]></mat-paginator>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="column-filter-popup-backdrop" *ngIf="ActiveColumnFilter" (click)="CloseColumnFilter()"></div>
+<div class="column-filter-popup" [style.top]="ColumnFilterPosition.top" [style.left]="ColumnFilterPosition.left" *ngIf="ActiveColumnFilter" (click)="$event.stopPropagation()">
+    <ng-container *ngIf="ActiveColumnFilter === 'CategoryHRMPhongBanName'; else textColumnFilter">
+        <select class="form-control department-filter-select" [(ngModel)]="DepartmentFilterValue" (ngModelChange)="ApplyDepartmentFilter($event)">
+            <option value="">{{ 'membership.filter.all_departments' | translate }}</option>
+            <option *ngFor="let department of CategoryHRMPhongBanService.ListFilter" [value]="department.Name">
+                {{department.Name}}
+            </option>
+        </select>
+    </ng-container>
+    <ng-template #textColumnFilter>
+        <input type="search" class="form-control" [placeholder]="'membership.filter.search_column' | translate"
+            [(ngModel)]="ColumnFilterValue" (keyup.enter)="ApplyColumnFilter()" />
+    </ng-template>
+    <div class="column-filter-actions" *ngIf="ActiveColumnFilter !== 'CategoryHRMPhongBanName'">
+        <button type="button" class="btn btn-sm btn-primary" (click)="ApplyColumnFilter()">{{ 'membership.filter.apply' | translate }}</button>
+        <button type="button" class="btn btn-sm btn-light" (click)="ClearColumnFilter()">{{ 'membership.filter.clear' | translate }}</button>
+    </div>
+</div>
+<app-loading *ngIf="MembershipService.IsShowLoading"></app-loading>

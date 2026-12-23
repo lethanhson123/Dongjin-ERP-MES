@@ -33,18 +33,27 @@ import { WarehouseOutputDetailBarcodeHistoryModalComponent } from '../warehouse-
 @Component({
   selector: 'app-warehouse-input-detail-barcode',
   templateUrl: './warehouse-input-detail-barcode.component.html',
-  styleUrls: ['./warehouse-input-detail-barcode.component.css']
+  styleUrls: ['./warehouse-input-detail-barcode.component.css'],
 })
 export class WarehouseInputDetailBarcodeComponent {
-
   @ViewChild('SearchString') SearchString!: ElementRef;
 
   @ViewChild('WarehouseInputDetailBarcodeSort') WarehouseInputDetailBarcodeSort: MatSort;
   @ViewChild('WarehouseInputDetailBarcodePaginator') WarehouseInputDetailBarcodePaginator: MatPaginator;
 
+  @ViewChild('WarehouseInputDetailBarcodeSort01') WarehouseInputDetailBarcodeSort01: MatSort;
+  @ViewChild('WarehouseInputDetailBarcodePaginator01') WarehouseInputDetailBarcodePaginator01: MatPaginator;
+
+  @ViewChild('WarehouseInputDetailBarcodeSort02') WarehouseInputDetailBarcodeSort02: MatSort;
+  @ViewChild('WarehouseInputDetailBarcodePaginator02') WarehouseInputDetailBarcodePaginator02: MatPaginator;
+
+  @ViewChild('WarehouseInputDetailBarcodeSort03') WarehouseInputDetailBarcodeSort03: MatSort;
+  @ViewChild('WarehouseInputDetailBarcodePaginator03') WarehouseInputDetailBarcodePaginator03: MatPaginator;
+
   Quantity: number = 0;
   Output: number = 0;
   Stock: number = 0;
+  StockBegin: number = 0;
 
   constructor(
     public ActiveRouter: ActivatedRoute,
@@ -52,7 +61,6 @@ export class WarehouseInputDetailBarcodeComponent {
     public Dialog: MatDialog,
     public NotificationService: NotificationService,
     public DownloadService: DownloadService,
-
 
     public WarehouseInputDetailBarcodeService: WarehouseInputDetailBarcodeService,
     public WarehouseOutputDetailBarcodeService: WarehouseOutputDetailBarcodeService,
@@ -62,6 +70,7 @@ export class WarehouseInputDetailBarcodeComponent {
   ) {
     this.WarehouseInputDetailBarcodeService.BaseParameter.Active = true;
     this.WarehouseInputDetailBarcodeService.BaseParameter.IsComplete = true;
+    this.WarehouseInputDetailBarcodeService.BaseParameter.IsShow = true;
     this.WarehouseInputDetailBarcodeService.List = [];
     this.ComponentGetYearList();
     this.ComponentGetMonthList();
@@ -75,8 +84,7 @@ export class WarehouseInputDetailBarcodeComponent {
       }
     });
   }
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
   ngAfterViewInit() {
     //this.WarehouseInputDetailBarcodeSearch();
   }
@@ -111,135 +119,259 @@ export class WarehouseInputDetailBarcodeComponent {
     this.WarehouseInputDetailBarcodeService.IsShowLoading = true;
     this.MaterialService.BaseParameter.ID = element.MaterialID;
     this.MaterialService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         const dialogConfig = new MatDialogConfig();
         dialogConfig.disableClose = true;
         dialogConfig.autoFocus = true;
         dialogConfig.width = environment.DialogConfigWidth;
         const dialog = this.Dialog.open(MaterialModalComponent, dialogConfig);
-        dialog.afterClosed().subscribe(() => {
-
-        });
+        dialog.afterClosed().subscribe(() => {});
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.WarehouseInputDetailBarcodeService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailBarcodeSearch() {
     this.Quantity = 0;
     this.Output = 0;
     this.Stock = 0;
+    this.StockBegin = 0;
     this.WarehouseInputDetailBarcodeService.IsShowLoading = true;
     if (this.WarehouseInputDetailBarcodeService.BaseParameter.SearchString == null) {
       this.WarehouseInputDetailBarcodeService.BaseParameter.SearchString = environment.InitializationString;
     }
     this.WarehouseInputDetailBarcodeService.BaseParameter.SearchString = this.WarehouseInputDetailBarcodeService.BaseParameter.SearchString.trim();
     this.WarehouseInputDetailBarcodeService.GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_FIFO_StockToListAsync().subscribe(
-      res => {
-        this.WarehouseInputDetailBarcodeService.List = (res as BaseResult).List;
-        this.WarehouseInputDetailBarcodeService.ListFilter = this.WarehouseInputDetailBarcodeService.List.filter(o => o.IsStock != true);
-
-        let ListWarehouseInputDetailBarcodeStock = this.WarehouseInputDetailBarcodeService.List.filter(o => o.IsStock == true);
-        if (ListWarehouseInputDetailBarcodeStock && ListWarehouseInputDetailBarcodeStock.length > 0) {
-          this.WarehouseInputDetailBarcodeService.BaseParameter.BaseModel = ListWarehouseInputDetailBarcodeStock[0];
-        }
-        // if (this.WarehouseInputDetailBarcodeService.BaseParameter.Active == true) {
-        //   this.WarehouseInputDetailBarcodeService.ListFilter = this.WarehouseInputDetailBarcodeService.List.filter(o => o.Year == this.WarehouseInputDetailBarcodeService.BaseParameter.Year && o.Month == this.WarehouseInputDetailBarcodeService.BaseParameter.Month && o.Day == this.WarehouseInputDetailBarcodeService.BaseParameter.Day);
-        // }
-        //this.WarehouseInputDetailBarcodeService.ListFilter = this.WarehouseInputDetailBarcodeService.ListFilter.sort((a, b) => (a.DateScan > b.DateScan ? 1 : -1));
-
-        this.WarehouseInputDetailBarcodeService.DataSource = new MatTableDataSource(this.WarehouseInputDetailBarcodeService.ListFilter);
-        this.WarehouseInputDetailBarcodeService.DataSource.sort = this.WarehouseInputDetailBarcodeSort;
-        this.WarehouseInputDetailBarcodeService.DataSource.paginator = this.WarehouseInputDetailBarcodePaginator;
-        this.WarehouseInputDetailBarcodeService.BaseParameter.SearchString = environment.InitializationString;
+      (res) => {
+        this.WarehouseInputDetailBarcodeService.BaseResult = res as BaseResult;
+        this.WarehouseInputDetailBarcodeService.List = this.WarehouseInputDetailBarcodeService.BaseResult.List;
+        this.WarehouseInputDetailBarcodeDataSource();
         this.SearchString.nativeElement.focus();
 
-
-        for (let i = 0; i < this.WarehouseInputDetailBarcodeService.ListFilter.length; i++) {
-          if (this.WarehouseInputDetailBarcodeService.ListFilter[i].Active == true) {
-            this.Quantity = this.Quantity + this.WarehouseInputDetailBarcodeService.ListFilter[i].Quantity;
-            this.Output = this.Output + this.WarehouseInputDetailBarcodeService.ListFilter[i].QuantityOutput;
-            this.Stock = this.Stock + this.WarehouseInputDetailBarcodeService.ListFilter[i].QuantityInventory;
+        for (let i = 0; i < this.WarehouseInputDetailBarcodeService.List.length; i++) {
+          if (this.WarehouseInputDetailBarcodeService.List[i].Active == true) {
+            this.Quantity = this.Quantity + this.WarehouseInputDetailBarcodeService.List[i].Quantity;
+            this.Output = this.Output + this.WarehouseInputDetailBarcodeService.List[i].QuantityOutput;
+            this.Stock = this.Stock + this.WarehouseInputDetailBarcodeService.List[i].QuantityInventory;
+          }
+          if (this.WarehouseInputDetailBarcodeService.List[i].IsStock == true) {
+            this.StockBegin = this.StockBegin + this.WarehouseInputDetailBarcodeService.List[i].QuantityInventory;
           }
         }
+
+
+        // this.WarehouseInputDetailBarcodeService.BaseResult.List01 = this.WarehouseInputDetailBarcodeService.BaseResult.List01.sort((a, b) => (a.Quantity < b.Quantity ? 1 : -1));
+        // this.WarehouseInputDetailBarcodeService.BaseResult.List02 = this.WarehouseInputDetailBarcodeService.BaseResult.List02.sort((a, b) => (a.Quantity < b.Quantity ? 1 : -1));
+        // this.WarehouseInputDetailBarcodeService.BaseResult.List03 = this.WarehouseInputDetailBarcodeService.BaseResult.List03.sort((a, b) => (a.Quantity < b.Quantity ? 1 : -1));
+
+        this.WarehouseInputDetailBarcodeService.DataSource01 = new MatTableDataSource(this.WarehouseInputDetailBarcodeService.BaseResult.List01);
+        this.WarehouseInputDetailBarcodeService.DataSource01.sort = this.WarehouseInputDetailBarcodeSort01;
+        this.WarehouseInputDetailBarcodeService.DataSource01.paginator = this.WarehouseInputDetailBarcodePaginator01;
+        this.WarehouseInputDetailBarcodeService.DataSource02 = new MatTableDataSource(this.WarehouseInputDetailBarcodeService.BaseResult.List02);
+        this.WarehouseInputDetailBarcodeService.DataSource02.sort = this.WarehouseInputDetailBarcodeSort02;
+        this.WarehouseInputDetailBarcodeService.DataSource02.paginator = this.WarehouseInputDetailBarcodePaginator02;
+        this.WarehouseInputDetailBarcodeService.DataSource03 = new MatTableDataSource(this.WarehouseInputDetailBarcodeService.BaseResult.List03);
+        this.WarehouseInputDetailBarcodeService.DataSource03.sort = this.WarehouseInputDetailBarcodeSort03;
+        this.WarehouseInputDetailBarcodeService.DataSource03.paginator = this.WarehouseInputDetailBarcodePaginator03;
+
+        this.WarehouseInputDetailBarcodeService.Filter001 = this.DownloadService.GetListFilter(this.WarehouseInputDetailBarcodeService.BaseResult.List, 'OriginalEquipmentManufacturer');
+        this.WarehouseInputDetailBarcodeService.Filter002 = this.DownloadService.GetListFilter(this.WarehouseInputDetailBarcodeService.BaseResult.List, 'MaterialName');
+        this.WarehouseInputDetailBarcodeService.Filter003 = this.DownloadService.GetListFilter(this.WarehouseInputDetailBarcodeService.BaseResult.List, 'ParentName');
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.WarehouseInputDetailBarcodeService.IsShowLoading = false;
-      }
+      },
     );
+  }
+  WarehouseInputDetailBarcodeDataSource() {
+    this.WarehouseInputDetailBarcodeService.DataSource = new MatTableDataSource(this.WarehouseInputDetailBarcodeService.List);
+    this.WarehouseInputDetailBarcodeService.DataSource.sort = this.WarehouseInputDetailBarcodeSort;
+    this.WarehouseInputDetailBarcodeService.DataSource.paginator = this.WarehouseInputDetailBarcodePaginator;
+  }
+  WarehouseInputDetailBarcodeFilter001Change() {
+    this.WarehouseInputDetailBarcodeService.List = this.WarehouseInputDetailBarcodeService.BaseResult.List;
+    let List = this.WarehouseInputDetailBarcodeService.Filter001.filter((o) => o.Active == true).map((item) => item.Name);
+    if (List && List.length > 0) {
+      this.WarehouseInputDetailBarcodeService.List = this.WarehouseInputDetailBarcodeService.BaseResult.List.filter(
+        (o) => o.OriginalEquipmentManufacturer && List.includes(o.OriginalEquipmentManufacturer.toString()),
+      );
+    }
+    this.WarehouseInputDetailBarcodeDataSource();
+  }
+  WarehouseInputDetailBarcodeFilter002Change() {
+    this.WarehouseInputDetailBarcodeService.List = this.WarehouseInputDetailBarcodeService.BaseResult.List;
+    let List = this.WarehouseInputDetailBarcodeService.Filter002.filter((o) => o.Active == true).map((item) => item.Name);
+    if (List && List.length > 0) {
+      this.WarehouseInputDetailBarcodeService.List = this.WarehouseInputDetailBarcodeService.BaseResult.List.filter((o) => o.MaterialName && List.includes(o.MaterialName.toString()));
+    }
+    this.WarehouseInputDetailBarcodeDataSource();
+  }
+  WarehouseInputDetailBarcodeFilter003Change() {
+    this.WarehouseInputDetailBarcodeService.List = this.WarehouseInputDetailBarcodeService.BaseResult.List;
+    let List = this.WarehouseInputDetailBarcodeService.Filter003.filter((o) => o.Active == true).map((item) => item.Name);
+    if (List && List.length > 0) {
+      this.WarehouseInputDetailBarcodeService.List = this.WarehouseInputDetailBarcodeService.BaseResult.List.filter((o) => o.ParentName && List.includes(o.ParentName.toString()));
+    }
+    this.WarehouseInputDetailBarcodeDataSource();
   }
   WarehouseOutputDetailBarcodeModal(element: WarehouseInputDetailBarcode) {
     this.WarehouseOutputDetailBarcodeService.BaseParameter.ParentID = element.ParentID;
     this.WarehouseOutputDetailBarcodeService.BaseParameter.Barcode = element.Barcode;
+    this.WarehouseOutputDetailBarcodeService.BaseParameter.ID = element.ID;
     this.WarehouseOutputDetailBarcodeService.BaseParameter.Active = true;
     const dialogConfig = new MatDialogConfig();
     dialogConfig.disableClose = true;
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(WarehouseOutputDetailBarcodeHistoryModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-    });
+    dialog.afterClosed().subscribe(() => {});
   }
   WarehouseInputDetailBarcodeSave(element: WarehouseInputDetailBarcode) {
     this.WarehouseInputDetailBarcodeService.IsShowLoading = true;
     element.Quantity = element.QuantityOutput + element.QuantityInventory;
     this.WarehouseInputDetailBarcodeService.BaseParameter.BaseModel = element;
     this.WarehouseInputDetailBarcodeService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputDetailBarcodeService.IsShowLoading = false;
-      }
+      },
     );
   }
   WarehouseInputDetailBarcodePrint(element: WarehouseInputDetailBarcode) {
     this.WarehouseInputDetailBarcodeService.IsShowLoading = true;
     this.WarehouseInputDetailBarcodeService.BaseParameter.ID = element.ID;
     this.WarehouseInputDetailBarcodeService.PrintAsync().subscribe(
-      res => {
-        this.WarehouseInputDetailBarcodeService.BaseResult = (res as BaseResult);
+      (res) => {
+        this.WarehouseInputDetailBarcodeService.BaseResult = res as BaseResult;
+        for (let i = 0; i < this.WarehouseInputDetailBarcodeService.List.length; i++) {
+          if (this.WarehouseInputDetailBarcodeService.List[i].ID == this.WarehouseInputDetailBarcodeService.BaseResult.BaseModel.ID) {
+            this.WarehouseInputDetailBarcodeService.List[i] = this.WarehouseInputDetailBarcodeService.BaseResult.BaseModel;
+            i = this.WarehouseInputDetailBarcodeService.List.length;
+          }
+        }
         this.NotificationService.OpenWindowByURL(this.WarehouseInputDetailBarcodeService.BaseResult.Message);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputDetailBarcodeService.IsShowLoading = false;
-      }
+      },
     );
   }
-  @ViewChild("TABLE") table: ElementRef;
-  WarehouseInputDetailBarcodeCompareExcel() {
-    const ws: XLSX.WorkSheet = XLSX.utils.table_to_sheet(this.table.nativeElement);
-    const wb: XLSX.WorkBook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
-
-
-
-    let filename = "Barcode.xlsx";
-    XLSX.writeFile(wb, filename);
-  }
-  WarehouseInputDetailBarcodeAutoSync() {
-    this.WarehouseInputDetailBarcodeService.IsShowLoading = true;    
-    this.WarehouseInputDetailBarcodeService.AutoSyncAsync().subscribe(
-      res => {
-        this.WarehouseInputDetailBarcodeSearch();
+  WarehouseInputDetailBarcodeExcel2026() {
+    this.WarehouseInputDetailBarcodeService.IsShowLoading = true;
+    this.WarehouseInputDetailBarcodeService.APIURL = environment.APITraceabilityURL;
+    this.WarehouseInputDetailBarcodeService.APIRootURL = environment.APITraceabilityRootURL;
+    this.WarehouseInputDetailBarcodeService.GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_FIFO_StockToExcelAsync().subscribe(
+      (res) => {
+        let url = (res as BaseResult).Message;
+        window.open(url, '_blank');
+        this.WarehouseInputDetailBarcodeService.APIURL = environment.APIWarehouseInputDetailBarcodeURL;
+        this.WarehouseInputDetailBarcodeService.APIRootURL = environment.APIWarehouseInputDetailBarcodeRootURL;
       },
-      err => {        
+      (err) => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.WarehouseInputDetailBarcodeService.IsShowLoading = false;
-      }
+      },
+    );
+  }
+  WarehouseInputDetailBarcodeExcel() {
+    const filteredData = this.WarehouseInputDetailBarcodeService.DataSource ? this.WarehouseInputDetailBarcodeService.DataSource.filteredData : [];
+    const worksheetData = [
+      ['No', 'OEM', 'Parent', 'Dongjin', 'PART NO', 'FIFO', 'Location', 'Quantity', 'Output', 'IQC', 'Stock', 'Barcode', 'Description', 'Maker', 'ID'],
+      ...filteredData.map((element, index) => [
+        index + 1,
+        element.OriginalEquipmentManufacturer,
+        element.ParentName,
+        element.MaterialName,
+        element.Name,
+        element.DateScan,
+        element.CategoryLocationName,
+        element.Quantity,
+        element.QuantityOutput,
+        element.QuantityMES,
+        element.QuantityInventory,
+        element.Barcode,
+        element.Description,
+        element.Maker,
+        element.ID,
+      ]),
+    ];
+    const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(worksheetData);
+    const colWidths = worksheetData[0].map((_, colIndex) => {
+      const maxLength = worksheetData.reduce((max, row) => {
+        const value = row[colIndex] != null ? row[colIndex].toString() : '';
+        return Math.max(max, value.length);
+      }, 0);
+      return { wch: maxLength + 3 };
+    });
+    ws['!cols'] = colWidths;
+
+    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    let DateNow = new Date();
+    let DateCode =
+      DateNow.getFullYear().toString().substring(2, 4) +
+      ('0' + (DateNow.getMonth() + 1)).slice(-2) +
+      ('0' + DateNow.getDate()).slice(-2) +
+      ('0' + DateNow.getHours()).slice(-2) +
+      ('0' + DateNow.getMinutes()).slice(-2) +
+      ('0' + DateNow.getSeconds()).slice(-2);
+    let filename = 'WarehouseInputDetailBarcode-' + DateCode + '.xlsx';
+    XLSX.writeFile(wb, filename);
+  }
+
+  @ViewChild('TABLE') table: ElementRef;
+  WarehouseInputDetailBarcodeCompareExcel() {
+    const ws: XLSX.WorkSheet = XLSX.utils.table_to_sheet(this.table.nativeElement);
+    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+
+    let filename = 'Barcode.xlsx';
+    XLSX.writeFile(wb, filename);
+  }
+  WarehouseInputDetailBarcodeAutoSync() {
+    this.WarehouseInputDetailBarcodeService.IsShowLoading = true;
+    this.WarehouseInputDetailBarcodeService.AutoSyncAsync().subscribe(
+      (res) => {
+        this.WarehouseInputDetailBarcodeSearch();
+      },
+      (err) => {},
+      () => {
+        this.WarehouseInputDetailBarcodeService.IsShowLoading = false;
+      },
+    );
+  }
+  UpdateByDongjinCodeAsync(element: WarehouseInputDetailBarcode) {
+    this.WarehouseInputDetailBarcodeService.IsShowLoading = true;
+    this.WarehouseInputDetailBarcodeService.BaseParameter.BaseModel = element;
+    this.WarehouseInputDetailBarcodeService.BaseParameter.ID = element.ID;
+    this.WarehouseInputDetailBarcodeService.UpdateByDongjinCodeAsync().subscribe(
+      (res) => {
+        this.WarehouseInputDetailBarcodeService.BaseResult = res as BaseResult;
+        for (let i = 0; i < this.WarehouseInputDetailBarcodeService.List.length; i++) {
+          if (this.WarehouseInputDetailBarcodeService.List[i].ID == this.WarehouseInputDetailBarcodeService.BaseResult.BaseModel.ID) {
+            this.WarehouseInputDetailBarcodeService.List[i] = this.WarehouseInputDetailBarcodeService.BaseResult.BaseModel;
+            i = this.WarehouseInputDetailBarcodeService.List.length;
+          }
+        }
+      },
+      (err) => {},
+      () => {
+        this.WarehouseInputDetailBarcodeService.IsShowLoading = false;
+      },
     );
   }
 }

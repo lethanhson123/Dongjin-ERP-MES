@@ -322,20 +322,21 @@
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>
                             </th>
                             <td mat-cell *matCellDef="let element">
-                                <a *ngIf="element.ID>0 && element.Root!=true" (click)="WarehouseInputDelete(element)"
+                                <button *ngIf="element.ID>0 && element.Root!=true"
+                                    (click)="WarehouseInputDelete(element)"
                                     class="btn-floating waves-effect waves-light red" style="padding-top: 3px;"
                                     title="Delete">
                                     <i class="material-icons">delete_outline</i>
-                                </a>
+                                </button>
                             </td>
                         </ng-container>
-                        <tr mat-header-row *matHeaderRowDef="WarehouseInputService.DisplayColumns009">
+                        <tr mat-header-row *matHeaderRowDef="WarehouseInputService.DisplayColumns012">
                         </tr>
-                        <tr mat-row *matRowDef="let row; columns: WarehouseInputService.DisplayColumns009;">
+                        <tr mat-row *matRowDef="let row; columns: WarehouseInputService.DisplayColumns012;">
                         </tr>
                     </table>
                     <mat-paginator *ngIf="!NotificationService.IsMobile" #WarehouseInputPaginator="matPaginator"
-                        [pageSizeOptions]="[10,20,50,100]" [pageSize]="20" [showFirstLastButtons]></mat-paginator>
+                        [pageSizeOptions]="[10,20,50,100]" [pageSize]="12" [showFirstLastButtons]></mat-paginator>
                 </div>
             </div>
         </div>

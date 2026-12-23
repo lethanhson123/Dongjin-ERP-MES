@@ -1,0 +1,91 @@
+{
+  "hrm-bang-cong": {
+    "title": "Bảng công",
+    "period": "Tháng/Năm",
+    "company": "Công ty",
+    "office": "Văn phòng",
+    "secondment": "Biệt phái",
+    "employeeSearch": "Mã / tên nhân viên",
+    "showDetails": "Hiện chi tiết",
+    "resetFilters": "Đặt lại",
+    "exportExcel": "Xuất Excel",
+    "exportingExcel": "Đang xuất Excel…",
+    "detail": {
+      "title": "Chi tiết bảng công",
+      "loading": "Đang tải chi tiết bảng công…",
+      "previousMonth": "Tháng trước",
+      "selectMonth": "Chọn tháng",
+      "nextMonth": "Tháng sau",
+      "fullName": "Họ và tên",
+      "startDate": "Ngày vào làm",
+      "summary": {
+        "title": "Tổng hợp trong tháng",
+        "usedLeave": "Phép năm sử dụng",
+        "leaveAdjustment": "Phép điều chỉnh",
+        "leaveRemaining": "Phép năm còn lại",
+        "lateEarly": "Đi trễ / về sớm",
+        "monthlyAccrual": "Cấp phép tháng",
+        "seniorityAccrual": "Phép thâm niên",
+        "otherAdjustment": "Điều chỉnh khác"
+      },
+      "dayStatus": {
+        "halfDayLeave": "Nghỉ 0.5 ngày",
+        "leave": "Nghỉ phép",
+        "holiday": "Ngày lễ",
+        "future": "Chưa đến",
+        "lateEarly": "Đi trễ/về sớm",
+        "worked": "Đi làm",
+        "missingPunch": "Thiếu lượt chấm",
+        "dayOff": "Nghỉ làm"
+      },
+      "dayDetails": {
+        "leaveType": "Loại phép",
+        "shift": "Ca",
+        "checkInOut": "Vào–ra",
+        "additionalPunches": "Chấm công khác",
+        "lateEarly": "Trễ / sớm",
+        "time": "Thời gian",
+        "fullDay": "Cả ngày",
+        "halfDay": "Nửa ngày",
+        "leaveUsed": "Phép dùng",
+        "leaveDays": "Số ngày nghỉ",
+        "missing": "Thiếu"
+      },
+      "units": {
+        "day": "ngày",
+        "hour": "giờ"
+      }
+    },
+    "columns": {
+      "employeeCode": "Mã nhân viên",
+      "employeeName": "Tên nhân viên",
+      "department": "Bộ phận",
+      "startDate": "Ngày vào",
+      "leaveUsed": "Phép năm sử dụng trong tháng",
+      "manualAdjustment": "Phép điều chỉnh trong tháng",
+      "leaveRemaining": "Phép năm còn lại tháng",
+      "leaveRemainingForMonth": "Phép năm còn lại tháng {{month}}",
+      "actualWorkdays": "Ngày công thực tế",
+      "lateEarlyHours": "Đi trễ về sớm (H)"
+    },
+    "weekdays": {
+      "CN": "Chủ nhật",
+      "T2": "Thứ 2",
+      "T3": "Thứ 3",
+      "T4": "Thứ 4",
+      "T5": "Thứ 5",
+      "T6": "Thứ 6",
+      "T7": "Thứ 7"
+    },
+    "legend": {
+      "workday": "Ngày công",
+      "overtime": "Tăng ca",
+      "fullWorkday": "Đủ ngày công",
+      "holiday": "Ngày nghỉ lễ",
+      "deductibleLeave": "Nghỉ có trừ phép năm",
+      "nonDeductibleLeave": "Nghỉ không trừ phép năm",
+      "saturday": "Thứ 7",
+      "sunday": "Chủ nhật"
+    }
+  }
+}

@@ -14,6 +14,8 @@ export class NotificationService extends BaseService {
   IsSave: boolean = false;
   IsMobile: boolean = false;
   IsMobileDevice: boolean = false;
+  IsIOS: boolean = false;
+  IsAndroid: boolean = false;
   ThanhVienID: number = 0;
 
   constructor(public httpClient: HttpClient, public snackBar: MatSnackBar) {
@@ -25,6 +27,9 @@ export class NotificationService extends BaseService {
       this.IsMobile = true;
     }
     this.IsMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    const userAgent = window.navigator.userAgent.toLowerCase();
+    this.IsIOS = /iphone|ipad|ipod/.test(userAgent);
+    this.IsAndroid = /Android/.test(userAgent);
     this.IsSave = false;
   }
 

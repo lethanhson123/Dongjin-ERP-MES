@@ -1,0 +1,39 @@
+<div class="card card card-default scrollspy homepage-shell">
+  <div class="card-content">
+    <div class="row homepage-layout">
+      <aside class="col s12 m4 l3 homepage-profile">
+        <div class="homepage-profile-card">
+          <div class="homepage-avatar-wrap">
+            <img [src]="MembershipService.BaseParameter.BaseModel.FileName" class="homepage-avatar" alt="">
+          </div>
+          <h2>{{MembershipService.BaseParameter.BaseModel.Name}}</h2>
+          <span class="homepage-employee-code">{{MembershipService.BaseParameter.BaseModel.UserName}}</span>
+          <div class="homepage-barcode" *ngIf="HRMChamCongBarcodeService.BaseParameter.BaseModel.FileName">
+            <img [src]="HRMChamCongBarcodeService.BaseParameter.BaseModel.FileName" alt="Employee barcode">
+          </div>
+        </div>
+      </aside>
+
+      <main class="col s12 m8 l9 homepage-main">
+        <section class="homepage-meal">
+          <app-hrm-chon-mon-an [ShowHistoryButton]="true"></app-hrm-chon-mon-an>
+        </section>
+
+        <section class="homepage-gallery" *ngIf="HRMNhaAnFileService.List?.length">
+          <a *ngFor="let HRMNhaAnFile of HRMNhaAnFileService.List; index as i"
+            target="_blank" rel="noopener noreferrer" [href]="HRMNhaAnFile.FileName" class="homepage-gallery-item">
+            <img [src]="HRMNhaAnFile.FileName" alt="Cafeteria photo">
+          </a>
+        </section>
+
+        <section class="homepage-menu" *ngIf="HRMNhaAnThucDonService.BaseParameter.BaseModel.FileName">
+          <a target="_blank" rel="noopener noreferrer"
+            [href]="HRMNhaAnThucDonService.BaseParameter.BaseModel.FileName">
+            <img [src]="HRMNhaAnThucDonService.BaseParameter.BaseModel.FileName" alt="Cafeteria menu">
+          </a>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+<app-loading *ngIf="MembershipService.IsShowLoading"></app-loading>

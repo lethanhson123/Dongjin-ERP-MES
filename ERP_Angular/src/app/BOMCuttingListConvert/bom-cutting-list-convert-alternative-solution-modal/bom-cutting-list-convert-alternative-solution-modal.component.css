@@ -1,0 +1,74 @@
+.bom-cutting-list-convert-alternative-solution-modal {
+    min-width: 1100px;
+    max-width: 95vw;
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.bom-cutting-list-convert-alternative-solution-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.bom-cutting-list-convert-alternative-solution-header h5 {
+    margin: 0 0 8px;
+}
+
+.bom-cutting-list-convert-alternative-solution-summary {
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.bom-cutting-list-convert-alternative-solution-close-button {
+    flex-shrink: 0;
+}
+
+.bom-cutting-list-convert-alternative-solution-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 12px 20px 20px;
+}
+
+.bom-cutting-list-convert-alternative-solution-body th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    white-space: nowrap;
+    background-color: #f8f9fa;
+    font-size: 12px;
+}
+
+.bom-cutting-list-convert-alternative-solution-body td {
+    white-space: nowrap;
+}
+
+.bom-cutting-list-convert-alternative-solution-body .table {
+    overflow: visible;
+}
+
+.bom-cutting-list-convert-alternative-solution-action-button,
+.bom-cutting-list-convert-alternative-solution-close-button {
+    padding: 6px 10px;
+    border-radius: 4px;
+}
+
+.bom-cutting-list-convert-alternative-solution-action-button:hover,
+.bom-cutting-list-convert-alternative-solution-close-button:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.bom-cutting-list-convert-alternative-solution-selected-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #146c43;
+    background-color: #d1e7dd;
+    white-space: nowrap;
+}

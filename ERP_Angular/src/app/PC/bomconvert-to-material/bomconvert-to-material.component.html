@@ -1,0 +1,157 @@
+<div class="row">
+    <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col s12 m6 l6">
+                    <h6 class="breadcrumbs-title">
+                        BOM: Convert to material
+                        <span style="font-size: 30px;" *ngIf="BOMConvertToMaterialService.List">({{BOMConvertToMaterialService.List.length}}
+                            items)</span>
+                    </h6>
+                </div>
+                <div class="col s12 m6 l6 right-align-md">
+                    <ol class="breadcrumbs mb-0">
+                        <li class="breadcrumb-item">
+                            <a href="javascript:history.back()" title="Back">
+                                <<< Back </a>
+                        </li>                        
+                        <li class="breadcrumb-item">
+                            <a routerLink="/BOMConvertToMaterialHistory" title="History">History</a>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card card card-default scrollspy">
+        <div class="card-content">
+            <div class="col s12 m12 l1">
+                <select class="browser-default form-select form-control"
+                    [(ngModel)]="BOMConvertToMaterialService.BaseParameter.CompanyID">
+                    <option [value]="0">All</option>
+                    <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                        {{item.Name}}</option>
+                </select>
+            </div>
+            <div class="col s12 m12 l2">
+                <input [(ngModel)]="BOMConvertToMaterialService.BaseParameter.SearchString" placeholder="Search ..."
+                    class="form-control" (keyup.enter)="BOMConvertToMaterialSearch()">
+            </div>
+            <div class="col s12 m12 l1">
+                <button title="search" (click)="BOMConvertToMaterialSearch()"
+                    class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                    <i class="material-icons">search</i>
+                </button>
+            </div>
+            <div class="col s12 m12 l1">
+                <button title="Excel" (click)="BOMConvertToMaterialDownload()"
+                    class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                    <i class="material-icons">cloud_download</i>
+                </button>
+            </div>
+            <div class="col s12 m6 l1">
+                <label><a style="cursor: pointer;" class="link-primary" target="_blank"
+                        href="{{URLTemplate}}">Template</a></label>
+            </div>
+            <div class="col s12 m6 l3">
+                <input class="form-control" type="file"
+                    (change)="BOMConvertToMaterialChange($event, $event.target.files)">
+            </div>
+            <div class="col s12 m12 l2">
+                <label>
+                    <input type="checkbox" class="form-check-input" name="Active"
+                        [(ngModel)]="BOMConvertToMaterialService.BaseParameter.Active" />
+                    <span>Finish Goods</span>
+                </label>
+            </div>
+            <div class="col s12 m12 l1">
+                <button title="Save" class="btn waves-effect waves-light cyan" style="width: 100%;"
+                    [disabled]="IsSaving" (click)="Save()"><i class="material-icons">save</i></button>
+            </div>
+            <ng-template #BOMConvertToMaterialProgressDialog>
+                <div style="padding: 12px;">
+                    <h6>Đang xử lý BOM</h6>
+                    <p>Đang xử lý {{ProgressProcessed}}/{{ProgressTotal}} mã hàng - {{ProgressStatus}}</p>
+                    <div class="progress">
+                        <div class="indeterminate"></div>
+                    </div>
+                </div>
+            </ng-template>
+            <div class="KhungOverflow70">
+                <table *ngIf="!NotificationService.IsMobile" mat-table matSort #BOMConvertToMaterialSort="matSort"
+                    [dataSource]="BOMConvertToMaterialService.DataSource">
+                    <ng-container matColumnDef="No">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            No
+                        </th>
+                        <td mat-cell *matCellDef="let element; index as i;">
+                            <div *ngIf="BOMConvertToMaterialPaginator">
+                                {{
+                                BOMConvertToMaterialPaginator.pageSize *
+                                BOMConvertToMaterialPaginator.pageIndex + i + 1
+                                }}
+                            </div>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="ID">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                        <td mat-cell *matCellDef="let element">
+                            {{element.ID}}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Date">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                        <td mat-cell *matCellDef="let element" style="text-align: right;">
+                            <b *ngIf="element.BOMID" style="color: green;">{{element.Date |
+                                date:'dd/MM/yyyy HH:mm:ss'}}</b>
+                            <b *ngIf="!element.BOMID" style="color: red;">{{element.Date |
+                                date:'dd/MM/yyyy HH:mm:ss'}}</b>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="MaterialCode">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Lead No | SPST | Finish Goods</th>
+                        <td mat-cell *matCellDef="let element">
+                            <b *ngIf="element.BOMID" style="color: green;">{{element.MaterialCode}}</b>
+                            <b *ngIf="!element.BOMID" style="color: red;">{{element.MaterialCode}}</b>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Quantity">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                        <td mat-cell *matCellDef="let element" style="text-align: right;">
+                            <b *ngIf="element.BOMID" style="color: green;">{{element.Quantity}}</b>
+                            <b *ngIf="!element.BOMID" style="color: red;">{{element.Quantity}}</b>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="BOMECN">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>ECN</th>
+                        <td mat-cell *matCellDef="let element">
+                            <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                routerLink="/BOMInfo/{{element.BOMID}}"><b>{{element.BOMECN}}</b></a>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="BOMVersion">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Version</th>
+                        <td mat-cell *matCellDef="let element">
+                            <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                routerLink="/BOMInfo/{{element.BOMID}}"><b>{{element.BOMVersion}}</b></a>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Note">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Note</th>
+                        <td mat-cell *matCellDef="let element">
+                            <span *ngIf="element.Note">{{element.Note}}</span>
+                        </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="BOMConvertToMaterialService.DisplayColumns001">
+                    </tr>
+                    <tr mat-row *matRowDef="let row; columns: BOMConvertToMaterialService.DisplayColumns001;">
+                    </tr>
+                </table>
+                <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMConvertToMaterialPaginator="matPaginator"
+                    [pageSizeOptions]="[10,20,50,100,200,500,1000]" [pageSize]="20"
+                    [showFirstLastButtons]></mat-paginator>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="BOMConvertToMaterialService.IsShowLoading"></app-loading>

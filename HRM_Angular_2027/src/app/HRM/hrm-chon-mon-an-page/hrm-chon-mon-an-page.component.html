@@ -1,0 +1,18 @@
+<div class="card card card-default scrollspy meal-page">
+  <div class="card-content meal-page-content">
+    <section class="meal-page-choice">
+      <app-hrm-chon-mon-an (Saved)="history.LoadHistory()"></app-hrm-chon-mon-an>
+    </section>
+    <div class="row meal-page-bottom">
+      <section class="col s12 l5 meal-page-history">
+        <app-hrm-chon-mon-an-history #history></app-hrm-chon-mon-an-history>
+      </section>
+      <section class="col s12 l7 meal-page-menu" *ngIf="HRMNhaAnThucDonService.BaseParameter.BaseModel.FileName">
+        <a target="_blank" rel="noopener noreferrer"
+          [href]="HRMNhaAnThucDonService.BaseParameter.BaseModel.FileName">
+          <img [src]="HRMNhaAnThucDonService.BaseParameter.BaseModel.FileName" alt="Cafeteria menu">
+        </a>
+      </section>
+    </div>
+  </div>
+</div>

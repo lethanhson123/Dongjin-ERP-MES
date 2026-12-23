@@ -44,6 +44,12 @@
     "reportWaiting": "The chart will appear when report data is available.",
     "exporting": "Exporting...",
     "exportNoData": "No matching data is available to export.",
-    "exportFailed": "Unable to export the Excel file. Please try again."
+    "exportFailed": "Unable to export the Excel file. Please try again.",
+    "invalidDateRange": "To Date must not be earlier than From Date.",
+    "loadEmployeeOptionsFailed": "Unable to load employee options. Please try again.",
+    "loadEmployeeDepartmentsFailed": "Unable to load employee departments. Please try again.",
+    "loadRequestDepartmentsFailed": "Unable to load request departments. Please try again.",
+    "employeeFilterLimitExceeded": "Select no more than {{maximum}} employee codes.",
+    "loadEmployeesFailed": "Unable to load employee overtime data. Please try again."
   }
 }

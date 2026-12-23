@@ -17,6 +17,16 @@
     "logout": "Logout",
     "user_guide": "HRM User Guide",
     "loading": "Loading, please wait...",
+    "columnFilter": {
+      "open": "Open column filter",
+      "openWithCount": "Open column filter, {{count}} items selected",
+      "loadingOptions": "Loading options...",
+      "retry": "Retry",
+      "noOptions": "No options found.",
+      "loadMore": "Load more",
+      "clear": "Clear",
+      "apply": "Apply"
+    },
     "items": "items",
     "view": "View",
     "office": "Office",

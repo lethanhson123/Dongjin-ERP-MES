@@ -4,7 +4,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort } from '@angular/material/sort';
 import { MatPaginator } from '@angular/material/paginator';
+import { ChartDataSets, ChartOptions, ChartType } from 'chart.js';
+import { Label } from 'ng2-charts';
 import { environment } from 'src/environments/environment';
+import { LanguageService } from 'src/app/shared/Language.service';
 import { NotificationService } from 'src/app/shared/Notification.service';
 import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 
@@ -34,13 +37,38 @@ import { CategoryHRMTinhTrangLamViecService } from 'src/app/shared/ERP/CategoryH
 export class MembershipListComponent implements OnInit {
   @ViewChild('MembershipSort') MembershipSort: MatSort;
   @ViewChild('MembershipPaginator') MembershipPaginator: MatPaginator;
+  @ViewChild('columnFilterMenuTrigger') ColumnFilterMenuTrigger: any;
 
   URLTemplate: string;
+  EmployeeTypeFilter = 'all';
+  EmploymentStatusFilter = 'working';
+  ColumnSearch: { [key: string]: string } = {};
+  ActiveColumnFilter = '';
+  DepartmentChartLabels: Label[] = [];
+  DepartmentChartData: ChartDataSets[] = [{ data: [], backgroundColor: [] }];
+  StatusChartLabels: Label[] = ['Đang làm việc', 'Nghỉ việc'];
+  StatusChartData: ChartDataSets[] = [{ data: [0, 0], backgroundColor: ['#4caf50', '#ef5350'] }];
+  DepartmentChartType: ChartType = 'doughnut';
+  StatusChartType: ChartType = 'bar';
+  DepartmentChartOptions: ChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    legend: {
+      position: 'right',
+      fullWidth: false,
+      labels: {
+        boxWidth: 14,
+        padding: 10
+      }
+    }
+  };
+  StatusChartOptions: ChartOptions = { responsive: true, maintainAspectRatio: false, legend: { display: false }, scales: { yAxes: [{ ticks: { beginAtZero: true, stepSize: 1 } }] } };
 
   constructor(
     public Router: Router,
     public Dialog: MatDialog,
     public NotificationService: NotificationService,
+    public LanguageService: LanguageService,
     public MembershipService: MembershipListService,
     public CompanyService: CompanyService,
 
@@ -57,7 +85,7 @@ export class MembershipListComponent implements OnInit {
 
     this.MembershipService.BaseParameter.Active = false;
     this.MembershipService.BaseParameter.Active001 = true;
-    this.MembershipService.BaseParameter.Active003 = true;
+    this.MembershipService.BaseParameter.Active003 = undefined;
 
     this.URLTemplate = this.MembershipService.APIRootURL + 'Download/Employee.xlsx';
     this.MembershipService.BaseParameter.Action = 0;
@@ -99,8 +127,33 @@ export class MembershipListComponent implements OnInit {
 
   MembershipActionChange(Action: number) {
     this.MembershipService.BaseParameter.Action = Action;
-    this.MembershipService.BaseParameter.SearchString = environment.InitializationString;
+    this.MembershipService.BaseParameter.SearchString = '';
     this.MembershipSearch();
+  }
+
+  MembershipFilterChange() {
+    const parameter = this.MembershipService.BaseParameter;
+    parameter.Action = 0;
+    parameter.Active001 = this.EmploymentStatusFilter === 'all'
+      ? null
+      : this.EmploymentStatusFilter === 'working';
+    parameter.Active003 = this.EmployeeTypeFilter === 'all'
+      ? null
+      : this.EmployeeTypeFilter === 'office';
+    parameter.Active002 = null;
+    parameter.Active004 = null;
+    parameter.SearchString = '';
+    this.MembershipSearch();
+  }
+
+  GetMembershipsByEmployeeType(list: Membership[]): Membership[] {
+    if (this.EmployeeTypeFilter === 'office') {
+      return list.filter(item => item.IsOffice === true);
+    }
+    if (this.EmployeeTypeFilter === 'worker') {
+      return list.filter(item => item.IsOffice !== true);
+    }
+    return list;
   }
 
   MembershipPrint() {
@@ -123,6 +176,90 @@ export class MembershipListComponent implements OnInit {
       },
     );
     this.MembershipService.BaseParameter.List = [];
+  }
+
+
+  ColumnFilterValue = '';
+  ColumnFilterPosition = { top: '0px', left: '0px' };
+  DepartmentFilterValue = '';
+
+  OpenColumnFilter(column: string, event?: MouseEvent) {
+    event?.stopPropagation();
+    if (this.ActiveColumnFilter === column) {
+      this.ActiveColumnFilter = '';
+      return;
+    }
+
+    this.ActiveColumnFilter = column;
+    this.ColumnFilterValue = this.ColumnSearch[column] || '';
+    if (column === 'CategoryHRMPhongBanName') {
+      this.DepartmentFilterValue = this.ColumnSearch[column] || '';
+    }
+
+    if (event) {
+      const button = event.currentTarget as HTMLElement;
+      const rect = button.getBoundingClientRect();
+      const menuWidth = 240;
+      const left = Math.min(rect.left, window.innerWidth - menuWidth - 8);
+      this.ColumnFilterPosition = {
+        top: `${rect.bottom + 4}px`,
+        left: `${Math.max(8, left)}px`
+      };
+    }
+  }
+
+  CloseColumnFilter() {
+    this.ActiveColumnFilter = '';
+  }
+
+  ApplyDepartmentFilter(value: string) {
+    this.DepartmentFilterValue = value;
+    this.ColumnSearch['CategoryHRMPhongBanName'] = value;
+    this.MembershipColumnSearch();
+  }
+
+  ApplyColumnFilter() {
+    const value = this.ActiveColumnFilter === 'CategoryHRMPhongBanName'
+      ? this.DepartmentFilterValue
+      : this.ColumnFilterValue;
+    this.ColumnSearch[this.ActiveColumnFilter] = value;
+    this.MembershipColumnSearch();
+    this.ActiveColumnFilter = '';
+  }
+
+  ClearColumnFilter() {
+    this.ColumnFilterValue = '';
+    this.DepartmentFilterValue = '';
+    this.ColumnSearch[this.ActiveColumnFilter] = '';
+    this.MembershipColumnSearch();
+    this.ActiveColumnFilter = '';
+  }
+
+  MembershipColumnSearch(event?: Event) {
+    if (event) {
+      const input = event.target as HTMLInputElement;
+      const headerCell = input.closest('th');
+      const columnClass = Array.from(headerCell?.classList || []).find((name) => name.startsWith('mat-column-') && name.endsWith('Search'));
+      if (columnClass) {
+        const column = columnClass.substring('mat-column-'.length, columnClass.length - 'Search'.length);
+        this.ColumnSearch[column] = input.value;
+      }
+    }
+    const filters = Object.entries(this.ColumnSearch)
+      .filter(([, value]) => value && value.trim())
+      .map(([key, value]) => [key, value.trim().toLowerCase()] as [string, string]);
+    const source = this.MembershipService.ListFilter || [];
+    this.MembershipService.List = source.filter((item) => filters.every(([key, value]) => {
+      const fieldValue = key === 'DepartmentKorean'
+        ? this.GetDepartmentKoreanDisplay(item)
+        : key === 'PositionKorean'
+          ? this.GetPositionDisplay(item)
+          : (item as any)[key];
+      return fieldValue !== null && fieldValue !== undefined && String(fieldValue).toLowerCase().includes(value);
+    }));
+    this.MembershipService.DataSource = new MatTableDataSource(this.MembershipService.List);
+    this.MembershipService.DataSource.sort = this.MembershipSort;
+    this.MembershipService.DataSource.paginator = this.MembershipPaginator;
   }
 
   MembershipSearch() {
@@ -231,6 +368,8 @@ export class MembershipListComponent implements OnInit {
       if (this.MembershipService.List.length == 0) {
         this.MembershipService.List = this.MembershipService.ListFilter.filter((o) => o.Note && o.Note.toLowerCase().includes(SearchString));
       }
+      this.MembershipService.List = this.GetMembershipsByEmployeeType(this.MembershipService.List);
+      this.UpdateReportCharts(this.MembershipService.List);
       this.MembershipService.DataSource = new MatTableDataSource(this.MembershipService.List);
       this.MembershipService.DataSource.sort = this.MembershipSort;
       this.MembershipService.DataSource.paginator = this.MembershipPaginator;
@@ -239,8 +378,9 @@ export class MembershipListComponent implements OnInit {
       this.MembershipService.GetByCompanyIDToList20260915Async().subscribe(
         (res) => {
           this.MembershipService.BaseResult = res as BaseResult;
-          this.MembershipService.ListFilter = this.MembershipService.BaseResult.List.sort((a, b) => (a.UserName > b.UserName ? 1 : -1));
-          this.MembershipService.List = this.MembershipService.ListFilter;
+          this.MembershipService.ListFilter = (this.MembershipService.BaseResult.List || []).sort((a, b) => (a.UserName > b.UserName ? 1 : -1));
+          this.MembershipService.List = this.GetMembershipsByEmployeeType(this.MembershipService.ListFilter);
+          this.UpdateReportCharts(this.MembershipService.List);
           this.MembershipService.DataSource = new MatTableDataSource(this.MembershipService.List);
           this.MembershipService.DataSource.sort = this.MembershipSort;
           this.MembershipService.DataSource.paginator = this.MembershipPaginator;
@@ -251,6 +391,31 @@ export class MembershipListComponent implements OnInit {
         },
       );
     }
+  }
+
+  UpdateReportCharts(list: Membership[] = []) {
+    const groups: { [key: string]: number } = {};
+    list.forEach(item => {
+      const rawDepartment = this.GetDepartmentDisplay(item)?.trim();
+      const department = !rawDepartment || rawDepartment === '0'
+        ? this.GetUnassignedDepartmentLabel()
+        : rawDepartment;
+      groups[department] = (groups[department] || 0) + 1;
+    });
+    const departmentNames = Object.keys(groups);
+    this.DepartmentChartLabels = departmentNames;
+    const departmentColors = departmentNames.map((_, index) => {
+      const hue = Math.round((index * 137.508) % 360);
+      const saturation = index % 2 === 0 ? 78 : 68;
+      const lightness = index % 3 === 0 ? 42 : 50;
+      return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+    });
+    this.DepartmentChartData = [{
+      data: departmentNames.map(name => groups[name]),
+      backgroundColor: departmentColors
+    }];
+    const working = list.filter(item => item.Active === true).length;
+    this.StatusChartData = [{ data: [working, list.length - working], backgroundColor: ['#4caf50', '#ef5350'] }];
   }
 
   MembershipExcel() {
@@ -288,7 +453,7 @@ export class MembershipListComponent implements OnInit {
     );
   }
 
-  
+
 
 
   SyncFileName() {
@@ -369,11 +534,46 @@ export class MembershipListComponent implements OnInit {
 
   GetDepartmentKoreanDisplay(element: Membership): string {
     if (element.CategoryHRMPhongBanID && this.CategoryHRMPhongBanService.ListFilter) {
-      if (this.CategoryHRMPhongBanService.ListFilter.find(o => o.ID == element.CategoryHRMPhongBanID)) {
-        return this.CategoryHRMPhongBanService.ListFilter.find(o => o.ID == element.CategoryHRMPhongBanID).Display;
+      const department = this.CategoryHRMPhongBanService.ListFilter.find(o => o.ID == element.CategoryHRMPhongBanID);
+      if (department) {
+        return department.Display || element.DepartmentKorean;
       }
     }
     return element.DepartmentKorean;
+  }
+
+  GetUnassignedDepartmentLabel(): string {
+    switch (Number(localStorage.getItem(environment.LanguageID)) || this.LanguageService.LanguageID) {
+      case 2:
+        return 'Chưa phân phòng ban';
+      case 3:
+        return '미지정 부서';
+      default:
+        return 'Unassigned department';
+    }
+  }
+
+  GetDepartmentDisplay(element: Membership): string {
+    const departments = this.CategoryHRMPhongBanService.ListFilter || [];
+    const languageID = Number(localStorage.getItem(environment.LanguageID)) || this.LanguageService.LanguageID;
+    const department = departments.find(item =>
+      (element.CategoryHRMPhongBanID && item.ID == element.CategoryHRMPhongBanID) ||
+      item.Name === element.CategoryHRMPhongBanName ||
+      item.Display === element.CategoryHRMPhongBanName ||
+      item.Description === element.CategoryHRMPhongBanName
+    );
+
+    if (department) {
+      switch (languageID) {
+        case 2:
+          return department.Description || department.Name || element.CategoryHRMPhongBanName;
+        case 3:
+          return department.Display || department.Name || element.CategoryHRMPhongBanName;
+        default:
+          return department.Name || element.CategoryHRMPhongBanName;
+      }
+    }
+    return element.CategoryHRMPhongBanName;
   }
 
   GetPositionDisplay(element: Membership): string {

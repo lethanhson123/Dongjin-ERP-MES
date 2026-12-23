@@ -25,6 +25,12 @@ export class WarehouseOutputService extends BaseService {
     DisplayColumns011: string[] = ['No', 'ID', 'CompanyName', 'SupplierName', 'CustomerName', 'Date', 'Code', 'IsComplete', 'Active'];
     DisplayColumns012: string[] = ['Code', 'CustomerName', 'MembershipName', 'IsComplete', 'Save'];
     DisplayColumns013: string[] = ['No', 'ID', 'CompanyName', 'SupplierName', 'CustomerName', 'Date', 'Description', 'Code', 'Name', 'WarehouseRequestName', 'IsSync', 'IsComplete', 'Active', 'Save'];
+    DisplayColumns014: string[] = ['Save', 'No', 'ID', 'CompanyName', 'SupplierName', 'CustomerName', 'Date', 'Description', 'Code', 'Name', 'WarehouseRequestName', 'IsSync', 'IsComplete', 'Active', 'Save'];
+    DisplayColumns015: string[] = ['Save', 'No', 'ID', 'CompanyName', 'SupplierName', 'CustomerName', 'Date', 'Code', 'WarehouseRequestName', 'ParentName', 'IsSync', 'IsComplete', 'Active', 'Save'];
+    DisplayColumns016: string[] = ['Save', 'MembershipName', 'IsComplete', 'Code', 'CustomerName',];
+    DisplayColumns017: string[] = ['ID', 'Code'];
+    DisplayColumns018: string[] = ['Active', 'ID', 'WorkOrder'];
+    DisplayColumns019: string[] = ['Active', 'ID', 'Code'];
 
     List: WarehouseOutput[] | undefined;
     ListFilter: WarehouseOutput[] | undefined;
@@ -121,6 +127,12 @@ export class WarehouseOutputService extends BaseService {
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
+    GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
     GetByMembershipID_Active_SearchStringToListAsync() {
         let url = this.APIURL + this.Controller + '/GetByMembershipID_Active_SearchStringToListAsync';
         const formUpload: FormData = new FormData();
@@ -135,6 +147,12 @@ export class WarehouseOutputService extends BaseService {
     }
     GetByMembershipID_Active_IsComplete_ActionToListAsync() {
         let url = this.APIURL + this.Controller + '/GetByMembershipID_Active_IsComplete_ActionToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetByCategoryDepartmentID_Active_IsCompleteToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetByCategoryDepartmentID_Active_IsCompleteToListAsync';
         const formUpload: FormData = new FormData();
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
@@ -169,8 +187,44 @@ export class WarehouseOutputService extends BaseService {
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
+    Print20260926Async() {
+        let url = this.APIURL + this.Controller + '/Print20260926Async';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    Print20261007Async() {
+        let url = this.APIURL + this.Controller + '/Print20261007Async';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
     PrintGroupAsync() {
         let url = this.APIURL + this.Controller + '/PrintGroupAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    PrintByCategoryDepartmentID_Date_20261130Async() {
+        let url = this.APIURL + this.Controller + '/PrintByCategoryDepartmentID_Date_20261130Async';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    PrintByList20261130Async() {
+        let url = this.APIURL + this.Controller + '/PrintByList20261130Async';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetByCategoryDepartmentID_Date_20261130Async() {
+        let url = this.APIURL + this.Controller + '/GetByCategoryDepartmentID_Date_20261130Async';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetByCategoryDepartmentID20261207ToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetByCategoryDepartmentID20261207ToListAsync';
         const formUpload: FormData = new FormData();
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
@@ -213,6 +267,12 @@ export class WarehouseOutputService extends BaseService {
     }
     CreateAutoAsync() {
         let url = this.APIURL + this.Controller + '/CreateAutoAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetWorkOrderByCompanyID_ID_Code_DateToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetWorkOrderByCompanyID_ID_Code_DateToListAsync';
         const formUpload: FormData = new FormData();
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });

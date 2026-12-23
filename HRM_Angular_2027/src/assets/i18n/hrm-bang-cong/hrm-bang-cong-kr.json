@@ -1,0 +1,91 @@
+{
+  "hrm-bang-cong": {
+    "title": "근태표",
+    "period": "연월",
+    "company": "회사",
+    "office": "사무직",
+    "secondment": "파견 여부",
+    "employeeSearch": "사번 / 이름",
+    "showDetails": "상세 보기",
+    "resetFilters": "초기화",
+    "exportExcel": "엑셀로 내보내기",
+    "exportingExcel": "엑셀로 내보내는 중…",
+    "detail": {
+      "title": "근태 상세",
+      "loading": "근태 상세 정보를 불러오는 중…",
+      "previousMonth": "이전 달",
+      "selectMonth": "월 선택",
+      "nextMonth": "다음 달",
+      "fullName": "성명",
+      "startDate": "입사일",
+      "summary": {
+        "title": "월간 요약",
+        "usedLeave": "사용 연차",
+        "leaveAdjustment": "연차 조정",
+        "leaveRemaining": "잔여 연차",
+        "lateEarly": "지각 / 조퇴",
+        "monthlyAccrual": "월별 연차 부여",
+        "seniorityAccrual": "근속 연차",
+        "otherAdjustment": "기타 조정"
+      },
+      "dayStatus": {
+        "halfDayLeave": "반차",
+        "leave": "휴가",
+        "holiday": "공휴일",
+        "future": "예정",
+        "lateEarly": "지각 / 조퇴",
+        "worked": "근무",
+        "missingPunch": "출퇴근 기록 누락",
+        "dayOff": "미근무"
+      },
+      "dayDetails": {
+        "leaveType": "휴가 유형",
+        "shift": "근무조",
+        "checkInOut": "출퇴근",
+        "additionalPunches": "기타 출퇴근 기록",
+        "lateEarly": "지각 / 조퇴",
+        "time": "시간",
+        "fullDay": "종일",
+        "halfDay": "반일",
+        "leaveUsed": "사용 연차",
+        "leaveDays": "휴무 일수",
+        "missing": "누락"
+      },
+      "units": {
+        "day": "일",
+        "hour": "시간"
+      }
+    },
+    "columns": {
+      "employeeCode": "사번",
+      "employeeName": "직원 이름",
+      "department": "부서",
+      "startDate": "입사일",
+      "leaveUsed": "이번 달 연차 사용",
+      "manualAdjustment": "이번 달 연차 조정",
+      "leaveRemaining": "잔여 연차",
+      "leaveRemainingForMonth": "{{month}}월 잔여 연차",
+      "actualWorkdays": "실제 근무일수",
+      "lateEarlyHours": "지각·조퇴 (H)"
+    },
+    "weekdays": {
+      "CN": "일요일",
+      "T2": "월요일",
+      "T3": "화요일",
+      "T4": "수요일",
+      "T5": "목요일",
+      "T6": "금요일",
+      "T7": "토요일"
+    },
+    "legend": {
+      "workday": "근무일",
+      "overtime": "초과근무",
+      "fullWorkday": "정상 근무",
+      "holiday": "공휴일",
+      "deductibleLeave": "연차 차감 휴가",
+      "nonDeductibleLeave": "연차 미차감 휴가",
+      "saturday": "토요일",
+      "sunday": "일요일"
+    }
+  }
+}

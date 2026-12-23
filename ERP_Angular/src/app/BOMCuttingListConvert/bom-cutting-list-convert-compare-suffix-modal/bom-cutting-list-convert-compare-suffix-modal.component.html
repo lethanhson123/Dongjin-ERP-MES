@@ -1,0 +1,31 @@
+<div class="bom-cutting-list-convert-compare-suffix-modal">
+  <div class="bom-cutting-list-convert-compare-suffix-modal-header">
+    <h5>Nhập thông tin suffix</h5>
+    <button type="button" class="btn btn-danger" (click)="Close()" title="Đóng">
+      <i class="material-icons">close</i>
+    </button>
+  </div>
+
+  <div class="bom-cutting-list-convert-compare-suffix-modal-body">
+    <label for="compareCustomProject">Project <span class="text-danger">*</span></label>
+    <input id="compareCustomProject" class="form-control" [(ngModel)]="Project" autocomplete="off">
+
+    <label for="compareCustomItem">Item <span class="text-danger">*</span></label>
+    <input id="compareCustomItem" class="form-control" [(ngModel)]="Item" autocomplete="off">
+
+    <label for="compareCustomGroup">Group</label>
+    <input id="compareCustomGroup" class="form-control" [(ngModel)]="Group" autocomplete="off">
+
+    <label for="compareCustomSuffix">Suffix <span class="text-danger">*</span></label>
+    <input id="compareCustomSuffix" class="form-control" [(ngModel)]="Suffix" placeholder="Ví dụ: .ZDA.Y415" autocomplete="off">
+
+    <div *ngIf="ErrorMessage" class="bom-cutting-list-convert-compare-suffix-modal-error" role="alert">
+      {{ErrorMessage}}
+    </div>
+  </div>
+
+  <div class="bom-cutting-list-convert-compare-suffix-modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="Close()">Hủy</button>
+    <button type="button" class="btn btn-primary" (click)="Save()">Áp dụng</button>
+  </div>
+</div>

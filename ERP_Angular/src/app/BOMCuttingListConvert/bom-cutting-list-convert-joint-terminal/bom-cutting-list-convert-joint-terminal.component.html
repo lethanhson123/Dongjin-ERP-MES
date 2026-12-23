@@ -1,0 +1,100 @@
+<div class="row">
+    <div class="card card card-default scrollspy">
+        <div class="card-content">
+            <div class="row align-items-center">
+                <div class="col s12 m12 l2">
+                    <h6>Joint Terminal <span *ngIf="BOMCuttingListConvertJointTerminalService.List"
+                            style="font-size: 24px;">({{BOMCuttingListConvertJointTerminalService.List.length}})</span></h6>
+                </div>
+                <div class="col s12 m12 l3">
+                    <input [(ngModel)]="BOMCuttingListConvertJointTerminalService.BaseParameter.SearchString"
+                        placeholder="Search ..." class="form-control" (keyup.enter)="JointTerminalSearch()">
+                </div>
+                <div class="col s12 m6 l1">
+                    <button title="Search" (click)="JointTerminalSearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons left">search</i>Search
+                    </button>
+                </div>
+                <div class="col s12 m6 l1 text-center">
+                    <label>
+                        <a style="cursor: pointer;" class="link-primary" target="_blank" [href]="URLTemplate">Template</a>
+                    </label>
+                </div>
+                <div class="col s12 m6 l2">
+                    <input class="form-control" type="file" style="width: 100%;"
+                        accept=".xlsx" (change)="SelectImportFile($event)">
+                </div>
+                <div class="col s12 m6 l1">
+                    <button title="Import" (click)="ImportExcel()"
+                        class="btn waves-effect waves-light cyan" style="width: 100%; font-size: 13px; padding: 0 4px;">
+                        <i class="material-icons left" style="margin-right: 4px;">file_upload</i>Import
+                    </button>
+                </div>
+                <div class="col s12 m6 l1">
+                    <button title="Export" (click)="ExportToExcel()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%; font-size: 13px; padding: 0 4px;">
+                        <i class="material-icons left" style="margin-right: 4px;">file_download</i>Export
+                    </button>
+                </div>
+            </div>
+
+            <div *ngIf="ErrorMessage" class="joint-terminal-error" role="alert">{{ErrorMessage}}</div>
+
+            <div class="KhungOverflow70">
+                <table *ngIf="!NotificationService.IsMobile" mat-table matSort #JointTerminalSort="matSort"
+                    [dataSource]="BOMCuttingListConvertJointTerminalService.DataSource">
+                    <ng-container matColumnDef="No">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>No</th>
+                        <td mat-cell *matCellDef="let element; index as i;">
+                            {{ (BOMCuttingListConvertJointTerminalService.DataSource?.paginator ? BOMCuttingListConvertJointTerminalService.DataSource.paginator.pageSize * BOMCuttingListConvertJointTerminalService.DataSource.paginator.pageIndex : 0) + i + 1 }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="ID">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                        <td mat-cell *matCellDef="let element">
+                            {{element.ID}}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Code">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="text" placeholder="Code" name="Code{{element.ID}}"
+                                [(ngModel)]="element.Code">
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Description">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="text" placeholder="Description"
+                                name="Description{{element.ID}}" [(ngModel)]="element.Description">
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="SortOrder">
+                        <th mat-header-cell *matHeaderCellDef mat-sort-header>SortOrder</th>
+                        <td mat-cell *matCellDef="let element">
+                            <input class="form-control" type="number" placeholder="SortOrder"
+                                name="SortOrder{{element.ID}}" [(ngModel)]="element.SortOrder">
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="Action">
+                        <th mat-header-cell *matHeaderCellDef></th>
+                        <td mat-cell *matCellDef="let element">
+                            <a (click)="JointTerminalSave(element)" class="btn waves-effect waves-light cyan" title="Save">
+                                <i class="material-icons">save</i>
+                            </a>
+                            <a (click)="JointTerminalDelete(element)" class="btn waves-effect waves-light red darken-1" title="Delete">
+                                <i class="material-icons">delete</i>
+                            </a>
+                        </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="BOMCuttingListConvertJointTerminalService.DisplayColumns001"></tr>
+                    <tr mat-row *matRowDef="let row; columns: BOMCuttingListConvertJointTerminalService.DisplayColumns001;"></tr>
+                </table>
+                <mat-paginator *ngIf="!NotificationService.IsMobile" #JointTerminalPaginator="matPaginator"
+                    [pageSizeOptions]="[10,20,50,100]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="BOMCuttingListConvertJointTerminalService.IsShowLoading"></app-loading>

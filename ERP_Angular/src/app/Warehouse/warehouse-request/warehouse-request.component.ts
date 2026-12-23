@@ -8,18 +8,22 @@ import { NotificationService } from 'src/app/shared/Notification.service';
 import { DownloadService } from 'src/app/shared/Download.service';
 import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 
+import { Company } from 'src/app/shared/ERP/Company.model';
+import { CompanyService } from 'src/app/shared/ERP/Company.service';
+
+import { CategoryDepartment } from 'src/app/shared/ERP/CategoryDepartment.model';
+import { CategoryDepartmentService } from 'src/app/shared/ERP/CategoryDepartment.service';
+
 import { WarehouseRequest } from 'src/app/shared/ERP/WarehouseRequest.model';
 import { WarehouseRequestService } from 'src/app/shared/ERP/WarehouseRequest.service';
 import { WarehouseRequestModalComponent } from '../warehouse-request-modal/warehouse-request-modal.component';
 
-
 @Component({
   selector: 'app-warehouse-request',
   templateUrl: './warehouse-request.component.html',
-  styleUrls: ['./warehouse-request.component.css']
+  styleUrls: ['./warehouse-request.component.css'],
 })
 export class WarehouseRequestComponent {
-
   @ViewChild('WarehouseRequestSort') WarehouseRequestSort: MatSort;
   @ViewChild('WarehouseRequestPaginator') WarehouseRequestPaginator: MatPaginator;
 
@@ -31,14 +35,15 @@ export class WarehouseRequestComponent {
     public NotificationService: NotificationService,
     public DownloadService: DownloadService,
 
+    public CompanyService: CompanyService,
+    public CategoryDepartmentService: CategoryDepartmentService,
     public WarehouseRequestService: WarehouseRequestService,
   ) {
     this.WarehouseRequestService.BaseParameter.IsComplete = false;
+    this.CompanySearch();
   }
 
-  ngOnInit(): void {
-
-  }
+  ngOnInit(): void {}
   ngAfterViewInit() {
     this.WarehouseRequestSearch();
     this.StartTimer();
@@ -46,7 +51,18 @@ export class WarehouseRequestComponent {
   StartTimer() {
     setInterval(() => {
       this.WarehouseRequestSearch();
-    }, environment.Timer)
+    }, environment.Timer);
+  }
+  CompanySearch() {
+    this.CompanyService.ComponentGetByMembershipID_ActiveToListAsync(this.WarehouseRequestService);
+  }
+  CompanyChange() {
+    this.CategoryDepartmentSearch();
+  }
+  CategoryDepartmentSearch() {
+    this.CategoryDepartmentService.BaseParameter.CompanyID = this.WarehouseRequestService.BaseParameter.CompanyID;
+    this.CategoryDepartmentService.ComponentGetByMembershipID_CompanyID_ActiveToListAsync(this.WarehouseRequestService);
+    this.CategoryDepartmentService.ComponentGetByCompanyIDAndActiveToList(this.WarehouseRequestService);
   }
   DateBegin(value) {
     this.WarehouseRequestService.BaseParameter.DateBegin = new Date(value);
@@ -63,21 +79,18 @@ export class WarehouseRequestComponent {
       if (this.WarehouseRequestService.DataSourceFilter) {
         this.WarehouseRequestService.DataSourceFilter.filter = this.WarehouseRequestService.BaseParameter.SearchString.toLowerCase();
       }
-    }
-    else {
+    } else {
       this.WarehouseRequestService.IsShowLoading = true;
-      this.WarehouseRequestService.BaseParameter.MembershipID = Number(localStorage.getItem(environment.UserID));
-      this.WarehouseRequestService.GetByMembershipID_DateBegin_DateEndToListAsync().subscribe(
-        res => {
+      this.WarehouseRequestService.GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync().subscribe(
+        (res) => {
           this.WarehouseRequestService.List = (res as BaseResult).List.sort((a, b) => (a.ID < b.ID ? 1 : -1));
 
           if (this.WarehouseRequestService.BaseParameter.IsComplete == true) {
-            this.WarehouseRequestService.ListFilter = this.WarehouseRequestService.List.filter(o => o.Description == "MES");
-            this.WarehouseRequestService.ListFilter01 = this.WarehouseRequestService.List.filter(o => o.Description != "MES");
-          }
-          else {
-            this.WarehouseRequestService.ListFilter = this.WarehouseRequestService.List.filter(o => o.Description == "MES" && o.IsManagerSupplier != true);
-            this.WarehouseRequestService.ListFilter01 = this.WarehouseRequestService.List.filter(o => o.Description != "MES" && o.IsManagerSupplier != true);
+            this.WarehouseRequestService.ListFilter = this.WarehouseRequestService.List.filter((o) => o.Description == 'MES');
+            this.WarehouseRequestService.ListFilter01 = this.WarehouseRequestService.List.filter((o) => o.Description != 'MES');
+          } else {
+            this.WarehouseRequestService.ListFilter = this.WarehouseRequestService.List.filter((o) => o.Description == 'MES' && o.IsManagerSupplier != true);
+            this.WarehouseRequestService.ListFilter01 = this.WarehouseRequestService.List.filter((o) => o.Description != 'MES' && o.IsManagerSupplier != true);
           }
 
           this.WarehouseRequestService.ListFilter = this.WarehouseRequestService.ListFilter.sort((a, b) => (a.ID < b.ID ? 1 : -1));
@@ -91,46 +104,14 @@ export class WarehouseRequestComponent {
           this.WarehouseRequestService.DataSourceFilter.sort = this.WarehouseRequestSort1;
           this.WarehouseRequestService.DataSourceFilter.paginator = this.WarehouseRequestPaginator1;
 
-          let audio = new Audio("/Media/Success.wav");
+          let audio = new Audio('/Media/Success.wav');
           audio.play();
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.WarehouseRequestService.IsShowLoading = false;
-        }
+        },
       );
     }
-  }
-  WarehouseRequestDelete(element: WarehouseRequest) {
-    this.WarehouseRequestService.BaseParameter.ID = element.ID;
-    this.NotificationService.warn(this.WarehouseRequestService.ComponentDelete(this.WarehouseRequestSort, this.WarehouseRequestPaginator));
-  }
-  WarehouseRequestModal(element: WarehouseRequest) {
-    this.WarehouseRequestService.BaseParameter.BaseModel = element;
-    const dialogConfig = new MatDialogConfig();
-    dialogConfig.disableClose = true;
-    dialogConfig.autoFocus = true;
-    dialogConfig.width = environment.DialogConfigWidth;
-    const dialog = this.Dialog.open(WarehouseRequestModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-      this.WarehouseRequestSearch();
-    });
-  }
-  WarehouseRequestAdd() {
-    this.WarehouseRequestService.IsShowLoading = true;
-    this.WarehouseRequestService.BaseParameter.ID = environment.InitializationNumber;
-    this.WarehouseRequestService.GetByIDAsync().subscribe(
-      res => {
-        this.WarehouseRequestService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
-        this.WarehouseRequestModal(this.WarehouseRequestService.BaseParameter.BaseModel);
-      },
-      err => {
-      },
-      () => {
-        this.WarehouseRequestService.IsShowLoading = false;
-      }
-    );
-  }
+  } 
 }
-

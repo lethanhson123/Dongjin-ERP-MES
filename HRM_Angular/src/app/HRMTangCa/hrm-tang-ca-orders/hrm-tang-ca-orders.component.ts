@@ -7,10 +7,15 @@ import { Company } from 'src/app/shared/ERP/Company.model';
 import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 import { NotificationService } from 'src/app/shared/Notification.service';
 import { environment } from 'src/environments/environment';
-import { CategoryHRMPhongBanService } from 'src/app/shared/ERP/CategoryHRMPhongBan.service';
 import { LanguageService } from 'src/app/shared/Language.service';
 import { ApprovalOvertimeService } from 'src/app/shared/RD/ApprovalOvertime.service';
-import { HRMTangCaFilter, HRMTangCaOrder } from 'src/app/shared/RD/HRMTangCaOrder.model';
+import { ApprovalOvertimeEmployeeService } from 'src/app/shared/RD/ApprovalOvertimeEmployee.service';
+import {
+  HRMTangCaDepartmentOption,
+  HRMTangCaFilter,
+  HRMTangCaOrder,
+  HRMTangCaRequestDepartmentOption,
+} from 'src/app/shared/RD/HRMTangCaOrder.model';
 
 @Component({
   selector: 'app-hrm-tang-ca-orders',
@@ -23,7 +28,9 @@ export class HRMTangCaOrdersComponent implements OnInit {
   CompanyID: number = 0;
   CategoryHRMPhongBanID: number = 0;
   RequestDepartmentID: number = 0;
-  IsOffice: boolean = false;
+  DepartmentOptions: HRMTangCaDepartmentOption[] = [];
+  RequestDepartmentOptions: HRMTangCaRequestDepartmentOption[] = [];
+  IsOffice: boolean | 'all' = 'all';
   SearchString: string = '';
   OrderPageIndex: number = 0;
   OrderPageSize: number = 20;
@@ -36,10 +43,10 @@ export class HRMTangCaOrdersComponent implements OnInit {
 
   constructor(
     public CompanyService: CompanyService,
-    public CategoryHRMPhongBanService: CategoryHRMPhongBanService,
     public LanguageService: LanguageService,
     public NotificationService: NotificationService,
     public ApprovalOvertimeService: ApprovalOvertimeService,
+    public ApprovalOvertimeEmployeeService: ApprovalOvertimeEmployeeService,
   ) {}
 
   ngOnInit(): void {
@@ -63,7 +70,7 @@ export class HRMTangCaOrdersComponent implements OnInit {
         this.CompanyID = this.CompanyService.ListFilter.length > 0
           ? this.CompanyService.ListFilter[0].ID
           : 0;
-        this.CategoryHRMPhongBanSearch();
+        this.LoadFilterOptions();
         if (this.CompanyID > 0) {
           this.SearchOrders();
         }
@@ -75,47 +82,36 @@ export class HRMTangCaOrdersComponent implements OnInit {
     this.CategoryHRMPhongBanID = 0;
     this.RequestDepartmentID = 0;
     this.OrderPageIndex = 0;
-    this.CategoryHRMPhongBanSearch();
+    this.LoadFilterOptions();
   }
 
   RequestDepartmentChange() {
     this.SearchOrders();
   }
 
-  OfficeChange() {
+  OfficeChange(selectedOffice: boolean | 'all') {
+    this.IsOffice = selectedOffice;
     this.SearchOrders();
   }
 
-  CategoryHRMPhongBanSearch() {
-    this.CategoryHRMPhongBanService.BaseParameter.CompanyID = this.CompanyID;
-    this.CategoryHRMPhongBanService.BaseParameter.Active = true;
-    this.CategoryHRMPhongBanService.GetByCompanyIDAndActiveToListAsync().subscribe(
-      res => {
-        this.CategoryHRMPhongBanService.ListFilter = ((res as BaseResult).List || [])
-          .sort((firstDepartment, secondDepartment) => firstDepartment.Name > secondDepartment.Name ? 1 : -1);
+  LoadFilterOptions() {
+    this.DepartmentOptions = [];
+    this.RequestDepartmentOptions = [];
+    if (this.CompanyID <= 0) {
+      return;
+    }
+
+    this.ApprovalOvertimeEmployeeService.GetFilterOptionsAsync(this.CompanyID).subscribe(
+      options => {
+        this.DepartmentOptions = options?.Departments || [];
+        this.RequestDepartmentOptions = options?.RequestDepartments || [];
+      },
+      error => {
+        console.error('Không thể tải option bộ phận tăng ca.', error);
+        this.DepartmentOptions = [];
+        this.RequestDepartmentOptions = [];
       }
     );
-  }
-
-  GetDepartmentName(department: any): string {
-    if (this.LanguageService.Language === 'vi') {
-      return department.Description || department.Name || department.Display || '';
-    }
-    if (this.LanguageService.Language === 'kr') {
-      return department.Display || department.Name || department.Description || '';
-    }
-    return department.Name || department.Display || department.Description || '';
-  }
-
-  GetDepartmentNamesForDisplay(departmentNames: string): string[] {
-    if (!departmentNames) {
-      return [];
-    }
-
-    return departmentNames
-      .split(',')
-      .map(departmentName => departmentName.trim())
-      .filter(departmentName => departmentName.length > 0);
   }
 
   FormatHoursToTime(decimalHours: number | null | undefined): string {
@@ -134,6 +130,11 @@ export class HRMTangCaOrdersComponent implements OnInit {
   }
 
   SearchOrders(resetPage: boolean = true) {
+    if (this.IsInvalidDateRange()) {
+      this.ShowInvalidDateRangeWarning();
+      return;
+    }
+
     if (resetPage) {
       this.OrderPageIndex = 0;
     }
@@ -167,6 +168,11 @@ export class HRMTangCaOrdersComponent implements OnInit {
   }
 
   ExportOrders() {
+    if (this.IsInvalidDateRange()) {
+      this.ShowInvalidDateRangeWarning();
+      return;
+    }
+
     if (this.CompanyID <= 0 || this.IsOrderExporting) {
       return;
     }
@@ -205,7 +211,7 @@ export class HRMTangCaOrdersComponent implements OnInit {
     this.ToDate = this.FormatDate(currentDate);
     this.CategoryHRMPhongBanID = 0;
     this.RequestDepartmentID = 0;
-    this.IsOffice = false;
+    this.IsOffice = 'all';
     this.SearchString = '';
     this.OrderSortBy = 'OvertimeDate';
     this.OrderSortDirection = 'desc';
@@ -219,11 +225,21 @@ export class HRMTangCaOrdersComponent implements OnInit {
     filter.ToDate = this.ToDate || undefined;
     filter.DepartmentId = this.CategoryHRMPhongBanID > 0 ? this.CategoryHRMPhongBanID : undefined;
     filter.RequestDepartmentId = this.RequestDepartmentID > 0 ? this.RequestDepartmentID : undefined;
-    filter.IsOffice = this.IsOffice ? true : undefined;
+    filter.IsOffice = this.IsOffice === 'all' ? undefined : this.IsOffice;
     filter.Keyword = this.SearchString.trim() || undefined;
     filter.SortBy = this.OrderSortBy;
     filter.SortDirection = this.OrderSortDirection;
     return filter;
+  }
+
+  private IsInvalidDateRange(): boolean {
+    return !!this.FromDate && !!this.ToDate && this.FromDate > this.ToDate;
+  }
+
+  private ShowInvalidDateRangeWarning() {
+    this.NotificationService.warn(
+      this.LanguageService.TranslateService.instant('hrm-tang-ca.invalidDateRange')
+    );
   }
 
   private GetSelectedCompanyCode(): string {

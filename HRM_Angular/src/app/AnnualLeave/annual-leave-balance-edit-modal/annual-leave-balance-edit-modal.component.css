@@ -3,49 +3,60 @@
   max-width: 95vw !important;
 }
 
-:host input.form-control {
+:host input.ant-input,
+:host textarea.ant-input {
   box-sizing: border-box;
   width: 100%;
 }
 
-.annualLeaveBalanceEditModal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  margin-bottom: 16px;
-}
-
-.annualLeaveBalanceEditModal-header h6 {
-  margin: 0;
-}
-
-.annualLeaveBalanceEditModal-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
 :host input.annualLeaveBalanceEditModal-amount-input {
-  height: 38px !important;
-  line-height: 38px !important;
+  height: 38px;
+  line-height: 1.5714;
 }
 
 .annualLeaveBalanceEditModal-adjustment-buttons {
   display: flex;
-  gap: 12px;
+  gap: 8px;
+  margin-top: 8px;
 }
 
-.annualLeaveBalanceEditModal-adjustment-buttons .btn {
+.annualLeaveBalanceEditModal-adjustment-buttons .ant-btn {
   flex: 1 1 0;
   width: 50%;
+}
+
+:host input.annualLeaveBalanceEditModal-new-balance {
+  color: #1677ff;
+  font-weight: 600;
+  background-color: #f5f5f5;
 }
 
 :host textarea.annualLeaveBalanceEditModal-reason-textarea {
   box-sizing: border-box;
   width: 100% !important;
-  height: 80px !important;
-  min-height: 80px !important;
+  height: 80px;
+  min-height: 80px;
   resize: vertical;
-  padding: 8px 10px;
+  padding: 8px 11px;
+  line-height: 1.5714;
+}
+
+:host .annualLeaveBalanceEditModal-content .row {
+  margin-bottom: 12px;
+}
+
+:host .annualLeaveBalanceEditModal-content .text-danger {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  :host .annualLeaveBalanceEditModal-header {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  :host .annualLeaveBalanceEditModal-header-actions {
+    flex-shrink: 0;
+  }
 }

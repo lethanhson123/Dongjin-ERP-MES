@@ -1,3 +1,74 @@
+.attendance-holiday-inline {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #fff4cc;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.attendance-filter-row {
+  display: flex;
+  align-items: center;
+}
+
+.attendance-filter-row > [class*="col"] {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.attendance-all-option {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+.attendance-all-option label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.attendance-all-option label > span::before,
+.attendance-all-option label > span::after {
+  display: none !important;
+  content: none !important;
+}
+
+.attendance-all-option input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: static;
+  width: 18px !important;
+  height: 18px !important;
+  opacity: 1;
+  pointer-events: auto;
+  margin: 0;
+  border: 1px solid #777;
+  border-radius: 2px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.attendance-all-option input[type="checkbox"]:checked {
+  background-color: #4caf50;
+  border-color: #4caf50;
+}
+
+.attendance-all-option input[type="checkbox"]:checked::after {
+  content: "✓";
+  display: block;
+  color: #fff;
+  font-size: 14px;
+  line-height: 16px;
+  text-align: center;
+}
+
 .attendance-summary {
   display: flex !important;
   flex-wrap: wrap;

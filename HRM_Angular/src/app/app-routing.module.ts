@@ -41,11 +41,16 @@ import { AnnualLeaveHistoryComponent } from './AnnualLeave/annual-leave-history/
 import { AnnualLeaveTypeComponent } from './AnnualLeave/annual-leave-type/annual-leave-type.component';
 import { AnnualLeaveOverviewComponent } from './AnnualLeave/annual-leave-overview/annual-leave-overview.component';
 import { AnnualLeaveActualWorkdaysComponent } from './AnnualLeave/annual-leave-actual-workdays/annual-leave-actual-workdays.component';
+import { AnnualLeaveWorkerComponent } from './AnnualLeaveWorker/annual-leave-worker-list/annual-leave-worker.component';
+import { AnnualLeaveWorkerFormComponent } from './AnnualLeaveWorker/annual-leave-worker-form/annual-leave-worker-form.component';
+import { AnnualLeaveWorkerPrintComponent } from './AnnualLeaveWorker/annual-leave-worker-print/annual-leave-worker-print.component';
 import { HRMChamCongTongHopComponent } from './HRM/hrmcham-cong-tong-hop/hrmcham-cong-tong-hop.component';
 import { HrmChamCongTongHop001Component } from './HRM/hrm-cham-cong-tong-hop001/hrm-cham-cong-tong-hop001.component';
 import { HRMNhaAnThucDonComponent } from './HRM/hrmnha-an-thuc-don/hrmnha-an-thuc-don.component';
 import { HRMNhaAnFileComponent } from './HRM/hrmnha-an-file/hrmnha-an-file.component';
 import { HRMChamCongNhaAn001Component } from './HRM/hrmcham-cong-nha-an001/hrmcham-cong-nha-an001.component';
+import { HRMChamCongTheoLichComponent } from './HRM/hrmcham-cong-theo-lich/hrmcham-cong-theo-lich.component';
+import { HRMNgayNghiLeComponent } from './HRM/hrmngay-nghi-le/hrmngay-nghi-le.component';
 
 const routes: Routes = [
   { path: '', redirectTo: '/Homepage', pathMatch: 'full' },
@@ -106,6 +111,30 @@ const routes: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'AnnualLeaveWorker',
+    component: AnnualLeaveWorkerComponent,
+    data: { title: 'Nghỉ phép công nhân' },
+  },
+  {
+    path: 'AnnualLeaveWorker/Create',
+    redirectTo: 'AnnualLeaveWorker',
+    pathMatch: 'full',
+  },
+  {
+    path: 'AnnualLeaveWorker/Edit/:id',
+    redirectTo: 'AnnualLeaveWorker/Detail/:id',
+  },
+  {
+    path: 'AnnualLeaveWorker/Detail/:id',
+    component: AnnualLeaveWorkerFormComponent,
+    data: { title: 'Chi tiết nghỉ phép công nhân', popupLayout: true },
+  },
+  {
+    path: 'AnnualLeaveWorker/Print/:id',
+    component: AnnualLeaveWorkerPrintComponent,
+    data: { title: 'In phiếu nghỉ phép công nhân', popupLayout: true },
+  },
+  {
     path: 'AnnualLeaveRequest001',
     component: AnnualLeaveRequest001Component,
     data: { title: 'Nghỉ phép' },
@@ -161,6 +190,7 @@ const routes: Routes = [
     component: HRMChamCongNhaAn001Component,
     data: { title: 'Nhà ăn' },
   },
+
   {
     path: 'CategoryHRMGioiTinh',
     component: CategoryHRMGioiTinhComponent,
@@ -262,6 +292,16 @@ const routes: Routes = [
     data: { title: 'Chấm Công Tổng Hợp' },
   },
   {
+    path: 'HRMChamCongTheoLich',
+    component: HRMChamCongTheoLichComponent,
+    data: { title: 'Chấm Công Theo Lịch' },
+  },
+  {
+    path: 'HRMNgayNghiLe',
+    component: HRMNgayNghiLeComponent,
+    data: { title: 'Quản lý ngày nghỉ lễ' },
+  },
+  {
     path: 'HRMChamCongTongHop001',
     component: HrmChamCongTongHop001Component,
     data: { title: 'Chấm Công Tổng Hợp Cá Nhân' },
@@ -308,4 +348,4 @@ const routes: Routes = [
   imports: [RouterModule.forRoot(routes, { useHash: true, initialNavigation: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

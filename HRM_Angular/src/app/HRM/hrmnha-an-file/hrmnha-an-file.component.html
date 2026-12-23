@@ -5,7 +5,7 @@
             <div class="row">
                 <div class="col s12 m6 l6">
                     <h6 class="breadcrumbs-title">
-                        Thực đơn | 메뉴
+                        Hình ảnh món ăn thực tế | 실제 음식 사진
                         <span *ngIf="HRMNhaAnFileService.List"
                             style="font-size: 30px;">({{HRMNhaAnFileService.List.length}})</span>
                     </h6>
@@ -107,7 +107,7 @@
                                 <a *ngIf="element.ID>0" target="_blank" class="link-primary"
                                     href="{{element.FileName}}"><img src="{{element.FileName}}"
                                         alt="{{element.FileName}}" title="{{element.FileName}}"
-                                        class="responsive-img" /></a>
+                                        class="responsive-img" style="height: 10vh;" /></a>
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="Save">

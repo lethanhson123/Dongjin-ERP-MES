@@ -56,6 +56,10 @@ export class WarehouseInputDetailBarcodeMaterialModalComponent {
           this.WarehouseInputDetailBarcodeMaterialService.DataSourceFilter = new MatTableDataSource(this.WarehouseInputDetailBarcodeMaterialService.ListFilter);
           this.WarehouseInputDetailBarcodeMaterialService.DataSourceFilter.sort = this.WarehouseInputDetailBarcodeMaterialSortFilter;
           this.WarehouseInputDetailBarcodeMaterialService.DataSourceFilter.paginator = this.WarehouseInputDetailBarcodeMaterialPaginatorFilter;
+
+          if (this.WarehouseInputDetailBarcodeMaterialService.ListFilter != null && this.WarehouseInputDetailBarcodeMaterialService.ListFilter.length > 0) {
+            this.WarehouseInputDetailBarcodeMaterialService.BaseParameter.BaseModel = this.WarehouseInputDetailBarcodeMaterialService.ListFilter[0];
+          }
         },
         err => {
         },

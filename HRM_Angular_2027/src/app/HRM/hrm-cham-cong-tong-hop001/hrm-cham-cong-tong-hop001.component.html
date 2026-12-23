@@ -1,0 +1,212 @@
+<div class="row">
+  <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+    <div class="container">
+      <h6 class="breadcrumbs-title">{{ 'hrm-cham-cong-tong-hop.title' | translate }}</h6>
+    </div>
+  </div>
+
+  <div class="col s12 m12 l12">
+    <div class="card card-default scrollspy">
+      <div class="card-content">
+        <ul class="tabs attendance-view-tabs">
+          <li class="tab col s6">
+            <a href="#attendance-calendar" [class.active]="ActiveTab === 'calendar'" (click)="SetTab('calendar')">
+              <i class="material-icons">date_range</i> {{ 'hrm-cham-cong-tong-hop.calendarTab' | translate }}
+            </a>
+          </li>
+          <li class="tab col s6">
+            <a href="#attendance-table" [class.active]="ActiveTab === 'table'" (click)="SetTab('table')">
+              <i class="material-icons">view_list</i> {{ 'hrm-cham-cong-tong-hop.tableTab' | translate }}
+            </a>
+          </li>
+        </ul>
+
+        <div *ngIf="ActiveTab === 'table'" id="attendance-table">
+        <div class="KhungOverflow80">
+          <table mat-table matSort #TongHopSort="matSort" class="TableMaterial"
+            [dataSource]="HRMChamCongTongHopService.DataSource">
+            <ng-container matColumnDef="No">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.no' | translate }}</th>
+              <td mat-cell *matCellDef="let row; index as i">{{TongHopPaginator.pageIndex * TongHopPaginator.pageSize + i + 1}}</td>
+            </ng-container>
+            <ng-container matColumnDef="MembershipCode">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.employee' | translate }}</th>
+              <td mat-cell *matCellDef="let row"><b>{{row.MembershipCode}}</b></td>
+            </ng-container>
+            <ng-container matColumnDef="MembershipName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.employeeName' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.MembershipName}}</td>
+            </ng-container>
+            <ng-container matColumnDef="CategoryHRMPhongBanName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.department' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.CategoryHRMPhongBanName}}</td>
+            </ng-container>
+            <ng-container matColumnDef="Date">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.date' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.Date | date:'dd/MM/yyyy'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="DayOfWeek">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.dayOfWeek' | translate }}</th>
+              <td mat-cell *matCellDef="let row" [class.sunday-cell]="isSunday(row.Date)">{{ getDayOfWeek(row.Date) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="CategoryHRMCaLamViecName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.standardShift' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.CategoryHRMCaLamViecName}}</td>
+            </ng-container>
+            <ng-container matColumnDef="StandardCheckIn">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.standardCheckIn' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.StandardCheckIn}}</td>
+            </ng-container>
+            <ng-container matColumnDef="StandardCheckOut">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.standardCheckOut' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.StandardCheckOut}}</td>
+            </ng-container>
+            <ng-container matColumnDef="CheckIn01">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.actualCheckIn' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.CheckIn01}}</td>
+            </ng-container>
+            <ng-container matColumnDef="CheckOut01">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.actualCheckOut' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.CheckOut01}}</td>
+            </ng-container>
+            <ng-container matColumnDef="StandardHour">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.standardHour' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.StandardHour | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="ActualHour">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.actualHour' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.ActualHour | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="LateMinutes">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.lateMinutes' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.LateMinutes}}</td>
+            </ng-container>
+            <ng-container matColumnDef="EarlyLeaveMinutes">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.earlyLeave' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.EarlyLeaveMinutes}}</td>
+            </ng-container>
+            <ng-container matColumnDef="OvertimeHour">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.overtimeApproved' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.OvertimeHour | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="OvertimeHour150">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.overtime150' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.OvertimeHour150 | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="OvertimeHour185">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.overtime185' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.OvertimeHour185 | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="OvertimeHour210">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.overtime210' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.OvertimeHour210 | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="OvertimeHour200">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.overtime200' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.OvertimeHour200 | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="OvertimeHour270">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.overtime270' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.OvertimeHour270 | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="OvertimeHour300">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.overtime300' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.OvertimeHour300 | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="OvertimeHourThucTe">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.overtimeActual' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.OvertimeHourThucTe | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="Workday">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.workdayActual' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.Workday | number:'1.2-2'}}</td>
+            </ng-container>
+            <ng-container matColumnDef="Status">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.status' | translate }}</th>
+              <td mat-cell *matCellDef="let row">
+                <span class="status-badge" [ngStyle]="getStatusBadgeStyle(row.Status)">{{row.Status}}</span>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="DisplayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: DisplayColumns" [class.sunday-row]="isSunday(row.Date)"></tr>
+          </table>
+          <mat-paginator #TongHopPaginator [pageSizeOptions]="[10,20,50,100]" [pageSize]="15"
+            [showFirstLastButtons]></mat-paginator>
+        </div>
+        </div>
+
+        <div *ngIf="ActiveTab === 'calendar'" id="attendance-calendar" class="attendance-calendar-view">
+          <div class="attendance-calendar-filters">
+            <div class="attendance-calendar-filter-title">
+              <i class="material-icons">event</i>
+              <span>{{ 'hrm-cham-cong-tong-hop.attendancePeriod' | translate }}</span>
+            </div>
+            <div class="attendance-calendar-filter-group">
+              <label for="attendance-month">{{ 'hrm-cham-cong-tong-hop.month' | translate }}</label>
+              <select id="attendance-month" class="browser-default attendance-calendar-select"
+                [(ngModel)]="SelectedMonthNumber" (change)="MonthChange($event.target.value)">
+                <option *ngFor="let month of MonthOptions" [value]="month">
+                  {{ 'hrm-cham-cong-tong-hop.month' | translate }} {{ month < 10 ? '0' : '' }}{{ month }}
+                </option>
+              </select>
+            </div>
+            <div class="attendance-calendar-filter-group">
+              <label for="attendance-year">{{ 'hrm-cham-cong-tong-hop.year' | translate }}</label>
+              <select id="attendance-year" class="browser-default attendance-calendar-select"
+                [(ngModel)]="SelectedYear" (change)="YearChange($event.target.value)">
+                <option *ngFor="let year of YearOptions" [value]="year">{{ year }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="attendance-calendar-weekdays">
+            <div>{{ 'hrm-cham-cong-tong-hop.weekdays.mon' | translate }}</div><div>{{ 'hrm-cham-cong-tong-hop.weekdays.tue' | translate }}</div><div>{{ 'hrm-cham-cong-tong-hop.weekdays.wed' | translate }}</div><div>{{ 'hrm-cham-cong-tong-hop.weekdays.thu' | translate }}</div>
+            <div>{{ 'hrm-cham-cong-tong-hop.weekdays.fri' | translate }}</div><div>{{ 'hrm-cham-cong-tong-hop.weekdays.sat' | translate }}</div><div class="sunday">{{ 'hrm-cham-cong-tong-hop.weekdays.sun' | translate }}</div>
+          </div>
+          <div class="attendance-calendar-grid">
+            <div *ngFor="let cell of CalendarCells" class="attendance-calendar-cell"
+              [class.empty]="!cell.Date" [class.sunday]="cell.Date && cell.Date.getDay() === 0"
+              [class.holiday-cell]="cell.Holidays?.length">
+              <ng-container *ngIf="cell.Date as date">
+                <div class="attendance-calendar-date">{{ date.getDate() }}</div>
+                <div *ngFor="let holiday of cell.Holidays" class="attendance-holiday" [title]="holiday.Name || holiday.Code">
+                  <span class="attendance-holiday-label"><i class="material-icons">celebration</i> {{ 'hrm-cham-cong-tong-hop.holiday' | translate }}</span>
+                  <span>{{ holiday.Name || holiday.Description || holiday.Code }}</span>
+                </div>
+                <ng-container *ngIf="cell.Row as row; else noAttendance">
+                  <div class="attendance-status" [ngStyle]="getStatusBadgeStyle(row.Status)">
+                    {{ GetStatusName(row.Status) || ('hrm-cham-cong-tong-hop.statusPending' | translate) }}
+                  </div>
+                  <div class="attendance-shift">{{ row.CategoryHRMCaLamViecName || ('hrm-cham-cong-tong-hop.noShift' | translate) }}</div>
+                  <div class="attendance-time">
+                    <span>{{ 'hrm-cham-cong-tong-hop.standard' | translate }}: {{ row.StandardCheckIn || '--:--' }} - {{ row.StandardCheckOut || '--:--' }}</span>
+                    <span>{{ 'hrm-cham-cong-tong-hop.actual' | translate }}: {{ row.CheckIn01 || '--:--' }} - {{ row.CheckOut01 || '--:--' }}</span>
+                    <span *ngIf="row.LeaveStatus" class="attendance-leave-time">{{ 'hrm-cham-cong-tong-hop.approvedLeave' | translate }}: {{ row.LeaveFromTime || ('hrm-cham-cong-tong-hop.allDay' | translate) }} - {{ row.LeaveToTime || (row.LeaveFromTime ? ('hrm-cham-cong-tong-hop.allDay' | translate) : '') }}</span>
+                  </div>
+                  <div class="attendance-metrics">
+                    <span>{{ 'hrm-cham-cong-tong-hop.workdayShort' | translate }}: <b>{{ row.Workday | number:'1.2-2' }}</b></span>
+                    <span>{{ 'hrm-cham-cong-tong-hop.overtimeShort' | translate }}: <b>{{ row.OvertimeHour | number:'1.2-2' }}</b></span>
+                  </div>
+                </ng-container>
+                <ng-template #noAttendance>
+                  <div class="attendance-no-data">{{ 'hrm-cham-cong-tong-hop.noData' | translate }}</div>
+                </ng-template>
+              </ng-container>
+            </div>
+          </div>
+          <div class="attendance-monthly-summary" *ngIf="ActiveTab === 'calendar'">
+            <div class="attendance-monthly-summary-title">{{ 'hrm-cham-cong-tong-hop.monthlySummary' | translate }}</div>
+            <div class="attendance-monthly-summary-items">
+              <div class="attendance-summary-item"><span>{{ 'hrm-cham-cong-tong-hop.workedDays' | translate }}</span><strong>{{ MonthlySummary.WorkedDays }}</strong></div>
+              <div class="attendance-summary-item"><span>{{ 'hrm-cham-cong-tong-hop.leaveDays' | translate }}</span><strong>{{ MonthlySummary.LeaveDays }}</strong></div>
+              <div class="attendance-summary-item"><span>{{ 'hrm-cham-cong-tong-hop.lateDays' | translate }}</span><strong>{{ MonthlySummary.LateDays }}</strong></div>
+              <div class="attendance-summary-item"><span>{{ 'hrm-cham-cong-tong-hop.earlyLeaveDays' | translate }}</span><strong>{{ MonthlySummary.EarlyLeaveDays }}</strong></div>
+              <div class="attendance-summary-item"><span>{{ 'hrm-cham-cong-tong-hop.approvedOvertimeSummary' | translate }}</span><strong>{{ MonthlySummary.ApprovedOvertime | number:'1.2-2' }}</strong></div>
+              <div class="attendance-summary-item"><span>{{ 'hrm-cham-cong-tong-hop.actualOvertimeSummary' | translate }}</span><strong>{{ MonthlySummary.ActualOvertime | number:'1.2-2' }}</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-loading *ngIf="HRMChamCongTongHopService.IsShowLoading"></app-loading>

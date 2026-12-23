@@ -56,7 +56,7 @@
       </div> -->
     </div>
     <div class="col s12 m12 l9">
-      <div class="col s12 m12 l6">
+      <div class="col s12 m12 l4">
         <div class="col s12 m12 l12">
           <h6>Chọn suất ăn</h6>
         </div>
@@ -73,14 +73,14 @@
           <div class="col s12 m12 l12">
             <h6
               *ngIf="HRMChamCongNhaAnService.BaseParameter.BaseModel && HRMChamCongNhaAnService.BaseParameter.BaseModel.ID>0"
-              style="color: green;">Đã chọn <b
-                style="font-size: 24px;">{{HRMChamCongNhaAnService.BaseParameter.BaseModel.CategoryHRMSuatAnName}}</b>
-              (<b>{{HRMChamCongNhaAnService.BaseParameter.BaseModel.Date |
-                date:'dd/MM/yyyy HH:mm:ss'}}</b>)</h6>
+              style="color: green;">Đã chọn <b style="font-size: 20px;">{{HRMChamCongNhaAnService.BaseParameter.BaseModel.CategoryHRMSuatAnName}}</b></h6>
           </div>
         </div>
-        <div class="col s12 m12 l6">
-          
+      </div>
+      <div class="col s12 m12 l8">
+        <div class="col s12 m12 l2" *ngFor="let HRMNhaAnFile of HRMNhaAnFileService.List; index as i;">
+          <a target="_blank" class="link-primary" href="{{HRMNhaAnFile.FileName}}">
+            <img src="{{HRMNhaAnFile.FileName}}" class="responsive-img" style="height: 20vh;"></a>
         </div>
       </div>
       <div class="col s12 m12 l12">

@@ -47,6 +47,15 @@ export class WarehouseOutputDetailBarcodeService extends BaseService {
     DisplayColumns035: string[] = ['No', 'ID', 'WarehouseInputID', 'WarehouseInputName', 'ParentID', 'ParentName', 'FileName', 'MaterialName', 'Barcode', 'Quantity', 'DateScan', 'CategoryLocationName', 'Price', 'Total', 'UpdateDate', 'UpdateUserCode', 'Active'];
     DisplayColumns036: string[] = ['Save', 'Active', 'No', 'WarehouseOutputDetailID', 'ID', 'DateScan', 'MaterialID', 'MaterialName', 'Barcode', 'Quantity', 'QuantityReturn', 'Price', 'Total', 'UpdateUserCode',];
     DisplayColumns037: string[] = ['Save', 'Active', 'No', 'ID', 'Barcode', 'Quantity', 'QuantityReturn', 'DateScan', 'FileName', 'WarehouseOutputDetailID', 'MaterialID', 'MaterialName', 'ECN', 'BOMECNVersion', 'BOMID', 'UpdateUserCode',];
+    DisplayColumns038: string[] = ['No', 'Active', 'ID', 'WarehouseInputID', 'WarehouseInputName', 'ParentID', 'ParentName', 'FileName', 'MaterialName', 'Barcode', 'Quantity', 'DateScan', 'CategoryLocationName', 'UpdateDate', 'UpdateUserCode',];
+    DisplayColumns039: string[] = ['No', 'Active', 'ID', 'WarehouseInputID', 'WarehouseInputName', 'ParentID', 'ParentName', 'OriginalEquipmentManufacturer', 'MaterialName', 'Barcode', 'Quantity', 'DateScan', 'CategoryLocationName', 'UpdateDate', 'UpdateUserCode',];
+    DisplayColumns040: string[] = ['No', 'Active', 'IsFIFO', 'ID', 'WarehouseInputID', 'WarehouseInputName', 'ParentID', 'ParentName', 'OriginalEquipmentManufacturer', 'MaterialName', 'Barcode', 'Quantity', 'DateScan', 'CategoryLocationName', 'UpdateDate', 'UpdateUserCode',];
+    DisplayColumns041: string[] = ['No', 'MaterialName', 'Barcode', 'DateInput', 'Week', 'ProductID',];
+    DisplayColumns042: string[] = ['No', 'ID', 'MaterialName', 'Barcode', 'DateInput', 'Week', 'ProductID', 'Active', 'Save'];
+    DisplayColumns043: string[] = ['Save', 'Active', 'No', 'DateScan', 'ID', 'Code', 'MaterialName', 'Barcode', 'CategoryLocationName', 'Quantity', 'QuantityReturn', 'QuantityInvoice', 'Price', 'Total', 'UpdateUserCode',];
+    DisplayColumns044: string[] = ['ID', 'Barcode', 'Quantity',];
+    DisplayColumns045: string[] = ['Save', 'Active', 'IsSNP', 'No', 'DateScan', 'ID', 'MaterialName', 'Name', 'Barcode', 'CategoryLocationName', 'Quantity', 'QuantityReturn', 'Code', 'UpdateUserCode',];
+    DisplayColumns046: string[] = ['No', 'Active', 'IsFIFO', 'ID', 'WarehouseInputName', 'ParentName', 'OriginalEquipmentManufacturer', 'Name', 'MaterialName', 'Barcode', 'Quantity', 'DateScan', 'CategoryLocationName', 'UpdateDate', 'UpdateUserCode',];
 
 
     List: WarehouseOutputDetailBarcode[] | undefined;
@@ -114,5 +123,24 @@ export class WarehouseOutputDetailBarcodeService extends BaseService {
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });
     }
+    SaveList20261007Async() {
+        let url = this.APIURL + this.Controller + '/SaveList20261007Async';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SyncByParentID_IsSyncAsync() {
+        let url = this.APIURL + this.Controller + '/SyncByParentID_IsSyncAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_ActiveToExcelAsync() {
+        let url = this.APIURL + this.Controller + '/GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_ActiveToExcelAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    
 }
 

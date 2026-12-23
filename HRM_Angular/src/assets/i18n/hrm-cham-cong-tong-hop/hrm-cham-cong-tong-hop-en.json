@@ -7,6 +7,7 @@
     "searchPlaceholder": "Search",
     "search": "Search",
     "exportExcel": "Export Excel",
+    "exportAll": "All",
     "employeeCount": "employees",
     "personCount": "people",
     "officeDescription": "07:30 - 16:30 · 1-hour lunch break deducted",
@@ -20,6 +21,7 @@
     "no": "No.",
     "employee": "Employee",
     "employeeName": "Name",
+    "department": "Department",
     "date": "Date",
     "dayOfWeek": "Day",
     "standardShift": "Standard shift",
@@ -34,6 +36,13 @@
     "workdayActual": "Actual workday",
     "overtimeActual": "Actual OT (hours)",
     "overtimeApproved": "Approved OT (hours)",
-    "status": "Status"
+    "status": "Status",
+    "statusWorked": "Present",
+    "statusCheckedIn": "Checked in",
+    "statusAbsent": "Absent",
+    "statusNoPlannedShift": "No planned shift",
+    "statusMissingCheckIn": "Missing check-in",
+    "statusMissingCheckOut": "Missing check-out",
+    "statusMissingAttendance": "Missing attendance"
   }
 }

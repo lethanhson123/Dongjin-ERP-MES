@@ -6,7 +6,7 @@
                     <li>
                         <h1 class="logo-wrapper"><a class="brand-logo darken-1" href="#"><img
                                     src="../assets/image/logo.png" alt="materialize logo"><span
-                                    class="logo-text hide-on-med-and-down">DONGJIN - ERP</span></a></h1>
+                                    class="logo-text hide-on-med-and-down">Dongjin - ERP</span></a></h1>
                     </li>
                 </ul>
                 <div class="header-search-wrapper hide-on-med-and-down">
@@ -100,8 +100,9 @@
                                     class="material-icons right">keyboard_arrow_down</i></span></a>
                         <ul class="dropdown-content dropdown-horizontal-list" id="{{itemParent.ID}}"
                             [style]="itemParent.CSS">
-                            <li data-menu="" *ngFor="let itemChild of itemParent.ListChild;"><a
-                                    routerLink="{{itemChild.Code}}" title="{{itemChild.Name}}">{{itemChild.Name}}</a>
+                            <li data-menu="" *ngFor="let itemChild of itemParent.ListChild;">
+                                <a *ngIf="!itemChild.IsBlank" routerLink="{{itemChild.Code}}" title="{{itemChild.Name}}">{{itemChild.Name}}</a>
+                                <a *ngIf="itemChild.IsBlank" target="_blank" routerLink="{{itemChild.Code}}" title="{{itemChild.Name}}">{{itemChild.Name}}</a>
                             </li>
                         </ul>
                     </li>

@@ -1,0 +1,70 @@
+:host {
+  display: block;
+  padding: clamp(12px, 2vw, 24px);
+}
+
+.facilities-vehicles-shell {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.facilities-vehicles-header {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #113653, #176d79);
+}
+
+.facilities-vehicles-header span {
+  color: #a6e6dc;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.facilities-vehicles-header h1 {
+  margin: 4px 0;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.facilities-vehicles-header p {
+  margin: 0;
+  color: #dbf2f3;
+}
+
+.facilities-vehicles-navigation {
+  width: auto;
+  height: auto;
+  padding: 6px 8px;
+  border: 1px solid #d9e5ed;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(18, 60, 90, 0.06);
+}
+
+.facilities-vehicles-navigation .ant-tabs {
+  flex-wrap: wrap;
+  gap: 4px;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+}
+
+.facilities-vehicles-navigation .ant-tabs .tab a:hover {
+  color: #087a73;
+  background: #edf7f6;
+}
+
+.facilities-vehicles-navigation .ant-tabs .tab a.active,
+.facilities-vehicles-navigation .ant-tabs .tab a.active:hover {
+  color: #fff;
+  background: #087a73;
+}
+
+.facilities-vehicles-navigation .ant-tabs .tab a:focus-visible {
+  outline: 2px solid #113653;
+  outline-offset: 2px;
+}

@@ -1,0 +1,28 @@
+{
+  "hrm-cham-cong-theo-lich": {
+    "employeeList": "직원 목록",
+    "searchEmployee": "직원 코드 또는 이름 검색",
+    "loadingEmployees": "직원 불러오는 중...",
+    "noEmployees": "직원이 없습니다",
+    "employee": "직원",
+    "total": "총",
+    "employeeCount": "명",
+    "month": "월",
+    "weekday": {
+      "mon": "월",
+      "tue": "화",
+      "wed": "수",
+      "thu": "목",
+      "fri": "금",
+      "sat": "토",
+      "sun": "일"
+    },
+    "notUpdated": "미更新",
+    "noShift": "근무조 없음",
+    "standard": "기준",
+    "actual": "실제",
+    "workday": "근무일수",
+    "overtime": "초과 근무",
+    "noData": "데이터 없음"
+  }
+}

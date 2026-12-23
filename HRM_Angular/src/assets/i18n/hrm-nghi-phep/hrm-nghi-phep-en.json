@@ -39,6 +39,8 @@
         "noCompany": "No company available to load employees.",
         "loadCompanyFailed": "Failed to load companies.",
         "loadDepartmentFailed": "Failed to load departments.",
+        "loadEmployeeOptionsFailed": "Failed to load employee filter options. Please retry.",
+        "employeeFilterLimitExceeded": "Select no more than {{maximum}} employees at a time.",
         "loadOverviewFailed": "Failed to load annual leave overview data.",
         "syncSuccess": "Annual leave sync completed. Employees: {{total}}, monthly accruals: {{monthly}}, seniority accruals: {{seniority}}.",
         "syncFailed": "Failed to synchronize annual leave balances."
@@ -55,6 +57,7 @@
         "employeeCode": "Employee Code",
         "employeeName": "Employee Name",
         "department": "Department",
+        "source": "Division",
         "leaveType": "Leave Type",
         "leaveDays": "Days",
         "fromDate": "From Date",

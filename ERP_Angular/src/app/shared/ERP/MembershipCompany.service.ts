@@ -8,7 +8,7 @@ import { BaseService } from './Base.service';
     providedIn: 'root'
 })
 export class MembershipCompanyService extends BaseService {
-    DisplayColumns001: string[] = ['No', 'ID', 'CompanyName', 'Active'];
+    DisplayColumns001: string[] = ['CompanyName', 'Active'];
 
     List: MembershipCompany[] | undefined;
     ListFilter: MembershipCompany[] | undefined;
@@ -19,5 +19,11 @@ export class MembershipCompanyService extends BaseService {
         super(httpClient);
         this.Controller = "MembershipCompany";
     }
+     CreateAutoAsync() {
+    let url = this.APIURL + this.Controller + '/CreateAutoAsync';
+    const formUpload: FormData = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+    return this.httpClient.post(url, formUpload, { headers: this.Headers });
+  }
 }
 

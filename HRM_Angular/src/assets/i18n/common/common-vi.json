@@ -17,6 +17,16 @@
     "logout": "Đăng xuất",
     "user_guide": "Tài liệu hướng dẫn sử dụng HRM",
     "loading": "Đang tải, vui lòng chờ...",
+    "columnFilter": {
+      "open": "Mở bộ lọc cột",
+      "openWithCount": "Mở bộ lọc cột, đã chọn {{count}} mục",
+      "loadingOptions": "Đang tải lựa chọn...",
+      "retry": "Thử lại",
+      "noOptions": "Không tìm thấy lựa chọn.",
+      "loadMore": "Tải thêm",
+      "clear": "Xóa",
+      "apply": "Áp dụng"
+    },
     "items": "mục",
     "view": "Xem",
     "office": "Văn phòng",

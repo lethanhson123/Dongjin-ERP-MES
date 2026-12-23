@@ -1,64 +1,123 @@
-﻿namespace Helper
-{
-	public class MailHelper
-	{
-		public static void SendMail(Mail mail)
-		{
-			System.Net.Mail.MailMessage smail = new System.Net.Mail.MailMessage();
+﻿using System;
+using System.Net;
+using System.Net.Mail;
+using System.Threading.Tasks;
 
-			// specifying if our email must be sent in html or text format
-			if (mail.IsMailBodyHtml == 1)
-			{
-				smail.IsBodyHtml = true;
-			}
-			else
-			{
-				smail.IsBodyHtml = false;
-			}
-			// email Body Encoding
-			smail.BodyEncoding = System.Text.Encoding.GetEncoding("UTF-8");
-			// Now specify your email adress and your/company name
-			// you can even set a erroneous adress if you want to send spams for example.
-			smail.From = new System.Net.Mail.MailAddress(mail.MailFrom, mail.Display);
-			foreach (string toMailAddress in mail.MailTo.Split(','))
-			{
-				if (!string.IsNullOrEmpty(toMailAddress))
-				{
-					smail.To.Add(new System.Net.Mail.MailAddress(toMailAddress));
-				}
-			}
-			// mail title/subject            
-			smail.Subject = mail.Subject;
-			smail.Body = mail.Content;
-			smail.Priority = MailPriority.High;
-			// MailMessage instance to a specified SMTP server
-			System.Net.Mail.SmtpClient client = new System.Net.Mail.SmtpClient();
-			// Setting up the Smtp server
-			if (mail.IsMailUsingSSL == 1)
-			{
-				client.EnableSsl = true;
-			}
-			else
-			{
-				client.EnableSsl = false;
-			}
-            
-            client.Host = mail.SMTPServer;
-			client.Port = mail.SMTPPort;
-			client.DeliveryMethod = SmtpDeliveryMethod.Network;
-			//credential
-			//client.UseDefaultCredentials = false;
-			System.Net.NetworkCredential theCredential = new System.Net.NetworkCredential(mail.UserName, mail.Password);
-			client.Credentials = theCredential;
-			// Sending the mail
-			try
-			{
-				client.Send(smail);
-			}
-			catch (Exception ex)
-			{
-				string mes = ex.Message;
-			}
-		}
-	}
+namespace Helper
+{
+    public class MailHelper
+    {
+        public static void SendMail(Mail mail)
+        {
+            try
+            {
+                using (var smail = new MailMessage())
+                {
+                    if (mail.IsMailBodyHtml == 1)
+                        smail.IsBodyHtml = true;
+                    else
+                        smail.IsBodyHtml = false;
+
+                    smail.BodyEncoding = System.Text.Encoding.UTF8;
+                    smail.From = new MailAddress(mail.MailFrom, mail.Display);
+
+                    foreach (string toMailAddress in mail.MailTo.Split(','))
+                    {
+                        if (!string.IsNullOrEmpty(toMailAddress))
+                        {
+                            smail.To.Add(new MailAddress(toMailAddress.Trim()));
+                        }
+                    }
+
+                    smail.Subject = mail.Subject;
+                    smail.Body = mail.Content;
+                    smail.Priority = MailPriority.High;
+
+                    using (var client = new SmtpClient())
+                    {
+                        client.Host = mail.SMTPServer;
+                        client.Port = mail.SMTPPort;
+
+                        // Cấu hình TLS (không phải SSL)
+                        if (mail.EnableTls)
+                        {
+                            client.EnableSsl = true; // TLS sử dụng EnableSsl = true
+                        }
+                        else
+                        {
+                            client.EnableSsl = false;
+                        }
+
+                        client.DeliveryMethod = SmtpDeliveryMethod.Network;
+                        client.Credentials = new NetworkCredential(mail.UserName, mail.Password);
+
+                        // Bỏ qua validation certificate cho môi trường test
+                        if (mail.IgnoreCertificateErrors)
+                        {
+                            ServicePointManager.ServerCertificateValidationCallback +=
+                                (sender, certificate, chain, sslPolicyErrors) => true;
+                        }
+
+                        client.Send(smail);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Send mail error: {ex.Message}");
+                throw;
+            }
+        }
+
+        public static async Task SendMailAsync(Mail mail)
+        {
+            try
+            {
+                using (var smail = new MailMessage())
+                {
+                    if (mail.IsMailBodyHtml == 1)
+                        smail.IsBodyHtml = true;
+                    else
+                        smail.IsBodyHtml = false;
+
+                    smail.BodyEncoding = System.Text.Encoding.UTF8;
+                    smail.From = new MailAddress(mail.MailFrom, mail.Display);
+
+                    foreach (string toMailAddress in mail.MailTo.Split(','))
+                    {
+                        if (!string.IsNullOrEmpty(toMailAddress))
+                        {
+                            smail.To.Add(new MailAddress(toMailAddress.Trim()));
+                        }
+                    }
+
+                    smail.Subject = mail.Subject;
+                    smail.Body = mail.Content;
+                    smail.Priority = MailPriority.High;
+
+                    using (var client = new SmtpClient())
+                    {
+                        client.Host = mail.SMTPServer;
+                        client.Port = mail.SMTPPort;
+                        client.EnableSsl = mail.EnableTls;
+                        client.DeliveryMethod = SmtpDeliveryMethod.Network;
+                        client.Credentials = new NetworkCredential(mail.UserName, mail.Password);
+
+                        if (mail.IgnoreCertificateErrors)
+                        {
+                            ServicePointManager.ServerCertificateValidationCallback +=
+                                (sender, certificate, chain, sslPolicyErrors) => true;
+                        }
+
+                        await client.SendMailAsync(smail);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Send mail error: {ex.Message}");
+                throw;
+            }
+        }
+    }
 }

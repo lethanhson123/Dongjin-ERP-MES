@@ -1,0 +1,29 @@
+<main class="my-profile-page">
+  <section class="my-profile-card">
+    <header class="profile-heading">
+      <div><p class="eyebrow">{{ 'my_profile.eyebrow' | translate }}</p><h1>{{ 'my_profile.title' | translate }}</h1><p class="description">{{ 'my_profile.description' | translate }}</p></div>
+      <button type="button" class="button button-primary" (click)="resetForm()" [disabled]="IsSaving">{{ 'my_profile.reset' | translate }}</button>
+    </header>
+    <div class="profile-summary">
+      <span>{{ 'my_profile.employee_code' | translate }} <strong>{{ MembershipService.FormData?.UserName || MembershipService.FormData?.ID || '—' }}</strong></span>
+      <span>{{ 'my_profile.department' | translate }} <strong>{{ MembershipService.FormData?.CategoryHRMPhongBanName || '—' }}</strong></span>
+      <span>{{ 'my_profile.position' | translate }} <strong>{{ MembershipService.FormData?.CategoryHRMChucDanhName || '—' }}</strong></span>
+      <span>{{ 'my_profile.employee_type' | translate }} <strong>{{ MembershipService.FormData?.IsOffice === true ? ('my_profile.indirect' | translate) : ('my_profile.direct' | translate) }}</strong></span>
+    </div>
+    <form (ngSubmit)="saveProfile()">
+      <div class="profile-fields">
+        <label><span>{{ 'my_profile.korean_name' | translate }}</span><input type="text" [(ngModel)]="MembershipService.FormData.Display" name="koreanName" [disabled]="IsSaving"></label>
+        <label><span>{{ 'my_profile.vietnamese_name' | translate }}</span><input type="text" [(ngModel)]="MembershipService.FormData.Name" name="vietnameseName" [disabled]="IsSaving"></label>
+        <label><span>{{ 'my_profile.birth_date' | translate }}</span><input type="date" [ngModel]="MembershipService.FormData.NgaySinh | date:'yyyy-MM-dd'" (ngModelChange)="MembershipService.FormData.NgaySinh = $event" name="birthDate" [disabled]="IsSaving"></label>
+        <label><span>{{ 'my_profile.email' | translate }}</span><input type="email" [(ngModel)]="MembershipService.FormData.Email" name="email" [disabled]="IsSaving"></label>
+        <label class="full-width"><span>{{ 'my_profile.address' | translate }}</span><textarea rows="3" [(ngModel)]="MembershipService.FormData.CCCDiaChi" name="address" [disabled]="IsSaving"></textarea></label>
+      </div>
+      <div class="media-grid">
+        <section class="media-card"><h2>{{ 'my_profile.photo' | translate }}</h2><div class="media-preview"><img *ngIf="photoPreview" [src]="photoPreview" [alt]="'my_profile.photo' | translate"><span *ngIf="!photoPreview">{{ 'my_profile.no_image' | translate }}</span></div><div class="media-actions"><label class="button button-primary file-button">{{ 'my_profile.choose_image' | translate }}<input type="file" accept="image/*" (change)="onFileSelected($event, 'photo')" [disabled]="IsSaving"></label><button type="button" class="button button-outline" (click)="removeImage('photo')" [disabled]="IsSaving">{{ 'my_profile.remove_image' | translate }}</button></div></section>
+        <section class="media-card"><h2>{{ 'my_profile.approval_signature' | translate }}</h2><div class="media-preview"><img *ngIf="SignaturePreview" [src]="SignaturePreview" [alt]="'my_profile.approval_signature' | translate"><span *ngIf="!SignaturePreview">{{ 'my_profile.no_image' | translate }}</span></div><div class="media-actions"><label class="button button-primary file-button">{{ 'my_profile.choose_image' | translate }}<input type="file" accept="image/*" (change)="onFileSelected($event, 'signature')" [disabled]="IsSaving"></label><button type="button" class="button button-outline" (click)="removeImage('signature')" [disabled]="IsSaving">{{ 'my_profile.remove_image' | translate }}</button></div></section>
+      </div>
+      <footer class="form-footer"><button type="submit" class="button button-primary" [disabled]="IsSaving">{{ IsSaving ? ('my_profile.saving' | translate) : ('my_profile.save' | translate) }}</button></footer>
+    </form>
+  </section>
+  <app-loading *ngIf="MembershipService.IsShowLoading"></app-loading>
+</main>

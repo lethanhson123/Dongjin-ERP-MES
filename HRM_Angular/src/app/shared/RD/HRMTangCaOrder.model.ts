@@ -8,7 +8,9 @@ export class HRMTangCaOrder {
   IsOffice: boolean;
   RequestDepartmentId?: number;
   RequestDepartmentName: string;
+  LocalizedRequestDepartmentName: string;
   DepartmentNames: string;
+  LocalizedDepartmentNames: string[];
   EmployeeCount: number;
   TotalHours: number;
   Status: string;
@@ -29,6 +31,7 @@ export class HRMTangCaFilter {
   PageSize: number = 10;
   SortBy: string = 'OvertimeDate';
   SortDirection: string = 'desc';
+  Language?: string;
 }
 
 export class HRMTangCaOrderPagedResult {
@@ -46,9 +49,13 @@ export class HRMTangCaEmployee {
   EmployeeId: number;
   EmployeeCode: string;
   EmployeeName: string;
+  DepartmentId?: number;
   DepartmentName: string;
+  LocalizedDepartmentName: string;
   IsOffice: boolean;
+  RequestDepartmentId?: number;
   RequestDepartmentName: string;
+  LocalizedRequestDepartmentName: string;
   OvertimeDate: string;
   StartTime: string;
   EndTime: string;
@@ -63,12 +70,17 @@ export class HRMTangCaEmployeeFilter {
   FromDate?: string;
   ToDate?: string;
   DepartmentId?: number;
+  DepartmentIds?: number[];
+  EmployeeCodes?: string[];
+  RequestDepartmentId?: number;
+  RequestDepartmentIds?: number[];
   IsOffice?: boolean;
   Keyword?: string;
   Page: number = 1;
   PageSize: number = 10;
   SortBy: string = 'EmployeeCode';
   SortDirection: string = 'asc';
+  Language?: string;
 }
 
 export class HRMTangCaEmployeePagedResult {
@@ -78,10 +90,45 @@ export class HRMTangCaEmployeePagedResult {
   PageSize: number = 10;
 }
 
+export class HRMTangCaEmployeeOptionsFilter extends HRMTangCaEmployeeFilter {
+  EmployeeSearchString?: string;
+}
+
+export class HRMTangCaEmployeeOptionsResult {
+  Items: { EmployeeCode: string; EmployeeName?: string }[] = [];
+  TotalCount: number = 0;
+  Page: number = 1;
+  PageSize: number = 20;
+}
+
 export class HRMTangCaReportFilter {
   CompanyId?: number;
   FromDate?: string;
   ToDate?: string;
+  Language?: string;
+}
+
+export class HRMTangCaDepartmentOption {
+  Id?: number;
+  Name: string = '';
+  LocalizedName: string = '';
+  HrmName?: string;
+  HrmDisplay?: string;
+  HrmDescription?: string;
+}
+
+export class HRMTangCaRequestDepartmentOption {
+  Id?: number;
+  Name: string = '';
+  LocalizedName: string = '';
+  HrmName?: string;
+  HrmDisplay?: string;
+  HrmDescription?: string;
+}
+
+export class HRMTangCaFilterOptions {
+  Departments: HRMTangCaDepartmentOption[] = [];
+  RequestDepartments: HRMTangCaRequestDepartmentOption[] = [];
 }
 
 export class HRMTangCaDepartmentChart {

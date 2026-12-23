@@ -17,10 +17,9 @@ import { CompanyService } from 'src/app/shared/ERP/Company.service';
 @Component({
   selector: 'app-category-department',
   templateUrl: './category-department.component.html',
-  styleUrls: ['./category-department.component.css']
+  styleUrls: ['./category-department.component.css'],
 })
 export class CategoryDepartmentComponent {
-
   @ViewChild('CategoryDepartmentSort') CategoryDepartmentSort: MatSort;
   @ViewChild('CategoryDepartmentPaginator') CategoryDepartmentPaginator: MatPaginator;
 
@@ -35,29 +34,24 @@ export class CategoryDepartmentComponent {
     this.CompanySearch();
   }
 
-  ngOnInit(): void {
-
-  }
-  ngAfterViewInit() {
-
-  }
+  ngOnInit(): void {}
+  ngAfterViewInit() {}
   CompanySearch() {
     this.CategoryDepartmentService.IsShowLoading = true;
     this.CompanyService.BaseParameter.Active = true;
     this.CompanyService.BaseParameter.MembershipID = Number(localStorage.getItem(environment.UserID));
     this.CompanyService.GetByMembershipID_ActiveToListAsync().subscribe(
-      res => {
+      (res) => {
         this.CompanyService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
         if (this.CompanyService.ListFilter && this.CompanyService.ListFilter.length > 0) {
           this.CategoryDepartmentService.BaseParameter.CompanyID = this.CompanyService.ListFilter[0].ID;
         }
         this.CategoryDepartmentSearch();
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.CategoryDepartmentService.IsShowLoading = false;
-      }
+      },
     );
   }
   CategoryDepartmentSearch() {
@@ -66,38 +60,37 @@ export class CategoryDepartmentComponent {
       if (this.CategoryDepartmentService.DataSource) {
         this.CategoryDepartmentService.DataSource.filter = this.CategoryDepartmentService.BaseParameter.SearchString.toLowerCase();
       }
-    }
-    else {
+    } else {
       this.CategoryDepartmentService.IsShowLoading = true;
       this.CategoryDepartmentService.GetByCompanyIDAndEmptyToListAsync().subscribe(
-        res => {
+        (res) => {
           this.CategoryDepartmentService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
           this.CategoryDepartmentService.DataSource = new MatTableDataSource(this.CategoryDepartmentService.List);
           this.CategoryDepartmentService.DataSource.sort = this.CategoryDepartmentSort;
           this.CategoryDepartmentService.DataSource.paginator = this.CategoryDepartmentPaginator;
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.CategoryDepartmentService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
   CategoryDepartmentSave(element: CategoryDepartment) {
     this.CategoryDepartmentService.IsShowLoading = true;
+    element.CompanyID = this.CategoryDepartmentService.BaseParameter.CompanyID;
     this.CategoryDepartmentService.BaseParameter.BaseModel = element;
     this.CategoryDepartmentService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.NotificationService.warn(environment.SaveSuccess);
         this.CategoryDepartmentSearch();
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.CategoryDepartmentService.IsShowLoading = false;
-      }
+      },
     );
   }
   CategoryDepartmentDelete(element: CategoryDepartment) {
@@ -105,31 +98,29 @@ export class CategoryDepartmentComponent {
       this.CategoryDepartmentService.IsShowLoading = true;
       this.CategoryDepartmentService.BaseParameter.ID = element.ID;
       this.CategoryDepartmentService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.NotificationService.warn(environment.DeleteSuccess);
           this.CategoryDepartmentSearch();
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.CategoryDepartmentService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
   CreateAutoAsync() {
     this.CategoryDepartmentService.IsShowLoading = true;
     this.CategoryDepartmentService.CreateAutoAsync().subscribe(
-      res => {
+      (res) => {
         this.CategoryDepartmentSearch();
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.CategoryDepartmentService.IsShowLoading = false;
-      }
+      },
     );
   }
 }
-

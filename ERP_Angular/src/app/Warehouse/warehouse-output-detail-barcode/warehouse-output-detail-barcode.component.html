@@ -2,12 +2,11 @@
     <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
         <div class="container">
             <div class="row">
-                <div class="col s12 m6 l4">
+                <div class="col s12 m6 l3">
                     <h6 class="breadcrumbs-title">
-                        Output Barcode History
-                        <span
-                            *ngIf="WarehouseOutputDetailBarcodeService.List">({{WarehouseOutputDetailBarcodeService.List.length}}
-                            items)</span>
+                        Output History
+                        <span style="font-size: 20px;"
+                            *ngIf="WarehouseOutputDetailBarcodeService.List">({{WarehouseOutputDetailBarcodeService.List.length}})</span>
                     </h6>
                 </div>
                 <div class="col s12 m6 l4">
@@ -16,25 +15,7 @@
                         number:
                         '1.0-3'}}
                     </h6>
-                </div>
-                <div class="col s12 m6 l4 right-align-md">
-                    <ol class="breadcrumbs mb-0">
-                        <li class="breadcrumb-item">
-                            <a href="javascript:history.back()" title="Back">
-                                <<< Back </a>
-                        </li>
-                        <li class="breadcrumb-item">
-                            <a routerLink="/Homepage" title="Home">Home</a>
-                        </li>
-                        <li class="breadcrumb-item">
-                            <a title="Warehouse">Warehouse</a>
-                        </li>
-                        <li class="breadcrumb-item">
-                            <a routerLink="/WarehouseOutputDetailBarcode" title="Output Barcode History">Output
-                                Barcode History</a>
-                        </li>
-                    </ol>
-                </div>
+                </div>                
             </div>
         </div>
     </div>
@@ -57,44 +38,17 @@
                         </option>
                     </select>
                 </div>
-                <!-- <div class="col s12 m12 l1">
-                    <select class="browser-default form-select"
-                        [(ngModel)]="WarehouseOutputDetailBarcodeService.BaseParameter.Year">
-                        <option *ngFor="let item of WarehouseOutputDetailBarcodeService.ListYear;"
-                            [value]="item.SortOrder">
-                            {{item.SortOrder}}
-                        </option>
-                    </select>
-                </div>
-                <div class="col s12 m12 l1">
-                    <select class="browser-default form-select"
-                        [(ngModel)]="WarehouseOutputDetailBarcodeService.BaseParameter.Month">
-                        <option *ngFor="let item of WarehouseOutputDetailBarcodeService.ListMonth;"
-                            [value]="item.SortOrder">
-                            {{item.SortOrder}}
-                        </option>
-                    </select>
-                </div>
-                <div class="col s12 m12 l1">
-                    <select class="browser-default form-select"
-                        [(ngModel)]="WarehouseOutputDetailBarcodeService.BaseParameter.Day">
-                        <option *ngFor="let item of WarehouseOutputDetailBarcodeService.ListDay;"
-                            [value]="item.SortOrder">
-                            {{item.SortOrder}}
-                        </option>
-                    </select>
-                </div> -->
                 <div class="col s12 m12 l1">
                     <input [ngModel]="WarehouseOutputDetailBarcodeService.BaseParameter.DateBegin | date:'yyyy-MM-dd'"
                         style="text-align: right;" (ngModelChange)="DateBegin($event)"
-                        (keyup.enter)="WarehouseOutputDetailBarcodeSearch()" [ngModelOptions]="{ updateOn: 'blur' }" type="date"
-                        class="form-control" autocomplete="off">
+                        (keyup.enter)="WarehouseOutputDetailBarcodeSearch()" [ngModelOptions]="{ updateOn: 'blur' }"
+                        type="date" class="form-control" autocomplete="off">
                 </div>
                 <div class="col s12 m12 l1">
                     <input [ngModel]="WarehouseOutputDetailBarcodeService.BaseParameter.DateEnd | date:'yyyy-MM-dd'"
                         style="text-align: right;" (ngModelChange)="DateEnd($event)"
-                        (keyup.enter)="WarehouseOutputDetailBarcodeSearch()" [ngModelOptions]="{ updateOn: 'blur' }" type="date"
-                        class="form-control" autocomplete="off">
+                        (keyup.enter)="WarehouseOutputDetailBarcodeSearch()" [ngModelOptions]="{ updateOn: 'blur' }"
+                        type="date" class="form-control" autocomplete="off">
                 </div>
                 <div class="col s12 m12 l3">
                     <input #SearchString [(ngModel)]="WarehouseOutputDetailBarcodeService.BaseParameter.SearchString"
@@ -154,28 +108,14 @@
                             <td mat-cell *matCellDef="let element">
                                 {{element.ID}}
                             </td>
-                        </ng-container>
-                        <ng-container matColumnDef="WarehouseInputID">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Input ID</th>
-                            <td mat-cell *matCellDef="let element">
-                                <a style="cursor: pointer;" class="link-primary" target="_blank"
-                                    routerLink="/WarehouseInputInfo/{{element.WarehouseInputID}}"><b>{{element.WarehouseInputID}}</b></a>
-                            </td>
-                        </ng-container>
+                        </ng-container>                       
                         <ng-container matColumnDef="WarehouseInputName">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Input</th>
                             <td mat-cell *matCellDef="let element">
                                 <a style="cursor: pointer;" class="link-primary" target="_blank"
                                     routerLink="/WarehouseInputInfo/{{element.WarehouseInputID}}"><b>{{element.WarehouseInputName}}</b></a>
                             </td>
-                        </ng-container>
-                        <ng-container matColumnDef="ParentID">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Parent ID</th>
-                            <td mat-cell *matCellDef="let element">
-                                <a style="cursor: pointer;" class="link-primary" target="_blank"
-                                    routerLink="/WarehouseOutputInfo/{{element.ParentID}}"><b>{{element.ParentID}}</b></a>
-                            </td>
-                        </ng-container>
+                        </ng-container>                     
                         <ng-container matColumnDef="ParentName">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Parent</th>
                             <td mat-cell *matCellDef="let element">
@@ -258,6 +198,12 @@
                                 {{element.Active}}
                             </td>
                         </ng-container>
+                        <ng-container matColumnDef="IsFIFO">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>FIFO</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.IsFIFO}}
+                            </td>
+                        </ng-container>
                         <ng-container matColumnDef="Code">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
                             <td mat-cell *matCellDef="let element">
@@ -266,38 +212,11 @@
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="Name">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
                             <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="Name" name="Name{{element.ID}}"
-                                    [(ngModel)]="element.Name">
+                                {{element.Name}}
                             </td>
-                        </ng-container>
-                        <ng-container matColumnDef="Display">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Part No</th>
-                            <td mat-cell *matCellDef="let element" style="min-width: 400px;">
-                                <div *ngIf="element.ID>0">
-                                    <a style="cursor: pointer;" class="link-primary"
-                                        (click)="MaterialModal(element)"><b>{{element.MaterialName}}</b></a>
-                                </div>
-                                <div *ngIf="element.ID==0">
-                                    <!-- <mat-select class="browser-default form-select"
-                                            style="height: 40px; border: 1px solid #000000;"
-                                            [(ngModel)]="element.MaterialID">
-                                            <input placeholder="Search..." class="form-control"
-                                                (keyup)="MaterialFilter02($event.target.value)">
-                                            <mat-option *ngFor="let item of MaterialService.ListFilter02"
-                                                [value]="item.ID" style="font-size: 16px;">
-                                                {{item.Code}} | {{item.Name}}
-                                            </mat-option>
-                                        </mat-select> -->
-                                    <select class="browser-default form-select form-control"
-                                        [(ngModel)]="element.MaterialID">
-                                        <option *ngFor="let item of MaterialService.ListFilter02;" [value]="item.ID">
-                                            {{item.Code}} | {{item.Name}}</option>
-                                    </select>
-                                </div>
-                            </td>
-                        </ng-container>
+                        </ng-container>                        
                         <ng-container matColumnDef="Description">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
                             <td mat-cell *matCellDef="let element">
@@ -311,11 +230,11 @@
                                 <input class="form-control" type="text" placeholder="Note" name="Note{{element.ID}}"
                                     [(ngModel)]="element.Note">
                             </td>
-                        </ng-container>
-                        <ng-container matColumnDef="FileName">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>OEM (Company)</th>
+                        </ng-container>                        
+                        <ng-container matColumnDef="OriginalEquipmentManufacturer">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>OEM</th>
                             <td mat-cell *matCellDef="let element">
-                                {{element.FileName}}
+                                {{element.OriginalEquipmentManufacturer}}
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="MaterialID">
@@ -326,7 +245,7 @@
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="MaterialName">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Dongjin</th>
                             <td mat-cell *matCellDef="let element">
                                 <a style="cursor: pointer;" class="link-primary"
                                     (click)="MaterialModal(element)"><b>{{element.MaterialName}}</b></a>
@@ -339,49 +258,7 @@
                                     number:
                                     '1.0-3'}}</b>
                             </td>
-                        </ng-container>
-                        <ng-container matColumnDef="Tax">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Tax</th>
-                            <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="Tax" name="Tax{{element.ID}}"
-                                    [(ngModel)]="element.Tax">
-                            </td>
-                        </ng-container>
-                        <ng-container matColumnDef="TotalTax">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>TotalTax</th>
-                            <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="TotalTax"
-                                    name="TotalTax{{element.ID}}" [(ngModel)]="element.TotalTax">
-                            </td>
-                        </ng-container>
-                        <ng-container matColumnDef="Discount">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Discount</th>
-                            <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="Discount"
-                                    name="Discount{{element.ID}}" [(ngModel)]="element.Discount">
-                            </td>
-                        </ng-container>
-                        <ng-container matColumnDef="TotalDiscount">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>TotalDiscount</th>
-                            <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="TotalDiscount"
-                                    name="TotalDiscount{{element.ID}}" [(ngModel)]="element.TotalDiscount">
-                            </td>
-                        </ng-container>
-                        <ng-container matColumnDef="TotalFinal">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>TotalFinal</th>
-                            <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="TotalFinal"
-                                    name="TotalFinal{{element.ID}}" [(ngModel)]="element.TotalFinal">
-                            </td>
-                        </ng-container>
-                        <ng-container matColumnDef="Coefficient">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Coefficient</th>
-                            <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="Coefficient"
-                                    name="Coefficient{{element.ID}}" [(ngModel)]="element.Coefficient">
-                            </td>
-                        </ng-container>
+                        </ng-container>                        
                         <ng-container matColumnDef="QuantityInvoice">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Stock</th>
                             <td mat-cell *matCellDef="let element">
@@ -412,7 +289,8 @@
                         <ng-container matColumnDef="Barcode">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
                             <td mat-cell *matCellDef="let element">
-                                <b>{{element.Barcode}}</b>
+                                <b *ngIf="!element.IsFIFO">{{element.Barcode}}</b>
+                                <b *ngIf="element.IsFIFO" style="color: red;">{{element.Barcode}}</b>
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="CategoryLocationName">
@@ -437,12 +315,7 @@
                         </ng-container>
                         <ng-container matColumnDef="IsSNP">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>SNP</th>
-                            <td mat-cell *matCellDef="let element">
-                                <!-- <label>
-                                        <input class="form-check-input" type="checkbox" name="IsSNP{{element.ID}}"
-                                            [(ngModel)]="element.IsSNP">
-                                        <span></span>
-                                    </label> -->
+                            <td mat-cell *matCellDef="let element">                                
                                 {{element.IsSNP}}
                             </td>
                         </ng-container>
@@ -504,10 +377,10 @@
                                 </a>
                             </td>
                         </ng-container>
-                        <tr mat-header-row *matHeaderRowDef="WarehouseOutputDetailBarcodeService.DisplayColumns035">
+                        <tr mat-header-row *matHeaderRowDef="WarehouseOutputDetailBarcodeService.DisplayColumns046">
                         </tr>
                         <tr mat-row
-                            *matRowDef="let row; columns: WarehouseOutputDetailBarcodeService.DisplayColumns035;">
+                            *matRowDef="let row; columns: WarehouseOutputDetailBarcodeService.DisplayColumns046;">
                         </tr>
                     </table>
                     <mat-paginator *ngIf="!NotificationService.IsMobile"

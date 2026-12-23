@@ -9,22 +9,24 @@ import { CategoryMenuService } from 'src/app/shared/ERP/CategoryMenu.service';
 @Component({
   selector: 'app-homepage',
   templateUrl: './homepage.component.html',
-  styleUrls: ['./homepage.component.css']
+  styleUrls: ['./homepage.component.css'],
 })
 export class HomepageComponent implements OnInit {
-
   constructor(
     public NotificationService: NotificationService,
     public CategoryMenuService: CategoryMenuService,
-
   ) {
-
+    this.CategoryMenuService.BaseParameter.Action = null;
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   MenuClick(itemParent: CategoryMenu) {
     itemParent.Active = !itemParent.Active;
+  }
+  CategoryMenuSearch() {
+    this.CategoryMenuService.BaseParameter.BaseModel = this.CategoryMenuService.ListChild.find((o) => o.ID == this.CategoryMenuService.BaseParameter.Action);
+    let url = '#/' + this.CategoryMenuService.BaseParameter.BaseModel.Code;
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 }

@@ -1,0 +1,44 @@
+<div class="row">
+    <div class="row" style="display: flex; align-items: center; flex-wrap: wrap;">
+        <div class="col s12 m6 l6">
+            <h6><span style="font-size: 20px;">Production Order Detail</span></h6>
+        </div>
+        <div class="col s12 m6 l6" style="text-align: right;">
+            <button title="Save | 저장" class="btn waves-effect waves-light cyan" style="margin-left: 8px;"
+                (click)="ProductionOrderDetailModalSave()">
+                <i class="material-icons">save</i></button>
+            <button title="Close | 닫다" class="btn waves-effect waves-light red darken-1" style="margin-left: 8px;"
+                (click)="ProductionOrderDetailModalClose()">
+                <i class="material-icons">close</i></button>
+        </div>
+    </div>
+    <div class="row" *ngIf="ProductionOrderDetailService.BaseParameter.Active001">
+        <div class="col s12 m12 l12">
+            <label>Begin Date</label>
+            <input class="form-control" type="date" style="text-align: right;" autocomplete="off"
+                [ngModel]="ProductionOrderDetailService.BaseParameter.BaseModel.Date01 | date:'yyyy-MM-dd'"
+                (ngModelChange)="ProductionOrderDetailDate($event)" [ngModelOptions]="{ updateOn: 'blur' }">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col s12 m12 l12">
+            <label>Material Code</label>
+            <input placeholder="Material Code" class="form-control" type="text" autocomplete="off"
+                [(ngModel)]="ProductionOrderDetailService.BaseParameter.BaseModel.MaterialCode">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col s12 m12 l12">
+            <label>BOMECN</label>
+            <input placeholder="BOMECN" class="form-control" type="text" autocomplete="off"
+                [(ngModel)]="ProductionOrderDetailService.BaseParameter.BaseModel.BOMECN">
+        </div>
+    </div>
+    <div class="row">
+        <div class="col s12 m12 l12">
+            <label>Category Family Name</label>
+            <input placeholder="Category Family Name" class="form-control" type="text" autocomplete="off"
+                [(ngModel)]="ProductionOrderDetailService.BaseParameter.BaseModel.CategoryFamilyName">
+        </div>
+    </div>
+</div>

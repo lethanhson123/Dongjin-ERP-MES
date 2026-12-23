@@ -1,0 +1,17 @@
+{
+  "hrm_chon_mon_an": {
+    "title": "Chọn suất ăn",
+    "aria": "Chọn suất ăn",
+    "selected": "Đang chọn:",
+    "unsaved": "Chưa lưu",
+    "saved": "Đã lưu:",
+    "save": "Lưu lựa chọn",
+    "saving": "Đang lưu…",
+    "view_history": "Xem lịch sử chọn món",
+    "history": {
+      "employee": "Nhân viên",
+      "time": "Thời gian",
+      "meal": "Suất ăn"
+    }
+  }
+}

@@ -111,7 +111,8 @@
                         <div class="col s4 m4 l4">
                             <label>Create by</label>
                         </div>
-                        <div class="col s8 m8 l8" class="form-control" style="text-align: right;">                            
+                        <div class="col s8 m8 l8" class="form-control"
+                            style="text-align: right; font-size: 12px !important;">
                             {{InvoiceInputService.BaseParameter.BaseModel.CreateUserName}} |
                             {{InvoiceInputService.BaseParameter.BaseModel.CreateDate |
                             date:'dd/MM/yyyy HH:mm:ss'}}
@@ -121,7 +122,8 @@
                         <div class="col s4 m4 l4">
                             <label>Update by</label>
                         </div>
-                        <div class="col s8 m8 l8" class="form-control" style="text-align: right;">                            
+                        <div class="col s8 m8 l8" class="form-control"
+                            style="text-align: right; font-size: 12px !important;">
                             {{InvoiceInputService.BaseParameter.BaseModel.UpdateUserName}} |
                             {{InvoiceInputService.BaseParameter.BaseModel.UpdateDate |
                             date:'dd/MM/yyyy HH:mm:ss'}}
@@ -161,7 +163,7 @@
                         <div class="col s4 m4 l4">
                             <label>Total (USD)</label>
                         </div>
-                        <div class="col s8 m8 l8" class="form-control" style="text-align: right; color: red;">
+                        <div class="col s8 m8 l8" class="form-control" style="text-align: right; color: green;">
                             {{InvoiceInputService.BaseParameter.BaseModel.Total |
                             number:
                             '1.0-3'}}
@@ -171,14 +173,14 @@
                         <div class="col s4 m4 l4">
                             <label>Quantity Actual / Invoice</label>
                         </div>
-                        <div class="col s8 m8 l8" class="form-control" style="text-align: right; color: red;">
+                        <div class="col s8 m8 l8" class="form-control" style="text-align: right; color: green;">
                             {{InvoiceInputService.BaseParameter.BaseModel.TotalQuantity |
                             number:
                             '1.0-3'}} / {{InvoiceInputService.BaseParameter.BaseModel.TotalInvoice |
                             number:
                             '1.0-3'}}
                         </div>
-                    </div>                  
+                    </div>
                 </div>
                 <div class="col s4 m4 l4">
                     <div class="row">
@@ -207,27 +209,33 @@
                     </div>
                     <div class="row">
                         <div class="col s4 m4 l4">
+                            <label>OEM
+                            </label>
+                        </div>
+                        <div class="col s8 m8 l8">
+                            <input placeholder="OEM"
+                                [(ngModel)]="InvoiceInputService.BaseParameter.BaseModel.OriginalEquipmentManufacturer"
+                                type="text" class="form-control">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col s4 m4 l4">
                             <label>PO
                                 [ <a style="cursor: pointer;" class="link-primary"
-                                    routerLink="/ProductionOrderInfo/{{InvoiceInputService.BaseParameter.BaseModel.ProductionOrderID}}"><b>{{InvoiceInputService.BaseParameter.BaseModel.ProductionOrderName}}</b></a>
+                                    routerLink="/ProductionOrderInfo/{{InvoiceInputService.BaseParameter.BaseModel.ParentID}}"><b>{{InvoiceInputService.BaseParameter.BaseModel.ParentName}}</b></a>
                                 ]
                             </label>
                         </div>
                         <div class="col s8 m8 l8">
-                            <input placeholder="PO"
-                                [(ngModel)]="InvoiceInputService.BaseParameter.BaseModel.ProductionOrderName"
-                                type="text" class="form-control">
-                            <!-- <select class="browser-default form-select form-control"
-                                [(ngModel)]="InvoiceInputService.BaseParameter.BaseModel.ProductionOrderID">
-                                <option *ngFor="let item of ProductionOrderService.ListFilter;" [value]="item.ID">
-                                    {{item.Code}} - {{item.Name}}</option>
-                            </select> -->
+                            <input placeholder="PO Code"
+                                [(ngModel)]="InvoiceInputService.BaseParameter.BaseModel.ParentName" type="text"
+                                class="form-control">
                         </div>
                     </div>
                     <div class="row">
                         <div class="col s4 m4 l4">
                             <label><a style="cursor: pointer;" class="link-primary" target="_blank"
-                                    href="{{URLTemplate}}">(Download Template)</a></label>
+                                    href="{{URLTemplate}}">(Download)</a></label>
                         </div>
                         <div class="col s8 m8 l8">
                             <input class="form-control" multiple type="file"
@@ -256,7 +264,7 @@
                         <i class="material-icons">search</i>
                     </a>
                 </div>
-                <div class="KhungOverflow">
+                <div class="KhungOverflow80">
                     <table *ngIf="!NotificationService.IsMobile" mat-table matSort #InvoiceInputDetailSort="matSort"
                         [dataSource]="InvoiceInputDetailService.DataSource">
                         <ng-container matColumnDef="No">
@@ -377,6 +385,12 @@
                                 {{element.IsNew}}
                             </td>
                         </ng-container>
+                         <ng-container matColumnDef="IsSNP">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>SNP</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.IsSNP}}
+                            </td>
+                        </ng-container>
                         <ng-container matColumnDef="Code">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
                             <td mat-cell *matCellDef="let element">
@@ -385,10 +399,9 @@
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="Name">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
                             <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="Name" name="Name{{element.ID}}"
-                                    [(ngModel)]="element.Name">
+                                {{element.Name}}
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="Display">
@@ -408,6 +421,13 @@
                             <td mat-cell *matCellDef="let element">
                                 <input class="form-control" type="text" placeholder="Description"
                                     name="Description{{element.ID}}" [(ngModel)]="element.Description">
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Maker">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Maker</th>
+                            <td mat-cell *matCellDef="let element">
+                                <input class="form-control" type="text" placeholder="Maker" name="Maker{{element.ID}}"
+                                    [(ngModel)]="element.Maker">
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="Note">
@@ -432,7 +452,7 @@
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="MaterialName">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Dongjin</th>
                             <td mat-cell *matCellDef="let element" style="min-width: 200px;">
                                 <div *ngIf="element.ID>0">
                                     <a *ngIf="!element.IsNew" style="cursor: pointer;" class="link-primary"
@@ -441,7 +461,7 @@
                                         (click)="MaterialModal(element)"><b>{{element.MaterialName}}</b></a>
                                 </div>
                                 <div *ngIf="element.ID==0">
-                                    <input class="form-control" type="text" placeholder="PART NO"
+                                    <input class="form-control" type="text" placeholder="Dongjin"
                                         name="MaterialName{{element.ID}}" [(ngModel)]="element.MaterialName">
                                 </div>
                             </td>
@@ -477,8 +497,10 @@
                         <ng-container matColumnDef="Total">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Total (USD)</th>
                             <td mat-cell *matCellDef="let element"
-                                style="text-align: right; font-weight: bold; font-size: 16px;">
-                                {{element.Total}}
+                                style="text-align: right; font-weight: bold; font-size: 16px; color: green;">
+                                {{element.Total |
+                                number:
+                                '1.0-3'}}
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="Tax">
@@ -568,8 +590,8 @@
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>
                             </th>
                             <td mat-cell *matCellDef="let element">
-                                <button (click)="InvoiceInputDetailSave(element)" class="btn waves-effect waves-light cyan"
-                                    title="Save">
+                                <button (click)="InvoiceInputDetailSave(element)"
+                                    class="btn waves-effect waves-light cyan" title="Save">
                                     <i class="material-icons">save</i>
                                 </button>&nbsp;&nbsp;&nbsp;
                                 <button *ngIf="element.ID>0" (click)="InvoiceInputDetailDelete(element)"
@@ -579,9 +601,9 @@
                                 </button>
                             </td>
                         </ng-container>
-                        <tr mat-header-row *matHeaderRowDef="InvoiceInputDetailService.DisplayColumns006">
+                        <tr mat-header-row *matHeaderRowDef="InvoiceInputDetailService.DisplayColumns009">
                         </tr>
-                        <tr mat-row *matRowDef="let row; columns: InvoiceInputDetailService.DisplayColumns006;">
+                        <tr mat-row *matRowDef="let row; columns: InvoiceInputDetailService.DisplayColumns009;">
                         </tr>
                     </table>
                     <mat-paginator *ngIf="!NotificationService.IsMobile" #InvoiceInputDetailPaginator="matPaginator"
@@ -652,16 +674,18 @@
                             <td mat-cell *matCellDef="let element">{{element.CreateUserName}}</td>
                         </ng-container>
                         <ng-container matColumnDef="UpdateDate">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateDate</th>
-                            <td mat-cell *matCellDef="let element">{{element.UpdateDate}}</td>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Update Date</th>
+                            <td mat-cell *matCellDef="let element">{{element.UpdateDate |
+                                date:'dd/MM/yyyy HH:mm:ss'}}</td>
                         </ng-container>
                         <ng-container matColumnDef="UpdateUserID">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserID</th>
                             <td mat-cell *matCellDef="let element">{{element.UpdateUserID}}</td>
                         </ng-container>
                         <ng-container matColumnDef="UpdateUserCode">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserCode</th>
-                            <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}}</td>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Update User</th>
+                            <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}} -
+                                {{element.UpdateUserName}}</td>
                         </ng-container>
                         <ng-container matColumnDef="UpdateUserName">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>UpdateUserName</th>
@@ -723,18 +747,18 @@
                             <td mat-cell *matCellDef="let element">
                                 <button (click)="InvoiceInputFileSave(element)"
                                     class="btn-floating waves-effect waves-light cyan" title="Save">
-                                    <i class="material-icons">save</i>
-                                </button>&nbsp;&nbsp;&nbsp;
+                                    <i class="material-icons">save</i></button>
+                                <!-- &nbsp;&nbsp;&nbsp;
                                 <button *ngIf="element.ID>0" (click)="InvoiceInputFileDelete(element)"
                                     class="btn-floating waves-effect waves-light red" style="padding-top: 3px;"
                                     title="Delete">
                                     <i class="material-icons">delete_outline</i>
-                                </button>
+                                </button> -->
                             </td>
                         </ng-container>
-                        <tr mat-header-row *matHeaderRowDef="InvoiceInputFileService.DisplayColumns002">
+                        <tr mat-header-row *matHeaderRowDef="InvoiceInputFileService.DisplayColumns003">
                         </tr>
-                        <tr mat-row *matRowDef="let row; columns: InvoiceInputFileService.DisplayColumns002;">
+                        <tr mat-row *matRowDef="let row; columns: InvoiceInputFileService.DisplayColumns003;">
                         </tr>
                     </table>
                     <mat-paginator *ngIf="!NotificationService.IsMobile" #InvoiceInputFilePaginator="matPaginator"

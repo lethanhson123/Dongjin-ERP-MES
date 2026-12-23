@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 
 namespace Helper
 {
@@ -45,6 +46,22 @@ namespace Helper
         public static string EncodeFileNameForUrl(string fileName)
         {
             throw new NotImplementedException();
+        }
+
+        public static async Task<string> SyncSafeFileName(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+                return string.Empty;
+
+            using var client = new HttpClient();
+            using var content = new MultipartFormDataContent();
+            content.Add(new StringContent(JsonConvert.SerializeObject(new { SearchString = fileName })), "BaseParameter");
+
+
+            var apiUrl = $"{GlobalHelper.APISite?.TrimEnd('/')}/Membership/APISyncFileName";
+            using var response = await client.PostAsync(apiUrl, content);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadAsStringAsync();
         }
     }
 

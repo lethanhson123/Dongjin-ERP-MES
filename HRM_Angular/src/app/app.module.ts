@@ -14,8 +14,13 @@ import { MaterialModule } from './material/material.module';
 import { GoogleMapsModule } from '@angular/google-maps';
 import { NotificationService } from './shared/Notification.service';
 import { LanguageService } from './shared/Language.service';
+import { MatMenuModule } from '@angular/material/menu';
+
 import { AppComponent } from './app.component';
 import { LoadingComponent } from './loading/loading.component';
+import { MultiSelectSearchComponent } from './table-column-filter/multi-select-search/multi-select-search.component';
+import { TableColumnFilterComponent } from './table-column-filter/table-column-filter.component';
+import { SingleSelectSearchComponent } from './single-select-search/single-select-search.component';
 import { HomepageComponent } from './homepage/homepage.component';
 import { MembershipComponent } from './HRM/membership/membership.component';
 import { CategoryHRMGioiTinhComponent } from './HRM/category-hrmgioi-tinh/category-hrmgioi-tinh.component';
@@ -45,6 +50,11 @@ import { AnnualLeaveHistoryComponent } from './AnnualLeave/annual-leave-history/
 import { AnnualLeaveTypeComponent } from './AnnualLeave/annual-leave-type/annual-leave-type.component';
 import { AnnualLeaveOverviewComponent } from './AnnualLeave/annual-leave-overview/annual-leave-overview.component';
 import { AnnualLeaveActualWorkdaysComponent } from './AnnualLeave/annual-leave-actual-workdays/annual-leave-actual-workdays.component';
+import { AnnualLeaveWorkerComponent } from './AnnualLeaveWorker/annual-leave-worker-list/annual-leave-worker.component';
+import { AnnualLeaveWorkerFormComponent } from './AnnualLeaveWorker/annual-leave-worker-form/annual-leave-worker-form.component';
+import { AnnualLeaveWorkerPrintComponent } from './AnnualLeaveWorker/annual-leave-worker-print/annual-leave-worker-print.component';
+import { AnnualLeaveWorkerUserSelectComponent } from './AnnualLeaveWorker/annual-leave-worker-user-select/annual-leave-worker-user-select.component';
+import { AnnualLeaveWorkerImportComponent } from './AnnualLeaveWorker/annual-leave-worker-import/annual-leave-worker-import.component';
 import { HrmQuanLyCongViecComponent } from './HRM/hrm-quan-ly-cong-viec/hrm-quan-ly-cong-viec.component';
 import { HrmQuanLyCongViecModalComponent } from './HRM/hrm-quan-ly-cong-viec-modal/hrm-quan-ly-cong-viec-modal.component';
 import { CategoryStatusComponent } from './HRM/category-status/category-status.component';
@@ -86,6 +96,8 @@ import { HrmChamCongTongHop001Component } from './HRM/hrm-cham-cong-tong-hop001/
 import { HRMNhaAnFileComponent } from './HRM/hrmnha-an-file/hrmnha-an-file.component';
 import { HRMNhaAnThucDonComponent } from './HRM/hrmnha-an-thuc-don/hrmnha-an-thuc-don.component';
 import { HRMChamCongNhaAn001Component } from './HRM/hrmcham-cong-nha-an001/hrmcham-cong-nha-an001.component';
+import { HRMChamCongTheoLichComponent } from './HRM/hrmcham-cong-theo-lich/hrmcham-cong-theo-lich.component';
+import { HRMNgayNghiLeComponent } from './HRM/hrmngay-nghi-le/hrmngay-nghi-le.component';
 
 
 
@@ -95,6 +107,9 @@ import { HRMChamCongNhaAn001Component } from './HRM/hrmcham-cong-nha-an001/hrmch
   declarations: [
     AppComponent,
     LoadingComponent,
+    MultiSelectSearchComponent,
+    TableColumnFilterComponent,
+    SingleSelectSearchComponent,
     HomepageComponent,
     MembershipComponent,
     CategoryHRMGioiTinhComponent,
@@ -121,6 +136,11 @@ import { HRMChamCongNhaAn001Component } from './HRM/hrmcham-cong-nha-an001/hrmch
     AnnualLeaveTypeComponent,
     AnnualLeaveOverviewComponent,
     AnnualLeaveActualWorkdaysComponent,
+    AnnualLeaveWorkerComponent,
+    AnnualLeaveWorkerFormComponent,
+    AnnualLeaveWorkerPrintComponent,
+    AnnualLeaveWorkerUserSelectComponent,
+    AnnualLeaveWorkerImportComponent,
     HrmQuanLyCongViecComponent,
     HrmQuanLyCongViecModalComponent,
     CategoryStatusComponent,
@@ -156,6 +176,8 @@ import { HRMChamCongNhaAn001Component } from './HRM/hrmcham-cong-nha-an001/hrmch
     HRMNhaAnFileComponent,
     HRMNhaAnThucDonComponent,
     HRMChamCongNhaAn001Component,
+    HRMChamCongTheoLichComponent,
+    HRMNgayNghiLeComponent,
 ],
   imports: [
     BrowserModule.withServerTransition({ appId: 'serverApp' }),
@@ -175,6 +197,7 @@ import { HRMChamCongNhaAn001Component } from './HRM/hrmcham-cong-nha-an001/hrmch
       },
     }),
     TranslateModule,
+    MatMenuModule,
   ],
   providers: [
     CookieService,

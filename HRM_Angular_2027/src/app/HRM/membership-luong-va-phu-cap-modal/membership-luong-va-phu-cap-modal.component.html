@@ -1,0 +1,81 @@
+<section class="compensation-modal">
+  <header class="modal-header">
+    <div class="modal-heading">
+      <h2>Upload Excel lương &amp; phụ cấp</h2>
+      <a class="action-button template-button" [href]="URLTemplate" download="TemplateLuongNhanSu01.xlsx">
+        <span class="material-icons" aria-hidden="true">description</span>Tải file mẫu
+      </a>
+      <button class="action-button refresh-button" type="button" (click)="refreshUpload()" [disabled]="isLoading || isImporting" aria-label="Làm mới dữ liệu upload" title="Làm mới dữ liệu upload">
+        <span class="material-icons" aria-hidden="true">refresh</span>Refresh
+      </button>
+    </div>
+    <button class="close-button" type="button" aria-label="Đóng" title="Đóng" (click)="close()" [disabled]="isImporting">×</button>
+  </header>
+
+  <div class="modal-content" *ngIf="!selectedFile">
+    <div class="upload-card">
+      <div class="upload-card-heading">
+        <span class="material-icons upload-icon" aria-hidden="true">description</span>
+        <div>
+          <h3>Tải bảng lương và phụ cấp</h3>
+          <p>Chọn workbook Excel định dạng .xlsx để xem trước dữ liệu</p>
+        </div>
+      </div>
+
+      <label class="file-picker">
+        <span class="file-picker-label">Chọn file Excel</span>
+        <input #fileInput type="file" accept=".xlsx" (change)="onFileSelected($event)" [disabled]="isLoading || isImporting">
+      </label>
+
+      <div class="selected-file" *ngIf="selectedFile">
+        <span class="material-icons" aria-hidden="true">description</span>
+        <span class="selected-file-name">{{ selectedFile.name }}</span>
+        <span class="selected-file-size">{{ selectedFile.size | number }} bytes</span>
+      </div>
+
+      <div class="upload-help">
+        <span class="material-icons" aria-hidden="true">info</span>
+        <span>File cần có Mã nhân viên, Công ty và các cột dữ liệu. Cột Tháng/Năm tùy chọn: có ngày thì áp dụng riêng tháng đó; để trống hoặc bỏ cột thì lưu làm mức mặc định cho mọi tháng. Khoản để trống sẽ được bỏ qua.</span>
+      </div>
+      <div class="company-access" *ngIf="companies.length">
+        <span class="material-icons" aria-hidden="true">business</span>
+        <span><strong>{{ companies.length }} công ty được phép</strong> — tên công ty trong file phải khớp với danh sách được cấp quyền.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="import-summary" *ngIf="preview">
+    <strong>Preview:</strong> {{ rows.length }} dòng Excel · {{ columns.length }} cột
+    <form class="preview-search" (ngSubmit)="searchRows()" role="search">
+      <input type="search" name="previewSearch" [(ngModel)]="searchTerm" placeholder="Tìm theo mã nhân viên..." aria-label="Tìm theo mã nhân viên" [disabled]="!rows.length">
+      <button class="action-button search-button" type="submit" [disabled]="!rows.length">
+        <span class="material-icons" aria-hidden="true">search</span>Tìm kiếm
+      </button>
+    </form>
+  </div>
+  <div class="preview-table-wrapper" *ngIf="rows.length">
+    <table class="preview-table">
+      <thead><tr><th *ngFor="let column of columns">{{ column.header }}</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let row of filteredRows">
+          <td>{{ row.membershipCode }}</td>
+          <td>{{ row.companyName }}</td>
+          <td>{{ row.month && row.year ? (row.month + '/' + row.year) : 'Mặc định (mọi tháng)' }}</td>
+          <td *ngFor="let column of columns.slice(3)">
+            {{ row.values[column.header] === null || row.values[column.header] === undefined ? '' : (row.values[column.header] | number) }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div *ngIf="errors.length" class="import-errors" role="alert">
+    <strong>Vui lòng kiểm tra:</strong><ul><li *ngFor="let error of errors">{{ error }}</li></ul>
+  </div>
+  <app-loading *ngIf="isLoading || isImporting"></app-loading>
+
+  <footer class="modal-actions">
+    <button class="action-button save-button" type="button" (click)="save()" [disabled]="isLoading || isImporting || !previewToken || errors.length > 0">
+      <span class="material-icons" aria-hidden="true">save</span>Lưu dữ liệu đã kiểm tra
+    </button>
+  </footer>
+</section>

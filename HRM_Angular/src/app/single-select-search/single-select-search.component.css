@@ -1,0 +1,116 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.singleSelectSearch-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.singleSelectSearch-trigger-disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.singleSelectSearch-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.singleSelectSearch-placeholder {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.singleSelectSearch-clear {
+  flex: 0 0 auto;
+  margin: 0 4px;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.singleSelectSearch-arrow {
+  flex: 0 0 auto;
+  font-size: 18px;
+  line-height: 18px;
+}
+
+.singleSelectSearch-overlay {
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  max-height: min(360px, calc(100vh - 16px));
+  overflow: hidden;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.singleSelectSearch-input {
+  width: calc(100% - 16px);
+  margin: 8px;
+}
+
+.singleSelectSearch-options {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.singleSelectSearch-option,
+.singleSelectSearch-status,
+.singleSelectSearch-error {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: #fff;
+  color: rgba(0, 0, 0, 0.85);
+  text-align: left;
+}
+
+.singleSelectSearch-option {
+  cursor: pointer;
+}
+
+.singleSelectSearch-option:hover,
+.singleSelectSearch-option-active,
+.singleSelectSearch-option[aria-selected="true"] {
+  background: #e6f4ff;
+  color: #1677ff;
+}
+
+.singleSelectSearch-status {
+  color: rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+.singleSelectSearch-error {
+  color: #ff4d4f;
+}
+
+.singleSelectSearch-retry {
+  display: block;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1677ff;
+  cursor: pointer;
+}
+
+::ng-deep .cdk-overlay-pane.singleSelectSearch-panel {
+  width: auto !important;
+  max-width: calc(100vw - 16px) !important;
+  overflow: visible !important;
+}

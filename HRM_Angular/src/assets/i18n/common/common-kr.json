@@ -17,6 +17,16 @@
     "logout": "로그아웃",
     "user_guide": "HRM 사용 가이드",
     "loading": "로딩 중입니다. 잠시 기다려 주세요...",
+    "columnFilter": {
+      "open": "열 필터 열기",
+      "openWithCount": "열 필터 열기, {{count}}개 선택됨",
+      "loadingOptions": "옵션을 불러오는 중...",
+      "retry": "다시 시도",
+      "noOptions": "옵션을 찾을 수 없습니다.",
+      "loadMore": "더 불러오기",
+      "clear": "지우기",
+      "apply": "적용"
+    },
     "items": "항목",
     "view": "보기",
     "office": "사무실",

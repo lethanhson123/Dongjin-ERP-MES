@@ -1,0 +1,41 @@
+<div class="row">
+    <div class="row">
+        <div class="col s12 m12 l12">
+            <ul class="tabs">
+                <li class="tab col s2 p-0">
+                    <a class="p-0" (click)="OpenConvertTab()" [class.active]="IsConvertTab" style="cursor: pointer;">Convert</a>
+                </li>
+                <li class="tab col s2 p-0">
+                    <a class="p-0" (click)="SelectTab('compare')" [class.active]="ActiveTab == 'compare'" style="cursor: pointer;">Compare</a>
+                </li>
+                <li class="tab col s2 p-0">
+                    <a class="p-0" (click)="SelectTab('datasource')" [class.active]="ActiveTab == 'datasource'" style="cursor: pointer;">Data Source</a>
+                </li>
+                <!-- Tạm ẩn tab Joint Terminal; giữ nguyên route, component và API để có thể mở lại sau. -->
+                <!-- <li class="tab col s2 p-0">
+                    <a class="p-0" (click)="OpenJointTerminalTab()" [class.active]="ActiveTab == 'jointterminal'" style="cursor: pointer;">Joint Terminal</a>
+                </li> -->
+                <!-- Tạm ẩn tab Direction để khảo sát logic hướng mới; giữ nguyên route, component và API. -->
+                <!-- <li class="tab col s2 p-0">
+                    <a class="p-0" (click)="OpenDirectionTab()" [class.active]="ActiveTab == 'direction'" style="cursor: pointer;">Direction</a>
+                </li> -->
+                <li class="tab col s2 p-0">
+                    <a class="p-0" (click)="SelectTab('wirelengthchange')" [class.active]="ActiveTab == 'wirelengthchange'" style="cursor: pointer;">Wire Length Change</a>
+                </li>
+                <li class="tab col s2 p-0">
+                    <a class="p-0" (click)="OpenCarModelTab()" [class.active]="ActiveTab == 'carmodel'" style="cursor: pointer;">Car Model</a>
+                </li>
+                <li class="tab col s2 p-0">
+                    <a class="p-0" (click)="OpenFileTab()" [class.active]="ActiveTab == 'file'" style="cursor: pointer;">File</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <app-bom-cutting-list-convert-convert [hidden]="ActiveTab !== 'convert'"></app-bom-cutting-list-convert-convert>
+    <app-bom-cutting-list-convert-compare [hidden]="ActiveTab !== 'compare'"></app-bom-cutting-list-convert-compare>
+    <app-bom-cutting-list-convert-data-source [hidden]="ActiveTab !== 'datasource'"
+        (dataSourceUploadCompleted)="OnDataSourceUploadCompleted()"></app-bom-cutting-list-convert-data-source>
+    <router-outlet (activate)="OnRouteComponentActivated($event)"
+        (deactivate)="OnRouteComponentDeactivated()"></router-outlet>
+</div>
+<app-loading *ngIf="BOMCuttingListConvertFileService.IsShowLoading || BOMCuttingListConvertCuttingService.IsShowLoading"></app-loading>

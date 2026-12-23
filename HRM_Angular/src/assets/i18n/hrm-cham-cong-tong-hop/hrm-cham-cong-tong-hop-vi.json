@@ -7,6 +7,7 @@
     "searchPlaceholder": "Tìm kiếm",
     "search": "Tìm kiếm",
     "exportExcel": "Xuất Excel",
+    "exportAll": "All",
     "employeeCount": "nhân viên",
     "personCount": "người",
     "officeDescription": "07:30 - 16:30 · Trừ 1 giờ nghỉ trưa",
@@ -20,6 +21,7 @@
     "no": "STT",
     "employee": "Nhân viên",
     "employeeName": "Họ tên",
+    "department": "Phòng ban",
     "date": "Ngày",
     "dayOfWeek": "Thứ",
     "standardShift": "Ca chuẩn",
@@ -34,6 +36,13 @@
     "workdayActual": "Công (thực tế)",
     "overtimeActual": "OT (giờ) - Thực tế",
     "overtimeApproved": "OT (giờ) - Duyệt",
-    "status": "Trạng thái"
+    "status": "Trạng thái",
+    "statusWorked": "Đã đi làm",
+    "statusCheckedIn": "Đã chấm công",
+    "statusAbsent": "Nghỉ làm",
+    "statusNoPlannedShift": "Không có ca kế hoạch",
+    "statusMissingCheckIn": "Chưa chấm công giờ vào",
+    "statusMissingCheckOut": "Chưa chấm công giờ ra",
+    "statusMissingAttendance": "Thiếu chấm công"
   }
 }

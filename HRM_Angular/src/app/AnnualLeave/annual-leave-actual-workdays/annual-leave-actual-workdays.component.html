@@ -1,6 +1,6 @@
-<div class="row annualLeaveActualWorkdays-page">
+<div class="row annualLeaveActualWorkdays-page ant-app">
   <div class="col s12">
-    <div class="card card-default scrollspy annualLeaveActualWorkdays-card">
+    <div class="card card-default scrollspy ant-card annualLeaveActualWorkdays-card">
       <div class="card-content">
         <div class="row">
           <div class="col s12 m12 l4">
@@ -11,7 +11,7 @@
             <input
               type="text"
               id="annualLeaveActualWorkdaysSearchEmployee"
-              class="form-control annualLeaveActualWorkdays-search"
+              class="ant-input annualLeaveActualWorkdays-search"
               [(ngModel)]="SearchString"
               placeholder="Search"
               (keydown.enter)="$event.preventDefault(); SearchEmployees()"
@@ -32,7 +32,7 @@
 
             <div class="annualLeaveActualWorkdays-employee-table-container" [attr.aria-busy]="IsLoadingEmployees">
               <table mat-table matSort [dataSource]="Employees"
-                class="TableMaterial annualLeaveActualWorkdays-employee-table" *ngIf="Employees.length > 0">
+                class="TableMaterial ant-table annualLeaveActualWorkdays-employee-table" *ngIf="Employees.length > 0">
                 <ng-container matColumnDef="EmployeeCode">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">
                     {{ 'hrm-nghi-phep.overview.columns.employeeCode' | translate }}
@@ -55,7 +55,7 @@
             </div>
 
             <mat-paginator
-              class="annualLeaveActualWorkdays-paginator"
+              class="ant-paginator annualLeaveActualWorkdays-paginator"
               [length]="TotalEmployeeCount"
               [pageIndex]="PageIndex"
               [pageSize]="PageSize"
@@ -70,7 +70,7 @@
               <div class="annualLeaveActualWorkdays-month-picker">
                 <button
                   type="button"
-                  class="btn-flat btn-small annualLeaveActualWorkdays-month-button"
+                  class="ant-btn ant-btn-default annualLeaveActualWorkdays-month-button"
                   [attr.aria-label]="'hrm-nghi-phep.actualWorkdays.previousMonth' | translate"
                   (click)="PreviousMonth()"
                 >
@@ -81,7 +81,7 @@
                 </span>
                 <button
                   type="button"
-                  class="btn-flat btn-small annualLeaveActualWorkdays-month-button"
+                  class="ant-btn ant-btn-default annualLeaveActualWorkdays-month-button"
                   [attr.aria-label]="'hrm-nghi-phep.actualWorkdays.nextMonth' | translate"
                   (click)="NextMonth()"
                 >
@@ -138,16 +138,16 @@
                 <ng-container *ngIf="cell.WorkDate as workDate">
                   <span class="annualLeaveActualWorkdays-cell-date">{{ workDate.getDate() }}</span>
 
-                  <div *ngIf="cell.Workday?.IsWorked" class="annualLeaveActualWorkdays-day-status status-worked">
+                  <div *ngIf="cell.Workday?.IsWorked" class="ant-tag ant-tag-success annualLeaveActualWorkdays-day-status">
                     {{ 'hrm-nghi-phep.actualWorkdays.legendWorked' | translate }}
                   </div>
 
                   <ng-container *ngIf="!cell.Workday?.IsWorked">
                     <div
                       *ngFor="let leave of cell.Workday?.Leaves"
-                      class="annualLeaveActualWorkdays-day-status"
-                      [class.status-deduct]="leave.IsDeduct"
-                      [class.status-non-deduct]="!leave.IsDeduct"
+                      class="ant-tag annualLeaveActualWorkdays-day-status"
+                      [class.ant-tag-warning]="leave.IsDeduct"
+                      [class.ant-tag-error]="!leave.IsDeduct"
                     >
                       {{ GetLeaveTypeName(leave) }}
                     </div>

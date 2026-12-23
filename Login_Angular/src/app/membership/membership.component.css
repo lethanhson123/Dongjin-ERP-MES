@@ -1,0 +1,17 @@
+.membership-error-message {
+  display: block;
+  text-align: center;
+  white-space: pre-line;
+  font-size: 14px;
+}
+
+.membership-password-submit:disabled {
+  color: #4a4a4a !important;
+}
+
+.membership-overview-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+}

@@ -1,5 +1,26 @@
 {
   "membership": {
+    "modal": {
+      "edit": "Edit", "add": "Add new", "active": "Active", "save": "Save", "close": "Close",
+      "avatar": "Avatar", "employee_code": "Employee code", "name": "Full name", "search": "Search keyword", "korean_name": "Korean name", "email": "Email", "phone": "Phone", "native_place": "Native place", "identity_number": "Identity card number", "identity_issue_place": "Identity issue place", "birthday": "Date of birth", "birthplace": "Place of birth", "identity_address": "Identity card address", "identity_issue_date": "Identity issue date", "identity_expiry_date": "Identity expiry date", "join_date": "Join date", "resignation_date": "Resignation date", "training_date": "Training date", "rank": "Rank", "temporary_worker": "Temporary employment via company", "resignation_reason": "Resignation reason", "certificate": "Certificate", "overseas_experience": "Overseas experience", "promotion_history": "Promotion history", "rewards_discipline": "Rewards / Discipline", "block": "Division", "gender": "Gender", "nationality": "Nationality", "department": "Department", "manage_departments": "Manage departments", "department_search": "Search departments", "position": "Position", "education": "Education", "major": "Major", "ethnicity": "Ethnicity", "work_status": "Employment status", "foreign_language": "Foreign language level", "contract_condition": "Contract condition", "address": "Address", "note": "Note", "other": "Other", "direct": "Direct", "indirect": "Indirect"
+    },
+    "report": {
+      "department_distribution": "Employee distribution",
+      "employee_status": "Employee status",
+      "no_data": "No data available"
+    },
+    "filter": {
+      "all_employees": "All employees",
+      "office": "Office",
+      "worker": "Production workers",
+      "all_statuses": "All statuses",
+      "working": "Currently working",
+      "resigned": "Resigned",
+      "all_departments": "All departments",
+      "search_column": "Search this column...",
+      "apply": "Apply",
+      "clear": "Clear"
+    },
     "tab": {
       "office": "Office",
       "manufacturing": "Manufacturing"

@@ -1,0 +1,101 @@
+<div class="row organization-hierarchy-page">
+  <section class="hier-org-shell">
+    <div class="hier-org-toolbar">
+      <div>
+        <h2><span class="material-icons hier-title-icon" aria-hidden="true">view_list</span> Cây tổ chức <span class="hier-toolbar-vi">Sơ đồ tổ chức phân cấp</span></h2>
+        <div class="hier-org-meta">
+          Liên kết xác định cấp trên và cấp dưới. Mỗi khối hiển thị tên bộ phận, người phụ trách và tổng số nhân sự bên dưới.
+        </div>
+      </div>
+      <div class="hier-org-toolbar-actions">
+        <select *ngIf="CompanyService.ListFilter?.length" class="browser-default" aria-label="Chọn công ty"
+          [(ngModel)]="MembershipService.BaseParameter.CompanyID" (ngModelChange)="onCompanyChange()">
+          <option *ngFor="let company of CompanyService.ListFilter" [ngValue]="company.ID">{{ company.Name }}</option>
+        </select>
+        <button type="button" class="hier-btn hier-btn-blue" routerLink="/OrganizationChart">
+          <span class="material-icons" aria-hidden="true">business</span> Xem sơ đồ tổ chức
+        </button>
+      </div>
+    </div>
+
+    <div id="hierOrgTree" class="hier-tree-root">
+      <div class="hier-tree-actions">
+        <strong>Phân cấp tổ chức</strong>
+        <span>Theo liên kết cấp trên · cấp dưới</span>
+        <button type="button" class="is-refresh" data-hier-all="refresh" (click)="loadOrganization()"
+          [disabled]="MembershipService.IsShowLoading" title="Tải lại cây tổ chức">
+          <span class="material-icons" aria-hidden="true">refresh</span> Làm mới
+        </button>
+        <button type="button" data-hier-all="open" (click)="expandAll()"><span class="material-icons" aria-hidden="true">unfold_more</span> Mở tất cả</button>
+        <button type="button" data-hier-all="close" (click)="collapseAll()"><span class="material-icons" aria-hidden="true">unfold_less</span> Thu tất cả</button>
+      </div>
+
+      <ng-container *ngIf="treeRoots.length; else emptyTree">
+        <ng-container *ngFor="let root of treeRoots">
+          <ng-container *ngTemplateOutlet="nodeTemplate; context: { $implicit: root }"></ng-container>
+        </ng-container>
+      </ng-container>
+
+      <ng-template #emptyTree>
+        <div class="hier-empty" *ngIf="hasLoaded; else loadingTree">
+          <ng-container *ngIf="loadError; else noOrganizationData">Không tải được dữ liệu cây tổ chức. Vui lòng thử tải lại.</ng-container>
+          <ng-template #noOrganizationData>Không có dữ liệu để dựng cây tổ chức.<br>Vui lòng đăng ký sơ đồ tổ chức trước.</ng-template>
+        </div>
+        <ng-template #loadingTree>
+          <div class="hier-empty">Đang tải cây tổ chức…</div>
+        </ng-template>
+      </ng-template>
+    </div>
+
+    <ng-template #nodeTemplate let-item>
+      <div class="hier-tree-node" [ngClass]="'depth-' + (item.depth > 5 ? 5 : item.depth)"
+        role="treeitem" [attr.aria-expanded]="item.children.length ? isExpanded(item) : null"
+        [class.hier-collapsed]="!isExpanded(item)">
+        <div class="hier-node-card">
+          <div class="hier-node-head">
+            <div class="hier-node-title">
+              <span class="hier-type-badge">{{ typeLabels[item.type] }}</span>
+              <span class="hier-dept-name" *ngIf="item.node.CategoryHRMPhongBanName">{{ item.node.CategoryHRMPhongBanName }}</span>
+              <small *ngIf="departmentNameSub(item.node)">{{ departmentNameSub(item.node) }}</small>
+            </div>
+            <button *ngIf="item.children.length" type="button" class="hier-toggle"
+              (click)="toggleNode(item); $event.stopPropagation()"
+              [attr.aria-label]="isExpanded(item) ? 'Thu gọn nhánh' : 'Mở rộng nhánh'">{{ isExpanded(item) ? '▾' : '▸' }}</button>
+            <div class="hier-dept-en hier-unlinked" *ngIf="isUnlinked(item)">Chưa nối cấp trên</div>
+            <div class="hier-node-count">{{ item.memberCount }} người</div>
+          </div>
+
+          <div class="hier-node-peoples" *ngIf="hasMember(item.node)">
+            <div class="hier-person-row org-person-card">
+              <div class="org-person-grid">
+                <div class="org-person-cell org-person-rank">
+                  <strong class="org-group-member-rank">{{ memberRank(item.node) }}</strong>
+                  <small *ngIf="memberRankSub(item.node)">{{ memberRankSub(item.node) }}</small>
+                </div>
+                <div class="org-person-cell org-person-name">
+                  <div class="org-person-name-line">
+                    <strong class="org-group-member-name">{{ item.node.MembershipName || 'Chưa phân công' }}</strong>
+                  </div>
+                  <small *ngIf="memberNameSub(item.node)">{{ memberNameSub(item.node) }}</small>
+                </div>
+                <div class="org-person-cell org-person-position">
+                  <strong class="org-group-member-position">{{ memberPosition(item.node) }}</strong>
+                  <small *ngIf="memberPositionSub(item.node)">{{ memberPositionSub(item.node) }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hier-empty hier-empty-compact"
+            *ngIf="!hasMember(item.node) && !item.children.length">Chưa phân công nhân sự.</div>
+        </div>
+
+        <div class="hier-node-children" role="group" *ngIf="item.children.length && isExpanded(item)">
+          <ng-container *ngFor="let child of item.children">
+            <ng-container *ngTemplateOutlet="nodeTemplate; context: { $implicit: child }"></ng-container>
+          </ng-container>
+        </div>
+      </div>
+    </ng-template>
+  </section>
+  <app-loading *ngIf="MembershipService.IsShowLoading"></app-loading>
+</div>

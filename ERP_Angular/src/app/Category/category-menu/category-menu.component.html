@@ -32,7 +32,14 @@
     <div class="col s12 m12 l12">
         <div class="card card card-default scrollspy">
             <div class="card-content">
-                <div class="col s12 m12 l11">
+                <div class="col s12 m12 l2">
+                    <select class="browser-default form-select form-control"
+                        [(ngModel)]="CategoryMenuService.BaseParameter.ApplicationID">                       
+                        <option *ngFor="let item of ApplicationService.ListFilter;" [value]="item.ID">
+                            {{item.Name}}</option>
+                    </select>
+                </div>
+                <div class="col s12 m12 l9">
                     <input [(ngModel)]="CategoryMenuService.BaseParameter.SearchString" placeholder="Search ..."
                         class="form-control" (keyup.enter)="CategoryMenuSearch()">
                 </div>
@@ -163,10 +170,32 @@
                                 </label>
                             </td>
                         </ng-container>
+                        <ng-container matColumnDef="IsBlank">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Blank
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <label>
+                                    <input class="form-check-input" type="checkbox" name="IsBlank{{element.ID}}"
+                                        [(ngModel)]="element.IsBlank">
+                                    <span></span>
+                                </label>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="IsAll">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>All
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <label>
+                                    <input class="form-check-input" type="checkbox" name="IsAll{{element.ID}}"
+                                        [(ngModel)]="element.IsAll">
+                                    <span></span>
+                                </label>
+                            </td>
+                        </ng-container>
                         <ng-container matColumnDef="Code">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>URL</th>
                             <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="Code" name="Code{{element.ID}}"
+                                <input style="width: 500px;" class="form-control" type="text" placeholder="Code" name="Code{{element.ID}}"
                                     [(ngModel)]="element.Code">
                             </td>
                         </ng-container>
@@ -180,33 +209,33 @@
                         <ng-container matColumnDef="NameEnglish">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>English</th>
                             <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="English" name="NameEnglish{{element.ID}}"
+                                <input style="width: 200px;" class="form-control" type="text" placeholder="English" name="NameEnglish{{element.ID}}"
                                     [(ngModel)]="element.NameEnglish">
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="NameVietNam">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Viet Nam</th>
                             <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="Viet Nam" name="NameVietNam{{element.ID}}"
+                                <input style="width: 200px;" class="form-control" type="text" placeholder="Viet Nam" name="NameVietNam{{element.ID}}"
                                     [(ngModel)]="element.NameVietNam">
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="NameKorea">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Korea</th>
                             <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="Korea" name="NameKorea{{element.ID}}"
+                                <input style="width: 200px;" class="form-control" type="text" placeholder="Korea" name="NameKorea{{element.ID}}"
                                     [(ngModel)]="element.NameKorea">
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="Display">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header>Icon</th>
                             <td mat-cell *matCellDef="let element">
-                                <input class="form-control" type="text" placeholder="Display"
+                                <input style="width: 200px;" class="form-control" type="text" placeholder="Display"
                                     name="Display{{element.ID}}" [(ngModel)]="element.Display">
                             </td>
                         </ng-container>
                         <ng-container matColumnDef="Description">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Action</th>
                             <td mat-cell *matCellDef="let element">
                                 <input class="form-control" type="text" placeholder="Description"
                                     name="Description{{element.ID}}" [(ngModel)]="element.Description">
@@ -252,13 +281,13 @@
                                 </a>
                             </td>
                         </ng-container>
-                        <tr mat-header-row *matHeaderRowDef="CategoryMenuService.DisplayColumns002">
+                        <tr mat-header-row *matHeaderRowDef="CategoryMenuService.DisplayColumns004">
                         </tr>
-                        <tr mat-row *matRowDef="let row; columns: CategoryMenuService.DisplayColumns002;">
+                        <tr mat-row *matRowDef="let row; columns: CategoryMenuService.DisplayColumns004;">
                         </tr>
                     </table>
                     <mat-paginator *ngIf="!NotificationService.IsMobile" #CategoryMenuPaginator="matPaginator"
-                        [pageSizeOptions]="[10,20,50,100,1000000]" [pageSize]="20" [showFirstLastButtons]></mat-paginator>
+                        [pageSizeOptions]="[10,20,50,100,1000000]" [pageSize]="10" [showFirstLastButtons]></mat-paginator>
                 </div>
             </div>
         </div>

@@ -1,0 +1,16 @@
+.information-row {
+    min-height: 28px;
+    margin-bottom: 8px;
+}
+.KhungOverflow {
+    max-height: calc(85vh - 200px);
+    overflow: auto;
+}
+.mat-column-No {
+    max-width: 60px;
+    width: 60px;
+    text-align: center;
+}
+.mat-column-Price, .mat-column-TotalFinal, .mat-column-Quantity, .mat-column-QuantitySNP, .mat-column-QuantityOutput, .mat-column-QuantityInventory {
+    text-align: right;
+}

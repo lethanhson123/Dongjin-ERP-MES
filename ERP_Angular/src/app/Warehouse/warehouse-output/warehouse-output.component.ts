@@ -8,18 +8,22 @@ import { NotificationService } from 'src/app/shared/Notification.service';
 import { DownloadService } from 'src/app/shared/Download.service';
 import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 
+import { Company } from 'src/app/shared/ERP/Company.model';
+import { CompanyService } from 'src/app/shared/ERP/Company.service';
+
+import { CategoryDepartment } from 'src/app/shared/ERP/CategoryDepartment.model';
+import { CategoryDepartmentService } from 'src/app/shared/ERP/CategoryDepartment.service';
+
 import { WarehouseOutput } from 'src/app/shared/ERP/WarehouseOutput.model';
 import { WarehouseOutputService } from 'src/app/shared/ERP/WarehouseOutput.service';
 import { WarehouseOutputModalComponent } from '../warehouse-output-modal/warehouse-output-modal.component';
 
-
 @Component({
   selector: 'app-warehouse-output',
   templateUrl: './warehouse-output.component.html',
-  styleUrls: ['./warehouse-output.component.css']
+  styleUrls: ['./warehouse-output.component.css'],
 })
 export class WarehouseOutputComponent {
-
   @ViewChild('WarehouseOutputSort') WarehouseOutputSort: MatSort;
   @ViewChild('WarehouseOutputPaginator') WarehouseOutputPaginator: MatPaginator;
 
@@ -31,16 +35,29 @@ export class WarehouseOutputComponent {
     public NotificationService: NotificationService,
     public DownloadService: DownloadService,
 
+    public CompanyService: CompanyService,
+    public CategoryDepartmentService: CategoryDepartmentService,
+
     public WarehouseOutputService: WarehouseOutputService,
   ) {
     this.WarehouseOutputService.BaseParameter.IsComplete = false;
+    this.CompanySearch();
   }
 
-  ngOnInit(): void {
-
-  }
+  ngOnInit(): void {}
   ngAfterViewInit() {
     this.WarehouseOutputSearch();
+  }
+  CompanySearch() {
+    this.CompanyService.ComponentGetByMembershipID_ActiveToListAsync(this.WarehouseOutputService);
+  }
+  CompanyChange() {
+    this.CategoryDepartmentSearch();
+  }
+  CategoryDepartmentSearch() {
+    this.CategoryDepartmentService.BaseParameter.CompanyID = this.WarehouseOutputService.BaseParameter.CompanyID;
+    this.CategoryDepartmentService.ComponentGetByMembershipID_CompanyID_ActiveToListAsync(this.WarehouseOutputService);
+    this.CategoryDepartmentService.ComponentGetByCompanyIDAndActiveToList(this.WarehouseOutputService);
   }
   DateBegin(value) {
     this.WarehouseOutputService.BaseParameter.DateBegin = new Date(value);
@@ -57,21 +74,18 @@ export class WarehouseOutputComponent {
       if (this.WarehouseOutputService.DataSourceFilter) {
         this.WarehouseOutputService.DataSourceFilter.filter = this.WarehouseOutputService.BaseParameter.SearchString.toLowerCase();
       }
-    }
-    else {
-      this.WarehouseOutputService.IsShowLoading = true;
-      this.WarehouseOutputService.BaseParameter.MembershipID = Number(localStorage.getItem(environment.UserID));
-      this.WarehouseOutputService.GetByMembershipID_DateBegin_DateEndToListAsync().subscribe(
-        res => {
+    } else {
+      this.WarehouseOutputService.IsShowLoading = true;      
+      this.WarehouseOutputService.GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync().subscribe(
+        (res) => {
           this.WarehouseOutputService.List = (res as BaseResult).List.sort((a, b) => (a.Date < b.Date ? 1 : -1));
 
           if (this.WarehouseOutputService.BaseParameter.IsComplete == true) {
-            this.WarehouseOutputService.ListFilter = this.WarehouseOutputService.List.filter(o => o.Description == "MES");
-            this.WarehouseOutputService.ListFilter01 = this.WarehouseOutputService.List.filter(o => o.Description != "MES");
-          }
-          else {
-            this.WarehouseOutputService.ListFilter = this.WarehouseOutputService.List.filter(o => o.Description == "MES" && o.IsComplete != true);
-            this.WarehouseOutputService.ListFilter01 = this.WarehouseOutputService.List.filter(o => o.Description != "MES" && o.IsComplete != true);
+            this.WarehouseOutputService.ListFilter = this.WarehouseOutputService.List.filter((o) => o.Description == 'MES');
+            this.WarehouseOutputService.ListFilter01 = this.WarehouseOutputService.List.filter((o) => o.Description != 'MES');
+          } else {
+            this.WarehouseOutputService.ListFilter = this.WarehouseOutputService.List.filter((o) => o.Description == 'MES' && o.IsComplete != true);
+            this.WarehouseOutputService.ListFilter01 = this.WarehouseOutputService.List.filter((o) => o.Description != 'MES' && o.IsComplete != true);
           }
 
           this.WarehouseOutputService.ListFilter = this.WarehouseOutputService.ListFilter.sort((a, b) => (a.ID < b.ID ? 1 : -1));
@@ -84,45 +98,16 @@ export class WarehouseOutputComponent {
           this.WarehouseOutputService.DataSourceFilter = new MatTableDataSource(this.WarehouseOutputService.ListFilter01);
           this.WarehouseOutputService.DataSourceFilter.sort = this.WarehouseOutputSort1;
           this.WarehouseOutputService.DataSourceFilter.paginator = this.WarehouseOutputPaginator1;
-
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.WarehouseOutputService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
   WarehouseOutputDelete(element: WarehouseOutput) {
     this.WarehouseOutputService.BaseParameter.ID = element.ID;
     this.NotificationService.warn(this.WarehouseOutputService.ComponentDelete(this.WarehouseOutputSort, this.WarehouseOutputPaginator));
-  }
-  WarehouseOutputModal(element: WarehouseOutput) {
-    this.WarehouseOutputService.BaseParameter.BaseModel = element;
-    const dialogConfig = new MatDialogConfig();
-    dialogConfig.disableClose = true;
-    dialogConfig.autoFocus = true;
-    dialogConfig.width = environment.DialogConfigWidth;
-    const dialog = this.Dialog.open(WarehouseOutputModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-      this.WarehouseOutputSearch();
-    });
-  }
-  WarehouseOutputAdd() {
-    this.WarehouseOutputService.IsShowLoading = true;
-    this.WarehouseOutputService.BaseParameter.ID = environment.InitializationNumber;
-    this.WarehouseOutputService.GetByIDAsync().subscribe(
-      res => {
-        this.WarehouseOutputService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
-        this.WarehouseOutputModal(this.WarehouseOutputService.BaseParameter.BaseModel);
-      },
-      err => {
-      },
-      () => {
-        this.WarehouseOutputService.IsShowLoading = false;
-      }
-    );
-  }
+  }  
 }
-

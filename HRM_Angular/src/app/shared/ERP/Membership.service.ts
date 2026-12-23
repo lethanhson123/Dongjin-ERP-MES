@@ -67,8 +67,8 @@ export class MembershipService extends BaseService {
   List: Membership[] | undefined;
   ListFilter: Membership[] | undefined;
   FormData!: Membership;
-  APIURL: string = environment.APIMembershipURL;
-  APIRootURL: string = environment.APIMembershipRootURL;
+  APIURL: string = environment.APIHRMURL;
+  APIRootURL: string = environment.APIHRMRootURL;
   constructor(public httpClient: HttpClient) {
     super(httpClient);
     this.Controller = 'Membership';

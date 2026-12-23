@@ -1,0 +1,60 @@
+.bom-cutting-list-convert-suggestion-modal {
+    min-width: 720px;
+    max-width: 90vw;
+}
+
+.suggestion-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+}
+
+.suggestion-modal-header {
+    border-bottom: 1px solid #dee2e6;
+}
+
+.suggestion-modal-header h5 {
+    margin: 0 0 6px;
+}
+
+.suggestion-modal-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    font-size: 14px;
+}
+
+.suggestion-modal-summary span {
+    font-size: 14px;
+}
+
+.suggestion-modal-body {
+    max-height: 60vh;
+    overflow: auto;
+    padding: 12px 16px;
+}
+
+.suggestion-modal-body th {
+    white-space: nowrap;
+    background-color: #f8f9fa;
+}
+
+.suggestion-prefix-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+.suggestion-prefix-match {
+    background-color: #d1e7dd;
+    color: #146c43;
+}
+
+.suggestion-delta-match {
+    font-weight: 700;
+    color: #198754;
+}

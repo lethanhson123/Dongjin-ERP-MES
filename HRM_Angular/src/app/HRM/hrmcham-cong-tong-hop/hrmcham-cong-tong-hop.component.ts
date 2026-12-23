@@ -7,6 +7,7 @@ import { environment } from 'src/environments/environment';
 import { CompanyService } from 'src/app/shared/ERP/Company.service';
 import { CategoryHRMPhongBanService } from 'src/app/shared/ERP/CategoryHRMPhongBan.service';
 import { HRMChamCongTongHopService } from 'src/app/shared/ERP/HRMChamCongTongHop.service';
+import { LanguageService } from 'src/app/shared/Language.service';
 
 @Component({
   selector: 'app-hrmcham-cong-tong-hop',
@@ -23,7 +24,9 @@ export class HRMChamCongTongHopComponent implements OnInit {
     public CompanyService: CompanyService,
     public CategoryHRMPhongBanService: CategoryHRMPhongBanService,
     public NotificationService: NotificationService,
+    public LanguageService: LanguageService,
   ) {
+    this.LanguageService.OnLanguageChange.subscribe(() => this.UpdateDepartmentNames());
     this.HRMChamCongTongHopService.BaseParameter.CompanyID = 16;
     this.HRMChamCongTongHopService.BaseParameter.CategoryHRMPhongBanID = 0;
     this.HRMChamCongTongHopService.BaseParameter.Date = new Date();
@@ -66,7 +69,8 @@ export class HRMChamCongTongHopComponent implements OnInit {
     this.HRMChamCongTongHopService.BaseParameter.BaseModel = {
       ...(this.HRMChamCongTongHopService.BaseParameter.BaseModel || {}),
       IsOffice: this.IsOffice,
-    }; 
+      IsAll: false,
+    };
   }
 
   SetOffice(isOffice: boolean) {
@@ -76,10 +80,13 @@ export class HRMChamCongTongHopComponent implements OnInit {
     this.Search();
   }
 
+  ExportAll = false;
+
   ExportExcel() {
     this.HRMChamCongTongHopService.BaseParameter.BaseModel = {
       ...(this.HRMChamCongTongHopService.BaseParameter.BaseModel || {}),
       IsOffice: this.IsOffice,
+      IsAll: this.ExportAll,
     };
     this.HRMChamCongTongHopService.IsShowLoading = true;
     this.HRMChamCongTongHopService.GetByCompanyID_CategoryHRMPhongBanID_DateAsyncToExcel().subscribe(
@@ -96,8 +103,70 @@ export class HRMChamCongTongHopComponent implements OnInit {
     );
   }
 
+  Holidays: any[] = [];
+
+  private LoadHolidays(): void {
+    const dateValue = this.HRMChamCongTongHopService.BaseParameter.Date;
+    const date = dateValue ? new Date(dateValue) : new Date();
+    const companyID = Number(this.HRMChamCongTongHopService.BaseParameter.CompanyID);
+    this.HRMChamCongTongHopService.GetHolidays(companyID, date.getFullYear()).subscribe(
+      (res: any) => this.Holidays = res?.List || [],
+      () => this.Holidays = [],
+    );
+  }
+
+  GetHolidayName(value: string | Date): string {
+    const dateKey = this.HRMChamCongTongHopService.FormatDate(new Date(value));
+    const holiday = this.Holidays.find(item => {
+      const begin = String(item.DateBegin || '').substring(0, 10);
+      const end = String(item.DateEnd || '').substring(0, 10);
+      return begin <= dateKey && dateKey <= end;
+    });
+    return holiday?.Name || holiday?.Description || holiday?.Code || '';
+  }
+
   Search() {
+    this.LoadHolidays();
+    this.HRMChamCongTongHopService.BaseParameter.BaseModel = {
+      ...(this.HRMChamCongTongHopService.BaseParameter.BaseModel || {}),
+      IsOffice: this.IsOffice,
+      IsAll: false,
+    } as any;
     this.HRMChamCongTongHopService.Search(this.TongHopSort, this.TongHopPaginator);
+  }
+
+  GetDepartmentName(row: any): string {
+    const department = this.CategoryHRMPhongBanService.List?.find(item =>
+      Number(item.ID) === Number(row.CategoryHRMPhongBanID));
+    if (!department) return row.CategoryHRMPhongBanName || '';
+    if (this.LanguageService.Language === 'vi') {
+      return department.Description || department.Name || department.Display || '';
+    }
+    if (this.LanguageService.Language === 'kr') {
+      return department.Display || department.Name || department.Description || '';
+    }
+    return department.Name || department.Display || department.Description || '';
+  }
+
+  private UpdateDepartmentNames(): void {
+    const rows = this.HRMChamCongTongHopService.List || [];
+    rows.forEach(row => row.CategoryHRMPhongBanName = this.GetDepartmentName(row));
+    this.HRMChamCongTongHopService.DataSource?.data &&
+      (this.HRMChamCongTongHopService.DataSource.data = rows);
+  }
+
+  GetStatusName(status: string): string {
+    const statusKeys: { [key: string]: string } = {
+      'Đã đi làm': 'statusWorked',
+      'Đã chấm công': 'statusCheckedIn',
+      'Nghỉ làm': 'statusAbsent',
+      'Không có ca kế hoạch': 'statusNoPlannedShift',
+      'Chưa chấm công giờ vào': 'statusMissingCheckIn',
+      'Chưa chấm công giờ ra': 'statusMissingCheckOut',
+      'Thiếu chấm công': 'statusMissingAttendance',
+    };
+    const key = statusKeys[status];
+    return key ? this.LanguageService.TranslateService.instant(`hrm-cham-cong-tong-hop.${key}`) : (status || '');
   }
 
   getStatusBadgeStyle(status: string): { [key: string]: string } {

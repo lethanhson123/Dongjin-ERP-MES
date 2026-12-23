@@ -1,4 +1,4 @@
-<header class="page-topbar" id="header">
+<header class="page-topbar" id="header" *ngIf="!IsPopupLayout">
   <div class="navbar navbar-fixed">
     <nav class="navbar-main navbar-color nav-collapsible sideNav-lock navbar-dark gradient-45deg-blue-grey-blue-grey">
       <div class="nav-wrapper">
@@ -64,7 +64,7 @@
     </nav>
   </div>
 </header>
-<aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark sidenav-active-rounded">
+<aside class="sidenav-main nav-expanded nav-lock nav-collapsible sidenav-dark sidenav-active-rounded" *ngIf="!IsPopupLayout">
   <div class="brand-sidebar">
     <h1 class="logo-wrapper"><a class="brand-logo darken-1" routerLink="/Homepage"><span
           class="logo-text hide-on-med-and-down">DONGJIN - HRM</span></a><a class="navbar-toggler" href="#"><i
@@ -117,7 +117,7 @@
     class="sidenav-trigger btn-sidenav-toggle btn-floating btn-medium waves-effect waves-light hide-on-large-only"
     href="#" data-target="slide-out"><i class="material-icons">menu</i></a>
 </aside>
-<div id="main">
+<div id="main" [class.annualLeaveWorker-popup-main]="IsPopupLayout">
   <div class="row">
     <router-outlet></router-outlet>
   </div>

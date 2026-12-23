@@ -10,25 +10,31 @@
     </label>
   </div>
   <div class="col s12 m12 l1">
-    <button style="width: 100%;" title="Save" class="btn waves-effect waves-light cyan d-inline-flex align-items-center justify-content-center" (click)="Save()"><i class="material-icons">save</i></button>    
+    <button style="width: 100%;" title="Save"
+      class="btn waves-effect waves-light cyan d-inline-flex align-items-center justify-content-center"
+      (click)="Save()"><i class="material-icons">save</i></button>
   </div>
-  <div class="col s12 m12 l1">    
-    <button title="Close" class="btn waves-effect waves-light purple lightrn-1 d-inline-flex align-items-center justify-content-center" (click)="Close()"><i class="material-icons">close</i></button>
+  <div class="col s12 m12 l1">
+    <button title="Close"
+      class="btn waves-effect waves-light purple lightrn-1 d-inline-flex align-items-center justify-content-center"
+      (click)="Close()"><i class="material-icons">close</i></button>
   </div>
 </div>
 <div class="row">
-  <div class="col s4 m4 l4">
+  <div class="col s4 m4 l2">
     <div class="row">
       <div class="col s4 m4 l4">
         <label>ID</label>
       </div>
       <div class="col s8 m8 l8">
-        <input disabled placeholder="ID" [(ngModel)]="HRMChamCongLichSuService.BaseParameter.BaseModel.ID" type="number"
+        <input placeholder="ID" [(ngModel)]="HRMChamCongLichSuService.BaseParameter.BaseModel.ID" type="number"
           class="form-control">
       </div>
     </div>
+  </div>
+  <div class="col s4 m4 l4">
     <div class="row">
-      <div class="col s4 m4 l4">
+      <div class="col s4 m4 l3">
         <label>Mã nhân viên</label>
       </div>
       <div class="col s8 m8 l8">
@@ -37,7 +43,7 @@
       </div>
     </div>
   </div>
-  <div class="col s4 m4 l4">
+  <div class="col s4 m4 l3">
     <div class="row">
       <div class="col s4 m4 l4">
         <label>Thời gian</label>
@@ -48,37 +54,16 @@
           type="datetime-local" class="form-control" autocomplete="off">
       </div>
     </div>
-    <div class="row">
-      <div class="col s4 m4 l4">
-        <label>Note</label>
-      </div>
-      <div class="col s8 m8 l8">
-        <input placeholder="Note" [(ngModel)]="HRMChamCongLichSuService.BaseParameter.BaseModel.Note" type="text"
-          class="form-control">
-      </div>
-    </div>
   </div>
-  <div class="col s4 m4 l4">
+  <div class="col s4 m4 l3">
     <div class="row">
       <div class="col s4 m4 l4">
         <label>Company</label>
       </div>
       <div class="col s8 m8 l8">
-        <select class="browser-default form-select form-control" (change)="CompanyChange()"
+        <select class="browser-default form-select form-control"
           [(ngModel)]="HRMChamCongLichSuService.BaseParameter.BaseModel.CompanyID">
           <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
-            {{item.Name}}</option>
-        </select>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col s4 m4 l4">
-        <label>Department</label>
-      </div>
-      <div class="col s8 m8 l8">
-        <select class="browser-default form-select"
-          [(ngModel)]="HRMChamCongLichSuService.BaseParameter.BaseModel.CategoryDepartmentID">
-          <option *ngFor="let item of CategoryDepartmentService.ListParent;" [value]="item.ID">
             {{item.Name}}</option>
         </select>
       </div>

@@ -1,9 +1,17 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MatTableDataSource } from '@angular/material/table';
 import { environment } from 'src/environments/environment';
-import { AnnualLeaveRequest, AnnualLeaveRequestExcelDownload } from './AnnualLeaveRequest.model';
+import { LanguageService } from 'src/app/shared/Language.service';
+import { AnnualLeaveDepartmentOption } from './AnnualLeaveDepartmentOption.model';
+import {
+  AnnualLeaveRequest,
+  AnnualLeaveRequestExcelDownload,
+  AnnualLeaveRequestFilter,
+  AnnualLeaveRequestEmployeeOptionsResult,
+} from './AnnualLeaveRequest.model';
 import { BaseService } from '../ERP/Base.service';
 import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 
@@ -14,7 +22,7 @@ import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 export class AnnualLeaveRequestService extends BaseService {
   DisplayColumns001: string[] = ['No', 'Id', 'Status', 'RequestCode', 'EmployeeCode', 'EmployeeName', 'LeaveDays', 'SubmitDate', 'CompletedDate', 'Detail'];
   DisplayColumns002: string[] = ['EmployeeCode', 'EmployeeName', 'LeaveDays'];
-  DisplayColumns004: string[] = ['No', 'Id', 'RequestCode', 'EmployeeCode', 'EmployeeName', 'DepartmentName', 'LeaveType', 'LeaveDays', 'FromDate', 'ToDate', 'LeaveReason', 'Status', 'CreatedDate'];
+  DisplayColumns004: string[] = ['No', 'Id', 'RequestCode', 'EmployeeCode', 'EmployeeName', 'DepartmentName', 'Source', 'LeaveType', 'LeaveDays', 'FromDate', 'ToDate', 'LeaveReason', 'Status', 'CreatedDate'];
 
   List: AnnualLeaveRequest[] | undefined;
   ListFilter: AnnualLeaveRequest[] | undefined;
@@ -23,7 +31,7 @@ export class AnnualLeaveRequestService extends BaseService {
   FormData!: AnnualLeaveRequest;
   APIURL: string = environment.APIRDURL;
   APIRootURL: string = environment.APIRDRootURL;
-  constructor(public httpClient: HttpClient) {
+  constructor(public httpClient: HttpClient, public LanguageService: LanguageService) {
     super(httpClient);
     this.Controller = 'AnnualLeaveRequest';
   }
@@ -33,6 +41,25 @@ export class AnnualLeaveRequestService extends BaseService {
     const formUpload: FormData = new FormData();
     formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
     return this.httpClient.post(url, formUpload, { headers: this.Headers });
+  }
+
+  GetDepartmentOptionsAsync(filter?: AnnualLeaveRequestFilter): Observable<AnnualLeaveDepartmentOption[]> {
+    const url = this.APIURL + this.Controller + '/GetDepartmentOptionsAsync';
+    const formUpload: FormData = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify({
+      ...(filter || this.BaseParameter),
+      Language: this.LanguageService.Language,
+    }));
+    return this.httpClient.post<AnnualLeaveDepartmentOption[]>(url, formUpload, { headers: this.Headers });
+  }
+
+  GetEmployeeOptionsAsync(filter: AnnualLeaveRequestFilter): Observable<AnnualLeaveRequestEmployeeOptionsResult> {
+    const url = this.APIURL + this.Controller + '/GetEmployeeOptionsAsync';
+    const formUpload = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify(filter));
+    return this.httpClient.post<AnnualLeaveRequestEmployeeOptionsResult>(
+      url, formUpload, { headers: this.Headers },
+    );
   }
 
   SaveFullAsync(model: any) {
@@ -49,10 +76,17 @@ export class AnnualLeaveRequestService extends BaseService {
     return this.httpClient.post(url, formUpload, { headers: this.Headers });
   }
 
-  GetByCompanyID_DateBegin_DateEnd_SearchStringToExcelAsync() {
+  GetPagedListAsync(filter: AnnualLeaveRequestFilter) {
+    const url = this.APIURL + this.Controller + '/GetPagedListAsync';
+    const formUpload: FormData = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify(filter));
+    return this.httpClient.post(url, formUpload, { headers: this.Headers });
+  }
+
+  GetByCompanyID_DateBegin_DateEnd_SearchStringToExcelAsync(filter?: AnnualLeaveRequestFilter) {
     const url = this.APIURL + this.Controller + '/GetByCompanyID_DateBegin_DateEnd_SearchStringToExcelAsync';
     const formUpload: FormData = new FormData();
-    formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+    formUpload.append('BaseParameter', JSON.stringify(filter || this.BaseParameter));
     return this.httpClient.post(url, formUpload, {
       headers: this.Headers,
       observe: 'response',

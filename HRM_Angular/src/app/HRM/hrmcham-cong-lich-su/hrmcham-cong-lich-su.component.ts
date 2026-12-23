@@ -46,18 +46,24 @@ export class HRMChamCongLichSuComponent implements OnInit {
     this.HRMChamCongLichSuService.BaseParameter.CategoryHRMPhongBanID = 0;
   }
 
-  ngAfterViewInit(): void { 
+  ngAfterViewInit(): void {
     this.HRMChamCongLichSuService.SummaryDataSource.sort = this.HRMChamCongLichSuSort004;
     this.HRMChamCongLichSuService.SummaryDataSource.paginator = this.HRMChamCongLichSuPaginator004;
   }
 
-  DateBegin(value) { this.HRMChamCongLichSuService.BaseParameter.DateBegin = new Date(value); }
-  DateEnd(value) { this.HRMChamCongLichSuService.BaseParameter.DateEnd = new Date(value); }
+  DateBegin(value) {
+    this.HRMChamCongLichSuService.BaseParameter.DateBegin = new Date(value);
+  }
+  DateEnd(value) {
+    this.HRMChamCongLichSuService.BaseParameter.DateEnd = new Date(value);
+  }
   CompanySearch() {
     this.CompanyService.ComponentGetByMembershipID_ActiveToListAsync(this.HRMChamCongLichSuService);
     this.CategoryHRMPhongBanSearch();
   }
-  CompanyChange() { this.CategoryHRMPhongBanSearch(); }
+  CompanyChange() {
+    this.CategoryHRMPhongBanSearch();
+  }
   CategoryHRMPhongBanSearch() {
     this.CategoryHRMPhongBanService.BaseParameter.CompanyID = this.HRMChamCongLichSuService.BaseParameter.CompanyID;
     this.CategoryHRMPhongBanService.BaseParameter.Active = true;
@@ -68,7 +74,7 @@ export class HRMChamCongLichSuComponent implements OnInit {
     this.HRMChamCongLichSuService.IsShowLoading = true;
     this.HRMChamCongLichSuService.BaseParameter.ID = ID;
     this.HRMChamCongLichSuService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.HRMChamCongLichSuService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.HRMChamCongLichSuService.BaseParameter.BaseModel.CompanyID = this.HRMChamCongLichSuService.BaseParameter.CompanyID;
         const dialogConfig = new MatDialogConfig();
@@ -78,8 +84,10 @@ export class HRMChamCongLichSuComponent implements OnInit {
         const dialog = this.Dialog.open(HRMChamCongLichSuModalComponent, dialogConfig);
         dialog.afterClosed().subscribe(() => this.HRMChamCongLichSuSearch());
       },
-      () => { },
-      () => { this.HRMChamCongLichSuService.IsShowLoading = false; },
+      () => {},
+      () => {
+        this.HRMChamCongLichSuService.IsShowLoading = false;
+      },
     );
   }
 
@@ -87,15 +95,20 @@ export class HRMChamCongLichSuComponent implements OnInit {
     this.HRMChamCongLichSuService.IsShowLoading = true;
     this.HRMChamCongLichSuService.GetHRMMayChamCongToHRMChamCongLichSuViaZK().subscribe(
       () => this.HRMChamCongLichSuSearch(),
-      () => { this.NotificationService.warn(environment.SaveNotSuccess); this.HRMChamCongLichSuService.IsShowLoading = false; },
-      () => { this.HRMChamCongLichSuService.IsShowLoading = false; },
+      () => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
+        this.HRMChamCongLichSuService.IsShowLoading = false;
+      },
+      () => {
+        this.HRMChamCongLichSuService.IsShowLoading = false;
+      },
     );
   }
 
   HRMChamCongLichSuSearch() {
     this.HRMChamCongLichSuService.IsShowLoading = true;
     this.HRMChamCongLichSuService.GetByCompanyID_CategoryHRMPhongBanID_DateBegin_DateEnd_SearchStringToSummaryAsync().subscribe(
-      res => {
+      (res) => {
         const response = res as BaseResult;
         this.HRMChamCongLichSuService.SummaryList = response.ListSummary || [];
         this.HRMChamCongLichSuService.SummaryDataSource = new MatTableDataSource(this.HRMChamCongLichSuService.SummaryList);
@@ -117,9 +130,13 @@ export class HRMChamCongLichSuComponent implements OnInit {
         this.HRMChamCongLichSuService.DataSource02 = new MatTableDataSource(this.HRMChamCongLichSuService.ListChild);
         this.HRMChamCongLichSuService.DataSource02.sort = this.HRMChamCongLichSuSort02;
         this.HRMChamCongLichSuService.DataSource02.paginator = this.HRMChamCongLichSuPaginator02;
+
+        console.log(this.HRMChamCongLichSuService.List);
       },
-      () => { },
-      () => { this.HRMChamCongLichSuService.IsShowLoading = false; },
+      () => {},
+      () => {
+        this.HRMChamCongLichSuService.IsShowLoading = false;
+      },
     );
   }
 
@@ -127,27 +144,39 @@ export class HRMChamCongLichSuComponent implements OnInit {
     this.HRMChamCongLichSuService.IsShowLoading = true;
     this.HRMChamCongLichSuService.BaseParameter.ID = element.ID;
     this.HRMChamCongLichSuService.RemoveAsync().subscribe(
-      () => { this.HRMChamCongLichSuSearch(); this.NotificationService.warn(environment.DeleteSuccess); },
+      () => {
+        this.HRMChamCongLichSuSearch();
+        this.NotificationService.warn(environment.DeleteSuccess);
+      },
       () => this.NotificationService.warn(environment.DeleteNotSuccess),
-      () => { this.HRMChamCongLichSuService.IsShowLoading = false; },
+      () => {
+        this.HRMChamCongLichSuService.IsShowLoading = false;
+      },
     );
   }
 
   HRMChamCongLichSuExcel() {
     this.HRMChamCongLichSuService.IsShowLoading = true;
     this.HRMChamCongLichSuService.GetByCompanyID_CategoryHRMPhongBanID_DateBegin_DateEnd_SearchStringToExcelAsync().subscribe(
-      res => window.open((res as BaseResult).Message, '_blank'),
+      (res) => window.open((res as BaseResult).Message, '_blank'),
       () => this.NotificationService.warn(environment.SaveNotSuccess),
-      () => { this.HRMChamCongLichSuService.IsShowLoading = false; },
+      () => {
+        this.HRMChamCongLichSuService.IsShowLoading = false;
+      },
     );
   }
 
   HRMChamCongLichSuSync() {
     this.HRMChamCongLichSuService.IsShowLoading = true;
     this.HRMChamCongLichSuService.CreateAutoAsync().subscribe(
-      () => { this.HRMChamCongLichSuSearch(); this.NotificationService.warn(environment.SaveSuccess); },
+      () => {
+        this.HRMChamCongLichSuSearch();
+        this.NotificationService.warn(environment.SaveSuccess);
+      },
       () => this.NotificationService.warn(environment.SaveNotSuccess),
-      () => { this.HRMChamCongLichSuService.IsShowLoading = false; },
+      () => {
+        this.HRMChamCongLichSuService.IsShowLoading = false;
+      },
     );
-  }
+  }  
 }

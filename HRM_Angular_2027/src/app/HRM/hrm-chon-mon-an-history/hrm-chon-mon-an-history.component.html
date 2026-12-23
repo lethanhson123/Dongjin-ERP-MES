@@ -1,0 +1,43 @@
+<div *ngIf="ErrorMessage" class="meal-history-error" role="alert">{{ ErrorMessage }}</div>
+<div class="meal-history-table-wrap">
+  <table mat-table matSort class="meal-history-table" [dataSource]="HRMChamCongNhaAnService.DataSource">
+    <ng-container matColumnDef="No">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">No</th>
+      <td mat-cell *matCellDef="let row; index as i">
+        {{ PageIndex * PageSize + i + 1 }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="ID">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">ID</th>
+      <td mat-cell *matCellDef="let row">{{ row.ID }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="MembershipCode">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">{{ 'hrm_chon_mon_an.history.employee' | translate }}</th>
+      <td mat-cell *matCellDef="let row"><b>{{ row.MembershipCode }} - {{ row.MembershipName }}</b></td>
+    </ng-container>
+
+    <ng-container matColumnDef="Date">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">{{ 'hrm_chon_mon_an.history.time' | translate }}</th>
+      <td mat-cell *matCellDef="let row">{{ row.Date | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="CategoryHRMSuatAnName">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">{{ 'hrm_chon_mon_an.history.meal' | translate }}</th>
+      <td mat-cell *matCellDef="let row">{{ row.CategoryHRMSuatAnName }}</td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="DisplayColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: DisplayColumns"></tr>
+  </table>
+</div>
+<mat-paginator
+  [length]="TotalCount"
+  [pageIndex]="PageIndex"
+  [pageSize]="PageSize"
+  [pageSizeOptions]="[10]"
+  [showFirstLastButtons]
+  (page)="PageChanged($event)"
+></mat-paginator>
+<app-loading *ngIf="HRMChamCongNhaAnService.IsShowLoading"></app-loading>

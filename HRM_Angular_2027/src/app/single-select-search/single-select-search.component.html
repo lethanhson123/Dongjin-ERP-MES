@@ -1,0 +1,67 @@
+<div
+  #selectTrigger
+  class="ant-select singleSelectSearch-trigger"
+  role="button"
+  tabindex="0"
+  cdkOverlayOrigin
+  #selectOrigin="cdkOverlayOrigin"
+  [attr.aria-disabled]="Disabled"
+  [class.singleSelectSearch-trigger-disabled]="Disabled"
+  [attr.aria-expanded]="IsOpen"
+  [attr.aria-haspopup]="'listbox'"
+  (click)="Toggle($event)"
+  (keydown.enter)="!Disabled && Toggle($event)"
+  (keydown.space)="$event.preventDefault(); !Disabled && Toggle($event)"
+  (keydown.arrowdown)="$event.preventDefault(); !Disabled && !IsOpen && Toggle($event)">
+  <span class="singleSelectSearch-value" [class.singleSelectSearch-placeholder]="!SelectedOption">
+    {{ SelectedOption?.Label || Placeholder }}
+  </span>
+  <span *ngIf="SelectedOption && !Disabled" role="button" tabindex="0" class="singleSelectSearch-clear" aria-label="Clear selection" (click)="Clear($event)" (keydown.enter)="Clear($event)" (keydown.space)="$event.preventDefault(); Clear($event)">×</span>
+  <i class="material-icons singleSelectSearch-arrow" aria-hidden="true">{{ IsOpen ? 'arrow_drop_up' : 'arrow_drop_down' }}</i>
+</div>
+
+<ng-template
+  cdk-connected-overlay
+  [cdkConnectedOverlayOrigin]="selectOrigin"
+  [cdkConnectedOverlayOpen]="IsOpen"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayPush]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  cdkConnectedOverlayPanelClass="singleSelectSearch-panel"
+  [cdkConnectedOverlayPositions]="OverlayPositions"
+  (attach)="OnAttach()"
+  (backdropClick)="OnBackdropClick()">
+  <section class="singleSelectSearch-overlay ant-app" [style.width.px]="OverlayWidth" (click)="$event.stopPropagation()" (keydown.escape)="$event.stopPropagation(); Close(true)">
+    <input *ngIf="SearchEnabled"
+      #searchInput
+      class="ant-input singleSelectSearch-input"
+      type="text"
+      [placeholder]="Placeholder"
+      [value]="SearchText"
+      (input)="OnSearch($any($event.target).value)"
+      (keydown)="$event.stopPropagation()"
+      (keydown)="OnSearchKeydown($event)">
+    <div class="singleSelectSearch-options" role="listbox" [attr.aria-busy]="Loading">
+      <div *ngIf="Loading" class="singleSelectSearch-status" role="status">{{ LoadingText }}</div>
+      <div *ngIf="ErrorMessage" class="singleSelectSearch-error" role="alert">
+        <span *ngIf="ErrorMessage !== 'annual-leave-worker.form.workerLookupFailed'; else translatedLookupError">{{ ErrorMessage }}</span>
+        <ng-template #translatedLookupError><span>{{ ErrorMessage | translate }}</span></ng-template>
+        <button type="button" class="singleSelectSearch-retry" (click)="$event.stopPropagation(); Retry.emit()">{{ RetryText }}</button>
+      </div>
+      <button
+        *ngFor="let option of Options; let index = index; trackBy: TrackOption"
+        type="button"
+        class="singleSelectSearch-option"
+        role="option"
+        [attr.data-single-select-index]="index"
+        [attr.aria-selected]="option.Value === Value"
+        [class.singleSelectSearch-option-active]="index === ActiveIndex"
+        (mouseenter)="ActiveIndex = index"
+        (click)="OnOptionClick(option, $event)">{{ option.Label }}</button>
+      <div *ngIf="!Loading && !ErrorMessage && !Options.length" class="singleSelectSearch-status" role="status">
+        {{ EmptyMessage || NoResultsText }}
+      </div>
+    </div>
+  </section>
+</ng-template>

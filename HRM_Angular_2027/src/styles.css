@@ -1,0 +1,5 @@
+@import '~maplibre-gl/dist/maplibre-gl.css';
+@import './assets/css/ant-design.css';
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }

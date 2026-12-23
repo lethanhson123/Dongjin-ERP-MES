@@ -1,22 +1,29 @@
-import { AfterViewInit, Component } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, ViewChild } from '@angular/core';
 import { MAT_DATE_FORMATS } from '@angular/material/core';
 import { MatDatepicker } from '@angular/material/datepicker';
 import { PageEvent } from '@angular/material/paginator';
 import { Sort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
+import { Subscription } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { BaseResult } from 'src/app/shared/ERP/BaseResult.model';
 import { NotificationService } from 'src/app/shared/Notification.service';
 import { CompanyService } from 'src/app/shared/ERP/Company.service';
-import { CategoryHRMPhongBanService } from 'src/app/shared/ERP/CategoryHRMPhongBan.service';
 import { LanguageService } from 'src/app/shared/Language.service';
 import { AnnualLeaveBalanceService } from 'src/app/shared/RD/AnnualLeaveBalance.service';
 import {
   AnnualLeaveBalanceSyncApiResult,
   AnnualLeaveBalanceSyncFilter,
 } from 'src/app/shared/RD/AnnualLeaveBalance.model';
-import { AnnualLeaveOverview, AnnualLeaveOverviewFilter } from 'src/app/shared/RD/AnnualLeaveOverview.model';
+import {
+  AnnualLeaveOverview,
+  AnnualLeaveOverviewEmployeeOptionsFilter,
+  AnnualLeaveOverviewFilter,
+} from 'src/app/shared/RD/AnnualLeaveOverview.model';
 import { AnnualLeaveOverviewService } from 'src/app/shared/RD/AnnualLeaveOverview.service';
+import { AnnualLeaveDepartmentOption } from 'src/app/shared/RD/AnnualLeaveDepartmentOption.model';
+import { ColumnFilterOption, ColumnFilterValue } from 'src/app/table-column-filter/column-filter-option.model';
+import { TableColumnFilterComponent } from 'src/app/table-column-filter/table-column-filter.component';
 
 const ANNUAL_LEAVE_OVERVIEW_DATE_FORMATS = {
   parse: {
@@ -36,7 +43,12 @@ const ANNUAL_LEAVE_OVERVIEW_DATE_FORMATS = {
   styleUrls: ['./annual-leave-overview.component.css'],
   providers: [{ provide: MAT_DATE_FORMATS, useValue: ANNUAL_LEAVE_OVERVIEW_DATE_FORMATS }],
 })
-export class AnnualLeaveOverviewComponent implements AfterViewInit {
+export class AnnualLeaveOverviewComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('EmployeeTableColumnFilter')
+  EmployeeFilterComponent?: TableColumnFilterComponent;
+  @ViewChild('DepartmentTableColumnFilter')
+  DepartmentFilterComponent?: TableColumnFilterComponent;
+
   DisplayColumns: string[] = [
     'No',
     'EmployeeCode',
@@ -55,33 +67,255 @@ export class AnnualLeaveOverviewComponent implements AfterViewInit {
   SelectedYear = this.CurrentYear;
   SelectedYearDate = new Date(this.CurrentYear, 0, 1);
   SelectedCompanyID = 0;
-  SelectedDepartmentID = 0;
-  SelectedIsOffice: boolean | null = true;
+  DepartmentOptions: AnnualLeaveDepartmentOption[] = [];
+  SelectedIsOffice: boolean | null = null;
+  SelectedIsOfficeOption: boolean | 'all' = 'all';
   SearchString = '';
   IsLoading = true;
   IsSyncing = false;
   IsExporting = false;
   NoDataKey = 'hrm-nghi-phep.overview.messages.noData';
   PageIndex = 0;
-  PageSize = 20;
+  PageSize = 10;
   TotalCount = 0;
   SortBy = 'UsedDays';
   SortDirection: 'asc' | 'desc' = 'desc';
   DataSource = new MatTableDataSource<AnnualLeaveOverview>([]);
+  EmployeeFilterOptions: ColumnFilterOption[] = [];
+  EmployeeFilterSelection: ColumnFilterOption[] = [];
+  DepartmentFilterOptions: ColumnFilterOption[] = [];
+  DepartmentFilterSelection: ColumnFilterOption[] = [];
+  DepartmentFilterLoading = false;
+  DepartmentFilterError = '';
+  EmployeeFilterSearch = '';
+  EmployeeFilterLoading = false;
+  EmployeeFilterError = '';
+  EmployeeFilterHasMore = false;
+  private readonly MaximumEmployeeFilterSelectionCount = 500;
+  private readonly EmployeeFilterOptionsByValue = new Map<string, ColumnFilterOption>();
+  private EmployeeOptionsRequestId = 0;
+  private EmployeeOptionsPageIndex = 0;
+  private readonly EmployeeOptionsPageSize = 20;
+  private readonly EmployeeOptionsSearchDebounceMs = 300;
+  private EmployeeOptionsSearchTimer: ReturnType<typeof setTimeout> | null = null;
+  private EmployeeOptionsSubscription: Subscription | null = null;
+  private EmployeeOptionsFailedLoadMore = false;
+  private DepartmentOptionsRequestId = 0;
 
   constructor(
     public AnnualLeaveOverviewService: AnnualLeaveOverviewService,
     public AnnualLeaveBalanceService: AnnualLeaveBalanceService,
     public CompanyService: CompanyService,
-    public CategoryHRMPhongBanService: CategoryHRMPhongBanService,
     public LanguageService: LanguageService,
     public NotificationService: NotificationService,
   ) {}
+
+  EmployeeFilterSearchChanged(searchText: string): void {
+    this.EmployeeFilterSearch = searchText;
+    this.CancelEmployeeOptionsRequest();
+    this.EmployeeOptionsPageIndex = 0;
+    this.EmployeeOptionsFailedLoadMore = false;
+    this.EmployeeFilterOptions = [];
+    this.EmployeeFilterHasMore = false;
+    this.EmployeeFilterError = '';
+    this.EmployeeFilterLoading = true;
+
+    if (this.EmployeeOptionsSearchTimer) {
+      clearTimeout(this.EmployeeOptionsSearchTimer);
+    }
+    this.EmployeeOptionsSearchTimer = setTimeout(
+      () => this.LoadEmployeeOptions(false),
+      this.EmployeeOptionsSearchDebounceMs,
+    );
+  }
+
+  LoadMoreEmployeeOptions(): void {
+    if (!this.EmployeeFilterLoading && this.EmployeeFilterHasMore) {
+      this.LoadEmployeeOptions(true);
+    }
+  }
+
+  RetryEmployeeOptions(): void {
+    this.LoadEmployeeOptions(this.EmployeeOptionsFailedLoadMore);
+  }
+
+  ApplyEmployeeFilter(values: ColumnFilterValue[]): void {
+    if (values.length > this.MaximumEmployeeFilterSelectionCount) {
+      this.NotificationService.warn(this.LanguageService.TranslateService.instant(
+        'hrm-nghi-phep.overview.messages.employeeFilterLimitExceeded',
+        { maximum: this.MaximumEmployeeFilterSelectionCount },
+      ));
+      return;
+    }
+
+    const availableOptions = [
+      ...this.EmployeeFilterSelection,
+      ...this.EmployeeFilterOptions,
+      ...Array.from(this.EmployeeFilterOptionsByValue.values()),
+    ];
+    const optionsByValue = new Map<string, ColumnFilterOption>();
+    availableOptions.forEach(option => {
+      optionsByValue.set(`${typeof option.value}:${String(option.value)}`, option);
+    });
+    this.EmployeeFilterSelection = values
+      .map(value => optionsByValue.get(`${typeof value}:${String(value)}`)
+        || { value, label: String(value) });
+    this.PageIndex = 0;
+    this.Search(false);
+  }
+
+  ApplyDepartmentFilter(values: ColumnFilterValue[]): void {
+    const optionsByValue = new Map<string, ColumnFilterOption>();
+    this.DepartmentFilterOptions.forEach(option => {
+      optionsByValue.set(`${typeof option.value}:${String(option.value)}`, option);
+    });
+    this.DepartmentFilterSelection = values.map(value =>
+      optionsByValue.get(`${typeof value}:${String(value)}`)
+      || { value, label: String(value) });
+    this.LoadEmployeeOptions(false);
+    this.PageIndex = 0;
+    this.Search(false);
+  }
+
+  private ResetColumnFiltersForScopeChange(): void {
+    if (this.EmployeeFilterComponent?.IsOpen) {
+      this.EmployeeFilterComponent.ClosePanel();
+    }
+    if (this.DepartmentFilterComponent?.IsOpen) {
+      this.DepartmentFilterComponent.ClosePanel();
+    }
+
+    if (this.EmployeeOptionsSearchTimer) {
+      clearTimeout(this.EmployeeOptionsSearchTimer);
+      this.EmployeeOptionsSearchTimer = null;
+    }
+    this.CancelEmployeeOptionsRequest();
+    this.EmployeeFilterSelection = [];
+    this.DepartmentFilterSelection = [];
+    this.EmployeeFilterSearch = '';
+    this.EmployeeFilterOptions = [];
+    this.EmployeeFilterOptionsByValue.clear();
+    this.EmployeeOptionsPageIndex = 0;
+    this.EmployeeOptionsFailedLoadMore = false;
+    this.EmployeeFilterHasMore = false;
+    this.EmployeeFilterError = '';
+    this.EmployeeFilterLoading = false;
+    this.DepartmentOptionsRequestId++;
+    this.DepartmentOptions = [];
+    this.DepartmentFilterOptions = [];
+    this.DepartmentFilterLoading = false;
+    this.DepartmentFilterError = '';
+  }
+
+  private LoadEmployeeOptions(loadMore: boolean): void {
+    if (this.EmployeeOptionsSearchTimer) {
+      clearTimeout(this.EmployeeOptionsSearchTimer);
+      this.EmployeeOptionsSearchTimer = null;
+    }
+
+    if (this.SelectedCompanyID <= 0) {
+      this.CancelEmployeeOptionsRequest();
+      this.EmployeeFilterOptions = [];
+      this.EmployeeFilterHasMore = false;
+      this.EmployeeFilterError = '';
+      this.EmployeeFilterLoading = false;
+      return;
+    }
+
+    this.CancelEmployeeOptionsRequest();
+    const requestId = this.EmployeeOptionsRequestId;
+    const pageIndex = loadMore ? this.EmployeeOptionsPageIndex + 1 : 0;
+    if (!loadMore) {
+      this.EmployeeOptionsPageIndex = 0;
+      this.EmployeeFilterOptions = [];
+      this.EmployeeFilterHasMore = false;
+    }
+
+    this.EmployeeFilterLoading = true;
+    this.EmployeeFilterError = '';
+    this.EmployeeOptionsFailedLoadMore = loadMore;
+    const overviewFilter = this.BuildFilter();
+    const filter: AnnualLeaveOverviewEmployeeOptionsFilter = {
+      CompanyID: overviewFilter.CompanyID,
+      DepartmentID: overviewFilter.DepartmentID,
+      DepartmentIds: overviewFilter.DepartmentIds,
+      IsOffice: overviewFilter.IsOffice,
+      SearchString: overviewFilter.SearchString,
+      EmployeeSearchString: this.EmployeeFilterSearch.trim() || undefined,
+      PageIndex: pageIndex,
+      PageSize: this.EmployeeOptionsPageSize,
+    };
+
+    this.EmployeeOptionsSubscription = this.AnnualLeaveOverviewService.GetEmployeeOptionsAsync(filter).subscribe(
+      response => {
+        if (requestId !== this.EmployeeOptionsRequestId) {
+          return;
+        }
+
+        if (response.StatusCode && response.StatusCode >= 400) {
+          this.EmployeeFilterError = response.StatusCode < 500 && response.Message
+            ? response.Message
+            : this.LanguageService.TranslateService.instant(
+              'hrm-nghi-phep.overview.messages.loadEmployeeOptionsFailed',
+            );
+          return;
+        }
+
+        const pageOptions = (response.List || []).map(option => ({
+          value: option.EmployeeCode,
+          label: option.EmployeeName
+            ? `${option.EmployeeCode} — ${option.EmployeeName}`
+            : option.EmployeeCode,
+          keywords: option.EmployeeName || '',
+        }));
+        pageOptions.forEach(option => {
+          this.EmployeeFilterOptionsByValue.set(
+            `${typeof option.value}:${String(option.value)}`,
+            option,
+          );
+        });
+        this.EmployeeFilterOptions = loadMore
+          ? [...this.EmployeeFilterOptions, ...pageOptions]
+          : pageOptions;
+        this.EmployeeOptionsPageIndex = pageIndex;
+        this.EmployeeFilterHasMore = (pageIndex + 1) * this.EmployeeOptionsPageSize < (response.Count || 0);
+        this.EmployeeOptionsFailedLoadMore = false;
+      },
+      () => {
+        if (requestId !== this.EmployeeOptionsRequestId) {
+          return;
+        }
+
+        this.EmployeeFilterError = this.LanguageService.TranslateService.instant(
+          'hrm-nghi-phep.overview.messages.loadEmployeeOptionsFailed',
+        );
+        this.EmployeeFilterLoading = false;
+      },
+      () => {
+        if (requestId === this.EmployeeOptionsRequestId) {
+          this.EmployeeFilterLoading = false;
+        }
+      },
+    );
+  }
+
+  private CancelEmployeeOptionsRequest(): void {
+    this.EmployeeOptionsRequestId++;
+    this.EmployeeOptionsSubscription?.unsubscribe();
+    this.EmployeeOptionsSubscription = null;
+  }
 
   ngAfterViewInit(): void {
     setTimeout(() => {
       this.CompanySearch();
     });
+  }
+
+  ngOnDestroy(): void {
+    if (this.EmployeeOptionsSearchTimer) {
+      clearTimeout(this.EmployeeOptionsSearchTimer);
+    }
+    this.CancelEmployeeOptionsRequest();
   }
 
   CompanySearch(): void {
@@ -101,7 +335,8 @@ export class AnnualLeaveOverviewComponent implements AfterViewInit {
 
         if (this.CompanyService.ListFilter.length > 0) {
           this.SelectedCompanyID = this.CompanyService.ListFilter[0].ID;
-          this.CategoryHRMPhongBanSearch();
+          this.LoadDepartmentOptions();
+          this.LoadEmployeeOptions(false);
           this.Search();
         } else {
           this.DataSource.data = [];
@@ -126,44 +361,69 @@ export class AnnualLeaveOverviewComponent implements AfterViewInit {
   }
 
   CompanyChange(): void {
-    this.SelectedDepartmentID = 0;
+    this.ResetColumnFiltersForScopeChange();
     this.PageIndex = 0;
-    this.CategoryHRMPhongBanSearch();
+    this.LoadDepartmentOptions();
+    this.LoadEmployeeOptions(false);
     this.Search(false);
   }
 
-  CategoryHRMPhongBanSearch(): void {
-    this.CategoryHRMPhongBanService.ListFilter = [];
-    this.CategoryHRMPhongBanService.BaseParameter.CompanyID = this.SelectedCompanyID;
-    this.CategoryHRMPhongBanService.BaseParameter.Active = true;
-    this.CategoryHRMPhongBanService.GetByCompanyIDAndActiveToListAsync().subscribe(
-      response => {
-        const result = response as BaseResult;
-        if (result.StatusCode && result.StatusCode >= 400) {
-          this.CategoryHRMPhongBanService.ListFilter = [];
-          this.NotificationService.warn(
-            this.LanguageService.TranslateService.instant('hrm-nghi-phep.overview.messages.loadDepartmentFailed'),
-          );
-          return;
-        }
-
-        this.CategoryHRMPhongBanService.ListFilter = (result.List || [])
-          .sort((firstDepartment, secondDepartment) => firstDepartment.Name > secondDepartment.Name ? 1 : -1);
-      },
-      () => this.NotificationService.warn(
-        this.LanguageService.TranslateService.instant('hrm-nghi-phep.overview.messages.loadDepartmentFailed'),
-      ),
-    );
+  OfficeFilterChange(selectedOffice: boolean | 'all'): void {
+    this.SelectedIsOfficeOption = selectedOffice;
+    this.SelectedIsOffice = selectedOffice === 'all' ? null : selectedOffice;
+    this.ResetColumnFiltersForScopeChange();
+    this.LoadDepartmentOptions();
+    this.LoadEmployeeOptions(false);
+    this.Search();
   }
 
-  GetDepartmentName(department: any): string {
-    if (this.LanguageService.Language === 'vi') {
-      return department.Description || department.Name || department.Display || '';
+  SearchWithOptions(): void {
+    this.LoadDepartmentOptions();
+    this.LoadEmployeeOptions(false);
+    this.Search();
+  }
+
+  LoadDepartmentOptions(): void {
+    this.DepartmentOptions = [];
+    this.DepartmentFilterOptions = [];
+    const requestId = ++this.DepartmentOptionsRequestId;
+    this.DepartmentFilterError = '';
+    if (this.SelectedCompanyID <= 0) {
+      this.DepartmentFilterLoading = false;
+      return;
     }
-    if (this.LanguageService.Language === 'kr') {
-      return department.Display || department.Name || department.Description || '';
-    }
-    return department.Name || department.Display || department.Description || '';
+
+    this.DepartmentFilterLoading = true;
+    const filter = this.BuildFilter();
+    filter.DepartmentID = undefined;
+    filter.DepartmentIds = undefined;
+    filter.EmployeeCodes = undefined;
+    this.AnnualLeaveOverviewService.GetDepartmentOptionsAsync(filter).subscribe(
+      options => {
+        if (requestId !== this.DepartmentOptionsRequestId) {
+          return;
+        }
+        this.DepartmentOptions = options || [];
+        this.DepartmentFilterOptions = this.DepartmentOptions
+          .filter(option => option.Id != null)
+          .map(option => ({
+            value: option.Id!,
+            label: option.LocalizedName || option.Name,
+            keywords: option.Name,
+          }));
+        this.DepartmentFilterLoading = false;
+      },
+      () => {
+        if (requestId === this.DepartmentOptionsRequestId) {
+          this.DepartmentOptions = [];
+          this.DepartmentFilterOptions = [];
+          this.DepartmentFilterError = this.LanguageService.TranslateService.instant(
+            'hrm-nghi-phep.overview.messages.loadDepartmentFailed',
+          );
+          this.DepartmentFilterLoading = false;
+        }
+      },
+    );
   }
 
   Search(resetPage: boolean = true): void {
@@ -182,17 +442,7 @@ export class AnnualLeaveOverviewComponent implements AfterViewInit {
     this.DataSource.data = [];
     this.TotalCount = 0;
     this.IsLoading = true;
-    const filter: AnnualLeaveOverviewFilter = {
-      CompanyID: this.SelectedCompanyID,
-      Year: this.SelectedYear,
-      DepartmentID: this.SelectedDepartmentID > 0 ? this.SelectedDepartmentID : undefined,
-      IsOffice: this.SelectedIsOffice === null ? undefined : this.SelectedIsOffice,
-      SearchString: this.SearchString.trim() || undefined,
-      PageIndex: this.PageIndex,
-      PageSize: this.PageSize,
-      SortBy: this.SortBy,
-      SortDirection: this.SortDirection,
-    };
+    const filter = this.BuildFilter();
 
     this.AnnualLeaveOverviewService.GetPagedListAsync(filter).subscribe(
       response => {
@@ -261,9 +511,14 @@ export class AnnualLeaveOverviewComponent implements AfterViewInit {
     return {
       CompanyID: this.SelectedCompanyID,
       Year: this.SelectedYear,
-      DepartmentID: this.SelectedDepartmentID > 0 ? this.SelectedDepartmentID : undefined,
+      DepartmentIds: this.DepartmentFilterSelection.length > 0
+        ? this.DepartmentFilterSelection.map(option => Number(option.value))
+        : undefined,
       IsOffice: this.SelectedIsOffice === null ? undefined : this.SelectedIsOffice,
       SearchString: this.SearchString.trim() || undefined,
+      EmployeeCodes: this.EmployeeFilterSelection.length > 0
+        ? this.EmployeeFilterSelection.map(option => String(option.value))
+        : undefined,
       PageIndex: this.PageIndex,
       PageSize: this.PageSize,
       SortBy: this.SortBy,
@@ -284,24 +539,34 @@ export class AnnualLeaveOverviewComponent implements AfterViewInit {
     this.SelectedYear = selectedDate.getFullYear();
     this.SelectedYearDate = new Date(this.SelectedYear, 0, 1);
     datepicker.close();
+    if (this.DepartmentFilterComponent?.IsOpen) {
+      this.DepartmentFilterComponent.ClosePanel();
+    }
+    this.DepartmentFilterSelection = [];
+    this.LoadDepartmentOptions();
+    this.LoadEmployeeOptions(false);
     this.Search();
   }
 
   ResetFilters(): void {
+    this.ResetColumnFiltersForScopeChange();
+
     this.SelectedYear = this.CurrentYear;
     this.SelectedYearDate = new Date(this.CurrentYear, 0, 1);
-    this.PageSize = 20;
-    this.SelectedIsOffice = true;
-    this.SelectedDepartmentID = 0;
+    this.PageSize = 10;
+    this.SelectedIsOffice = null;
+    this.SelectedIsOfficeOption = 'all';
+    this.DepartmentFilterSelection = [];
     this.SearchString = '';
     this.SortBy = 'UsedDays';
     this.SortDirection = 'desc';
 
     if (this.CompanyService.ListFilter && this.CompanyService.ListFilter.length > 0) {
       this.SelectedCompanyID = this.CompanyService.ListFilter[0].ID;
-      this.CategoryHRMPhongBanSearch();
+      this.LoadDepartmentOptions();
     }
 
+    this.LoadEmployeeOptions(false);
     this.Search();
   }
 

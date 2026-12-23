@@ -39,6 +39,8 @@
         "noCompany": "직원 목록을 불러올 회사가 없습니다.",
         "loadCompanyFailed": "회사 목록을 불러오지 못했습니다.",
         "loadDepartmentFailed": "부서 목록을 불러오지 못했습니다.",
+        "loadEmployeeOptionsFailed": "직원 필터 옵션을 불러오지 못했습니다. 다시 시도해 주세요.",
+        "employeeFilterLimitExceeded": "한 번에 최대 {{maximum}}명의 직원만 선택할 수 있습니다.",
         "loadOverviewFailed": "연차 현황 데이터를 불러오지 못했습니다.",
         "syncSuccess": "연차 동기화가 완료되었습니다. 직원: {{total}}, 월별 발생: {{monthly}}, 근속 발생: {{seniority}}.",
         "syncFailed": "연차 잔여 일수를 동기화하지 못했습니다."
@@ -55,6 +57,7 @@
         "employeeCode": "사원 코드",
         "employeeName": "성명",
         "department": "부서",
+        "source": "구분",
         "leaveType": "휴가 유형",
         "leaveDays": "휴가 일수",
         "fromDate": "시작일",

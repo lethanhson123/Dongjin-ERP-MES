@@ -39,6 +39,8 @@
         "noCompany": "Không có công ty để tải danh sách nhân viên.",
         "loadCompanyFailed": "Không thể tải danh sách công ty.",
         "loadDepartmentFailed": "Không thể tải danh sách bộ phận.",
+        "loadEmployeeOptionsFailed": "Không thể tải tùy chọn lọc nhân viên. Vui lòng thử lại.",
+        "employeeFilterLimitExceeded": "Mỗi lần chỉ được chọn tối đa {{maximum}} nhân viên.",
         "loadOverviewFailed": "Không thể tải dữ liệu tổng quan phép năm.",
         "syncSuccess": "Đồng bộ phép năm hoàn tất. Nhân viên: {{total}}, phép tháng: {{monthly}}, thâm niên: {{seniority}}.",
         "syncFailed": "Không thể đồng bộ phép năm."
@@ -55,6 +57,7 @@
         "employeeCode": "Mã nhân viên",
         "employeeName": "Tên nhân viên",
         "department": "Bộ phận",
+        "source": "Khối",
         "leaveType": "Loại phép",
         "leaveDays": "Số ngày nghỉ",
         "fromDate": "Từ ngày",

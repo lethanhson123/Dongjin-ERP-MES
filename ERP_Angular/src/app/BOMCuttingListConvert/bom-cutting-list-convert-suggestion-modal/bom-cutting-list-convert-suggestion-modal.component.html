@@ -1,0 +1,52 @@
+<div class="bom-cutting-list-convert-suggestion-modal">
+    <div class="suggestion-modal-header">
+        <div>
+            <h5>Gợi ý mã L1 tham khảo</h5>
+            <div class="suggestion-modal-summary">
+                <span>Part No: <strong>{{suggestionResult.NewPartNo || 'Không có'}}</strong></span>
+                <span>Số dây file mới: <strong>{{suggestionResult.NewWireCount}}</strong></span>
+                <span>Quy tắc: <strong>Khớp 8 ký tự đầu, lệch ≤ 30 sợi</strong></span>
+            </div>
+        </div>
+        <button type="button" class="btn btn-danger" (click)="close()" title="Đóng">
+            <i class="material-icons">close</i>
+        </button>
+    </div>
+
+    <div class="suggestion-modal-body">
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Mã L1</th>
+                    <th>Khớp 8 ký tự đầu</th>
+                    <th>Số dây L1</th>
+                    <th>Chênh lệch</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let suggestion of suggestionResult.Suggestions; let rowIndex = index">
+                    <td>{{rowIndex + 1}}</td>
+                    <td>{{suggestion.L1Code}}</td>
+                    <td>
+                        <span class="suggestion-prefix-badge" [class.suggestion-prefix-match]="suggestion.IsMatchPrefix8">
+                            {{suggestion.IsMatchPrefix8 ? 'Khớp' : 'Khác'}}
+                        </span>
+                    </td>
+                    <td>{{suggestion.WireCount}}</td>
+                    <td [class.suggestion-delta-match]="suggestion.Delta === 0">
+                        {{suggestion.Delta > 0 ? '+' : ''}}{{suggestion.Delta}}
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-primary btn-sm" (click)="selectSuggestion(suggestion)">Chọn</button>
+                    </td>
+                </tr>
+                <tr *ngIf="suggestionResult.Suggestions.length === 0">
+                    <td colspan="6" class="text-center text-muted">Không có dữ liệu gợi ý.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>

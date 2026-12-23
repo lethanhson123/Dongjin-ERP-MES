@@ -13,6 +13,7 @@ export class CategoryRackService extends BaseService {
     DisplayColumns001: string[] = ['No', 'ID', 'ParentID', 'ParentName', 'CreateDate', 'CreateUserID', 'CreateUserCode', 'CreateUserName', 'UpdateDate', 'UpdateUserID', 'UpdateUserCode', 'UpdateUserName', 'RowVersion', 'SortOrder', 'Active', 'Code', 'Name', 'Display', 'Description', 'Note', 'FileName', 'CompanyID', 'CompanyName', 'Count', 'Save'];
     DisplayColumns002: string[] = ['No', 'ID', 'CompanyName', 'Code', 'Name', 'Display', 'Note', 'Count', 'SortOrder', 'Active', 'Save'];
     DisplayColumns003: string[] = ['No', 'ID', 'CompanyName', 'ParentName', 'Code', 'Name', 'Display', 'Count', 'SortOrder', 'Active', 'Save'];
+    DisplayColumns004: string[] = ['No', 'ID', 'CompanyName', 'ParentName', 'Name', 'Note', 'Count', 'Sum', 'SortOrder', 'Active', 'Save'];
 
     List: CategoryRack[] | undefined;
     ListFilter: CategoryRack[] | undefined;

@@ -1,5 +1,6 @@
 export const environment = {
   production: false,
+  UseNoteForLink: false,
   APIURL: "http://localhost:5081/api/v1/",
   APIRootURL: "http://localhost:5081/",
   APIInvoiceURL: "http://localhost:5081/api/v1/",
@@ -42,7 +43,7 @@ export const environment = {
   APIMESRootURL: "http://localhost:5081/",
   APIWiseEyeOn39URL: "http://localhost:7162/api/v1/",
   APIWiseEyeOn39RootURL: "http://localhost:7162/",
-  TraceabilityURL: "http://192.168.103.221:91/#/Barcode/",
+  TraceabilityURL: 'http://192.168.103.221:91/#/',
   PrintURL: "http://127.0.0.1/api/v1/",
   PrintRootURL: "http://127.0.0.1/",  
   HRMURL: "http://192.168.103.221:95/",

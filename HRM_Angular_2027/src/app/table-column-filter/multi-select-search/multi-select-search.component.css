@@ -1,0 +1,85 @@
+:host {
+  display: block;
+}
+
+.multiSelectSearch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 16px);
+  padding: 12px;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: rgba(0, 0, 0, 0.88);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5714;
+}
+
+.multiSelectSearch-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.multiSelectSearch-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(320px, 50vh);
+  overflow-y: auto;
+}
+
+.multiSelectSearch-option {
+  display: flex;
+  align-items: flex-start !important;
+  flex-shrink: 0;
+  height: auto !important;
+  min-height: 25px;
+}
+
+.multiSelectSearch-option input.ant-checkbox {
+  margin-top: 4px;
+}
+
+.multiSelectSearch-option span {
+  flex: 1 1 auto;
+  height: auto !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere;
+}
+
+.multiSelectSearch-status {
+  padding: 8px 4px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.multiSelectSearch-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #cf1322;
+}
+
+.multiSelectSearch-text-button {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #1677ff;
+  cursor: pointer;
+}
+
+.multiSelectSearch-text-button:disabled {
+  color: rgba(0, 0, 0, 0.25);
+  cursor: default;
+}
+
+.multiSelectSearch-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f0f0f0;
+}

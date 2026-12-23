@@ -6,12 +6,22 @@
   margin-bottom: 16px;
 }
 
+.annualLeaveOverview-filter-preview {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px dashed #91caff;
+  border-radius: 4px;
+  background: #e6f4ff;
+  color: #0958d9;
+  overflow-wrap: anywhere;
+}
+
 .annualLeaveOverview-filter-row > .col {
   margin-left: 0;
 }
 
-.annualLeaveOverview-filter-row input.form-control,
-.annualLeaveOverview-filter-row .form-select {
+.annualLeaveOverview-filter-row .ant-input,
+.annualLeaveOverview-filter-row .ant-select {
   width: 100%;
   height: 32px !important;
   line-height: 32px !important;
@@ -25,21 +35,16 @@
   height: 32px;
 }
 
-.annualLeaveOverview-office-filter select {
-  width: 100%;
-}
-
 .annualLeaveOverview-year-picker {
   position: relative;
   width: 100%;
   height: 32px;
 }
 
-.annualLeaveOverview-year-picker input.form-control {
+.annualLeaveOverview-year-picker input.ant-input {
   padding-right: 40px;
-  background-color: #fff !important;
-  border-color: #ccc !important;
-  color: #333 !important;
+  border-color: #d9d9d9 !important;
+  background-color: #ffffff !important;
   cursor: pointer;
 }
 
@@ -47,6 +52,20 @@
   width: auto !important;
   max-width: 90vw !important;
   overflow: visible !important;
+}
+
+::ng-deep .cdk-overlay-pane:has(.annualLeaveOverview-year-picker-panel) .mat-datepicker-content {
+  border-radius: 8px;
+  box-shadow: 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+}
+
+::ng-deep .annualLeaveOverview-year-picker-panel .mat-calendar-body-selected {
+  color: #ffffff;
+  background-color: #1677ff;
+}
+
+::ng-deep .annualLeaveOverview-year-picker-panel .mat-calendar-body-cell:not(.mat-calendar-body-disabled):hover .mat-calendar-body-cell-content:not(.mat-calendar-body-selected) {
+  background-color: #f5f5f5;
 }
 
 .annualLeaveOverview-year-picker mat-datepicker-toggle {
@@ -62,6 +81,12 @@
   height: 32px;
   line-height: 32px;
   padding: 0;
+  color: #8c8c8c;
+}
+
+::ng-deep .annualLeaveOverview-year-picker .mat-icon-button:hover {
+  color: #1677ff;
+  background: #f5f5f5;
 }
 
 .annualLeaveOverview-filter-action {
@@ -82,8 +107,8 @@
   height: 32px;
 }
 
-.annualLeaveOverview-export-action .btn,
-.annualLeaveOverview-sync-action .btn {
+.annualLeaveOverview-export-action .ant-btn,
+.annualLeaveOverview-sync-action .ant-btn {
   width: 100%;
   height: 32px !important;
   line-height: 32px !important;
@@ -101,6 +126,12 @@
   line-height: 32px;
 }
 
+.annualLeaveOverview-export-action .ant-btn:hover,
+.annualLeaveOverview-sync-action .ant-btn:hover {
+  transform: none;
+  box-shadow: none;
+}
+
 .annualLeaveOverview-sync-icon-spinning {
   animation: annualLeaveOverview-sync-icon-spin 1s linear infinite;
 }
@@ -111,7 +142,7 @@
   }
 }
 
-.annualLeaveOverview-filter-action .btn {
+.annualLeaveOverview-filter-action .ant-btn {
   width: 100%;
   height: 32px !important;
   line-height: 32px !important;
@@ -122,7 +153,7 @@
   justify-content: center;
 }
 
-.annualLeaveOverview-filter-action .btn .material-icons {
+.annualLeaveOverview-filter-action .ant-btn .material-icons {
   font-size: 16px;
   line-height: 32px;
 }
@@ -139,6 +170,10 @@
 }
 
 .annualLeaveOverview-table-container {
+  overflow: hidden;
+}
+
+.annualLeaveOverview-table-scroll {
   overflow-x: auto;
 }
 
@@ -163,10 +198,17 @@
   white-space: nowrap;
 }
 
-.annualLeaveOverview-positive-value {
+.annualLeaveOverview-table td.mat-cell.annualLeaveOverview-positive-value {
   color: #2e7d32;
 }
 
-.annualLeaveOverview-negative-value {
+.annualLeaveOverview-table td.mat-cell.annualLeaveOverview-negative-value {
   color: #d32f2f;
+}
+
+.annualLeaveOverview-table td.mat-cell.annualLeaveOverview-empty-state {
+  padding: 32px !important;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 14px;
+  text-align: center;
 }

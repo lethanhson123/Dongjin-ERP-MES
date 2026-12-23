@@ -1,0 +1,286 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.salary-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: calc(100vh - 120px);
+    padding: 20px;
+    background: #f4f6f9;
+}
+
+.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 20px;
+    background: #0f4a6b;
+    color: #fff;
+    border: 1px solid #0f4a6b;
+    border-radius: 10px;
+}
+
+.page-header h1 {
+    margin: 0 0 5px;
+    color: #fff;
+    font-size: 22px;
+}
+
+.page-header p {
+    margin: 0;
+    color: rgba(255, 255, 255, .82);
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-form label {
+    color: #3d4b5e;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.search-form input,
+.search-form select,
+.search-form button {
+    min-height: 40px;
+    border-radius: 6px;
+}
+
+.search-form select.salary-period-select,
+.employee-list-header input {
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid #cbd3dd;
+    border-radius: 6px;
+    background: #fff !important;
+    color: #263445 !important;
+    font: 400 14px/1.4 Arial, sans-serif !important;
+    appearance: auto;
+}
+
+.search-form select#salary-year {
+    width: 100px;
+    min-width: 100px;
+}
+
+.search-form select.salary-company-select {
+    width: 180px;
+    min-width: 140px;
+    max-width: 220px;
+}
+
+.search-form button {
+    flex: 0 0 auto;
+    min-width: max-content;
+    padding: 0 16px;
+    border: 0;
+    background: #1769aa;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.search-form button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.state-message {
+    padding: 14px 16px;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.error {
+    color: #a4262c;
+    border: 1px solid #efc5c7;
+    background: #fff5f5;
+}
+
+.empty,
+.loading {
+    color: #536273;
+}
+
+.employee-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+}
+
+.employee-list,
+.preview-panel {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e0e5ec;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.employee-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.employee-list-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.employee-list-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.employee-list-header h2 {
+    margin: 0;
+    color: #263445;
+    font-size: 17px;
+}
+
+.employee-type-select {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    box-sizing: border-box;
+    width: 140px;
+    min-width: 140px;
+    min-height: 36px;
+    padding: 0 28px 0 10px;
+    border: 1px solid #9aa8b8 !important;
+    border-radius: 6px;
+    background: #fff !important;
+    color: #263445 !important;
+    font: 400 13px Arial, sans-serif !important;
+    appearance: auto !important;
+    -webkit-appearance: menulist !important;
+    cursor: pointer;
+}
+
+.employee-scroll {
+    overflow: auto;
+    flex: 1 1 auto;
+    max-height: calc(100vh - 340px);
+}
+
+.employee-paginator {
+    flex: 0 0 auto;
+    width: 100%;
+    border-top: 1px solid #edf0f4;
+    background: #fff;
+}
+
+.employee-row {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 10px;
+    border: 0;
+    border-bottom: 1px solid #edf0f4;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+}
+
+.employee-row:hover,
+.employee-row.selected {
+    background: #edf5fc;
+}
+
+.employee-name {
+    color: #263445;
+    font-weight: 700;
+}
+
+.employee-meta {
+    color: #687789;
+    font-size: 12px;
+}
+
+.employee-action {
+    align-self: flex-end;
+    color: #1769aa;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.preview-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.salary-preview {
+    display: block;
+    flex: 1;
+    width: 100%;
+    min-height: 680px;
+    border: 1px solid #d4dbe4;
+    border-radius: 8px;
+    background: #fff;
+}
+
+@media (max-width: 850px) {
+    .employee-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-scroll {
+        max-height: 300px;
+    }
+
+    .salary-preview {
+        min-height: 600px;
+    }
+}
+
+@media (max-width: 760px) {
+    .salary-page {
+        padding: 12px;
+    }
+
+    .page-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .search-form {
+        align-items: stretch;
+        flex-wrap: wrap;
+    }
+
+    .search-form label {
+        width: 100%;
+    }
+
+    .search-form select {
+        flex: 1;
+        min-width: 110px;
+    }
+
+    .search-form select.salary-company-select {
+        max-width: none;
+    }
+
+    .search-form button {
+        flex: 1 0 100%;
+        min-width: 0;
+    }
+}

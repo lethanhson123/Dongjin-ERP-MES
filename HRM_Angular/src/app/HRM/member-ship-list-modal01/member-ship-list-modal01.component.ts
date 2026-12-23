@@ -91,7 +91,7 @@ export class MemberShipListModal01Component implements OnInit {
     public NotificationService: NotificationService,
     public MembershipService: MembershipListService,
   ) {
-    this.URLTemplate = this.MembershipService.APIRootURL + 'Download/Employee.xlsx';
+    this.URLTemplate = this.MembershipService.APIRootURL + 'Download/Template_Employee.xlsx';
   }
 
   ngOnInit(): void {
@@ -114,7 +114,6 @@ export class MemberShipListModal01Component implements OnInit {
     this.MembershipService.IsShowLoading = true;
     this.MembershipService.SaveAndUploadFile20261006Async().subscribe(
       (res) => {
-        console.log('[DEBUG] res:', res);
         this.MembershipService.BaseResult = res as BaseResult;
         this.List = (this.MembershipService.BaseResult.List as any[]) || [];
         this.Message = this.MembershipService.BaseResult.Message || '';

@@ -37,7 +37,7 @@
               *ngIf="HRMChamCongLichSuService.List">({{HRMChamCongLichSuService.List.length}}
               items)</span>
           </h6>
-        </div>       
+        </div>
       </div>
     </div>
   </div>
@@ -125,8 +125,11 @@
             <ng-container matColumnDef="MembershipCode">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>Nhân viên / 직원</th>
               <td mat-cell *matCellDef="let element">
-                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                <!-- <a style="cursor: pointer;" class="link-primary" target="_blank"
                   routerLink="/EmployeeInfo/{{element.ParentID}}"><b>{{element.MembershipCode}} -
+                    {{element.MembershipName}}</b></a> -->
+                <a style="cursor: pointer;" class="link-primary"
+                  (click)="HRMChamCongLichSuModal(element)"><b>{{element.MembershipCode}} -
                     {{element.MembershipName}}</b></a>
               </td>
             </ng-container>
@@ -218,8 +221,11 @@
             <ng-container matColumnDef="MembershipCode">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>Nhân viên / 직원</th>
               <td mat-cell *matCellDef="let element">
-                <a style="cursor: pointer;" class="link-primary" target="_blank"
+                <!-- <a style="cursor: pointer;" class="link-primary" target="_blank"
                   routerLink="/EmployeeInfo/{{element.ParentID}}"><b>{{element.MembershipCode}} -
+                    {{element.MembershipName}}</b></a> -->
+                <a style="cursor: pointer;" class="link-primary"
+                  (click)="HRMChamCongLichSuModal(element)"><b>{{element.MembershipCode}} -
                     {{element.MembershipName}}</b></a>
               </td>
             </ng-container>

@@ -1,0 +1,42 @@
+.meal-page {
+  overflow: visible;
+}
+
+.meal-page-content {
+  padding: 12px;
+}
+
+.meal-page-choice {
+  margin-bottom: 14px;
+}
+
+.meal-page-bottom {
+  display: flex;
+  align-items: stretch;
+}
+
+.meal-page-history,
+.meal-page-menu {
+  min-width: 0;
+  margin-bottom: 12px;
+}
+
+.meal-page-menu img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 992px) {
+  .meal-page-bottom {
+    display: block;
+  }
+}
+
+@media (max-width: 600px) {
+  .meal-page-content {
+    padding: 8px;
+  }
+
+}

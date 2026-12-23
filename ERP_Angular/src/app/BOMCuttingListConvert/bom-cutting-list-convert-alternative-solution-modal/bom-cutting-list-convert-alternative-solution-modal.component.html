@@ -1,0 +1,82 @@
+<div class="bom-cutting-list-convert-alternative-solution-modal">
+    <div class="bom-cutting-list-convert-alternative-solution-header">
+        <div>
+            <h5>Chọn phương án thay thế</h5>
+            <div class="bom-cutting-list-convert-alternative-solution-summary" *ngIf="groupLabel">
+                Đối tượng cần xử lý: <strong>{{groupLabel}}</strong>
+            </div>
+        </div>
+        <button type="button" class="btn btn-danger bom-cutting-list-convert-alternative-solution-close-button"
+                (click)="close()" title="Đóng">
+            <i class="material-icons">close</i>
+        </button>
+    </div>
+
+    <div class="bom-cutting-list-convert-alternative-solution-body">
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Trạng thái</th>
+                    <th>Loại</th>
+                    <th>Project</th>
+                    <th>Item</th>
+                    <th>Step1</th>
+                    <th>Step2</th>
+                    <th>LeadNo</th>
+                    <th>Term1</th>
+                    <th>SS1</th>
+                    <th>Tube1</th>
+                    <th>Wire</th>
+                    <th>Dia</th>
+                    <th>Color</th>
+                    <th>Length</th>
+                    <th>Term2</th>
+                    <th>SS2</th>
+                    <th>Tube2</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngFor="let candidate of candidates; let candidateIndex = index">
+                    <tr *ngFor="let row of candidate.Rows; let rowIndex = index">
+                        <td>{{rowIndex === 0 ? candidateIndex + 1 : ''}}</td>
+                        <td>
+                            <span *ngIf="rowIndex === 0 && candidate.CandidateKey === selectedCandidateKey"
+                                  class="bom-cutting-list-convert-alternative-solution-selected-badge">
+                                Đang chọn
+                            </span>
+                        </td>
+                        <td>{{rowIndex === 0 ? (candidate.CandidateType === 'Bundle' ? 'Bộ dây' : 'Dây đơn') : ''}}</td>
+                        <td>{{row.Project}}</td>
+                        <td>{{row.Item}}</td>
+                        <td>{{row['1st_Step']}}</td>
+                        <td>{{row['2nd_Step']}}</td>
+                        <td>{{row.LeadNo}}</td>
+                        <td>{{row.Term1}}</td>
+                        <td>{{row.SS1}}</td>
+                        <td>{{row.Tube1}}</td>
+                        <td>{{row.Wire}}</td>
+                        <td>{{row.Diameter}}</td>
+                        <td>{{row.Color}}</td>
+                        <td>{{row.Length}}</td>
+                        <td>{{row.Term2}}</td>
+                        <td>{{row.SS2}}</td>
+                        <td>{{row.Tube2}}</td>
+                        <td>
+                            <button *ngIf="rowIndex === 0" type="button"
+                                    class="btn btn-primary btn-sm bom-cutting-list-convert-alternative-solution-action-button"
+                                    [disabled]="candidate.CandidateKey === selectedCandidateKey"
+                                    (click)="selectCandidate(candidate)">
+                                {{candidate.CandidateKey === selectedCandidateKey ? 'Đang chọn' : 'Chọn bộ này'}}
+                            </button>
+                        </td>
+                    </tr>
+                </ng-container>
+                <tr *ngIf="candidates.length === 0">
+                    <td colspan="19" class="text-center">Không có phương án phù hợp.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -156,4 +156,18 @@ export class WarehouseInputComponent {
       }
     );
   }
+  WarehouseInputDetailBarcodeSyncCategoryLocationAsync() {
+    this.WarehouseInputService.IsShowLoading = true;
+    this.WarehouseInputDetailBarcodeService.SyncCategoryLocationAsync().subscribe(
+      res => {        
+        this.NotificationService.warn(environment.SaveSuccess);
+      },
+      err => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
+      },
+      () => {
+        this.WarehouseInputService.IsShowLoading = false;
+      }
+    );
+  }
 }

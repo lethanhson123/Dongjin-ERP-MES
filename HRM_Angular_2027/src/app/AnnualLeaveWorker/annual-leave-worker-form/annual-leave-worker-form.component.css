@@ -1,0 +1,622 @@
+.annualLeaveWorker-spin-icon {
+  animation: annualLeaveWorker-spin 1s linear infinite;
+}
+
+@keyframes annualLeaveWorker-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.annualLeaveWorker-form-page #breadcrumbs-wrapper.annualLeaveWorker-page-header {
+  background: #e6f4ff;
+}
+
+.annualLeaveWorker-form-toolbar,
+.annualLeaveWorker-section-heading,
+.annualLeaveWorker-form-summary,
+.annualLeaveWorker-step-actions,
+.annualLeaveWorker-attachment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.annualLeaveWorker-form-toolbar {
+  justify-content: space-between;
+  padding: 16px;
+  background: #fafafa;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.annualLeaveWorker-form-content {
+  padding: 16px;
+}
+
+.annualLeaveWorker-form-section {
+  margin-bottom: 24px;
+}
+
+.annualLeaveWorker-section-heading {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.annualLeaveWorker-section-heading h6 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.annualLeaveWorker-section-heading h6 > .material-icons {
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-section-text-button {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-section-text-button:hover {
+  border-color: transparent;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-section-text-button:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 2px;
+}
+
+.annualLeaveWorker-form-alert {
+  margin-bottom: 16px;
+}
+
+.annualLeaveWorker-form-muted {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  margin: 10px 0;
+}
+
+.annualLeaveWorker-form-page mat-select.ant-select.mat-select-disabled {
+  border-color: #ccc !important;
+  color: rgba(0, 0, 0, 0.88) !important;
+  background-color: #b6b6b6 !important;
+  cursor: not-allowed;
+  box-shadow: none !important;
+}
+
+.annualLeaveWorker-form-page mat-select.ant-select.mat-select-disabled:hover,
+.annualLeaveWorker-form-page mat-select.ant-select.mat-select-disabled:focus {
+  border-color: #ccc !important;
+  box-shadow: none !important;
+}
+
+.annualLeaveWorker-form-page mat-select.ant-select.mat-select-disabled .mat-select-value-text,
+.annualLeaveWorker-form-page mat-select.ant-select.mat-select-disabled .mat-select-min-line,
+.annualLeaveWorker-form-page mat-select.ant-select.mat-select-disabled .mat-select-arrow {
+  color: rgba(0, 0, 0, 0.88) !important;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table th,
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table td {
+  min-width: 220px;
+  padding: 12px 16px !important;
+  text-align: center;
+  vertical-align: middle;
+  border: 1px solid #dee2e6;
+}
+
+.annualLeaveWorker-approval-details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.annualLeaveWorker-approval-department {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-status {
+  margin: 0;
+  border-radius: 12px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-status[data-status="Pending"],
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-status[data-status="RelatedPending"] {
+  border-color: #ffc107;
+  background: #ffc107;
+  color: #212529;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-status[data-status="Approved"] {
+  border-color: #198754;
+  background: #198754;
+  color: #fff;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-status[data-status="Rejected"] {
+  border-color: #dc3545;
+  background: #dc3545;
+  color: #fff;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-status[data-status="Draft"],
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-status[data-status="Waiting"],
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-status[data-status="Submitted"],
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-status[data-status="Skipped"] {
+  border-color: #6c757d;
+  background: #6c757d;
+  color: #fff;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table th {
+  background: #d4edda;
+  color: #000;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table th:first-child {
+  background: #e3f2fd;
+  color: #000;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table th.annualLeaveWorker-approval-add-column {
+  background: #063b6a;
+  color: #fff;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table .annualLeaveWorker-related-step {
+  background: #fff3cd;
+  color: #000;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table tbody td {
+  background: #fff;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table tbody td:first-child {
+  background: #e3f2fd;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table th {
+  padding: 6px 8px !important;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.annualLeaveWorker-step-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.annualLeaveWorker-step-actions {
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 2px;
+  margin-top: 0;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-step-actions .annualLeaveWorker-icon-button {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-step-actions .material-icons {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.annualLeaveWorker-approval-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.annualLeaveWorker-approval-avatar {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f0f0f0;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-step-actions .ant-btn {
+  color: rgba(0, 0, 0, 0.88);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-step-actions .annualLeaveWorker-delete-button {
+  color: #cf1322;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-step-actions .ant-btn:hover:not([disabled]) {
+  border-color: transparent;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-step-actions .ant-btn:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 2px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-step-actions .ant-btn[disabled] {
+  color: rgba(0, 0, 0, 0.35);
+  border-color: transparent;
+  background: transparent;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-header-actions .annualLeaveWorker-recall-button {
+  border-color: #ffc107;
+  color: #212529;
+  background: #ffc107;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-header-actions .annualLeaveWorker-recall-button:hover:not(:disabled) {
+  border-color: #e0a800;
+  color: #212529;
+  background: #e0a800;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-header-actions .annualLeaveWorker-recall-button:disabled {
+  border-color: #ffe082;
+  color: rgba(33, 37, 41, 0.45);
+  background: #ffe082;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-approval-table th .ant-btn-primary {
+  background: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.annualLeaveWorker-request-fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+}
+
+.annualLeaveWorker-required {
+  color: #ff4d4f;
+  margin-right: 4px;
+}
+
+.annualLeaveWorker-form-content label {
+  display: block;
+  margin-bottom: 6px;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 12px;
+}
+
+.annualLeaveWorker-viewer-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-viewer-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid #f0f0f0;
+  border-radius: 18px;
+  background: #fafafa;
+  color: rgba(0, 0, 0, 0.88);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.annualLeaveWorker-info-tooltip {
+  margin-left: 3px;
+  color: #1890ff;
+  font-size: 15px;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.annualLeaveWorker-viewer-tag > span {
+  min-width: 0;
+}
+
+.annualLeaveWorker-viewer-tag > span > span {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.annualLeaveWorker-viewer-department > .material-icons {
+  color: #0958d9;
+  font-size: 18px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-viewer-department {
+  border-color: #91caff;
+  background: #e6f4ff;
+  color: #0958d9;
+}
+
+.annualLeaveWorker-tag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.annualLeaveWorker-tag-remove:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.annualLeaveWorker-tag-remove:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 2px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-input-table {
+  width: 100%;
+  min-width: 1700px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-input-table th,
+.annualLeaveWorker-form-page .annualLeaveWorker-input-table td {
+  height: 54px;
+  padding: 8px !important;
+  border: 0;
+  border-bottom: 1px solid #f0f0f0;
+  color: rgba(0, 0, 0, 0.88);
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-input-table th {
+  background: #063b6a;
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  text-transform: none;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-input-table th .annualLeaveWorker-required {
+  color: #fff;
+}
+
+.annualLeaveWorker-input-table tbody tr {
+  background: #fff;
+  transition: background-color 0.2s;
+}
+
+.annualLeaveWorker-input-table tbody tr:hover {
+  background: #fafafa;
+}
+
+.annualLeaveWorker-input-table .ant-input,
+.annualLeaveWorker-input-table .ant-select {
+  min-width: 0;
+  margin: 0;
+}
+
+.annualLeaveWorker-input-table th:first-child,
+.annualLeaveWorker-input-table td:first-child,
+.annualLeaveWorker-input-table th:last-child,
+.annualLeaveWorker-input-table td:last-child {
+  text-align: center;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-input-table .annualLeaveWorker-icon-button {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+}
+
+.annualLeaveWorker-input-table td:nth-child(2) {
+  min-width: 260px;
+}
+
+.annualLeaveWorker-input-table td:nth-child(3) {
+  min-width: 170px;
+}
+
+.annualLeaveWorker-input-table td:nth-child(4),
+.annualLeaveWorker-input-table td:nth-child(6) {
+  min-width: 155px;
+}
+
+.annualLeaveWorker-input-table td:nth-child(5),
+.annualLeaveWorker-input-table td:nth-child(7) {
+  min-width: 110px;
+}
+
+.annualLeaveWorker-input-table td:nth-child(9) {
+  min-width: 180px;
+}
+
+.annualLeaveWorker-input-table td:nth-child(10):not(:last-child) {
+  min-width: 240px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-read-only-value {
+  display: block;
+  min-height: 32px;
+  padding: 7px 0;
+  color: rgba(0, 0, 0, 0.88);
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-operation-history {
+  max-height: 200px;
+  overflow-y: auto;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-operation-history-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-operation-history-item .material-icons {
+  flex: 0 0 auto;
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.annualLeaveWorker-days-cell {
+  text-align: center;
+  font-weight: 600;
+}
+
+.annualLeaveWorker-worker-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-worker-actions .ant-btn {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: #1677ff;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-worker-actions .annualLeaveWorker-delete-button {
+  color: #ff4d4f;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-worker-actions .ant-btn:hover {
+  border-color: transparent;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-worker-actions .ant-btn:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 2px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-invalid-row td {
+  background: #fff2f0;
+}
+
+.annualLeaveWorker-field-error,
+.annualLeaveWorker-form-page .annualLeaveWorker-line-errors {
+  color: #cf1322;
+  white-space: normal;
+}
+
+.annualLeaveWorker-attachment {
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.annualLeaveWorker-attachment span {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.annualLeaveWorker-attachment > .material-icons {
+  color: #1677ff;
+  font-size: 18px;
+}
+
+@media (max-width: 768px) {
+  .annualLeaveWorker-request-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Giống RAD mức cơ bản: chỉ màu/viền/bo góc — không đổi bố cục */
+
+.annualLeaveWorker-form-page .annualLeaveWorker-list-card {
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.075);
+}
+
+.annualLeaveWorker-form-page #breadcrumbs-wrapper.annualLeaveWorker-page-header {
+  background: #063b6a;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.annualLeaveWorker-form-page #breadcrumbs-wrapper h6 {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+}
+
+.annualLeaveWorker-form-page #breadcrumbs-wrapper h6 .material-icons {
+  color: inherit;
+}
+
+.annualLeaveWorker-form-page #breadcrumbs-wrapper .breadcrumbs.annualLeaveWorker-breadcrumbs a {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.annualLeaveWorker-form-page #breadcrumbs-wrapper .breadcrumbs.annualLeaveWorker-breadcrumbs a:hover {
+  color: #fff;
+}
+
+.annualLeaveWorker-form-page #breadcrumbs-wrapper .breadcrumbs.annualLeaveWorker-breadcrumbs .active {
+  color: #fff;
+  font-weight: 600;
+}
+
+.annualLeaveWorker-form-page #breadcrumbs-wrapper .breadcrumbs.annualLeaveWorker-breadcrumbs > li + li::before {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-form-toolbar {
+  background: #fff;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-header-actions .ant-btn {
+  height: 40px;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-header-actions .ant-btn-primary {
+  border-color: #0d6efd;
+  background: #0d6efd;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-header-actions .ant-btn-success {
+  border-color: #198754;
+  background: #198754;
+}
+
+.annualLeaveWorker-form-page .annualLeaveWorker-header-actions .ant-btn-danger {
+  border-color: #dc3545;
+  background: #dc3545;
+}

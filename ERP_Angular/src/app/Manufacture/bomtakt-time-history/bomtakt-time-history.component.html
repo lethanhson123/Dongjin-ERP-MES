@@ -1,0 +1,188 @@
+<div class="row">
+    <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col s12 m6 l6">
+                    <h6 class="breadcrumbs-title">
+                        TaktTime History
+                        <span *ngIf="BOMTaktTimeHistoryService.List">({{BOMTaktTimeHistoryService.List.length}}
+                            items)</span>
+                    </h6>
+                </div>
+                <div class="col s12 m6 l6 right-align-md">
+                    <ol class="breadcrumbs mb-0">
+                        <li class="breadcrumb-item">
+                            <a href="javascript:history.back()" title="Back">
+                                <<< Back </a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a routerLink="/Homepage" title="Home">Home</a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a title="R&D">R&D</a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a routerLink="/BOMTaktTimeHistory" title="TaktTime">TaktTime</a>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col s12 m12 l12">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="col s12 m12 l1">
+                    <select class="browser-default form-select form-control"
+                        [(ngModel)]="BOMTaktTimeHistoryService.BaseParameter.CompanyID">
+                        <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                            {{item.Name}}</option>
+                    </select>
+                </div>
+                <div class="col s12 m12 l5">
+                    <input [(ngModel)]="BOMTaktTimeHistoryService.BaseParameter.SearchString" placeholder="Search ..."
+                        class="form-control" (keyup.enter)="BOMTaktTimeHistorySearch()">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="search" (click)="BOMTaktTimeHistorySearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="col s12 m6 l1">
+                    <label><a style="cursor: pointer;" class="link-primary" target="_blank"
+                            href="{{URLTemplate}}">Download</a></label>
+                </div>
+                <div class="col s12 m6 l3">
+                    <input class="form-control" type="file" (change)="BOMTaktTimeChange($event, $event.target.files)"
+                        multiple>
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="Save" class="btn waves-effect waves-light cyan" style="width: 100%;"
+                        (click)="Save()"><i class="material-icons">save</i></button>
+                </div>
+                <div class="KhungOverflow70">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table matSort #BOMTaktTimeHistorySort="matSort"
+                        [dataSource]="BOMTaktTimeHistoryService.DataSource">
+                        <ng-container matColumnDef="No">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                No
+                            </th>
+                            <td mat-cell *matCellDef="let element; index as i;">
+                                <div *ngIf="BOMTaktTimeHistoryPaginator">
+                                    {{
+                                    BOMTaktTimeHistoryPaginator.pageSize *
+                                    BOMTaktTimeHistoryPaginator.pageIndex + i + 1
+                                    }}
+                                </div>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Save">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                <button (click)="BOMTaktTimeHistoryModal(element)"
+                                    class="btn waves-effect waves-light green" title="Edit">
+                                    <i class="material-icons">edit</i>
+                                </button>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ID">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                            <td mat-cell *matCellDef="let element">
+                                <a style="cursor: pointer;" class="link-primary"
+                                    (click)="BOMTaktTimeHistoryModal(element)"><b>{{element.ID}}</b></a>
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Active">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Active
+                            </th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Active}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="ParentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>ECN</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.ParentName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Code">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>PART NO</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.Code}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="CategoryDepartmentName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Line</th>
+                            <td mat-cell *matCellDef="let element">
+                                {{element.CategoryDepartmentName}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity00">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Customer</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                {{element.Quantity00}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity01">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>01</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                {{element.Quantity01}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity02">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>02</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                {{element.Quantity02}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity03">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>03</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                {{element.Quantity03}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity04">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>04</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                {{element.Quantity04}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity05">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>05</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                {{element.Quantity05}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="Quantity06">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>06</th>
+                            <td mat-cell *matCellDef="let element" style="text-align: right;">
+                                {{element.Quantity06}}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="UpdateDate">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Update Date</th>
+                            <td mat-cell *matCellDef="let element">{{element.UpdateDate |
+                                date:'dd/MM/yyyy HH:mm:ss'}}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="UpdateUserCode">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>Update User</th>
+                            <td mat-cell *matCellDef="let element">{{element.UpdateUserCode}} |
+                                {{element.UpdateUserName}}
+                            </td>
+                        </ng-container>
+                        <tr mat-header-row *matHeaderRowDef="BOMTaktTimeHistoryService.DisplayColumns001">
+                        </tr>
+                        <tr mat-row *matRowDef="let row; columns: BOMTaktTimeHistoryService.DisplayColumns001;">
+                        </tr>
+                    </table>
+                    <mat-paginator *ngIf="!NotificationService.IsMobile" #BOMTaktTimeHistoryPaginator="matPaginator"
+                        [pageSizeOptions]="[10,20,50,100,1000000]" [pageSize]="10"
+                        [showFirstLastButtons]></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="BOMTaktTimeHistoryService.IsShowLoading"></app-loading>

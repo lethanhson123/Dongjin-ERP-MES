@@ -1,0 +1,48 @@
+.bom-cutting-list-convert-compare-suffix-modal {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.bom-cutting-list-convert-compare-suffix-modal-header,
+.bom-cutting-list-convert-compare-suffix-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bom-cutting-list-convert-compare-suffix-modal-header {
+  margin-bottom: 18px;
+}
+
+.bom-cutting-list-convert-compare-suffix-modal-header h5 {
+  margin: 0;
+}
+
+.bom-cutting-list-convert-compare-suffix-modal-body label {
+  display: block;
+  margin: 10px 0 4px;
+  font-weight: 600;
+  color: #000000 !important;
+}
+
+.bom-cutting-list-convert-compare-suffix-modal-body input {
+  width: 100%;
+}
+
+/* Materialize input:focus + label có thể tô màu label kế bên trong modal. */
+:host ::ng-deep .bom-cutting-list-convert-compare-suffix-modal-body input:focus + label {
+  color: #000000 !important;
+}
+
+.bom-cutting-list-convert-compare-suffix-modal-error {
+  margin-top: 10px;
+  color: #b02a37;
+  white-space: pre-wrap;
+}
+
+.bom-cutting-list-convert-compare-suffix-modal-footer {
+  justify-content: flex-end;
+  margin-top: 18px;
+}

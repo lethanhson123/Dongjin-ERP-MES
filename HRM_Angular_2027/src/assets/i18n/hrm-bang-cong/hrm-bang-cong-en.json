@@ -1,0 +1,91 @@
+{
+  "hrm-bang-cong": {
+    "title": "Attendance Sheet",
+    "period": "Month/Year",
+    "company": "Company",
+    "office": "Office",
+    "secondment": "Secondment",
+    "employeeSearch": "Employee ID / Name",
+    "showDetails": "Show details",
+    "resetFilters": "Reset",
+    "exportExcel": "Export Excel",
+    "exportingExcel": "Exporting to Excel…",
+    "detail": {
+      "title": "Attendance details",
+      "loading": "Loading attendance details…",
+      "previousMonth": "Previous month",
+      "selectMonth": "Select month",
+      "nextMonth": "Next month",
+      "fullName": "Full name",
+      "startDate": "Start date",
+      "summary": {
+        "title": "Monthly summary",
+        "usedLeave": "Annual leave used",
+        "leaveAdjustment": "Leave adjustments",
+        "leaveRemaining": "Annual leave balance",
+        "lateEarly": "Late in / early out",
+        "monthlyAccrual": "Monthly leave accrual",
+        "seniorityAccrual": "Seniority leave",
+        "otherAdjustment": "Other adjustments"
+      },
+      "dayStatus": {
+        "halfDayLeave": "Half-day leave",
+        "leave": "On leave",
+        "holiday": "Public holiday",
+        "future": "Upcoming",
+        "lateEarly": "Late in / early out",
+        "worked": "Worked",
+        "missingPunch": "Missing punch",
+        "dayOff": "Not working"
+      },
+      "dayDetails": {
+        "leaveType": "Leave type",
+        "shift": "Shift",
+        "checkInOut": "In–out",
+        "additionalPunches": "Other punches",
+        "lateEarly": "Late / early",
+        "time": "Time",
+        "fullDay": "Full day",
+        "halfDay": "Half day",
+        "leaveUsed": "Leave used",
+        "leaveDays": "Days off",
+        "missing": "Missing"
+      },
+      "units": {
+        "day": "day(s)",
+        "hour": "hour(s)"
+      }
+    },
+    "columns": {
+      "employeeCode": "Employee ID",
+      "employeeName": "Employee name",
+      "department": "Department",
+      "startDate": "Start date",
+      "leaveUsed": "Annual leave used this month",
+      "manualAdjustment": "Leave adjustments this month",
+      "leaveRemaining": "Annual leave balance",
+      "leaveRemainingForMonth": "Annual leave balance for month {{month}}",
+      "actualWorkdays": "Actual workdays",
+      "lateEarlyHours": "Late in / early out (H)"
+    },
+    "weekdays": {
+      "CN": "Sunday",
+      "T2": "Monday",
+      "T3": "Tuesday",
+      "T4": "Wednesday",
+      "T5": "Thursday",
+      "T6": "Friday",
+      "T7": "Saturday"
+    },
+    "legend": {
+      "workday": "Workday",
+      "overtime": "Overtime",
+      "fullWorkday": "Full workday",
+      "holiday": "Public holiday",
+      "deductibleLeave": "Leave deducted from annual leave",
+      "nonDeductibleLeave": "Leave not deducted from annual leave",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    }
+  }
+}

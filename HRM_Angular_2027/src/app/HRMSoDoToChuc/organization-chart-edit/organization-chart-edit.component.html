@@ -1,0 +1,123 @@
+<div class="row organization-chart-edit-page">
+  <section class="org-edit-shell">
+    <div class="org-edit-panel-heading">
+      <h3><span aria-hidden="true">▤</span> Danh sách phân công sơ đồ</h3>
+      <span>Liên kết hồ sơ Membership</span>
+    </div>
+    <div class="org-edit-header">
+      <select *ngIf="CompanyService.ListFilter?.length" class="browser-default org-edit-company"
+        aria-label="Chọn công ty" [(ngModel)]="MembershipService.BaseParameter.CompanyID"
+        (ngModelChange)="onCompanyChange()">
+        <option *ngFor="let company of CompanyService.ListFilter" [ngValue]="company.ID">{{ company.Name }}</option>
+      </select>
+      <input id="orgEmployeeSearch" class="org-edit-search-input" type="search" [(ngModel)]="searchText"
+        (ngModelChange)="onSearchChange()" placeholder="Mã nhân viên, họ tên hoặc phòng ban"
+        aria-label="Tìm nhân sự">
+      <select class="browser-default org-edit-status-filter" aria-label="Lọc trạng thái phân cấp"
+        [(ngModel)]="statusFilter" (ngModelChange)="onStatusFilterChange()">
+        <option value="all">All</option>
+        <option value="unassigned">Chưa phân cấp</option>
+        <option value="assigned">Đã gán</option>
+      </select>
+      <button type="button" class="org-edit-reset-filter" title="Đặt lại bộ lọc"
+        aria-label="Đặt lại bộ lọc" (click)="resetFilters()">
+        <span class="material-icons" aria-hidden="true">refresh</span>
+      </button>
+      <div class="org-edit-header-actions">
+        <a class="org-edit-category-button" routerLink="/CategoryHRMCapDoToChuc" target="_blank"
+          rel="noopener" title="Mở danh mục cấp độ tổ chức">
+          <span class="material-icons" aria-hidden="true">tune</span>
+          Quản lý cấp độ
+        </a>
+      </div>
+    </div>
+
+    <div class="org-edit-alert" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
+    <div class="org-edit-warning-box" *ngIf="warningMessage" role="status">{{ warningMessage }}</div>
+
+    <div class="org-edit-table-wrap">
+      <table mat-table matSort class="org-edit-table" [dataSource]="employees"
+        [matSortActive]="sortField" [matSortDirection]="sortDirection" (matSortChange)="onSortChange($event)">
+        <ng-container matColumnDef="No">
+          <th mat-header-cell *matHeaderCellDef>STT</th>
+          <td mat-cell *matCellDef="let employee; index as i">{{ pageIndex * pageSize + i + 1 }}</td>
+        </ng-container>
+        <ng-container matColumnDef="UserName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Mã số</th>
+          <td mat-cell *matCellDef="let employee">{{ employee.UserName || employee.ID }}</td>
+        </ng-container>
+        <ng-container matColumnDef="Name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Nhân viên</th>
+          <td mat-cell *matCellDef="let employee" class="org-edit-person-cell">
+            <strong>{{ employee.Name || employee.UserName || ('ID ' + employee.ID) }}</strong>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="Department">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            Bộ phận
+            <app-table-column-filter
+              class="org-edit-department-filter"
+              #DepartmentTableColumnFilter
+              [Options]="departmentFilterOptions"
+              [SelectedOptions]="departmentFilterSelection"
+              [Loading]="departmentFilterLoading"
+              [ErrorMessage]="departmentFilterError"
+              [HasActiveFilter]="departmentFilterSelection.length > 0"
+              [AriaLabel]="'Lọc theo bộ phận'"
+              (Retry)="loadDepartmentOptions()"
+              (Applied)="applyDepartmentFilter($event)">
+            </app-table-column-filter>
+          </th>
+          <td mat-cell *matCellDef="let employee">{{ employee.LocalizedDepartmentName || employee.CategoryHRMPhongBanName || 'Chưa có phòng ban' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="Level">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Cấp độ sơ đồ</th>
+          <td mat-cell *matCellDef="let employee">
+            <select class="browser-default org-edit-select" [ngModel]="employee.CategoryHRMCapDoToChucID || null"
+                (ngModelChange)="onLevelChange(employee, employee.CategoryHRMCapDoToChucID || null, $event)">
+                <option [ngValue]="null">Chưa phân cấp</option>
+                <option *ngIf="hiddenLevelFor(employee) as hiddenLevel" [ngValue]="hiddenLevel.ID">{{ levelOptionLabel(hiddenLevel) }} (đã ẩn)</option>
+                <option *ngFor="let level of levels" [ngValue]="level.ID">{{ levelOptionLabel(level) }}</option>
+            </select>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="Manager">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">Quản lý trực tiếp</th>
+          <td mat-cell *matCellDef="let employee">
+            <select *ngIf="hasLevel(employee)" class="browser-default org-edit-select"
+              [ngModel]="employee.DirectManagerMembershipID || null"
+              (ngModelChange)="onManagerChange(employee, employee.DirectManagerMembershipID || null, $event)">
+              <option [ngValue]="null">Không có / cấp cao nhất</option>
+              <option *ngIf="employee.DirectManagerMembershipID && !managerCandidatesByID.has(employee.DirectManagerMembershipID)"
+                [ngValue]="employee.DirectManagerMembershipID">Liên kết hiện có (ID {{ employee.DirectManagerMembershipID }})</option>
+              <option *ngFor="let manager of managerCandidates(employee)" [ngValue]="manager.ID">
+                {{ manager.Name || manager.UserName }} · {{ manager.CategoryHRMPhongBanName || 'Chưa có phòng ban' }}
+              </option>
+            </select>
+            <span *ngIf="!hasLevel(employee)" class="org-edit-muted">Chưa có cấp độ</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="Status">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">Trạng thái</th>
+          <td mat-cell *matCellDef="let employee">
+            <span *ngIf="savingMembershipIDs.has(employee.ID)" class="org-edit-saving">Đang lưu…</span>
+            <span *ngIf="!savingMembershipIDs.has(employee.ID) && !employee.CategoryHRMCapDoToChucID" class="org-edit-warning">Chưa phân cấp</span>
+            <span *ngIf="!savingMembershipIDs.has(employee.ID) && employee.CategoryHRMCapDoToChucID" class="org-edit-ok">Đã gán</span>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        <tr *matNoDataRow>
+          <td class="mat-cell org-edit-empty" [attr.colspan]="displayedColumns.length">
+            {{ hasLoaded ? 'Không tìm thấy nhân sự phù hợp.' : 'Đang tải dữ liệu…' }}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator class="org-edit-paginator" [length]="totalCount" [pageIndex]="pageIndex"
+      [pageSize]="pageSize" [pageSizeOptions]="[10, 20, 50, 100, 1000]" [showFirstLastButtons]
+      (page)="onPageChange($event)">
+    </mat-paginator>
+  </section>
+</div>

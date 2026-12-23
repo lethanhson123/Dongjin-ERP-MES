@@ -6,6 +6,10 @@
   white-space: nowrap;
 }
 
+.hrmTangCa-table {
+  min-width: 1600px;
+}
+
 .hrmTangCa-table .mat-column-No {
   width: 60px;
   min-width: 60px;
@@ -41,13 +45,7 @@
 }
 
 .hrmTangCa-office-filter {
-  display: flex;
-  align-items: center;
-  height: 29px;
-}
-
-.hrmTangCa-office-filter label {
-  margin: 0;
+  min-height: 36px;
 }
 
 .hrmTangCa-search-row {

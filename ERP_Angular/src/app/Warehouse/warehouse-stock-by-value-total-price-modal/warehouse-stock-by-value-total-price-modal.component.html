@@ -1,0 +1,154 @@
+<div class="row">
+    <div class="col s12 m12 l10">
+        <h6><b>Total (USD)</b></h6>
+    </div>
+    <div class="col s12 m12 l2 right-align-md">
+        <button title="Close" class="btn waves-effect waves-light purple lightrn-1" (click)="Close()">
+            <i class="material-icons">close</i>
+        </button>
+    </div>
+</div>
+<div class="row">
+    <div class="col s6 m6 l6">
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Material ID</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input disabled placeholder="Material ID" [(ngModel)]="WarehouseStockService.BaseParameter.BaseModel.ID"
+                    type="number" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Material Code</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input disabled placeholder="Material Code" [(ngModel)]="WarehouseStockService.BaseParameter.BaseModel.Code"
+                    type="text" class="form-control">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col s4 m4 l4">
+                <label>Material Name</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <input disabled placeholder="Material Name" [(ngModel)]="WarehouseStockService.BaseParameter.BaseModel.Name"
+                    type="text" class="form-control">
+            </div>
+        </div>
+    </div>
+    <div class="col s6 m6 l6">
+        <div class="row information-row">
+            <div class="col s4 m4 l4">
+                <label>Invoice ID List</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <span style="font-size: 18px;"
+                    *ngFor="let invoiceInputID of GetInvoiceInputIDs(WarehouseStockService.BaseParameter.BaseModel.InvoiceInputIDList); let isLast = last">
+                    <a [href]="'/#/InvoiceInputInfo/' + invoiceInputID" target="_blank" class="link-primary"
+                        style="cursor: pointer;">
+                        <b>{{invoiceInputID}}</b>
+                    </a><span *ngIf="!isLast">, </span>
+                </span>
+            </div>
+        </div>
+        <div class="row information-row">
+            <div class="col s4 m4 l4">
+                <label>Stock:</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <span style="font-size: 18px; color: green;"><b>{{GetTotalStock() | number:'1.0-0'}}
+                    {{WarehouseStockService.BaseParameter.BaseModel.CategoryUnitName}}</b></span>
+            </div>
+        </div>
+        <div class="row information-row">
+            <div class="col s4 m4 l4">
+                <label>Total:</label>
+            </div>
+            <div class="col s8 m8 l8">
+                <span style="font-size: 18px; color: green;"><b>{{GetTotalPrice() | number:'1.0-2'}} USD</b></span>
+            </div>
+        </div>
+    </div>
+</div>
+<hr />
+<div class="row">
+    <div class="col s12 m12 l12">
+        <div class="col s12 m12 l6">
+            <h6>Invoice <span *ngIf="DetailList" style="font-size: 18px;">({{DetailList.length}}
+                    items)</span></h6>
+        </div>
+        <div class="col s12 m12 l6 right-align-md">
+            <label>
+                <input type="checkbox" class="form-check-input" name="IsShowZeroStock"
+                    [(ngModel)]="IsShowZeroStock" (change)="ShowZeroStockChange()" />
+                <span>Show Zero Stock</span>
+            </label>
+        </div>
+        <div class="KhungOverflow">
+            <table mat-table matSort #WarehouseStockByValueTotalPriceSort="matSort" [dataSource]="DataSource">
+                <ng-container matColumnDef="No">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>No</th>
+                    <td mat-cell *matCellDef="let element; index as i;">{{i + 1}}</td>
+                </ng-container>
+                <ng-container matColumnDef="BarcodeID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                    <td mat-cell *matCellDef="let element">{{element.BarcodeID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="InvoiceInputID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Invoice ID</th>
+                    <td mat-cell *matCellDef="let element">
+                        <a [href]="'/#/InvoiceInputInfo/' + element.InvoiceInputID" target="_blank"
+                            class="link-primary" style="cursor: pointer;">
+                            <b>{{element.InvoiceInputID}}</b>
+                        </a>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="InvoiceInputCode">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Invoice Code</th>
+                    <td mat-cell *matCellDef="let element">{{element.InvoiceInputCode}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Barcode">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
+                    <td mat-cell *matCellDef="let element">{{element.Barcode}}</td>
+                </ng-container>
+                <ng-container matColumnDef="ProductID">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Product ID</th>
+                    <td mat-cell *matCellDef="let element">{{element.ProductID}}</td>
+                </ng-container>
+                <ng-container matColumnDef="QuantitySNP">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>SNP</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">{{element.QuantitySNP}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">{{element.Quantity}}</td>
+                </ng-container>
+                <ng-container matColumnDef="QuantityOutput">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Output</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">{{element.QuantityOutput}}</td>
+                </ng-container>
+                <ng-container matColumnDef="QuantityInventory">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Stock</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;"><b>{{element.QuantityInventory}}</b></td>
+                </ng-container>
+                <ng-container matColumnDef="CategoryUnitName">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Unit</th>
+                    <td mat-cell *matCellDef="let element">{{element.CategoryUnitName}}</td>
+                </ng-container>
+                <ng-container matColumnDef="Price">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Price (USD)</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;">{{element.Price | number:'1.0-4'}}</td>
+                </ng-container>
+                <ng-container matColumnDef="TotalFinal">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Total (USD)</th>
+                    <td mat-cell *matCellDef="let element" style="text-align: right;"><b>{{element.TotalFinal | number:'1.0-2'}}</b></td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="DisplayColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: DisplayColumns;"></tr>
+            </table>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="IsShowLoading"></app-loading>

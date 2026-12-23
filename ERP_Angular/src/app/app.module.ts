@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { HttpClientModule } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
@@ -10,7 +10,9 @@ import { CookieService } from 'ngx-cookie-service';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { MaterialModule } from './material/material.module';
 import { GoogleMapsModule } from '@angular/google-maps';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { NotificationService } from './shared/Notification.service';
+import { MatMenuModule } from '@angular/material/menu';
 import { AppComponent } from './app.component';
 import { LoadingComponent } from './loading/loading.component';
 import { HomepageComponent } from './homepage/homepage.component';
@@ -31,13 +33,14 @@ import { CategoryMaterialComponent } from './Category/category-material/category
 import { FactoryComponent } from './PC/factory/factory.component';
 import { CategoryInvoiceComponent } from './Category/category-invoice/category-invoice.component';
 
-
 import { MaterialModalComponent } from './PC/material-modal/material-modal.component';
 import { WarehouseInputComponent } from './Warehouse/warehouse-input/warehouse-input.component';
 import { WarehouseInputModalComponent } from './Warehouse/warehouse-input-modal/warehouse-input-modal.component';
 import { WarehouseOutputComponent } from './Warehouse/warehouse-output/warehouse-output.component';
 import { WarehouseOutputModalComponent } from './Warehouse/warehouse-output-modal/warehouse-output-modal.component';
 import { WarehouseModalComponent } from './Warehouse/warehouse-modal/warehouse-modal.component';
+import { WarehouseStockByValueTotalPriceModalComponent } from './Warehouse/warehouse-stock-by-value-total-price-modal/warehouse-stock-by-value-total-price-modal.component';
+import { WarehouseStockByValueStockModalComponent } from './Warehouse/warehouse-stock-by-value-stock-modal/warehouse-stock-by-value-stock-modal.component';
 import { InvoiceInputComponent } from './Invoice/invoice-input/invoice-input.component';
 import { InvoiceInputModalComponent } from './Invoice/invoice-input-modal/invoice-input-modal.component';
 import { InvoiceOutputModalComponent } from './Invoice/invoice-output-modal/invoice-output-modal.component';
@@ -71,18 +74,9 @@ import { WarehouseInputDetailBarcodeModalComponent } from './Warehouse/warehouse
 import { WarehouseOutputDetailBarcodeHistoryModalComponent } from './Warehouse/warehouse-output-detail-barcode-history-modal/warehouse-output-detail-barcode-history-modal.component';
 import { CategoryMenuComponent } from './Category/category-menu/category-menu.component';
 
-
-import { ProductionOrderComponent } from './ProductionOrder/production-order/production-order.component';
-import { ProductionOrderInfoComponent } from './ProductionOrder/production-order-info/production-order-info.component';
-import { ProductionOrderProductionPlanComponent } from './ProductionOrder/production-order-production-plan/production-order-production-plan.component';
-import { ProductionOrderProductionPlanMaterialComponent } from './ProductionOrder/production-order-production-plan-material/production-order-production-plan-material.component';
-import { ProductionOrderBOMComponent } from './ProductionOrder/production-order-bom/production-order-bom.component';
-import { ProductionOrderModalComponent } from './ProductionOrder/production-order-modal/production-order-modal.component';
-import { STOPLINEComponent } from './ProductionOrder/stopline/stopline.component';
 import { WarehouseRequestByPOComponent } from './Warehouse/warehouse-request-by-po/warehouse-request-by-po.component';
 import { WarehouseInputByPOComponent } from './Warehouse/warehouse-input-by-po/warehouse-input-by-po.component';
 import { WarehouseOutputByPOComponent } from './Warehouse/warehouse-output-by-po/warehouse-output-by-po.component';
-import { ProductionOrderProductionPlan001Component } from './ProductionOrder/production-order-production-plan001/production-order-production-plan001.component';
 import { BOMComponent } from './PC/bom/bom.component';
 import { BOMInfoComponent } from './PC/bominfo/bominfo.component';
 import { BOMDetailComponent } from './PC/bomdetail/bomdetail.component';
@@ -98,15 +92,20 @@ import { MembershipInfoComponent } from './Membership/membership-info/membership
 import { Warehouse001Component } from './Dashboard/warehouse001/warehouse001.component';
 import { InvoiceInputInventoryComponent } from './Invoice/invoice-input-inventory/invoice-input-inventory.component';
 import { WarehouseOutputDetailScanCancelComponent } from './Warehouse/warehouse-output-detail-scan-cancel/warehouse-output-detail-scan-cancel.component';
-import { ProductionOrderProductionPlanMaterial001Component } from './ProductionOrder/production-order-production-plan-material001/production-order-production-plan-material001.component';
 import { WarehouseInventoryCompanyComponent } from './Warehouse/warehouse-inventory-company/warehouse-inventory-company.component';
 import { BOMCompareComponent } from './PC/bomcompare/bomcompare.component';
 import { WarehouseStockComponent } from './Warehouse/warehouse-stock/warehouse-stock.component';
+import { WarehouseStockByMaterialComponent } from './Warehouse/warehouse-stock-by-material/warehouse-stock-by-material.component';
+import { WarehouseStockByValueComponent } from './Warehouse/warehouse-stock-by-value/warehouse-stock-by-value.component';
+import { WarehouseInvoiceQuantityVarianceComponent } from './Warehouse/warehouse-invoice-quantity-variance/warehouse-invoice-quantity-variance.component';
+import { WarehouseStockByTimeComponent } from './Warehouse/warehouse-stock-by-time/warehouse-stock-by-time.component';
+import { WarehouseStockByQuantityComponent } from './Warehouse/warehouse-stock-by-quantity/warehouse-stock-by-quantity.component';
+import { WarehouseStockByTimeDetailModalComponent } from './Warehouse/warehouse-stock-by-time-detail-modal/warehouse-stock-by-time-detail-modal.component';
+import { WarehouseStockByQuantityDetailModalComponent } from './Warehouse/warehouse-stock-by-quantity-detail-modal/warehouse-stock-by-quantity-detail-modal.component';
 import { InvoiceInputAdminComponent } from './Invoice/invoice-input-admin/invoice-input-admin.component';
 import { WarehouseInputAdminComponent } from './Warehouse/warehouse-input-admin/warehouse-input-admin.component';
 import { WarehouseOutputAdminComponent } from './Warehouse/warehouse-output-admin/warehouse-output-admin.component';
 import { WarehouseRequestAdminComponent } from './Warehouse/warehouse-request-admin/warehouse-request-admin.component';
-import { ProductionOrderAdminComponent } from './ProductionOrder/production-order-admin/production-order-admin.component';
 import { MembershipHistoryURLComponent } from './Membership/membership-history-url/membership-history-url.component';
 import { ZaloTokenComponent } from './Membership/zalo-token/zalo-token.component';
 import { WarehouseInputDetailBarcodeMobileComponent } from './Warehouse/warehouse-input-detail-barcode-mobile/warehouse-input-detail-barcode-mobile.component';
@@ -126,7 +125,6 @@ import { CutCheckDJMComponent } from './Warehouse/cut-check-djm/cut-check-djm.co
 import { MaterialUnitCovertComponent } from './PC/material-unit-covert/material-unit-covert.component';
 import { InvoiceInputInfoAdminComponent } from './Invoice/invoice-input-info-admin/invoice-input-info-admin.component';
 import { WarehouseInputDetailBarcodeMaterialModalComponent } from './Warehouse/warehouse-input-detail-barcode-material-modal/warehouse-input-detail-barcode-material-modal.component';
-import { ProductionOrderInfoBackupComponent } from './ProductionOrder/production-order-info-backup/production-order-info-backup.component';
 import { WarehouseOutputInfoAdminComponent } from './Warehouse/warehouse-output-info-admin/warehouse-output-info-admin.component';
 import { CategoryToleranceComponent } from './Category/category-tolerance/category-tolerance.component';
 import { CategoryTermComponent } from './Category/category-term/category-term.component';
@@ -135,85 +133,131 @@ import { InventoryScanComponent } from './Inventory/inventory-scan/inventory-sca
 import { InventoryInfoComponent } from './Inventory/inventory-info/inventory-info.component';
 import { WarehouseStockByInvoiceComponent } from './Warehouse/warehouse-stock-by-invoice/warehouse-stock-by-invoice.component';
 import { CategoryParentheseComponent } from './Category/category-parenthese/category-parenthese.component';
-import { ProductionSearchComponent } from './ProductionOrder/production-search/production-search.component';
-import { ProductionTrackingComponent } from './ProductionOrder/production-tracking/production-tracking.component';
-import { ProductionTrackingKOMAXComponent } from './ProductionOrder/production-tracking-komax/production-tracking-komax.component';
-import { ProductionTrackingLPComponent } from './ProductionOrder/production-tracking-lp/production-tracking-lp.component';
-import { ProductionTrackingSPSTComponent } from './ProductionOrder/production-tracking-spst/production-tracking-spst.component';
-import { ProductionTrackingSHIELDWIREComponent } from './ProductionOrder/production-tracking-shieldwire/production-tracking-shieldwire.component';
-import { ProductionTrackingHOOKRACKComponent } from './ProductionOrder/production-tracking-hookrack/production-tracking-hookrack.component';
-import { ProductionTrackingHookRackModalComponent } from './ProductionOrder/production-tracking-hook-rack-modal/production-tracking-hook-rack-modal.component';
 import { InventoryScanMobileComponent } from './Inventory/inventory-scan-mobile/inventory-scan-mobile.component';
 import { WarehouseStockLongTermComponent } from './Warehouse/warehouse-stock-long-term/warehouse-stock-long-term.component';
-import { ProductionOrderProductionPlanSemiComponent } from './ProductionOrder/production-order-production-plan-semi/production-order-production-plan-semi.component';
-import { WarehouseStockHOOKRACKComponent } from './ProductionOrder/warehouse-stock-hookrack/warehouse-stock-hookrack.component';
 import { InventoryScanDesktopComponent } from './Inventory/inventory-scan-desktop/inventory-scan-desktop.component';
-import { ProductionOrderProductionPlanBackupModalComponent } from './ProductionOrder/production-order-production-plan-backup-modal/production-order-production-plan-backup-modal.component';
-import { HookRackCheckComponent } from './ProductionOrder/hook-rack-check/hook-rack-check.component';
 import { WarehouseInputInfoStockComponent } from './Warehouse/warehouse-input-info-stock/warehouse-input-info-stock.component';
 import { WarehouseInventoryInvoiceComponent } from './Warehouse/warehouse-inventory-invoice/warehouse-inventory-invoice.component';
-import { ProductionOrderProductionPlanBackupComponent } from './ProductionOrder/production-order-production-plan-backup/production-order-production-plan-backup.component';
 import { WarehouseInventoryValueComponent } from './Warehouse/warehouse-inventory-value/warehouse-inventory-value.component';
-import { HookRackChangeComponent } from './ProductionOrder/hook-rack-change/hook-rack-change.component';
-import { ProductionTracking2026Component } from './ProductionOrder/production-tracking2026/production-tracking2026.component';
 import { WarehouseOutputProductionComponent } from './Warehouse/warehouse-output-production/warehouse-output-production.component';
 import { WarehouseInputProductionComponent } from './Warehouse/warehouse-input-production/warehouse-input-production.component';
 import { WarehouseInputDetailQuantityGAPComponent } from './Warehouse/warehouse-input-detail-quantity-gap/warehouse-input-detail-quantity-gap.component';
 import { WarehouseOutputDetailBarcodeFIFOComponent } from './Warehouse/warehouse-output-detail-barcode-fifo/warehouse-output-detail-barcode-fifo.component';
-import { ProjectComponent } from './Project/project/project.component';
-import { ProjectInfoComponent } from './Project/project-info/project-info.component';
-import { ProjectTaskComponent } from './Project/project-task/project-task.component';
-import { ProjectTaskHistoryComponent } from './Project/project-task-history/project-task-history.component';
 import { CategoryLevelComponent } from './Category/category-level/category-level.component';
 import { CategoryStatusComponent } from './Category/category-status/category-status.component';
 import { CategorySystemComponent } from './Category/category-system/category-system.component';
 import { CategoryTypeComponent } from './Category/category-type/category-type.component';
-import { ModuleComponent } from './Project/module/module.component';
 import { CategoryConfigComponent } from './Category/category-config/category-config.component';
 import { WarehouseOutputDetailBarcodeMaterialModalComponent } from './Warehouse/warehouse-output-detail-barcode-material-modal/warehouse-output-detail-barcode-material-modal.component';
 import { ZaloComponent } from './Membership/zalo/zalo.component';
 import { CategorySealKitComponent } from './Category/category-seal-kit/category-seal-kit.component';
-import { HookRackComponent } from './ProductionOrder/hook-rack/hook-rack.component';
-import { HookRackDetailComponent } from './ProductionOrder/hook-rack-detail/hook-rack-detail.component';
 import { InvoiceInputHistoryComponent } from './Invoice/invoice-input-history/invoice-input-history.component';
-
-
-
-
-
-
-
-
-
+import { TraceabilityHistoryComponent } from './Traceability/traceability-history/traceability-history.component';
+import { TraceabilityComponent } from './Traceability/traceability/traceability.component';
+import { TraceabilityDetailComponent } from './Traceability/traceability-detail/traceability-detail.component';
+import { CategoryHRMChucDanhComponent } from './Category/category-hrmchuc-danh/category-hrmchuc-danh.component';
+import { CategoryHRMChuyenNganhComponent } from './Category/category-hrmchuyen-nganh/category-hrmchuyen-nganh.component';
+import { CategoryHRMDanTocComponent } from './Category/category-hrmdan-toc/category-hrmdan-toc.component';
+import { CategoryHRMGioiTinhComponent } from './Category/category-hrmgioi-tinh/category-hrmgioi-tinh.component';
+import { CategoryHRMHonNhanComponent } from './Category/category-hrmhon-nhan/category-hrmhon-nhan.component';
+import { CategoryHRMKhoiComponent } from './Category/category-hrmkhoi/category-hrmkhoi.component';
+import { CategoryHRMQuanHuyenComponent } from './Category/category-hrmquan-huyen/category-hrmquan-huyen.component';
+import { CategoryHRMQuocGiaComponent } from './Category/category-hrmquoc-gia/category-hrmquoc-gia.component';
+import { CategoryHRMTinhThanhComponent } from './Category/category-hrmtinh-thanh/category-hrmtinh-thanh.component';
+import { CategoryHRMTinhTrangLamViecComponent } from './Category/category-hrmtinh-trang-lam-viec/category-hrmtinh-trang-lam-viec.component';
+import { CategoryHRMTrinhDoComponent } from './Category/category-hrmtrinh-do/category-hrmtrinh-do.component';
+import { CategoryHRMXaPhuongComponent } from './Category/category-hrmxa-phuong/category-hrmxa-phuong.component';
+import { CategoryHRMPhongBanComponent } from './Category/category-hrmphong-ban/category-hrmphong-ban.component';
+import { CategoryHRMTaiLieuComponent } from './Category/category-hrmtai-lieu/category-hrmtai-lieu.component';
+import { LogisticsTemComponent } from './Logistics/logistics-tem/logistics-tem.component';
+import { CategoryHRMSuatAnComponent } from './Category/category-hrmsuat-an/category-hrmsuat-an.component';
+import { BOMViewComponent } from './PC/bomview/bomview.component';
+import { BOMViewInfoComponent } from './PC/bomview-info/bomview-info.component';
+import { BOMConvertToMaterialComponent } from './PC/bomconvert-to-material/bomconvert-to-material.component';
+import { BOMCuttingListConvertCompareComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-compare/bom-cutting-list-convert-compare.component';
+import { BOMCuttingListConvertComponent } from './BOMCuttingListConvert/bom-cutting-list-convert/bom-cutting-list-convert.component';
+import { BOMCuttingListConvertConvertComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-convert/bom-cutting-list-convert-convert.component';
+import { BOMCuttingListConvertFileComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-file/bom-cutting-list-convert-file.component';
+import { BOMCuttingListConvertCarModelComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-car-model/bom-cutting-list-convert-car-model.component';
+import { BOMCuttingListConvertWireLengthChangeComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-wire-length-change/bom-cutting-list-convert-wire-length-change.component';
+import { BOMCuttingListConvertDirectionComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-direction/bom-cutting-list-convert-direction.component';
+import { BOMCuttingListConvertJointTerminalComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-joint-terminal/bom-cutting-list-convert-joint-terminal.component';
+import { BOMCuttingListConvertSuggestionModalComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-suggestion-modal/bom-cutting-list-convert-suggestion-modal.component';
+import { BOMCuttingListConvertAlternativeSolutionModalComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-alternative-solution-modal/bom-cutting-list-convert-alternative-solution-modal.component';
+import { BOMCuttingListConvertCompareSuffixModalComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-compare-suffix-modal/bom-cutting-list-convert-compare-suffix-modal.component';
+import { BOMCuttingListConvertDataSourceComponent } from './BOMCuttingListConvert/bom-cutting-list-convert-data-source/bom-cutting-list-convert-data-source.component';
+import { CategoryProcessComponent } from './Category/category-process/category-process.component';
+import { CategoryHRMKyNangComponent } from './Category/category-hrmky-nang/category-hrmky-nang.component';
+import { CategoryMachineComponent } from './Category/category-machine/category-machine.component';
+import { CategoryProcedureComponent } from './Category/category-procedure/category-procedure.component';
+import { MachineComponent } from './Manufacture/machine/machine.component';
+import { ProcessComponent } from './Manufacture/process/process.component';
+import { MachineInfoComponent } from './Manufacture/machine-info/machine-info.component';
+import { PerformanceComponent } from './Manufacture/performance/performance.component';
+import { CategoryHRMCaLamViecComponent } from './Category/category-hrmca-lam-viec/category-hrmca-lam-viec.component';
+import { HRMNhanSuKeHoachCaLamViecDetailModalComponent } from './Manufacture/hrmnhan-su-ke-hoach-ca-lam-viec-detail-modal/hrmnhan-su-ke-hoach-ca-lam-viec-detail-modal.component';
+import { BOMTermComponent } from './PC/bomterm/bomterm.component';
+import { CategoryDepartmentModalComponent } from './Category/category-department-modal/category-department-modal.component';
+import { CategoryProcessModalComponent } from './Category/category-process-modal/category-process-modal.component';
+import { CategorySUBModalComponent } from './Category/category-submodal/category-submodal.component';
+import { CategoryChuyenLapRapModalComponent } from './Category/category-chuyen-lap-rap-modal/category-chuyen-lap-rap-modal.component';
+import { PerformanceListTagComponent } from './Manufacture/performance-list-tag/performance-list-tag.component';
+import { ApplicationComponent } from './Category/application/application.component';
+import { WarehouseOutputFIFOComponent } from './Warehouse/warehouse-output-fifo/warehouse-output-fifo.component';
+import { BOMDetailCompareComponent } from './PC/bomdetail-compare/bomdetail-compare.component';
+import { BOMTaktTimeComponent } from './Manufacture/bomtakt-time/bomtakt-time.component';
+import { BOMTaktTimeHistoryComponent } from './Manufacture/bomtakt-time-history/bomtakt-time-history.component';
+import { BOMTaktTimeModalComponent } from './Manufacture/bomtakt-time-modal/bomtakt-time-modal.component';
+import { MaterialConvertQuantityComponent } from './PC/material-convert-quantity/material-convert-quantity.component';
+import { CategoryDepartmentViewComponent } from './Category/category-department-view/category-department-view.component';
+import { MembershipMenuGroupComponent } from './Membership/membership-menu-group/membership-menu-group.component';
+import { MembershipMenuGroupModalComponent } from './Membership/membership-menu-group-modal/membership-menu-group-modal.component';
+import { IQCComponent } from './Warehouse/iqc/iqc.component';
+import { WIPHistoryComponent } from './Warehouse/wiphistory/wiphistory.component';
+import { BOMConvertToMaterialHistoryComponent } from './PC/bomconvert-to-material-history/bomconvert-to-material-history.component';
+import { WarehouseOutputDetailScan2027Component } from './Warehouse/warehouse-output-detail-scan2027/warehouse-output-detail-scan2027.component';
+import { WarehouseOutputDetailScan2026Component } from './Warehouse/warehouse-output-detail-scan2026/warehouse-output-detail-scan2026.component';
+import { WarehouseOutputInfo2026Component } from './Warehouse/warehouse-output-info2026/warehouse-output-info2026.component';
 
 @NgModule({
   declarations: [
     AppComponent,
+    BOMCuttingListConvertCompareComponent,
+    BOMCuttingListConvertConvertComponent,
+    BOMCuttingListConvertFileComponent,
+    BOMCuttingListConvertWireLengthChangeComponent,
+    BOMCuttingListConvertCarModelComponent,
+    BOMCuttingListConvertWireLengthChangeComponent,
+    BOMCuttingListConvertDirectionComponent,
+    BOMCuttingListConvertJointTerminalComponent,
+    BOMCuttingListConvertDataSourceComponent,
     LoadingComponent,
-    HomepageComponent,        
+    HomepageComponent,
     CategoryDepartmentComponent,
     CategoryLocationComponent,
-    CategoryUnitComponent,    
-    LoginComponent,    
+    CategoryUnitComponent,
+    LoginComponent,
     MembershipComponent,
     MembershipDetailComponent,
     MembershipModalComponent,
-    
-    MaterialComponent,    
-    CategoryMaterialComponent,    
+
+    MaterialComponent,
+    CategoryMaterialComponent,
     FactoryComponent,
-    CategoryInvoiceComponent,    
-    MaterialModalComponent,    
+    CategoryInvoiceComponent,
+    MaterialModalComponent,
     WarehouseInputComponent,
     WarehouseInputModalComponent,
     WarehouseOutputComponent,
     WarehouseOutputModalComponent,
     WarehouseModalComponent,
+    WarehouseStockByValueTotalPriceModalComponent,
+    WarehouseStockByValueStockModalComponent,
     InvoiceInputComponent,
     InvoiceInputModalComponent,
     InvoiceOutputModalComponent,
     InvoiceOutputComponent,
-    InvoiceInputFileModalComponent,    
+    InvoiceInputFileModalComponent,
     WarehouseRequestComponent,
     WarehouseRequestModalComponent,
     InvoiceOutputInfoComponent,
@@ -233,31 +277,23 @@ import { InvoiceInputHistoryComponent } from './Invoice/invoice-input-history/in
     CategoryDeliveryComponent,
     CategoryFamilyComponent,
     CategoryVehicleComponent,
-    
+
     WarehouseInputDetailBarcodeComponent,
     WarehouseOutputDetailBarcodeComponent,
     WarehouseOutputDetailBarcodeModalComponent,
     WarehouseInputDetailBarcodeModalComponent,
     WarehouseOutputDetailBarcodeHistoryModalComponent,
-    CategoryMenuComponent,        
-    ProductionOrderComponent,
-    ProductionOrderInfoComponent,
-    ProductionOrderProductionPlanComponent,
-    ProductionOrderProductionPlanMaterialComponent,
-    ProductionOrderBOMComponent,
-    ProductionOrderModalComponent,
-    STOPLINEComponent,
+    CategoryMenuComponent,
     WarehouseRequestByPOComponent,
     WarehouseInputByPOComponent,
-    WarehouseOutputByPOComponent,
-    ProductionOrderProductionPlan001Component,
+    WarehouseOutputByPOComponent,    
     BOMComponent,
     BOMInfoComponent,
     BOMDetailComponent,
     WarehouseOutputDetailBarcodeFindComponent,
     CategoryLocationModalComponent,
     CategoryLayerComponent,
-    CategoryRackComponent,    
+    CategoryRackComponent,
     LocationRuleComponent,
     LocationDiagramComponent,
     WarehouseInputDetailBarcodeDiagramComponent,
@@ -266,16 +302,21 @@ import { InvoiceInputHistoryComponent } from './Invoice/invoice-input-history/in
     MembershipInfoComponent,
     Warehouse001Component,
     InvoiceInputInventoryComponent,
-    WarehouseOutputDetailScanCancelComponent,
-    ProductionOrderProductionPlanMaterial001Component,
+    WarehouseOutputDetailScanCancelComponent,    
     WarehouseInventoryCompanyComponent,
     BOMCompareComponent,
     WarehouseStockComponent,
+    WarehouseStockByMaterialComponent,
+    WarehouseStockByValueComponent,
+    WarehouseInvoiceQuantityVarianceComponent,
+    WarehouseStockByTimeComponent,
+    WarehouseStockByQuantityComponent,
+    WarehouseStockByTimeDetailModalComponent,
+    WarehouseStockByQuantityDetailModalComponent,
     InvoiceInputAdminComponent,
     WarehouseInputAdminComponent,
     WarehouseOutputAdminComponent,
-    WarehouseRequestAdminComponent,
-    ProductionOrderAdminComponent,
+    WarehouseRequestAdminComponent,    
     MembershipHistoryURLComponent,
     ZaloTokenComponent,
     WarehouseInputDetailBarcodeMobileComponent,
@@ -286,18 +327,105 @@ import { InvoiceInputHistoryComponent } from './Invoice/invoice-input-history/in
     FinishGoodsCheckComponent,
     WarehouseRequestByCategoryDepartmentComponent,
     WarehouseRequestByCategoryDepartmentInfoComponent,
-    WarehouseInputDetailBarcodeCompareComponent,    
-    WarehouseInputInfoAdminComponent, WarehouseInputDetailBarcodeComparePartNoComponent, FinishGoodsCheckDJMComponent, WarehouseCheckDJMComponent, CutCheckDJMComponent, MaterialUnitCovertComponent, InvoiceInputInfoAdminComponent, WarehouseInputDetailBarcodeMaterialModalComponent, ProductionOrderInfoBackupComponent, 
-    WarehouseOutputInfoAdminComponent, CategoryToleranceComponent, CategoryTermComponent, InventoryComponent, InventoryScanComponent, InventoryInfoComponent, WarehouseStockByInvoiceComponent, CategoryParentheseComponent, ProductionSearchComponent, ProductionTrackingComponent, ProductionTrackingKOMAXComponent, ProductionTrackingLPComponent, ProductionTrackingSPSTComponent, ProductionTrackingSHIELDWIREComponent, ProductionTrackingHOOKRACKComponent, ProductionTrackingHookRackModalComponent, InventoryScanMobileComponent, WarehouseStockLongTermComponent, ProductionOrderProductionPlanSemiComponent, WarehouseStockHOOKRACKComponent, InventoryScanDesktopComponent
-    , ProductionOrderProductionPlanBackupModalComponent, HookRackCheckComponent, WarehouseInputInfoStockComponent, WarehouseInventoryInvoiceComponent, ProductionOrderProductionPlanBackupComponent, WarehouseInventoryValueComponent, HookRackChangeComponent, ProductionTracking2026Component, WarehouseOutputProductionComponent, WarehouseInputProductionComponent, WarehouseInputDetailQuantityGAPComponent, WarehouseOutputDetailBarcodeFIFOComponent, ProjectComponent, ProjectInfoComponent, ProjectTaskComponent, ProjectTaskHistoryComponent, CategoryLevelComponent, CategoryStatusComponent, CategorySystemComponent, CategoryTypeComponent, ModuleComponent, CategoryConfigComponent, WarehouseOutputDetailBarcodeMaterialModalComponent, ZaloComponent, CategorySealKitComponent, HookRackComponent, HookRackDetailComponent, InvoiceInputHistoryComponent,
-    
-    
-    
-
+    WarehouseInputDetailBarcodeCompareComponent,
+    WarehouseInputInfoAdminComponent,
+    WarehouseInputDetailBarcodeComparePartNoComponent,
+    FinishGoodsCheckDJMComponent,
+    WarehouseCheckDJMComponent,
+    CutCheckDJMComponent,
+    MaterialUnitCovertComponent,
+    InvoiceInputInfoAdminComponent,
+    WarehouseInputDetailBarcodeMaterialModalComponent,    
+    WarehouseOutputInfoAdminComponent,
+    CategoryToleranceComponent,
+    CategoryTermComponent,
+    InventoryComponent,
+    InventoryScanComponent,
+    InventoryInfoComponent,
+    WarehouseStockByInvoiceComponent,
+    CategoryParentheseComponent,
+    InventoryScanMobileComponent,
+    WarehouseStockLongTermComponent,
+    InventoryScanDesktopComponent,
+    WarehouseInputInfoStockComponent,
+    WarehouseInventoryInvoiceComponent,    
+    WarehouseInventoryValueComponent,    
+    WarehouseOutputProductionComponent,
+    WarehouseInputProductionComponent,
+    WarehouseInputDetailQuantityGAPComponent,
+    WarehouseOutputDetailBarcodeFIFOComponent,    
+    CategoryLevelComponent,
+    CategoryStatusComponent,
+    CategorySystemComponent,
+    CategoryTypeComponent,    
+    CategoryConfigComponent,
+    WarehouseOutputDetailBarcodeMaterialModalComponent,
+    ZaloComponent,
+    CategorySealKitComponent,    
+    InvoiceInputHistoryComponent,    
+    TraceabilityHistoryComponent,
+    TraceabilityComponent,
+    TraceabilityDetailComponent,    
+    CategoryHRMChucDanhComponent,
+    CategoryHRMChuyenNganhComponent,
+    CategoryHRMDanTocComponent,
+    CategoryHRMGioiTinhComponent,
+    CategoryHRMHonNhanComponent,
+    CategoryHRMKhoiComponent,
+    CategoryHRMQuanHuyenComponent,
+    CategoryHRMQuocGiaComponent,
+    CategoryHRMTinhThanhComponent,
+    CategoryHRMTinhTrangLamViecComponent,
+    CategoryHRMTrinhDoComponent,
+    CategoryHRMXaPhuongComponent,
+    CategoryHRMPhongBanComponent,
+    CategoryHRMTaiLieuComponent,    
+    LogisticsTemComponent,
+    CategoryHRMSuatAnComponent,    
+    BOMViewComponent,
+    BOMViewInfoComponent,
+    BOMConvertToMaterialComponent,
+    BOMCuttingListConvertComponent,
+    CategoryProcessComponent,
+    CategoryHRMKyNangComponent,
+    CategoryMachineComponent,
+    CategoryProcedureComponent,
+    MachineComponent,
+    ProcessComponent,
+    MachineInfoComponent,
+    PerformanceComponent,
+    CategoryHRMCaLamViecComponent,
+    HRMNhanSuKeHoachCaLamViecDetailModalComponent,
+    BOMTermComponent,
+    CategoryDepartmentModalComponent,
+    CategoryProcessModalComponent,
+    CategorySUBModalComponent,
+    CategoryChuyenLapRapModalComponent,
+    PerformanceListTagComponent,
+    ApplicationComponent,
+    WarehouseOutputFIFOComponent,
+    BOMDetailCompareComponent,
+    BOMTaktTimeComponent,
+    BOMTaktTimeHistoryComponent,
+    BOMTaktTimeModalComponent,        
+    MaterialConvertQuantityComponent,
+    CategoryDepartmentViewComponent,
+    MembershipMenuGroupComponent,
+    MembershipMenuGroupModalComponent,
+    BOMCuttingListConvertSuggestionModalComponent,
+    BOMCuttingListConvertAlternativeSolutionModalComponent,
+    BOMCuttingListConvertCompareSuffixModalComponent,
+    IQCComponent,
+    WIPHistoryComponent,
+    BOMConvertToMaterialHistoryComponent,
+    WarehouseOutputDetailScan2027Component,
+    WarehouseOutputDetailScan2026Component,
+    WarehouseOutputInfo2026Component,
   ],
   imports: [
     BrowserModule.withServerTransition({ appId: 'serverApp' }),
     FormsModule,
+    ReactiveFormsModule,
     HttpClientModule,
     AppRoutingModule,
     BrowserAnimationsModule,
@@ -305,12 +433,10 @@ import { InvoiceInputHistoryComponent } from './Invoice/invoice-input-history/in
     GoogleMapsModule,
     ChartsModule,
     CKEditorModule,
+    NgSelectModule,
+    MatMenuModule,
   ],
-  providers: [
-    CookieService,
-    NotificationService,
-    { provide: MAT_DATE_LOCALE, useValue: 'en-GB' }
-  ],
-  bootstrap: [AppComponent]
+  providers: [CookieService, NotificationService, { provide: MAT_DATE_LOCALE, useValue: 'en-GB' }],
+  bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

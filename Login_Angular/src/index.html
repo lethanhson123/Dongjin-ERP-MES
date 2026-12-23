@@ -19,6 +19,7 @@
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-capable" content="yes" />
 	<meta name="apple-mobile-web-app-title" content="sohu.vn" />
+	<base href="/">
 	<link rel="icon" type="image/x-icon" href="assets/image/logo.png">
 
 	<link rel="canonical" href="https://sohu.vn/" />
@@ -156,17 +157,88 @@
 			2.5% {
 				opacity: 1;
 			}
-			
+
 			15% {
 				opacity: 1;
 			}
-			
+
 			17.5% {
 				opacity: 0;
 			}
-			
+
 			100% {
 				opacity: 0;
+			}
+		}
+
+		.side-panel {
+			width: 24vw;
+			height: 100vh;
+			position: fixed;
+			right: 0;
+			bottom: 0;
+			background-color: #ffffff;
+			opacity: 0.8;
+			-webkit-border-radius: 10px;
+			-moz-border-radius: 10px;
+			border-radius: 10px;
+			transition: transform 0.25s ease;
+			z-index: 1000;
+		}
+
+		.side-panel.side-panel-hidden {
+			transform: translateX(100%);
+		}
+
+		.ticker-toggle {
+			position: fixed !important;
+			top: 50% !important;
+			right: 0 !important;
+			transform: translateY(-50%);
+			width: 34px;
+			height: 56px;
+			padding: 0;
+			border: 1px solid #0d47a1;
+			border-right: 0;
+			border-radius: 8px 0 0 8px;
+			background: #808080;
+			color: #f00;
+			font-size: 24px;
+			line-height: 54px;
+			cursor: pointer;
+			z-index: 2147483647 !important;
+			box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+		}
+
+		.ticker-toggle-hidden {
+			/* Keep the control at the viewport edge while the panel is hidden. */
+		}
+
+		.marquee-container {
+			height: 100vh;			
+			overflow: hidden;
+			position: relative;
+			border: 1px solid #ddd;
+			padding: 0 12px;
+		}
+
+		.marquee-content {
+			display: flex;
+			flex-direction: column;			
+			animation: scrollUp 90s linear infinite;
+		}
+		
+		.marquee-container:hover .marquee-content {
+			animation-play-state: paused !important;
+		}
+
+		@keyframes scrollUp {
+			0% {
+				transform: translateY(100vh);		
+			}
+
+			100% {
+				transform: translateY(-100%);				
 			}
 		}
 	</style>
@@ -193,6 +265,48 @@
 
 	<script src="cordova.js"></script>
 	<script src="js/index.js"></script>
+	<script type="text/javascript">
+		if ('serviceWorker' in navigator) {
+			console.log("Will the service worker register?");
+			navigator.serviceWorker.register('service-worker.js')
+				.then(function (reg) {
+					console.log("Yes, it did.");
+				}).catch(function (err) {
+					console.log("No it didn't. This happened:", err)
+				});
+		}
+		let deferredPrompt;
+		var MobileInstall = document.getElementById('MobileInstall');
+		if (MobileInstall) {
+			MobileInstall.style.display = 'none';
+			window.addEventListener('beforeinstallprompt', (e) => {
+				// Prevent Chrome 67 and earlier from automatically showing the prompt
+				e.preventDefault();
+				// Stash the event so it can be triggered later.
+				deferredPrompt = e;
+				MobileInstall.style.display = 'inline';
+
+				MobileInstall.addEventListener('click', (e) => {
+					// hide our user interface that shows our A2HS button
+					MobileInstall.style.display = 'none';
+					// Show the prompt
+					deferredPrompt.prompt();
+					// Wait for the user to respond to the prompt
+					deferredPrompt.userChoice
+						.then((choiceResult) => {
+							if (choiceResult.outcome === 'accepted') {
+								console.log('User accepted the A2HS prompt');
+							} else {
+								console.log('User dismissed the A2HS prompt');
+							}
+							deferredPrompt = null;
+						});
+				});
+
+
+			});
+		}
+	</script>
 
 </body>
 

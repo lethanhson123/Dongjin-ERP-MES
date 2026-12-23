@@ -19,4 +19,10 @@ export class HRMNhaAnFileService extends BaseService {
     super(httpClient);
     this.Controller = 'HRMNhaAnFile';
   }
+  GetByUpdateDateToListAsync() {
+    let url = this.APIURL + this.Controller + '/GetByUpdateDateToListAsync';
+    const formUpload: FormData = new FormData();
+    formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+    return this.httpClient.post(url, formUpload, { headers: this.Headers });
+  }
 }

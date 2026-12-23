@@ -1,0 +1,253 @@
+<div class="annualLeaveWorker-user-select ant-app">
+  <div class="annualLeaveWorker-selection-header">
+    <h6>{{ 'annual-leave-worker.selection.title' | translate }}</h6>
+  </div>
+  <div class="annualLeaveWorker-selection-body">
+    <aside class="annualLeaveWorker-department-tree">
+      <input class="ant-input annualLeaveWorker-department-search" placeholder="Search"
+             [ngModel]="DepartmentSearch" (ngModelChange)="SetDepartmentSearch($event)"
+             [attr.aria-label]="'annual-leave-worker.selection.departments' | translate">
+      <div *ngIf="IsLoadingDepartments" class="annualLeaveWorker-tree-state">{{ 'common.loading' | translate }}</div>
+      <div *ngIf="DepartmentLoadError" class="annualLeaveWorker-tree-state annualLeaveWorker-tree-error">
+        {{ DepartmentLoadError | translate }}
+        <button type="button" class="ant-btn ant-btn-default" (click)="LoadDepartments()"
+                [disabled]="IsLoadingDepartments">
+          {{ 'annual-leave-worker.form.retryLookup' | translate }}
+        </button>
+      </div>
+      <div class="annualLeaveWorker-department-tree-scroll">
+        <mat-tree [dataSource]="DepartmentDataSource" [treeControl]="DepartmentTreeControl"
+                  class="annualLeaveWorker-mat-department-tree">
+          <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding
+                         [matTreeNodePaddingIndent]="'24px'"
+                         [class.annualLeaveWorker-tree-last-child]="node.IsLastSibling"
+                         [style.--department-level]="node.Level">
+            <span *ngFor="let continues of node.AncestorLines; let level = index"
+                  class="annualLeaveWorker-tree-ancestor-line"
+                  [class.annualLeaveWorker-tree-line-continuous]="continues"
+                  [style.left.px]="level * 24 + 12"></span>
+            <span *ngIf="node.Level > 0" class="annualLeaveWorker-tree-current-line"
+                  [class.annualLeaveWorker-tree-line-continuous]="!node.IsLastSibling"
+                  [style.left.px]="(node.Level - 1) * 24 + 12"></span>
+            <span class="annualLeaveWorker-tree-toggle-spacer" aria-hidden="true"></span>
+            <button type="button" class="annualLeaveWorker-department-node annualLeaveWorker-tree-node"
+                    [class.annualLeaveWorker-node-active]="SelectedDepartmentId === node.Id"
+                    (click)="SelectDepartment(node.Id, node.Name)">
+              {{ node.Name }}
+              <span class="annualLeaveWorker-department-count">{{ node.UserCount }}</span>
+            </button>
+          </mat-tree-node>
+          <mat-tree-node *matTreeNodeDef="let node; when: HasDepartmentChild" matTreeNodePadding
+                         [matTreeNodePaddingIndent]="'24px'"
+                         [class.annualLeaveWorker-tree-last-child]="node.IsLastSibling"
+                         [style.--department-level]="node.Level">
+            <span *ngFor="let continues of node.AncestorLines; let level = index"
+                  class="annualLeaveWorker-tree-ancestor-line"
+                  [class.annualLeaveWorker-tree-line-continuous]="continues"
+                  [style.left.px]="level * 24 + 12"></span>
+            <span *ngIf="node.Level > 0" class="annualLeaveWorker-tree-current-line"
+                  [class.annualLeaveWorker-tree-line-continuous]="!node.IsLastSibling"
+                  [style.left.px]="(node.Level - 1) * 24 + 12"></span>
+            <button type="button" matTreeNodeToggle class="annualLeaveWorker-tree-toggle"
+                    [attr.aria-label]="'Toggle ' + node.Name">
+              <i class="material-icons" aria-hidden="true">
+                {{ DepartmentTreeControl.isExpanded(node) ? 'expand_more' : 'chevron_right' }}
+              </i>
+            </button>
+            <button type="button" class="annualLeaveWorker-department-node annualLeaveWorker-tree-node"
+                    [class.annualLeaveWorker-node-active]="SelectedDepartmentId === node.Id"
+                    (click)="SelectDepartment(node.Id, node.Name)">
+              {{ node.Name }}
+              <span class="annualLeaveWorker-department-count">{{ node.UserCount }}</span>
+            </button>
+          </mat-tree-node>
+        </mat-tree>
+      </div>
+    </aside>
+    <section class="annualLeaveWorker-available-users">
+      <div class="annualLeaveWorker-users-heading">
+        <h6>{{ 'annual-leave-worker.selection.employeeList' | translate }} ({{ FilteredPeople.length }})</h6>
+        <input class="ant-input" placeholder="Search" [ngModel]="SearchString"
+               (ngModelChange)="SetSearchString($event)"
+               [attr.aria-label]="'annual-leave-worker.form.person' | translate">
+      </div>
+      <div class="annualLeaveWorker-users-scroll">
+        <div *ngFor="let person of FilteredPeople" class="annualLeaveWorker-person-row">
+          <img class="annualLeaveWorker-person-avatar"
+               [src]="person.Picture || 'assets/fonts/feather/user.svg'"
+               (error)="$any($event.target).src = 'assets/fonts/feather/user.svg'"
+               alt="" aria-hidden="true">
+          <div class="annualLeaveWorker-person-info">
+            <strong>{{ person.Name }}</strong>
+            <small>{{ person.Department }}</small>
+            <small class="annualLeaveWorker-person-position">{{ person.Position }}</small>
+          </div>
+          <div class="annualLeaveWorker-role-buttons">
+            <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-role-approver"
+                    [class.annualLeaveWorker-role-selected]="HasRole(person.Id, 'approver')"
+                    [disabled]="HasRole(person.Id, 'approver') || HasRole(person.Id, 'related')"
+                    [title]="'annual-leave-worker.form.approver' | translate"
+                    [attr.aria-label]="'annual-leave-worker.form.approver' | translate"
+                    (click)="ToggleRole(person.Id, 'approver')">
+              <i class="material-icons" aria-hidden="true">check_circle</i>
+            </button>
+            <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-role-related"
+                    [class.annualLeaveWorker-role-selected]="HasRole(person.Id, 'related')"
+                    [disabled]="HasRole(person.Id, 'approver') || HasRole(person.Id, 'related')"
+                    [title]="'annual-leave-worker.form.related' | translate"
+                    [attr.aria-label]="'annual-leave-worker.form.related' | translate"
+                    (click)="ToggleRole(person.Id, 'related')">
+              <i class="material-icons" aria-hidden="true">people</i>
+            </button>
+            <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-role-viewer"
+                    [class.annualLeaveWorker-role-selected]="ViewerIds.includes(person.Id)"
+                    [disabled]="ViewerIds.includes(person.Id)"
+                    [title]="'annual-leave-worker.form.viewers' | translate"
+                    [attr.aria-label]="'annual-leave-worker.form.viewers' | translate"
+                    (click)="ToggleViewer(person.Id)">
+              <i class="material-icons" aria-hidden="true">visibility</i>
+            </button>
+          </div>
+        </div>
+        <div *ngIf="FilteredPeople.length === 0" class="annualLeaveWorker-tree-state">{{ 'annual-leave-worker.selection.noEmployees' | translate }}</div>
+      </div>
+    </section>
+    <section class="annualLeaveWorker-selected-users">
+      <div class="annualLeaveWorker-selection-group annualLeaveWorker-selected-approvers">
+        <div class="annualLeaveWorker-selected-header">
+          <span>
+            <i class="material-icons" aria-hidden="true">person</i>
+            <strong>{{ 'annual-leave-worker.form.approver' | translate }}</strong>
+          </span>
+          <span class="annualLeaveWorker-selected-count">{{ ApproverPeople.length }}</span>
+        </div>
+        <div class="annualLeaveWorker-selected-list">
+          <div *ngIf="!ApproverPeople.length" class="annualLeaveWorker-selected-empty">{{ 'annual-leave-worker.selection.notSelected' | translate }}</div>
+          <div *ngFor="let person of ApproverPeople" class="annualLeaveWorker-selected-person">
+            <span class="annualLeaveWorker-selected-person-info">
+              <strong>{{ person.Name }}</strong>
+              <small>{{ person.Department || person.Position }}</small>
+            </span>
+            <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-selected-remove"
+                    (click)="ToggleRole(person.Id, 'approver')"
+                    [title]="'annual-leave-worker.form.remove' | translate"
+                    [attr.aria-label]="('annual-leave-worker.form.remove' | translate) + ' ' + person.Name">
+              <i class="material-icons" aria-hidden="true">delete</i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="annualLeaveWorker-selection-group annualLeaveWorker-selected-related">
+        <div class="annualLeaveWorker-selected-header">
+          <span>
+            <i class="material-icons" aria-hidden="true">people</i>
+            <strong>{{ 'annual-leave-worker.form.related' | translate }}</strong>
+          </span>
+          <span class="annualLeaveWorker-selected-count">{{ RelatedPeople.length }}</span>
+        </div>
+        <div class="annualLeaveWorker-selected-list">
+          <div *ngIf="!RelatedPeople.length" class="annualLeaveWorker-selected-empty">{{ 'annual-leave-worker.selection.notSelected' | translate }}</div>
+          <div *ngFor="let person of RelatedPeople" class="annualLeaveWorker-selected-person">
+            <span class="annualLeaveWorker-selected-person-info">
+              <strong>{{ person.Name }}</strong>
+              <small>{{ person.Department || person.Position }}</small>
+            </span>
+            <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-selected-remove"
+                    (click)="ToggleRole(person.Id, 'related')"
+                    [title]="'annual-leave-worker.form.remove' | translate"
+                    [attr.aria-label]="('annual-leave-worker.form.remove' | translate) + ' ' + person.Name">
+              <i class="material-icons" aria-hidden="true">delete</i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="annualLeaveWorker-selection-group annualLeaveWorker-selected-viewers">
+        <div class="annualLeaveWorker-selected-header">
+          <span>
+            <i class="material-icons" aria-hidden="true">visibility</i>
+            <strong>{{ 'annual-leave-worker.form.viewers' | translate }}</strong>
+          </span>
+          <span class="annualLeaveWorker-selected-count">{{ ViewerIds.length }}</span>
+        </div>
+        <div class="annualLeaveWorker-selected-list annualLeaveWorker-viewer-list">
+          <div class="annualLeaveWorker-viewer-departments">
+            <label id="annualLeaveWorkerSelectionDepartmentLabel">
+              {{ 'annual-leave-worker.form.viewerDepartments' | translate }}
+            </label>
+            <button #viewerDepartmentTrigger type="button"
+                    class="ant-select annualLeaveWorker-viewer-department-trigger"
+                    cdkOverlayOrigin #viewerDepartmentOrigin="cdkOverlayOrigin"
+                    [attr.aria-expanded]="IsViewerDepartmentPanelOpen"
+                    aria-labelledby="annualLeaveWorkerSelectionDepartmentLabel"
+                    (click)="ToggleViewerDepartmentPanel($event)"
+                    (keydown)="$event.stopPropagation()" (keyup)="$event.stopPropagation()">
+              <span>
+                {{ SelectedViewerDepartmentIds.length ? (SelectedViewerDepartmentIds.length + ' ' + ('annual-leave-worker.form.viewerDepartments' | translate)) : ('annual-leave-worker.form.viewerDepartments' | translate) }}
+              </span>
+              <i class="material-icons" aria-hidden="true">
+                {{ IsViewerDepartmentPanelOpen ? 'arrow_drop_up' : 'arrow_drop_down' }}
+              </i>
+            </button>
+            <ng-template cdk-connected-overlay
+                         [cdkConnectedOverlayOrigin]="viewerDepartmentOrigin"
+                         [cdkConnectedOverlayOpen]="IsViewerDepartmentPanelOpen"
+                         [cdkConnectedOverlayHasBackdrop]="true"
+                         [cdkConnectedOverlayViewportMargin]="8"
+                         [cdkConnectedOverlayPush]="true"
+                         cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+                         cdkConnectedOverlayPanelClass="annualLeaveWorker-viewer-department-panel"
+                         [cdkConnectedOverlayPositions]="ViewerDepartmentOverlayPositions"
+                         (backdropClick)="CloseViewerDepartmentPanel()">
+              <section class="annualLeaveWorker-viewer-department-overlay ant-app"
+                       (click)="$event.stopPropagation()"
+                       (keydown.escape)="$event.stopPropagation(); CloseViewerDepartmentPanelWithFocus()">
+                <app-multi-select-search
+              [Options]="PendingViewerDepartmentOptions"
+              [SelectedOptions]="SelectedPendingViewerDepartmentOptions"
+              (OptionToggled)="TogglePendingViewerDepartment($event)"
+              (ApplyRequested)="ApplyPendingViewerDepartments()"
+                (ClearRequested)="ClearPendingViewerDepartments()">
+                </app-multi-select-search>
+              </section>
+            </ng-template>
+            <span *ngFor="let department of ViewerDepartments" class="annualLeaveWorker-viewer-department-tag">
+              <i class="material-icons" aria-hidden="true">business</i>
+              <span>{{ department.Name }} ({{ department.PersonIds.length }})</span>
+              <button type="button" (click)="RemoveViewerDepartment(department.Id)"
+                      [title]="'annual-leave-worker.form.remove' | translate"
+                      [attr.aria-label]="('annual-leave-worker.form.remove' | translate) + ' ' + department.Name">
+                <i class="material-icons" aria-hidden="true">close</i>
+              </button>
+            </span>
+          </div>
+          <div *ngIf="!ViewerPeople.length && !ViewerDepartments.length"
+               class="annualLeaveWorker-selected-empty">
+            {{ 'annual-leave-worker.selection.notSelected' | translate }}
+          </div>
+          <div *ngFor="let person of ViewerPeople" class="annualLeaveWorker-selected-person">
+            <span class="annualLeaveWorker-selected-person-info">
+              <strong>{{ person.Name }}</strong>
+              <small>{{ person.Department }}</small>
+            </span>
+            <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-selected-remove"
+                    (click)="ToggleViewer(person.Id)"
+                    [title]="'annual-leave-worker.form.remove' | translate"
+                    [attr.aria-label]="('annual-leave-worker.form.remove' | translate) + ' ' + person.Name">
+              <i class="material-icons" aria-hidden="true">delete</i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="annualLeaveWorker-selection-footer">
+    <div>
+      <button type="button" class="ant-btn ant-btn-primary" (click)="Apply()">
+        {{ 'annual-leave-worker.selection.apply' | translate }}
+      </button>
+      <button type="button" class="ant-btn ant-btn-default" (click)="DialogRef.close()">
+        {{ 'annual-leave-worker.form.close' | translate }}
+      </button>
+    </div>
+  </div>
+</div>

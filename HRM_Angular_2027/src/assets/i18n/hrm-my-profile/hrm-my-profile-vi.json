@@ -1,0 +1,25 @@
+{
+  "my_profile": {
+    "eyebrow": "DONGJIN GLOBAL · KIỂM TRA HR THÔNG MINH",
+    "title": "Chỉnh sửa hồ sơ của tôi",
+    "description": "Ảnh, chữ ký phê duyệt, họ tên, ngày sinh, email và địa chỉ của tài khoản sẽ được cập nhật khi lưu.",
+    "employee_code": "Mã nhân viên",
+    "department": "Bộ phận",
+    "position": "Chức vụ",
+    "employee_type": "Loại nhân sự",
+    "indirect": "Khối gián tiếp",
+    "direct": "Khối trực tiếp",
+    "korean_name": "Tên tiếng Hàn",
+    "vietnamese_name": "Tên tiếng Việt",
+    "birth_date": "Ngày sinh",
+    "email": "Email",
+    "address": "Địa chỉ",
+    "photo": "Ảnh",
+    "approval_signature": "Chữ ký phê duyệt",
+    "no_image": "Chưa có ảnh",
+    "choose_image": "Chọn ảnh",
+    "remove_image": "Xóa ảnh",
+    "reset": "Làm mới",
+    "save": "Lưu thay đổi"
+  }
+}

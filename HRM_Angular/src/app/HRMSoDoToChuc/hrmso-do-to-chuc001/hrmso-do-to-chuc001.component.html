@@ -67,10 +67,13 @@
             </div>
         </div>
     </div>
-    <div class="KhungOverflowParent" id="ecommerce-products">
-        <div class="KhungOverflowChild" [style.transform]="'rotateX(180deg) scale(' + zoomLevel + ')'">
-            <div class="KhungOverflow1">
-                <div style="width: {{HRMSoDoToChucService.BaseParameter.Count}}px; border: green solid 0px;">
+    <div class="KhungOverflowParent" id="ecommerce-products" #KhungOverflowParent
+        [class.is-space-down]="isSpaceDown" [class.is-panning]="isPanning"
+        (mousedown)="onPanStart($event)" (wheel)="onWheel($event)">
+        <div class="KhungOverflowChild" #KhungOverflowChild
+            [style.transform]="'scale(' + zoomLevel + ')'">
+            <div class="KhungOverflow1" #KhungOverflow1>
+                <div #ChartContent style="width: {{HRMSoDoToChucService.BaseParameter.Count}}px; border: green solid 0px;">
                     <ng-container *ngTemplateOutlet="nodeTemplate; context: { $implicit: HRMSoDoToChucSearch001(0) }">
                     </ng-container>
                     <ng-template #nodeTemplate let-nodes>
@@ -98,7 +101,7 @@
                                                 <div class="card-content text-center">
                                                     <div style="cursor: pointer;"
                                                         class="{{HRMSoDoToChuc.Note}} lighten-4 padding-5 medium-small">
-                                                        <h6>{{HRMSoDoToChuc.CategoryDepartmentName}}</h6>      
+                                                        <h6>{{HRMSoDoToChuc.CategoryHRMPhongBanName}}</h6>
                                                         <h5 class="purple-text">{{HRMSoDoToChuc.CategoryPositionName}}</h5>                                                  
                                                         <h6>{{HRMSoDoToChuc.Mission}}</h6>
                                                         <img src="{{HRMSoDoToChuc.MembershipFileName}}" width="200"

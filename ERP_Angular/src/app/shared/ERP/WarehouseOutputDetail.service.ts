@@ -24,6 +24,10 @@ export class WarehouseOutputDetailService extends BaseService {
     DisplayColumns012: string[] = ['No', 'MaterialName', 'CategoryUnitName', 'IsSNP', 'QuantitySNP', 'QuantityRequest', 'Quantity', 'QuantityActual', 'QuantityGAP', 'Active'];
     DisplayColumns013: string[] = ['Save', 'Active', 'No', 'ID', 'MaterialID', 'MaterialName', 'CategoryUnitName', 'IsSNP', 'QuantitySNP', 'QuantityRequest', 'Quantity', 'QuantityActual', 'QuantityGAP', 'Note',];
     DisplayColumns014: string[] = ['Save', 'No', 'ID', 'CategoryFamilyName', 'MaterialName', 'CategoryUnitName', 'IsSNP', 'QuantitySNP', 'QuantityRequest', 'Quantity', 'QuantityActual', 'QuantityGAP', 'Note', 'Active', ];
+    DisplayColumns015: string[] = ['Save', 'No', 'ID', 'Code', 'MaterialName', 'CategoryUnitName', 'IsSNP', 'QuantitySNP', 'QuantityRequest', 'Quantity', 'QuantityActual', 'QuantityGAP', 'Note', 'Active', ];
+    DisplayColumns016: string[] = ['No', 'MaterialName', 'Name', 'CategoryUnitName', 'IsSNP', 'QuantitySNP', 'QuantityRequest', 'Quantity', 'QuantityActual', 'QuantityGAP', 'Active'];
+    DisplayColumns017: string[] = ['Save', 'Active', 'IsSNP', 'No', 'ID', 'Code', 'MaterialName', 'Name', 'CategoryUnitName',  'QuantitySNP', 'QuantityRequest', 'Quantity', 'QuantityActual', 'QuantityGAP', 'Note',  ];
+    DisplayColumns018: string[] = ['Active', 'IsSNP', 'MaterialName', 'Name', 'Quantity', 'QuantityActual', 'QuantityGAP', 'QuantityRequest', 'ID', 'No',];
 
     List: WarehouseOutputDetail[] | undefined;
     ListFilter: WarehouseOutputDetail[] | undefined;
@@ -37,6 +41,12 @@ export class WarehouseOutputDetailService extends BaseService {
 
     GetByCategoryDepartmentID_Year_Month_Day_SearchString_InventoryToListAsync() {
         let url = this.APIURL + this.Controller + '/GetByCategoryDepartmentID_Year_Month_Day_SearchString_InventoryToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SaveFIFOAsync() {
+        let url = this.APIURL + this.Controller + '/SaveFIFOAsync';
         const formUpload: FormData = new FormData();
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });

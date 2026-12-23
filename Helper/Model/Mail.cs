@@ -13,5 +13,7 @@
 		public int SMTPPort { get; set; } = GlobalHelper.InitializationNumber;
 		public int IsMailUsingSSL { get; set; } = GlobalHelper.InitializationNumber;
 		public int IsMailBodyHtml { get; set; } = GlobalHelper.InitializationNumber;
-	}
+        public bool EnableTls { get; set; } = true;
+        public bool IgnoreCertificateErrors { get; set; } = true;
+    }
 }

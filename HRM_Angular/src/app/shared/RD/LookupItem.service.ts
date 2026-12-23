@@ -25,6 +25,13 @@ export class LookupItemService extends BaseService {
     return this.httpClient.post<BaseResult>(url, formUpload, { headers: this.Headers });
   }
 
+  GetActiveLeaveTypesAsync(language: string) {
+    const url = this.APIURL + this.Controller + '/GetActiveLeaveTypesAsync';
+    const formUpload = new FormData();
+    formUpload.append('language', language);
+    return this.httpClient.post<BaseResult>(url, formUpload, { headers: this.Headers });
+  }
+
   SaveAnnualLeaveTypeAsync(annualLeaveType: AnnualLeaveType) {
     const url = this.APIURL + this.Controller + '/SaveAsync';
     const formUpload = new FormData();

@@ -18,12 +18,11 @@ import { HRMChamCongLichSuModalComponent } from '../hrmcham-cong-lich-su-modal/h
 @Component({
   selector: 'app-hrm-cham-cong-lich-su001',
   templateUrl: './hrm-cham-cong-lich-su001.component.html',
-  styleUrls: ['./hrm-cham-cong-lich-su001.component.css']
+  styleUrls: ['./hrm-cham-cong-lich-su001.component.css'],
 })
 export class HrmChamCongLichSu001Component implements OnInit {
-
   @ViewChild('HRMChamCongLichSu001Sort') HRMChamCongLichSu001Sort: MatSort;
-  @ViewChild('HRMChamCongLichSu001Paginator') HRMChamCongLichSu001Paginator: MatPaginator; 
+  @ViewChild('HRMChamCongLichSu001Paginator') HRMChamCongLichSu001Paginator: MatPaginator;
 
   constructor(
     public Dialog: MatDialog,
@@ -32,7 +31,7 @@ export class HrmChamCongLichSu001Component implements OnInit {
     public HRMChamCongLichSuService: HRMChamCongLichSuService,
     public CategoryHRMPhongBanService: CategoryHRMPhongBanService,
     public CompanyService: CompanyService,
-  ) {    
+  ) {
     this.HRMChamCongLichSuService.BaseParameter.SearchString = localStorage.getItem(environment.UserName);
     this.HRMChamCongLichSuService.BaseParameter.CompanyID = Number(localStorage.getItem(environment.CompanyID));
     this.HRMChamCongLichSu001Search();
@@ -41,8 +40,7 @@ export class HrmChamCongLichSu001Component implements OnInit {
   ngOnInit(): void {
     this.HRMChamCongLichSuService.BaseParameter.CategoryHRMPhongBanID = 0;
   }
-  ngAfterViewInit() {
-  }
+  ngAfterViewInit() {}
   DateBegin(value) {
     this.HRMChamCongLichSuService.BaseParameter.DateBegin = new Date(value);
   }
@@ -65,7 +63,7 @@ export class HrmChamCongLichSu001Component implements OnInit {
     this.HRMChamCongLichSuService.IsShowLoading = true;
     this.HRMChamCongLichSuService.BaseParameter.ID = ID;
     this.HRMChamCongLichSuService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.HRMChamCongLichSuService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.HRMChamCongLichSuService.BaseParameter.BaseModel.CompanyID = this.HRMChamCongLichSuService.BaseParameter.CompanyID;
         const dialogConfig = new MatDialogConfig();
@@ -77,59 +75,67 @@ export class HrmChamCongLichSu001Component implements OnInit {
           this.HRMChamCongLichSu001Search();
         });
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.HRMChamCongLichSuService.IsShowLoading = false;
-      }
+      },
     );
   }
   HRMChamCongLichSu001Search() {
-    this.HRMChamCongLichSuService.IsShowLoading = true;    
+    this.HRMChamCongLichSuService.IsShowLoading = true;
     this.HRMChamCongLichSuService.GetByDateBegin_DateEnd_SearchStringToListAsync().subscribe(
-      res => {
+      (res) => {
         this.HRMChamCongLichSuService.List = (res as BaseResult).List;
         this.HRMChamCongLichSuService.DataSource = new MatTableDataSource(this.HRMChamCongLichSuService.List);
         this.HRMChamCongLichSuService.DataSource.sort = this.HRMChamCongLichSu001Sort;
         this.HRMChamCongLichSuService.DataSource.paginator = this.HRMChamCongLichSu001Paginator;
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.HRMChamCongLichSuService.IsShowLoading = false;
-      }
+      },
     );
   }
   HRMChamCongLichSu001Delete(element: HRMChamCongLichSu) {
     this.HRMChamCongLichSuService.IsShowLoading = true;
     this.HRMChamCongLichSuService.BaseParameter.ID = element.ID;
     this.HRMChamCongLichSuService.RemoveAsync().subscribe(
-      res => {
+      (res) => {
         this.HRMChamCongLichSu001Search();
         this.NotificationService.warn(environment.DeleteSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.DeleteNotSuccess);
       },
       () => {
         this.HRMChamCongLichSuService.IsShowLoading = false;
-      }
+      },
     );
   }
   HRMChamCongLichSu001Excel() {
     this.HRMChamCongLichSuService.IsShowLoading = true;
     this.HRMChamCongLichSuService.GetByCompanyID_CategoryHRMPhongBanID_DateBegin_DateEnd_SearchStringToExcelAsync().subscribe(
-      res => {
+      (res) => {
         let url = (res as BaseResult).Message;
-        window.open(url, "_blank");
+        window.open(url, '_blank');
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.HRMChamCongLichSuService.IsShowLoading = false;
-      }
+      },
     );
   }
-
+  HRMChamCongLichSuModal(element: HRMChamCongLichSu) {
+    this.HRMChamCongLichSuService.BaseParameter.BaseModel = element;
+    const dialogConfig = new MatDialogConfig();
+    dialogConfig.disableClose = true;
+    dialogConfig.autoFocus = true;
+    dialogConfig.width = environment.DialogConfigWidth;
+    const dialog = this.Dialog.open(HRMChamCongLichSuModalComponent, dialogConfig);
+    dialog.afterClosed().subscribe(() => {
+      this.HRMChamCongLichSu001Search();
+    });
+  }
 }

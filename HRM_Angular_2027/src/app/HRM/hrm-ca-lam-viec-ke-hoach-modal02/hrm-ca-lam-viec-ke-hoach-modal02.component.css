@@ -1,0 +1,26 @@
+.invalid-row {
+  background-color: #fff3f3;
+}
+
+.invalid-row-icon {
+  width: 16px;
+  height: 16px;
+  color: #c62828;
+  font-size: 18px;
+  line-height: 16px;
+  cursor: help;
+}
+
+.validation-message {
+  margin-top: 4px;
+  color: #b71c1c;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.invalid-row td {
+  background-color: #fff3f3 !important;
+  vertical-align: top;
+}

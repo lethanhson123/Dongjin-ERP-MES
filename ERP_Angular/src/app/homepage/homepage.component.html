@@ -4,32 +4,40 @@
         <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
             <div class="container">
                 <div class="row">
-                    <div class="col s12 m6 l6">
+                    <div class="col s12 m6 l2">
                         <h6 class="breadcrumbs-title">
-                            Homepage
+                            Menu
                         </h6>
                     </div>
-                    <div class="col s12 m6 l6 right-align-md">
+                    <div class="col s12 m12 l8"></div>
+                    <div class="col s12 m12 l1">
+                        <input [(ngModel)]="CategoryMenuService.BaseParameter.Action" placeholder="Search ..."
+                            class="form-control" (keyup.enter)="CategoryMenuSearch()" type="number">
+                    </div>
+                    <div class="col s12 m12 l1">
+                        <button title="search" (click)="CategoryMenuSearch()" style="width: 100%;"
+                            class="btn waves-effect waves-light green darken-1">
+                            <i class="material-icons">search</i>
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col s12 m12 l3" *ngFor="let itemParent of CategoryMenuService.ListParent;">
             <div class="col s12 m12 l12 grey darken-4"
-                style="cursor: pointer; padding: 2px; padding-top: 4px; margin: 3px; color: white;"
-                (click)="MenuClick(itemParent)">
+                style="cursor: pointer; padding: 2px; padding-top: 4px; margin: 3px; color: white;">
                 <!-- <div class="col s3 m3 l3">
                     <i class="material-icons">{{itemParent.Display}}</i>
                 </div> -->
                 <div class="col s12 m12 l12">
                     <b>{{itemParent.Name}}</b>
                 </div>
-                <div class="row" *ngIf="itemParent.Active">
+                <div class="row">
                     <div class="col s12 m12 l12" *ngFor="let itemChild of itemParent.ListChild; index as i;"
                         style="background-color: white;">
-                        <a class="link-primary" routerLink="/{{itemChild.Code}}" title="{{itemChild.Name}}"
-                            style="font-size: 16px;">
-                            {{i+1}}. {{itemChild.Name}}
+                        <a target="_blank" class="link-primary" routerLink="/{{itemChild.Code}}"
+                            title="{{itemChild.Name}}" style="font-size: 20px;">
+                            <b style="color: green;">[{{itemChild.ID}}]</b> {{itemChild.Name}}
                         </a>
                     </div>
                 </div>

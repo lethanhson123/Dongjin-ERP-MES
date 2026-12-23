@@ -15,6 +15,8 @@ export class InventoryDetailService extends BaseService {
     DisplayColumns003: string[] = ['Save', 'No', 'ID', 'Week', 'MaterialName', 'CategoryLocationName', 'Quantity', 'QuantityActual', 'QuantityGAP'];
     DisplayColumns004: string[] = ['Save', 'Active', 'No', 'ID', 'Week',  'MaterialID', 'MaterialName', 'QuantityActual', 'Quantity', 'QuantityGAP', 'CategoryLocationName', 'FileName', 'Note', 'Display', 'CreateDate', 'CreateUserCode', ];
     DisplayColumns005: string[] = ['No', 'Week', 'MaterialName', 'Quantity', 'Count'];
+    DisplayColumns006: string[] = ['Save', 'No', 'Week',  'MaterialName', 'Quantity', 'QuantityActual', 'QuantityGAP', 'Quantity04', 'Quantity05', 'Quantity06', 'Quantity07', 'CategoryLocationName', 'FileName', 'Note', 'Display', 'CreateDate', 'CreateUserCode', 'Active', 'ID'];
+    DisplayColumns007: string[] = ['Save', 'No', 'ID', 'Week',  'MaterialName', 'Quantity', 'QuantityActual', 'QuantityGAP', 'Quantity04', 'Quantity05', 'Quantity06', 'Quantity07', 'CategoryLocationName', 'FileName', 'Note', 'Display', 'CreateDate', 'CreateUserCode', 'Active', 'ID'];
 
     List: InventoryDetail[] | undefined;
     ListFilter: InventoryDetail[] | undefined;
@@ -57,6 +59,12 @@ export class InventoryDetailService extends BaseService {
     }
     SyncByParentIDCategoryLocationNameToListAsync() {
         let url = this.APIURL + this.Controller + '/SyncByParentIDCategoryLocationNameToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    SyncByParentIDAllToListAsync() {
+        let url = this.APIURL + this.Controller + '/SyncByParentIDAllToListAsync';
         const formUpload: FormData = new FormData();
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });

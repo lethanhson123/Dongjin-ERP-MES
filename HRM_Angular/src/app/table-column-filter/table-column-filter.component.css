@@ -1,0 +1,74 @@
+:host {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.tableColumnFilter-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.tableColumnFilter-trigger:hover,
+.tableColumnFilter-trigger-active {
+  background: rgba(0, 0, 0, 0.06);
+  color: #1677ff;
+}
+
+.tableColumnFilter-trigger:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 1px;
+}
+
+.tableColumnFilter-trigger mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  line-height: 18px;
+}
+
+.tableColumnFilter-count {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: #1677ff;
+  color: #ffffff;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.tableColumnFilter-overlay {
+  max-height: calc(100vh - 16px);
+  overflow: hidden;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 6px 16px 0 rgba(0, 0, 0, 0.08);
+}
+
+::ng-deep .cdk-overlay-pane.tableColumnFilter-panel {
+  width: 320px !important;
+  max-width: calc(100vw - 16px) !important;
+  overflow: visible !important;
+}
+
+::ng-deep .cdk-global-overlay-wrapper:has(.tableColumnFilter-panel) {
+  overflow: visible !important;
+}

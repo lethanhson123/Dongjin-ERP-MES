@@ -4,6 +4,12 @@ import { MatPaginator } from '@angular/material/paginator';
 import { environment } from 'src/environments/environment';
 import { HRMChamCongTongHopService } from 'src/app/shared/ERP/HRMChamCongTongHop.service';
 
+interface AttendanceCalendarCell {
+  Date: Date | null;
+  Row?: any;
+  Holidays?: any[];
+}
+
 @Component({
   selector: 'app-hrm-cham-cong-tong-hop001',
   templateUrl: './hrm-cham-cong-tong-hop001.component.html',
@@ -13,11 +19,22 @@ export class HrmChamCongTongHop001Component implements OnInit {
   @ViewChild('TongHopSort') TongHopSort: MatSort;
   @ViewChild('TongHopPaginator') TongHopPaginator: MatPaginator;
 
+  ActiveTab: 'table' | 'calendar' = 'calendar';
   UserName = localStorage.getItem(environment.UserName) || '';
   SelectedMonthNumber: number;
   SelectedYear: number;
   MonthOptions = Array.from({ length: 12 }, (_, index) => index + 1);
   YearOptions: number[];
+  CalendarCells: AttendanceCalendarCell[] = [];
+  Holidays: any[] = [];
+  MonthlySummary = {
+    WorkedDays: 0,
+    LeaveDays: 0,
+    LateDays: 0,
+    EarlyLeaveDays: 0,
+    ApprovedOvertime: 0,
+    ActualOvertime: 0,
+  };
 
   constructor(public HRMChamCongTongHopService: HRMChamCongTongHopService) {
     const today = new Date();
@@ -43,11 +60,13 @@ export class HrmChamCongTongHop001Component implements OnInit {
   MonthChange(value: number | string): void {
     this.SelectedMonthNumber = Number(value);
     this.SetMonthParameter();
+    this.Search();
   }
 
   YearChange(value: number | string): void {
     this.SelectedYear = Number(value);
     this.SetMonthParameter();
+    this.Search();
   }
 
   private SetMonthParameter(): void {
@@ -58,7 +77,54 @@ export class HrmChamCongTongHop001Component implements OnInit {
   Search(): void {
     // Luôn lấy username từ localStorage, không cho người dùng đổi đối tượng tra cứu.
     this.HRMChamCongTongHopService.BaseParameter.SearchString = this.UserName;
-    this.HRMChamCongTongHopService.SearchMonth(this.TongHopSort, this.TongHopPaginator);
+    const companyID = Number(this.HRMChamCongTongHopService.BaseParameter.CompanyID);
+    this.HRMChamCongTongHopService.GetHolidays(companyID, this.SelectedYear).subscribe(
+      (res: any) => {
+        this.Holidays = res?.List || [];
+        this.CalendarCells = this.BuildCalendarCells(this.HRMChamCongTongHopService.List || []);
+      },
+      () => { this.Holidays = []; },
+    );
+    this.HRMChamCongTongHopService.SearchMonth(
+      this.TongHopSort,
+      this.TongHopPaginator,
+      (list, response) => {
+        this.CalendarCells = this.BuildCalendarCells(list);
+        this.UpdateMonthlySummary(list, response);
+      },
+    );
+  }
+
+  private UpdateMonthlySummary(list: any[], response: any): void {
+    this.MonthlySummary = {
+      WorkedDays: new Set(list.filter(row => {
+        const status = String(row.Status || '').trim();
+        const dateKey = this.GetDateKey(row.Date);
+        const [year, month] = dateKey.split('-').map(Number);
+        const isInSelectedMonth = year === this.SelectedYear && month === this.SelectedMonthNumber;
+        return isInSelectedMonth
+          && status !== ''
+          && status !== 'Nghỉ làm'
+          && status !== 'Chưa cập nhật';
+      }).map(row => this.GetDateKey(row.Date))).size,
+      LeaveDays: Number(response?.Count03 ?? list.filter(row => row.Status === 'Nghỉ làm').length),
+      LateDays: Number(response?.Count04 ?? list.filter(row => Number(row.LateMinutes) > 0).length),
+      EarlyLeaveDays: list.filter(row => Number(row.EarlyLeaveMinutes) > 0).length,
+      ApprovedOvertime: Number(response?.Count05 ?? list.reduce((sum, row) => sum + Number(row.OvertimeHour || 0), 0)),
+      ActualOvertime: Number(response?.Count06 ?? list.reduce((sum, row) => sum + Number(row.OvertimeHourThucTe || 0), 0)),
+    };
+  }
+
+  SetTab(tab: 'table' | 'calendar'): void {
+    this.ActiveTab = tab;
+    if (tab === 'calendar') {
+      this.CalendarCells = this.BuildCalendarCells(this.HRMChamCongTongHopService.List || []);
+    }
+  }
+
+  get CurrentMonthLabel(): string {
+    return new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' })
+      .format(new Date(this.SelectedYear, this.SelectedMonthNumber - 1, 1));
   }
 
   getStatusBadgeStyle(status: string): { [key: string]: string } {
@@ -76,6 +142,38 @@ export class HrmChamCongTongHop001Component implements OnInit {
       default:
         return { 'background-color': '#f1f3f4', 'color': '#5f6368' };
     }
+  }
+
+  private BuildCalendarCells(rows: any[]): AttendanceCalendarCell[] {
+    const cells: AttendanceCalendarCell[] = [];
+    const rowsByDate = new Map<string, any>();
+    rows.forEach(row => rowsByDate.set(this.GetDateKey(row.Date), row));
+
+    const firstDay = new Date(this.SelectedYear, this.SelectedMonthNumber - 1, 1);
+    const leadingCells = (firstDay.getDay() + 6) % 7;
+    for (let index = 0; index < leadingCells; index++) cells.push({ Date: null });
+
+    const daysInMonth = new Date(this.SelectedYear, this.SelectedMonthNumber, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(this.SelectedYear, this.SelectedMonthNumber - 1, day);
+      const dateKey = this.GetDateKey(date);
+      const holidays = this.Holidays.filter(holiday => {
+        const begin = this.GetDateKey(holiday.DateBegin);
+        const end = this.GetDateKey(holiday.DateEnd);
+        return begin <= dateKey && dateKey <= end;
+      });
+      cells.push({ Date: date, Row: rowsByDate.get(dateKey), Holidays: holidays });
+    }
+
+    while (cells.length < 35 || cells.length % 7 !== 0) cells.push({ Date: null });
+    return cells;
+  }
+
+  private GetDateKey(value: string | Date): string {
+    if (value instanceof Date) {
+      return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+    }
+    return String(value || '').substring(0, 10);
   }
 
   getDayOfWeek(value: string | Date): string {

@@ -23,6 +23,9 @@ import { HRMChamCongNhaAnService } from 'src/app/shared/ERP/HRMChamCongNhaAn.ser
 import { HRMNhaAnThucDon } from 'src/app/shared/ERP/HRMNhaAnThucDon.model';
 import { HRMNhaAnThucDonService } from 'src/app/shared/ERP/HRMNhaAnThucDon.service';
 
+import { HRMNhaAnFile } from 'src/app/shared/ERP/HRMNhaAnFile.model';
+import { HRMNhaAnFileService } from 'src/app/shared/ERP/HRMNhaAnFile.service';
+
 import { HRMChamCongBarcode } from 'src/app/shared/ERP/HRMChamCongBarcode.model';
 import { HRMChamCongBarcodeService } from 'src/app/shared/ERP/HRMChamCongBarcode.service';
 
@@ -46,6 +49,7 @@ export class HomepageComponent implements OnInit {
     public CategoryHRMSuatAnService: CategoryHRMSuatAnService,
     public HRMChamCongNhaAnService: HRMChamCongNhaAnService,
     public HRMNhaAnThucDonService: HRMNhaAnThucDonService,
+    public HRMNhaAnFileService: HRMNhaAnFileService,
     public HRMChamCongBarcodeService: HRMChamCongBarcodeService,
   ) {}
 
@@ -57,6 +61,7 @@ export class HomepageComponent implements OnInit {
     this.HRMNhaAnThucDonSearch();
     this.CategoryHRMSuatAnSearch();
     this.HRMChamCongBarcodeSearch();
+    this.HRMNhaAnFileSearch();
     this.StartTimer();
   }
   ngOnDestroy(): void {}
@@ -66,7 +71,7 @@ export class HomepageComponent implements OnInit {
     }, 60000);
   }
   HRMNhaAnThucDonSearch() {
-    this.HRMNhaAnThucDonService.GetSortOrderAsync().subscribe(
+    this.HRMNhaAnThucDonService.GetOrderByDescendingUpdateDateAsync().subscribe(
       (res) => {
         this.HRMNhaAnThucDonService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
       },
@@ -79,9 +84,6 @@ export class HomepageComponent implements OnInit {
     this.CategoryHRMSuatAnService.GetByActiveToListAsync().subscribe(
       (res) => {
         this.CategoryHRMSuatAnService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
-        if (this.CategoryHRMSuatAnService.ListFilter && this.CategoryHRMSuatAnService.ListFilter.length > 0) {
-          this.CategoryHRMSuatAnChange(this.CategoryHRMSuatAnService.ListFilter[0]);
-        }
       },
       (err) => {},
       () => {},
@@ -135,5 +137,16 @@ export class HomepageComponent implements OnInit {
       },
     );
   }
-  
+  HRMNhaAnFileSearch() {
+    this.HRMNhaAnFileService.IsShowLoading = true;
+    this.HRMNhaAnFileService.GetByUpdateDateToListAsync().subscribe(
+      (res) => {
+        this.HRMNhaAnFileService.List = (res as BaseResult).List;
+      },
+      (err) => {},
+      () => {
+        this.HRMNhaAnFileService.IsShowLoading = false;
+      },
+    );
+  }
 }

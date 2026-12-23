@@ -20,10 +20,9 @@ import { CompanyService } from 'src/app/shared/ERP/Company.service';
 @Component({
   selector: 'app-category-rack',
   templateUrl: './category-rack.component.html',
-  styleUrls: ['./category-rack.component.css']
+  styleUrls: ['./category-rack.component.css'],
 })
 export class CategoryRackComponent {
-
   @ViewChild('CategoryRackSort') CategoryRackSort: MatSort;
   @ViewChild('CategoryRackPaginator') CategoryRackPaginator: MatPaginator;
 
@@ -35,22 +34,17 @@ export class CategoryRackComponent {
     public CategoryRackService: CategoryRackService,
     public CompanyService: CompanyService,
     public CategoryDepartmentService: CategoryDepartmentService,
-
   ) {
     this.CompanySearch();
   }
 
-  ngOnInit(): void {
-
-  }
-  ngAfterViewInit() {
-    this.CategoryRackSearch();
-  }
+  ngOnInit(): void {}
+  ngAfterViewInit() {}
   CompanySearch() {
     this.CategoryRackService.IsShowLoading = true;
     this.CompanyService.BaseParameter.Active = true;
     this.CompanyService.GetByActiveToListAsync().subscribe(
-      res => {
+      (res) => {
         this.CompanyService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
         if (this.CompanyService.ListFilter) {
           if (this.CompanyService.ListFilter.length > 0) {
@@ -59,11 +53,10 @@ export class CategoryRackComponent {
           }
         }
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.CategoryRackService.IsShowLoading = false;
-      }
+      },
     );
   }
   CategoryDepartmentSearch() {
@@ -71,14 +64,14 @@ export class CategoryRackComponent {
     this.CategoryDepartmentService.BaseParameter.Active = true;
     this.CategoryDepartmentService.BaseParameter.CompanyID = this.CategoryRackService.BaseParameter.CompanyID;
     this.CategoryDepartmentService.GetByCompanyIDAndActiveToListAsync().subscribe(
-      res => {
+      (res) => {
         this.CategoryDepartmentService.ListFilter = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
+        this.CategoryRackSearch();
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.CategoryRackService.IsShowLoading = false;
-      }
+      },
     );
   }
   CategoryRackSearch() {
@@ -87,21 +80,19 @@ export class CategoryRackComponent {
       if (this.CategoryRackService.DataSource) {
         this.CategoryRackService.DataSource.filter = this.CategoryRackService.BaseParameter.SearchString.toLowerCase();
       }
-    }
-    else {
+    } else {
       this.CategoryRackService.IsShowLoading = true;
       this.CategoryRackService.GetByCompanyIDAndEmptyToListAsync().subscribe(
-        res => {
+        (res) => {
           this.CategoryRackService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
           this.CategoryRackService.DataSource = new MatTableDataSource(this.CategoryRackService.List);
           this.CategoryRackService.DataSource.sort = this.CategoryRackSort;
           this.CategoryRackService.DataSource.paginator = this.CategoryRackPaginator;
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.CategoryRackService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -110,16 +101,16 @@ export class CategoryRackComponent {
     element.CompanyID = this.CategoryRackService.BaseParameter.CompanyID;
     this.CategoryRackService.BaseParameter.BaseModel = element;
     this.CategoryRackService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.CategoryRackSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.CategoryRackService.IsShowLoading = false;
-      }
+      },
     );
   }
   CategoryRackDelete(element: CategoryRack) {
@@ -127,16 +118,16 @@ export class CategoryRackComponent {
       this.CategoryRackService.IsShowLoading = true;
       this.CategoryRackService.BaseParameter.ID = element.ID;
       this.CategoryRackService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.CategoryRackSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.CategoryRackService.IsShowLoading = false;
-        }
+        },
       );
       return environment.DeleteSuccess;
     }

@@ -112,6 +112,7 @@ export class WarehouseOutputDetailBarcodeComponent {
         this.WarehouseOutputDetailBarcodeService.DataSource.sort = this.WarehouseOutputDetailBarcodeSort;
         this.WarehouseOutputDetailBarcodeService.DataSource.paginator = this.WarehouseOutputDetailBarcodePaginator;
 
+        this.WarehouseOutputDetailBarcodeService.BaseParameter.SearchStringFilter = this.WarehouseOutputDetailBarcodeService.BaseParameter.SearchString;
         this.WarehouseOutputDetailBarcodeService.BaseParameter.SearchString = environment.InitializationString;
         this.SearchString.nativeElement.focus();
         for (let i = 0; i < this.WarehouseOutputDetailBarcodeService.List.length; i++) {
@@ -149,25 +150,40 @@ export class WarehouseOutputDetailBarcodeComponent {
       }
     );
   }
-
-  @ViewChild("TABLE") table: ElementRef;
   WarehouseOutputDetailBarcodeExcel() {
-    const ws: XLSX.WorkSheet = XLSX.utils.table_to_sheet(this.table.nativeElement);
-    const wb: XLSX.WorkBook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
-
-    let ListCategoryDepartment = this.CategoryDepartmentService.ListFilter.filter(o => o.ID == this.WarehouseOutputDetailBarcodeService.BaseParameter.CategoryDepartmentID);
-    if (ListCategoryDepartment && ListCategoryDepartment.length > 0) {
-      this.CategoryDepartmentService.BaseParameter.BaseModel = ListCategoryDepartment[0];
-    }
-    let ListCompany = this.CompanyService.ListFilter.filter(o => o.ID == this.WarehouseOutputDetailBarcodeService.BaseParameter.CompanyID);
-    if (ListCompany && ListCompany.length > 0) {
-      this.CompanyService.BaseParameter.BaseModel = ListCompany[0];
-    }
-
-    let filename = this.CompanyService.BaseParameter.BaseModel.Name + "-" + this.CategoryDepartmentService.BaseParameter.BaseModel.Name + "-" + this.WarehouseOutputDetailBarcodeService.BaseParameter.Year + "-" + this.WarehouseOutputDetailBarcodeService.BaseParameter.Month + "-" + this.WarehouseOutputDetailBarcodeService.BaseParameter.Day + "-WarehouseOutput.xlsx";
-    XLSX.writeFile(wb, filename);
+    this.WarehouseOutputDetailBarcodeService.IsShowLoading = true;
+    this.WarehouseOutputDetailBarcodeService.GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_ActiveToExcelAsync().subscribe(
+      res => {
+        let url = (res as BaseResult).Message;
+        window.open(url, "_blank");
+      },
+      err => {
+        this.NotificationService.warn(environment.SaveNotSuccess);
+      },
+      () => {
+        this.WarehouseOutputDetailBarcodeService.IsShowLoading = false;
+      }
+    );
   }
+
+  // @ViewChild("TABLE") table: ElementRef;
+  // WarehouseOutputDetailBarcodeExcel() {
+  //   const ws: XLSX.WorkSheet = XLSX.utils.table_to_sheet(this.table.nativeElement);
+  //   const wb: XLSX.WorkBook = XLSX.utils.book_new();
+  //   XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+
+  //   let ListCategoryDepartment = this.CategoryDepartmentService.ListFilter.filter(o => o.ID == this.WarehouseOutputDetailBarcodeService.BaseParameter.CategoryDepartmentID);
+  //   if (ListCategoryDepartment && ListCategoryDepartment.length > 0) {
+  //     this.CategoryDepartmentService.BaseParameter.BaseModel = ListCategoryDepartment[0];
+  //   }
+  //   let ListCompany = this.CompanyService.ListFilter.filter(o => o.ID == this.WarehouseOutputDetailBarcodeService.BaseParameter.CompanyID);
+  //   if (ListCompany && ListCompany.length > 0) {
+  //     this.CompanyService.BaseParameter.BaseModel = ListCompany[0];
+  //   }
+
+  //   let filename = this.CompanyService.BaseParameter.BaseModel.Name + "-" + this.CategoryDepartmentService.BaseParameter.BaseModel.Name + "-" + this.WarehouseOutputDetailBarcodeService.BaseParameter.Year + "-" + this.WarehouseOutputDetailBarcodeService.BaseParameter.Month + "-" + this.WarehouseOutputDetailBarcodeService.BaseParameter.Day + "-WarehouseOutput.xlsx";
+  //   XLSX.writeFile(wb, filename);
+  // }
   WarehouseOutputDetailBarcodeAutoSync() {
     this.WarehouseOutputDetailBarcodeService.IsShowLoading = true;
     this.WarehouseOutputDetailBarcodeService.AutoSyncAsync().subscribe(
@@ -188,9 +204,9 @@ export class WarehouseOutputDetailBarcodeComponent {
     this.WarehouseOutputService.BaseParameter.DateEnd = this.WarehouseOutputDetailBarcodeService.BaseParameter.DateEnd;
     this.WarehouseOutputService.PrintSumAsync().subscribe(
       res => {
-        this.WarehouseOutputService.BaseResult = (res as BaseResult);        
+        this.WarehouseOutputService.BaseResult = (res as BaseResult);
         window.open(this.WarehouseOutputService.BaseResult.Message, '_blank').focus();
-        window.open(this.WarehouseOutputService.BaseResult.Note, '_blank').focus();        
+        window.open(this.WarehouseOutputService.BaseResult.Note, '_blank').focus();
       },
       err => {
         this.NotificationService.warn(environment.SaveNotSuccess);

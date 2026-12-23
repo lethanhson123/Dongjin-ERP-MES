@@ -20,7 +20,11 @@ export class BOMDetailService extends BaseService {
     DisplayColumns008: string[] = ['No', 'ID', 'MaterialName02', 'CategoryUnitName02', 'Quantity02', 'QuantityActual', 'QuantityCompare', 'Percent', 'Code', 'Display', 'Description', 'Category', 'WRNo', 'Wire', 'Diameter', 'Color', 'Active', 'Save',];
     DisplayColumns009: string[] = ['No', 'ID', 'MaterialCode02', 'CategoryUnitName02', 'Quantity02', 'QuantityActual', 'QuantityCompare', 'Percent', 'Code', 'Display', 'Description', 'Category', 'WRNo', 'Wire', 'Diameter', 'Color', 'Note', 'Active', 'Save',];
     DisplayColumns010: string[] = ['No', 'UpdateDate', 'Code', 'Name', 'Display', 'Active', 'SortOrder', 'RowVersion', 'QuantityActual', 'Quantity01', 'Quantity02', 'Description'];
-    DisplayColumns011: string[] = ['Save', 'Active',  'No', 'ID', 'MaterialCode02', 'Quantity02', 'QuantitySumActual', 'QuantitySumCompare', 'PercentSum', 'Code', 'Note', 'Wire', 'Diameter', 'Color', 'Display', 'Description', 'Category', 'WRNo', 'FileName',];
+    DisplayColumns011: string[] = ['Save', 'Active', 'No', 'ID', 'MaterialCode02', 'Quantity02', 'QuantitySumActual', 'QuantitySumCompare', 'PercentSum', 'CategoryUnitName02', 'Code', 'Note', 'Wire', 'Diameter', 'Color', 'Display', 'Description', 'Category', 'WRNo', 'FileName',];
+    DisplayColumns012: string[] = ['No', 'ID', 'ParentName', 'MaterialCodeRoot', 'MaterialCode01', 'MaterialCode02', 'Quantity02', 'Description',];
+    DisplayColumns013: string[] = ['Save', 'Active', 'No', 'ID', 'MaterialCode02', 'Quantity02', 'QuantityActual', 'QuantitySumActual', 'QuantitySumCompare', 'PercentSum', 'CategoryUnitName02', 'Code', 'Note', 'Wire', 'Diameter', 'Color', 'Display', 'Description', 'Category', 'WRNo', 'FileName',];
+    DisplayColumns014: string[] = ['Save', 'Active', 'No', 'ID', 'MaterialCode02', 'Name', 'Quantity02', 'QuantityActual', 'QuantitySumActual', 'QuantitySumCompare', 'PercentSum', 'CategoryUnitName02', 'Code', 'Note', 'Wire', 'Diameter', 'Color', 'Display', 'Description', 'Category', 'WRNo', 'FileName',];
+    DisplayColumns015: string[] = ['Active', 'No', 'ID', 'MaterialCode02', 'Name', 'Quantity02', 'QuantitySumActual', 'QuantitySumCompare', 'PercentSum', 'CategoryUnitName02', 'Code', 'Note', 'Wire', 'Diameter', 'Color', 'Display', 'Description', 'Category', 'WRNo', 'FileName',];
 
     List: BOMDetail[] | undefined;
     ListFilter: BOMDetail[] | undefined;
@@ -31,7 +35,12 @@ export class BOMDetailService extends BaseService {
         super(httpClient);
         this.Controller = "BOMDetail";
     }
-
+    ExportByParentIDToExcelAsync() {
+        let url = this.APIURL + this.Controller + '/ExportByParentIDToExcelAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
     GettrackmtimByCompanyID_PARTNO_ECN_QuantityToListAsync() {
         let url = this.APIURL + this.Controller + '/GettrackmtimByCompanyID_PARTNO_ECN_QuantityToListAsync';
         const formUpload: FormData = new FormData();
@@ -40,6 +49,42 @@ export class BOMDetailService extends BaseService {
     }
     SyncFinishGoodsListOftrackmtimAsync() {
         let url = this.APIURL + this.Controller + '/SyncFinishGoodsListOftrackmtimAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    Update2026Async() {
+        let url = this.APIURL + this.Controller + '/Update2026Async';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetCompareByCompanyIDToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetCompareByCompanyIDToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetCompareByCompanyIDAndSearchStringToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetCompareByCompanyIDAndSearchStringToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetCompareByParentIDToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetCompareByParentIDToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetCompareByParentIDAndSearchStringToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetCompareByParentIDAndSearchStringToListAsync';
+        const formUpload: FormData = new FormData();
+        formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
+        return this.httpClient.post(url, formUpload, { headers: this.Headers });
+    }
+    GetByCompanyID_SearchStringToListAsync() {
+        let url = this.APIURL + this.Controller + '/GetByCompanyID_SearchStringToListAsync';
         const formUpload: FormData = new FormData();
         formUpload.append('BaseParameter', JSON.stringify(this.BaseParameter));
         return this.httpClient.post(url, formUpload, { headers: this.Headers });

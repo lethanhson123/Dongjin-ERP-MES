@@ -1,0 +1,122 @@
+<div class="row">
+    <div class="col s12">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="row align-items-center cuttingListConvert-toolbar-row">
+                    <div class="col s12 m6 l2 cuttingListConvert-toolbar-col convert-file-control">
+                        <label class="cuttingListConvert-toolbar-label">File mới:</label>
+                        <input class="form-control cuttingListConvert-toolbar-file-input" type="file"
+                            [class.is-invalid]="IsFileInvalid" [disabled]="IsConvertingFile"
+                            accept=".xlsx, .xlsm, .xls"
+                            (change)="OnFileSelected($event)">
+                    </div>
+                    <div class="col s12 m6 l2 cuttingListConvert-toolbar-col convert-car-model-control">
+                        <label class="cuttingListConvert-toolbar-label">Car Model:</label>
+                        <select class="browser-default form-select cuttingListConvert-toolbar-select"
+                            [class.is-invalid]="IsCarModelInvalid" [(ngModel)]="SelectedCarModelID"
+                            (change)="OnCarModelChanged()">
+                            <option [ngValue]="null">--Select Car Model--</option>
+                            <option *ngFor="let carModel of CarModelList" [ngValue]="carModel.ID">
+                                {{carModel.Name}}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col s12 m6 l1 cuttingListConvert-toolbar-col convert-project-control">
+                        <label class="cuttingListConvert-toolbar-label">Project:</label>
+                        <input class="form-control cuttingListConvert-toolbar-input" type="text"
+                            [class.is-invalid]="IsProjectInvalid" [(ngModel)]="ProjectInput"
+                            (ngModelChange)="OnProjectChanged()">
+                    </div>
+                    <div class="col s12 m6 l1 cuttingListConvert-toolbar-col convert-item-control">
+                        <label class="cuttingListConvert-toolbar-label">Item:</label>
+                        <input class="form-control cuttingListConvert-toolbar-input" type="text"
+                            [class.is-invalid]="IsItemInvalid" [(ngModel)]="ItemInput"
+                            (ngModelChange)="OnItemChanged()">
+                    </div>
+                    <div class="col s12 m6 l1 cuttingListConvert-toolbar-col convert-action-control">
+                        <button type="button" title="Convert" [disabled]="IsConvertingFile" (click)="OnConvertClick()"
+                            class="btn waves-effect waves-light cyan cuttingListConvert-toolbar-btn">
+                            <i class="material-icons" style="font-size: 16px;">autorenew</i>
+                            <span style="font-size: 12px;">Convert</span>
+                        </button>
+                    </div>
+                    <div class="col s12 m6 l1 cuttingListConvert-toolbar-col convert-export-control">
+                        <button type="button" title="Export Result"
+                            [disabled]="IsConvertingFile || BOMCuttingListConvertFileService.IsShowLoading"
+                            (click)="ExportResult()"
+                            class="btn waves-effect waves-light green darken-1 cuttingListConvert-toolbar-btn">
+                            <i class="material-icons" style="font-size: 16px;">file_download</i>
+                            <span style="font-size: 11px;">Export Result</span>
+                        </button>
+                    </div>
+                    <div class="col s12 m6 l1 cuttingListConvert-toolbar-col convert-search-control">
+                        <label class="cuttingListConvert-toolbar-label">Search:</label>
+                        <input [(ngModel)]="ConvertTableSearchString" placeholder="Search ..."
+                            class="browser-default form-control cuttingListConvert-toolbar-input convert-table-search"
+                            (keyup.enter)="FilterConvertTable()">
+                    </div>
+                    <div class="col s12 m6 l1 cuttingListConvert-toolbar-col convert-freeze-control">
+                        <label title="Cố định các cột từ No đến LeadNo khi cuộn ngang" class="cuttingListConvert-toolbar-label convert-freeze-label">
+                            <input type="checkbox" [(ngModel)]="IsFreezeLeadNo" />
+                            <span>Freeze</span>
+                        </label>
+                    </div>
+                    <div class="col s12 m6 l2 cuttingListConvert-toolbar-col convert-column-picker-container">
+                        <button type="button" class="btn convert-column-picker-button"
+                            cdkOverlayOrigin #convertColumnPickerOrigin="cdkOverlayOrigin"
+                            (click)="ToggleConvertColumnPicker($event)">
+                            <i class="material-icons">view_column</i>
+                            <span>Cột hiển thị ({{ConvertDisplayedColumns.length}})</span>
+                        </button>
+                        <ng-template cdkConnectedOverlay
+                            [cdkConnectedOverlayOrigin]="convertColumnPickerOrigin"
+                            [cdkConnectedOverlayOpen]="IsConvertColumnPickerOpen"
+                            cdkConnectedOverlayPanelClass="convert-column-picker-overlay-pane"
+                            [cdkConnectedOverlayHasBackdrop]="true"
+                            cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+                            [cdkConnectedOverlayPositions]="ConvertColumnPickerPositions"
+                            (backdropClick)="CloseConvertColumnPicker()">
+                            <div class="convert-column-picker-panel" (click)="$event.stopPropagation()">
+                                <div class="convert-column-picker-actions">
+                                    <button type="button" class="btn btn-link" (click)="ResetConvertColumnsToDefault()">Mặc định</button>
+                                    <button type="button" class="btn btn-link" (click)="SelectAllConvertColumns()">Tất cả</button>
+                                    <button type="button" class="btn btn-link" (click)="ClearConvertColumns()">Bỏ chọn</button>
+                                </div>
+                                <input type="text" class="browser-default form-control convert-column-picker-search"
+                                    [(ngModel)]="ConvertColumnSearchKeyword" placeholder="Tìm cột...">
+                                <div class="convert-column-picker-list">
+                                    <label *ngFor="let column of FilteredConvertColumnOptions" class="convert-column-picker-option">
+                                        <input type="checkbox" [checked]="IsConvertColumnSelected(column.Key)"
+                                            (change)="ToggleConvertColumn(column.Key, $event)">
+                                        <span>{{column.Label}}</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </ng-template>
+                    </div>
+                </div>
+
+                <div class="KhungOverflow70">
+                    <table *ngIf="!NotificationService.IsMobile" mat-table [matSortDisabled]="true" matSort
+                        [dataSource]="ConvertTableDataSource"
+                        class="dataSource-table" [class.dataSource-freeze-leadno]="IsFreezeLeadNo">
+                        <ng-container *ngFor="let column of ConvertTableColumns" [matColumnDef]="column">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                                {{ConvertTableColumnLabels[column] || column}}
+                            </th>
+                            <td mat-cell *matCellDef="let row; index as rowIndex">
+                                {{GetConvertTableCellValue(row, column, rowIndex)}}
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="ConvertDisplayedColumns; sticky: true"></tr>
+                        <tr mat-row *matRowDef="let row; columns: ConvertDisplayedColumns;"
+                            (click)="OnSelectRowConvert(row)"
+                            [ngClass]="GetRowClass(row, SelectedRowConvert === row)"></tr>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

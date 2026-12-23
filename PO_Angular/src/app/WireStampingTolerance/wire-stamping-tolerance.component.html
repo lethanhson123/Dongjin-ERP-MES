@@ -1,0 +1,121 @@
+<div class="row">
+  <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+    <div class="container">
+      <div class="row">
+        <div class="col s12 m6 l6">
+          <h6 class="breadcrumbs-title">Dung sai dập dây | 전선 프레스 공차</h6>
+        </div>
+        <div class="col s12 m6 l6 right-align-md">
+          <ol class="breadcrumbs mb-0">
+            <li class="breadcrumb-item"><a href="javascript:history.back()" title="Back">&lt;&lt;&lt; Back</a></li>
+            <li class="breadcrumb-item"><a routerLink="/Homepage" title="Home">Home</a></li>
+            <li class="breadcrumb-item"><a routerLink="/WireStampingTolerance" title="Wire Stamping Tolerance">Wire Stamping Tolerance</a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col s12 m12 l12">
+    <div class="card card-default scrollspy">
+      <div class="card-content">
+        <div class="row">
+          <div class="col s12 m4 l3">
+            <select class="browser-default form-select form-control"
+              [(ngModel)]="CategoryToleranceService.BaseParameter.CompanyID" (ngModelChange)="CompanyChange()">
+              <option *ngFor="let item of CompanyService.ListFilter" [ngValue]="item.ID">{{item.Name}}</option>
+            </select>
+          </div>
+          <div class="col s12 m3 l2">
+            <select class="browser-default form-select form-control" [(ngModel)]="StatusFilter"
+              (ngModelChange)="ApplyFilter()">
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="col s12 m5 l5">
+            <input [(ngModel)]="SearchString" placeholder="Search ..." class="form-control"
+              (keyup.enter)="ApplyFilter()">
+          </div>
+          <div class="col s6 m1 l2">
+            <button title="search" (click)="ApplyFilter()"
+              class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+              <i class="material-icons">search</i>
+            </button>
+          </div>
+        </div>
+        <div *ngIf="ErrorMessage" class="wire-stamping-tolerance-error" role="alert">{{ErrorMessage}}</div>
+        <div class="wire-stamping-tolerance-table-wrap">
+          <table mat-table matSort class="TableMaterial" [dataSource]="DataSource">
+            <ng-container matColumnDef="No">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">No</th>
+              <td mat-cell *matCellDef="let element; index as i">
+                {{(DataSource.paginator ? DataSource.paginator.pageSize * DataSource.paginator.pageIndex : 0) + i + 1}}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="DiameterBound">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true"></th>
+              <td mat-cell *matCellDef="let element">≤</td>
+            </ng-container>
+            <ng-container matColumnDef="Diameter">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Diameter (mm)</th>
+              <td mat-cell *matCellDef="let element">
+                <input type="number" min="0" step="0.000001" class="form-control" [(ngModel)]="element.Diameter">
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="CCH1">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>CCH ±</th>
+              <td mat-cell *matCellDef="let element">
+                <input type="number" min="0" step="0.000001" class="form-control" [(ngModel)]="element.CCH1">
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="CCW1">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>CCW ±</th>
+              <td mat-cell *matCellDef="let element">
+                <input type="number" min="0" step="0.000001" class="form-control" [(ngModel)]="element.CCW1">
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="ICH1">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>ICH ±</th>
+              <td mat-cell *matCellDef="let element">
+                <input type="number" min="0" step="0.000001" class="form-control" [(ngModel)]="element.ICH1">
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="ICW1">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>ICW ±</th>
+              <td mat-cell *matCellDef="let element">
+                <input type="number" min="0" step="0.000001" class="form-control" [(ngModel)]="element.ICW1">
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="Active">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true">Active</th>
+              <td mat-cell *matCellDef="let element">
+                <label>
+                  <input class="form-check-input" type="checkbox" name="Active{{element.ID}}"
+                    [(ngModel)]="element.Active">
+                  <span></span>
+                </label>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="Save">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="true"></th>
+              <td mat-cell *matCellDef="let element">
+                <button title="Save" (click)="Save(element)" class="btn waves-effect waves-light cyan">
+                  <i class="material-icons">save</i>
+                </button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="DisplayColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: DisplayColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell wire-stamping-tolerance-empty" [attr.colspan]="DisplayColumns.length">No data</td>
+            </tr>
+          </table>
+          <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-loading *ngIf="IsLoading"></app-loading>

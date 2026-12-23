@@ -34,10 +34,9 @@ import { ProductionOrderService } from 'src/app/shared/ERP/ProductionOrder.servi
 @Component({
   selector: 'app-invoice-input-info',
   templateUrl: './invoice-input-info.component.html',
-  styleUrls: ['./invoice-input-info.component.css']
+  styleUrls: ['./invoice-input-info.component.css'],
 })
 export class InvoiceInputInfoComponent {
-
   @ViewChild('InvoiceInputDetailSort') InvoiceInputDetailSort: MatSort;
   @ViewChild('InvoiceInputDetailPaginator') InvoiceInputDetailPaginator: MatPaginator;
 
@@ -45,7 +44,6 @@ export class InvoiceInputInfoComponent {
   @ViewChild('InvoiceInputFilePaginator') InvoiceInputFilePaginator: MatPaginator;
 
   URLTemplate: string;
-
 
   constructor(
     public ActiveRouter: ActivatedRoute,
@@ -63,10 +61,9 @@ export class InvoiceInputInfoComponent {
     public CategoryUnitService: CategoryUnitService,
     public ProductionOrderService: ProductionOrderService,
   ) {
-    this.URLTemplate = this.InvoiceInputService.APIRootURL + "Download/InvoiceInput.xlsx";
+    this.URLTemplate = this.InvoiceInputService.APIRootURL + 'Download/InvoiceInput2026.xlsx';
 
-    this.InvoiceInputService.BaseParameter.BaseModel = {
-    };
+    this.InvoiceInputService.BaseParameter.BaseModel = {};
 
     this.InvoiceInputDetailService.List = [];
     this.InvoiceInputDetailService.DataSource = new MatTableDataSource(this.InvoiceInputDetailService.List);
@@ -91,11 +88,8 @@ export class InvoiceInputInfoComponent {
     });
   }
 
-  ngOnInit(): void {
-
-  }
-  ngAfterViewInit() {
-  }
+  ngOnInit(): void {}
+  ngAfterViewInit() {}
   ProductionOrderSearch() {
     this.ProductionOrderService.ComponentGetByMembershipID_Active_IsCompleteToListAsync(this.InvoiceInputService);
   }
@@ -134,39 +128,49 @@ export class InvoiceInputInfoComponent {
   InvoiceInputSearch() {
     this.InvoiceInputService.IsShowLoading = true;
     this.InvoiceInputService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.InvoiceInputService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.InvoiceInputDetailSearch(0);
         this.InvoiceInputFileSearch();
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.InvoiceInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   Add(ID: number) {
-    this.Router.navigateByUrl("InvoiceInputInfo/" + ID);
+    this.Router.navigateByUrl('InvoiceInputInfo/' + ID);
     this.InvoiceInputService.BaseParameter.ID = ID;
     this.InvoiceInputSearch();
   }
   Save() {
     this.InvoiceInputService.IsShowLoading = true;
-    this.InvoiceInputService.SaveAndUploadFilesAsync().subscribe(
-      res => {
+    this.InvoiceInputService.BaseParameter.ID = this.InvoiceInputService.BaseParameter.BaseModel.ID;
+    this.InvoiceInputService.SaveAndUploadFileAsync().subscribe(
+      (res) => {
         this.InvoiceInputService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         this.InvoiceInputService.FileToUpload = null;
         this.InvoiceInputService.BaseParameter.Event = null;
-        this.Add(this.InvoiceInputService.BaseParameter.BaseModel.ID);
         this.NotificationService.warn(environment.SaveSuccess);
+        if (this.InvoiceInputService.BaseParameter.ID == 0) {
+          this.Add(this.InvoiceInputService.BaseParameter.BaseModel.ID);
+        }
+
+        this.InvoiceInputService.BaseParameter.List = (res as BaseResult).List;
+        for (let i = 0; i < this.InvoiceInputService.BaseParameter.List.length; i++) {
+          if (this.InvoiceInputService.BaseParameter.List[i].ID != this.InvoiceInputService.BaseParameter.BaseModel.ID) {
+            let url = 'InvoiceInputInfo/' + this.InvoiceInputService.BaseParameter.List[i].ID;
+            window.open(url, '_blank');
+          }
+        }
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.InvoiceInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   InvoiceInputDetailSearch(Action: number) {
@@ -174,18 +178,16 @@ export class InvoiceInputInfoComponent {
       this.InvoiceInputService.IsShowLoading = true;
       this.InvoiceInputService.BaseParameter.ID = this.InvoiceInputService.BaseParameter.BaseModel.ID;
       this.InvoiceInputService.GetByIDAsync().subscribe(
-        res => {
+        (res) => {
           this.InvoiceInputService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
           this.InvoiceInputDetailSearchSub();
         },
-        err => {
-        },
+        (err) => {},
         () => {
           this.InvoiceInputService.IsShowLoading = false;
-        }
+        },
       );
-    }
-    else {
+    } else {
       this.InvoiceInputDetailSearchSub();
     }
   }
@@ -197,12 +199,11 @@ export class InvoiceInputInfoComponent {
         if (this.InvoiceInputDetailService.DataSource) {
           this.InvoiceInputDetailService.DataSource.filter = this.InvoiceInputDetailService.BaseParameter.SearchString.toLowerCase();
         }
-      }
-      else {
+      } else {
         this.InvoiceInputDetailService.BaseParameter.ParentID = this.InvoiceInputService.BaseParameter.BaseModel.ID;
         this.InvoiceInputService.IsShowLoading = true;
         this.InvoiceInputDetailService.GetByParentIDAndEmptyToListAsync().subscribe(
-          res => {
+          (res) => {
             this.InvoiceInputDetailService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
             this.InvoiceInputDetailService.DataSource = new MatTableDataSource(this.InvoiceInputDetailService.List);
             this.InvoiceInputDetailService.DataSource.sort = this.InvoiceInputDetailSort;
@@ -217,15 +218,13 @@ export class InvoiceInputInfoComponent {
               this.InvoiceInputService.BaseParameter.BaseModel.Total = this.InvoiceInputService.BaseParameter.BaseModel.Total + this.InvoiceInputDetailService.List[i].Total;
             }
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.InvoiceInputService.IsShowLoading = false;
-          }
+          },
         );
       }
-    }
-    else {
+    } else {
       this.InvoiceInputDetailService.List = [];
       this.InvoiceInputDetailService.DataSource = new MatTableDataSource(this.InvoiceInputDetailService.List);
       this.InvoiceInputDetailService.DataSource.sort = this.InvoiceInputDetailSort;
@@ -237,16 +236,16 @@ export class InvoiceInputInfoComponent {
     if (confirm(environment.DeleteConfirm)) {
       this.InvoiceInputService.IsShowLoading = true;
       this.InvoiceInputDetailService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.InvoiceInputDetailSearch(2);
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.InvoiceInputService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -255,16 +254,16 @@ export class InvoiceInputInfoComponent {
     element.ParentID = this.InvoiceInputService.BaseParameter.BaseModel.ID;
     this.InvoiceInputDetailService.BaseParameter.BaseModel = element;
     this.InvoiceInputDetailService.SaveAsync().subscribe(
-      res => {
+      (res) => {
         this.InvoiceInputDetailSearch(1);
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.InvoiceInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   MaterialModalOpen(element: Material) {
@@ -274,24 +273,21 @@ export class InvoiceInputInfoComponent {
     dialogConfig.autoFocus = true;
     dialogConfig.width = environment.DialogConfigWidth;
     const dialog = this.Dialog.open(MaterialModalComponent, dialogConfig);
-    dialog.afterClosed().subscribe(() => {
-
-    });
+    dialog.afterClosed().subscribe(() => {});
   }
-  MaterialModal(element: InvoiceInputDetail) {    
+  MaterialModal(element: InvoiceInputDetail) {
     this.InvoiceInputService.IsShowLoading = true;
     this.MaterialService.BaseParameter.ID = element.MaterialID;
     this.MaterialService.GetByIDAsync().subscribe(
-      res => {
+      (res) => {
         this.MaterialService.BaseParameter.BaseModel = (res as BaseResult).BaseModel;
         console.log(this.MaterialService.BaseParameter.BaseModel);
         this.MaterialModalOpen(this.MaterialService.BaseParameter.BaseModel);
       },
-      err => {
-      },
+      (err) => {},
       () => {
         this.InvoiceInputService.IsShowLoading = false;
-      }
+      },
     );
   }
   InvoiceInputFileSearch() {
@@ -301,26 +297,23 @@ export class InvoiceInputInfoComponent {
         if (this.InvoiceInputFileService.DataSource) {
           this.InvoiceInputFileService.DataSource.filter = this.InvoiceInputFileService.BaseParameter.SearchString.toLowerCase();
         }
-      }
-      else {
+      } else {
         this.InvoiceInputFileService.BaseParameter.ParentID = this.InvoiceInputService.BaseParameter.BaseModel.ID;
         this.InvoiceInputService.IsShowLoading = true;
         this.InvoiceInputFileService.GetByParentIDAndEmptyToListAsync().subscribe(
-          res => {
+          (res) => {
             this.InvoiceInputFileService.List = (res as BaseResult).List.sort((a, b) => (a.SortOrder > b.SortOrder ? 1 : -1));
             this.InvoiceInputFileService.DataSource = new MatTableDataSource(this.InvoiceInputFileService.List);
             this.InvoiceInputFileService.DataSource.sort = this.InvoiceInputFileSort;
             this.InvoiceInputFileService.DataSource.paginator = this.InvoiceInputFilePaginator;
           },
-          err => {
-          },
+          (err) => {},
           () => {
             this.InvoiceInputService.IsShowLoading = false;
-          }
+          },
         );
       }
-    }
-    else {
+    } else {
       this.InvoiceInputFileService.List = [];
       this.InvoiceInputFileService.DataSource = new MatTableDataSource(this.InvoiceInputFileService.List);
       this.InvoiceInputFileService.DataSource.sort = this.InvoiceInputFileSort;
@@ -332,16 +325,16 @@ export class InvoiceInputInfoComponent {
     if (confirm(environment.DeleteConfirm)) {
       this.InvoiceInputService.IsShowLoading = true;
       this.InvoiceInputFileService.RemoveAsync().subscribe(
-        res => {
+        (res) => {
           this.InvoiceInputFileSearch();
           this.NotificationService.warn(environment.DeleteSuccess);
         },
-        err => {
+        (err) => {
           this.NotificationService.warn(environment.DeleteNotSuccess);
         },
         () => {
           this.InvoiceInputService.IsShowLoading = false;
-        }
+        },
       );
     }
   }
@@ -350,16 +343,16 @@ export class InvoiceInputInfoComponent {
     element.ParentID = this.InvoiceInputService.BaseParameter.BaseModel.ID;
     this.InvoiceInputFileService.BaseParameter.BaseModel = element;
     this.InvoiceInputFileService.SaveAndUploadFilesAsync().subscribe(
-      res => {
+      (res) => {
         this.InvoiceInputFileSearch();
         this.NotificationService.warn(environment.SaveSuccess);
       },
-      err => {
+      (err) => {
         this.NotificationService.warn(environment.SaveNotSuccess);
       },
       () => {
         this.InvoiceInputService.IsShowLoading = false;
-      }
+      },
     );
   }
 }

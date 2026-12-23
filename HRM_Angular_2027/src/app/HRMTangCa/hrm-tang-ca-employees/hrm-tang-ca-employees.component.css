@@ -1,0 +1,60 @@
+.hrmTangCa-table .mat-column-No {
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hrmTangCa-table .mat-column-EmployeeCode {
+  white-space: nowrap;
+}
+
+.hrmTangCa-table .mat-column-Note {
+  width: 200px;
+  max-width: 200px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.hrmTangCa-table-container {
+  overflow: hidden;
+}
+
+.hrmTangCa-table {
+  min-width: 1800px;
+}
+
+.hrmTangCa-filter-row,
+.hrmTangCa-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.hrmTangCa-filter-row {
+  margin-bottom: 8px;
+}
+
+.hrmTangCa-office-filter {
+  min-height: 36px;
+}
+
+.hrmTangCa-search-row {
+  margin-bottom: 16px;
+}
+
+.hrmTangCa-filter-row > .col,
+.hrmTangCa-search-row > .col {
+  margin-left: 0;
+}
+
+.hrmTangCa-filter-actions-col {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  height: 32px;
+  margin-bottom: 0;
+}

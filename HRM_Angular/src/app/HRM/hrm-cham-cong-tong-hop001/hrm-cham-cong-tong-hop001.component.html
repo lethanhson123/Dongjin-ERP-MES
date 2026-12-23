@@ -8,30 +8,20 @@
   <div class="col s12 m12 l12">
     <div class="card card-default scrollspy">
       <div class="card-content">
-        <div class="row">
-          <div class="col s12 m12 l1">
-            <select class="browser-default form-select" [(ngModel)]="SelectedMonthNumber"
-              (change)="MonthChange($event.target.value)">
-              <option *ngFor="let month of MonthOptions" [value]="month">{{month < 10 ? '0' : ''}}{{month}}</option>
-            </select>
-          </div>
-          <div class="col s12 m12 l2">
-            <select class="browser-default form-select" [(ngModel)]="SelectedYear"
-              (change)="YearChange($event.target.value)">
-              <option *ngFor="let year of YearOptions" [value]="year">{{year}}</option>
-            </select>
-          </div>
-          <div class="col s12 m12 l8">
-            <input class="form-control" [ngModel]="UserName" readonly>
-          </div>
-          <div class="col s12 m12 l1">
-            <button class="btn waves-effect waves-light green" [title]="'hrm-cham-cong-tong-hop.search' | translate"
-              style="width:100%" (click)="Search()">
-              <i class="material-icons">search</i>
-            </button>
-          </div>
-        </div>
+        <ul class="tabs attendance-view-tabs">
+          <li class="tab col s6">
+            <a href="#attendance-calendar" [class.active]="ActiveTab === 'calendar'" (click)="SetTab('calendar')">
+              <i class="material-icons">date_range</i> Lịch chấm công
+            </a>
+          </li>
+          <li class="tab col s6">
+            <a href="#attendance-table" [class.active]="ActiveTab === 'table'" (click)="SetTab('table')">
+              <i class="material-icons">view_list</i> Bảng tổng hợp
+            </a>
+          </li>
+        </ul>
 
+        <div *ngIf="ActiveTab === 'table'" id="attendance-table">
         <div class="KhungOverflow80">
           <table mat-table matSort #TongHopSort="matSort" class="TableMaterial"
             [dataSource]="HRMChamCongTongHopService.DataSource">
@@ -46,6 +36,10 @@
             <ng-container matColumnDef="MembershipName">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.employeeName' | translate }}</th>
               <td mat-cell *matCellDef="let row">{{row.MembershipName}}</td>
+            </ng-container>
+            <ng-container matColumnDef="CategoryHRMPhongBanName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.department' | translate }}</th>
+              <td mat-cell *matCellDef="let row">{{row.CategoryHRMPhongBanName}}</td>
             </ng-container>
             <ng-container matColumnDef="Date">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'hrm-cham-cong-tong-hop.date' | translate }}</th>
@@ -114,6 +108,77 @@
           </table>
           <mat-paginator #TongHopPaginator [pageSizeOptions]="[10,20,50,100]" [pageSize]="15"
             [showFirstLastButtons]></mat-paginator>
+        </div>
+        </div>
+
+        <div *ngIf="ActiveTab === 'calendar'" id="attendance-calendar" class="attendance-calendar-view">
+          <div class="attendance-calendar-filters">
+            <div class="attendance-calendar-filter-title">
+              <i class="material-icons">event</i>
+              <span>Thời gian chấm công</span>
+            </div>
+            <div class="attendance-calendar-filter-group">
+              <label for="attendance-month">Tháng</label>
+              <select id="attendance-month" class="browser-default attendance-calendar-select"
+                [(ngModel)]="SelectedMonthNumber" (change)="MonthChange($event.target.value)">
+                <option *ngFor="let month of MonthOptions" [value]="month">
+                  Tháng {{ month < 10 ? '0' : '' }}{{ month }}
+                </option>
+              </select>
+            </div>
+            <div class="attendance-calendar-filter-group">
+              <label for="attendance-year">Năm</label>
+              <select id="attendance-year" class="browser-default attendance-calendar-select"
+                [(ngModel)]="SelectedYear" (change)="YearChange($event.target.value)">
+                <option *ngFor="let year of YearOptions" [value]="year">{{ year }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="attendance-calendar-weekdays">
+            <div>Thứ 2</div><div>Thứ 3</div><div>Thứ 4</div><div>Thứ 5</div>
+            <div>Thứ 6</div><div>Thứ 7</div><div class="sunday">Chủ nhật</div>
+          </div>
+          <div class="attendance-calendar-grid">
+            <div *ngFor="let cell of CalendarCells" class="attendance-calendar-cell"
+              [class.empty]="!cell.Date" [class.sunday]="cell.Date && cell.Date.getDay() === 0"
+              [class.holiday-cell]="cell.Holidays?.length">
+              <ng-container *ngIf="cell.Date as date">
+                <div class="attendance-calendar-date">{{ date.getDate() }}</div>
+                <div *ngFor="let holiday of cell.Holidays" class="attendance-holiday" [title]="holiday.Name || holiday.Code">
+                  <span class="attendance-holiday-label"><i class="material-icons">celebration</i> NGÀY LỄ</span>
+                  <span>{{ holiday.Name || holiday.Description || holiday.Code }}</span>
+                </div>
+                <ng-container *ngIf="cell.Row as row; else noAttendance">
+                  <div class="attendance-status" [ngStyle]="getStatusBadgeStyle(row.Status)">
+                    {{ row.Status || 'Chưa cập nhật' }}
+                  </div>
+                  <div class="attendance-shift">{{ row.CategoryHRMCaLamViecName || 'Chưa có ca' }}</div>
+                  <div class="attendance-time">
+                    <span>Chuẩn: {{ row.StandardCheckIn || '--:--' }} - {{ row.StandardCheckOut || '--:--' }}</span>
+                    <span>Thực tế: {{ row.CheckIn01 || '--:--' }} - {{ row.CheckOut01 || '--:--' }}</span>
+                  </div>
+                  <div class="attendance-metrics">
+                    <span>Công: <b>{{ row.Workday | number:'1.2-2' }}</b></span>
+                    <span>OT: <b>{{ row.OvertimeHour | number:'1.2-2' }}</b></span>
+                  </div>
+                </ng-container>
+                <ng-template #noAttendance>
+                  <div class="attendance-no-data">Chưa có dữ liệu</div>
+                </ng-template>
+              </ng-container>
+            </div>
+          </div>
+          <div class="attendance-monthly-summary" *ngIf="ActiveTab === 'calendar'">
+            <div class="attendance-monthly-summary-title">Thống kê tháng</div>
+            <div class="attendance-monthly-summary-items">
+              <div class="attendance-summary-item"><span>Ngày đi làm</span><strong>{{ MonthlySummary.WorkedDays }}</strong></div>
+              <div class="attendance-summary-item"><span>Ngày nghỉ</span><strong>{{ MonthlySummary.LeaveDays }}</strong></div>
+              <div class="attendance-summary-item"><span>Ngày đi trễ</span><strong>{{ MonthlySummary.LateDays }}</strong></div>
+              <div class="attendance-summary-item"><span>Ngày về sớm</span><strong>{{ MonthlySummary.EarlyLeaveDays }}</strong></div>
+              <div class="attendance-summary-item"><span>OT được duyệt</span><strong>{{ MonthlySummary.ApprovedOvertime | number:'1.2-2' }}</strong></div>
+              <div class="attendance-summary-item"><span>OT thực tế</span><strong>{{ MonthlySummary.ActualOvertime | number:'1.2-2' }}</strong></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

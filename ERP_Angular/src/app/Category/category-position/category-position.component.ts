@@ -17,7 +17,7 @@ import { CategoryPositionService } from 'src/app/shared/ERP/CategoryPosition.ser
 })
 export class CategoryPositionComponent {
 
- @ViewChild('CategoryPositionSort') CategoryPositionSort: MatSort;
+  @ViewChild('CategoryPositionSort') CategoryPositionSort: MatSort;
   @ViewChild('CategoryPositionPaginator') CategoryPositionPaginator: MatPaginator;
 
   constructor(

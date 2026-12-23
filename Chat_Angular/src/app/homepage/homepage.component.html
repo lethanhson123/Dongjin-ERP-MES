@@ -1,0 +1,201 @@
+<div class="chat-application">
+    <div class="app-chat">
+        <div class="content-area content-right">
+            <div class="app-wrapper">
+                <div class="card card card-default scrollspy border-radius-6 fixed-width" style="margin-top: 0px;">
+                    <div class="card-content chat-content p-0">
+                        <div class="sidebar-left sidebar-fixed animate fadeUp animation-fast">
+                            <div class="sidebar animate fadeUp">
+                                <div class="sidebar-content">
+                                    <div id="sidebar-list"
+                                        class="sidebar-menu chat-sidebar list-group position-relative">
+                                        <div class="sidebar-list-padding app-sidebar sidenav" id="chat-sidenav">
+                                            <div class="sidebar-header">
+                                                <div class="row valign-wrapper">
+                                                    <div class="col s2 media-image pr-0">
+                                                        <img src="{{MembershipService.BaseParameter.BaseModel.FileName}}"
+                                                            alt="" class="circle z-depth-2 responsive-img">
+                                                    </div>
+                                                    <div class="col s10">
+                                                        <p class="m-0 blue-grey-text text-darken-4 font-weight-700">
+                                                            {{MembershipService.BaseParameter.BaseModel.Name}}</p>
+                                                        <p class="m-0 info-text">
+                                                            {{MembershipService.BaseParameter.BaseModel.CategoryHRMPhongBanName}}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="sidebar-search animate fadeUp">
+                                                <div class="search-area">
+                                                    <i class="material-icons mr-2 search-icon">search</i>
+                                                    <input type="text" placeholder="Search..." class="app-filter"
+                                                        id="chat_filter">
+                                                </div>
+                                            </div>
+                                            <div class="sidebar-content sidebar-chat"
+                                                style="height: calc(100vh - 200px);">
+                                                <div class="chat-list">
+                                                    <div (click)="ChatHistoryChange(ChatHistory)"
+                                                        *ngFor="let ChatHistory of ChatHistoryService.List; let i = index"
+                                                        class="chat-user" [class.active]="ChatHistory.Active">
+                                                        <div class="user-section">
+                                                            <div class="row valign-wrapper">
+                                                                <div class="col s2 media-image online pr-0">
+                                                                    <img src="{{ChatHistory.FileName}}"
+                                                                        alt="{{ChatHistory.Code}}"
+                                                                        title="{{ChatHistory.Code}}"
+                                                                        class="circle z-depth-2 responsive-img">
+                                                                </div>
+                                                                <div class="col s10">
+                                                                    <p
+                                                                        class="m-0 blue-grey-text text-darken-4 font-weight-700">
+                                                                        {{ChatHistory.Name}}
+                                                                    </p>
+                                                                    <p class="m-0 info-text">{{ChatHistory.Description}}
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="info-section">
+                                                            <div class="star-timing">
+                                                                <div class="time">
+                                                                    <span>{{ChatHistory.UpdateDate |
+                                                                        date:'dd/MM/yyyy HH:mm:ss'}}</span>
+                                                                </div>
+                                                            </div>
+                                                            <span
+                                                                class="badge badge pill red">{{ChatHistory.RowVersion}}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-content-area animate fadeUp">
+                            <div class="chat-header">
+                                <div class="row valign-wrapper">
+                                    <div class="col media-image online pr-0">
+                                        <img style="cursor: pointer;"
+                                            src="{{ChatHistoryService.BaseParameter.BaseModel.FileName}}"
+                                            alt="{{ChatHistoryService.BaseParameter.BaseModel.Code}}"
+                                            title="{{ChatHistoryService.BaseParameter.BaseModel.Code}}"
+                                            class="circle z-depth-2 responsive-img">
+                                    </div>
+                                    <div class="col">
+                                        <p class="m-0 blue-grey-text text-darken-4 font-weight-700">
+                                            {{ChatHistoryService.BaseParameter.BaseModel.Name}}</p>
+                                        <p class="m-0 chat-text">
+                                            {{ChatHistoryService.BaseParameter.BaseModel.Code}}</p>
+                                    </div>
+                                    <div class="col" *ngIf="!ChatHistoryService.BaseParameter.BaseModel?.IsAI">
+                                        <div class="chip cyan white-text" style="cursor: pointer;">
+                                            {{ChatHistoryService.BaseParameter.BaseModel.ListChatMembership.length}} thành viên
+                                        </div>
+                                    </div>
+                                    <!-- <div class="col">
+                                        <button title="Sync" class="btn waves-effect waves-light green darken-1"
+                                            style="width: 100%;">
+                                            Nghỉ phép
+                                        </button>
+                                    </div>
+                                    <div class="col">
+                                        <button title="Sync" class="btn waves-effect waves-light green darken-1"
+                                            style="width: 100%;">
+                                            Chấm công
+                                        </button>
+                                    </div>                                    -->
+                                </div>
+                            </div>
+                            <div #ChatArea class="chat-area" style="height: calc(100vh - 200px);">
+                                <div class="chats" style="overflow-y: auto; scroll-behavior: smooth;">
+                                    <div class="chat" *ngFor="let Chat of ChatService.List; let i = index"
+                                        [class.chat-right]="Chat.Active && !(ChatHistoryService.BaseParameter.BaseModel?.IsAI && Chat.Display === 'Dongjin AI')">
+                                        <div class="chat-avatar">
+                                            <a class="avatar">
+                                                <img src="{{Chat.FileName}}" class="circle" alt="avatar" />
+                                            </a>
+                                        </div>
+                                        <div class="chat-body">
+                                            <div class="chat-text" [class.chat-text-with-attachments]="Chat.Attachments?.length || pendingAttachmentPreviews.get(Chat)?.length">
+                                                <ng-container *ngIf="pendingAttachmentPreviews.get(Chat) as pendingAttachments; else savedAttachments">
+                                                    <div class="chat-attachments" *ngIf="pendingAttachments.length">
+                                                        <img *ngFor="let attachment of pendingAttachments" [src]="attachment.Url" [alt]="attachment.OriginalFileName" class="chat-image-attachment" tabindex="0" role="button" (click)="OpenAIImage(attachment.Url, attachment.OriginalFileName)" (keydown.enter)="OpenAIImage(attachment.Url, attachment.OriginalFileName)">
+                                                    </div>
+                                                </ng-container>
+                                                <ng-template #savedAttachments>
+                                                    <div class="chat-attachments" *ngIf="Chat.Attachments?.length">
+                                                        <img *ngFor="let attachment of Chat.Attachments" [src]="attachment.Url" [alt]="attachment.OriginalFileName" class="chat-image-attachment" tabindex="0" role="button" (click)="OpenAIImage(attachment.Url, attachment.OriginalFileName)" (keydown.enter)="OpenAIImage(attachment.Url, attachment.OriginalFileName)">
+                                                    </div>
+                                                </ng-template>
+                                                <p *ngIf="Chat.Display === 'Dongjin AI'"
+                                                    style="max-width: 100% !important; white-space: pre-wrap; overflow-wrap: anywhere;"
+                                                    [innerHTML]="GetSafeHtml(FormatAIAnswer(Chat.Name))"></p>
+                                                <p *ngIf="Chat.Display !== 'Dongjin AI' && !Chat.IsSpecial"
+                                                    style="max-width: 100% !important;">{{Chat.Name}}</p>
+                                                <p *ngIf="Chat.Display !== 'Dongjin AI' && Chat.IsSpecial"
+                                                    [innerHTML]="GetSafeHtml(Chat.Description)"></p>
+                                            </div>
+                                            <div>
+                                                {{Chat.UpdateDate |
+                                                date:'dd/MM/yyyy HH:mm:ss'}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-footer">
+                                <div class="ai-image-lightbox" *ngIf="AIImageLightboxUrl" (click)="CloseAIImage()" (keydown.escape)="CloseAIImage()" tabindex="0">
+                                    <button type="button" class="ai-image-lightbox-close" aria-label="Đóng ảnh" (click)="$event.stopPropagation(); CloseAIImage()">×</button>
+                                    <img [src]="AIImageLightboxUrl" [alt]="AIImageLightboxAlt" (click)="$event.stopPropagation()">
+                                </div>
+                                <div *ngIf="AIIsLoading" class="info-text">Đang xử lý câu hỏi...</div>
+                                <div *ngIf="AIError" class="red-text">{{AIError}}</div>
+                                <div class="chat-input-row" [class.ai-drag-over]="IsAIDragOver" (dragover)="AIDragOver($event)" (dragleave)="AIDragLeave($event)" (drop)="AIDrop($event)">
+                                    <div class="chat-input" [class.chat-input-with-model]="ChatHistoryService.BaseParameter.BaseModel?.IsAI" [class.chat-input-has-previews]="AIImagePreviews.length > 0" style="display: flex; width: 100%;">
+                                    <div class="ai-image-previews" *ngIf="AIImagePreviews.length">
+                                        <div class="ai-image-preview" *ngFor="let preview of AIImagePreviews; let i = index">
+                                            <img [src]="preview" alt="Ảnh đính kèm">
+                                            <button type="button" (click)="RemoveAIImage(i)" aria-label="Xóa ảnh">×</button>
+                                        </div>
+                                    </div>
+                                    <div class="ai-chat-controls">
+                                    <div #SearchString contenteditable="true" autofocus (paste)="ImagePaste($event)"
+                                        (keyup)="ChatKeyUp($event)" (keyup.enter)="ChatSave()"
+                                        class="form-control chat-input-box" placeholder="Type message here...">
+                                    </div>
+                                    <div class="file-field input-field" *ngIf="!ChatHistoryService.BaseParameter.BaseModel?.IsAI">
+                                        <div class="btn green float-right">
+                                            <span><i class="material-icons">attach_file</i></span>
+                                            <input type="file" (change)="ChatChange($event, $event.target.files)"
+                                                multiple>
+                                        </div>
+                                    </div>
+                                    <div class="ai-image-picker" *ngIf="ChatHistoryService.BaseParameter.BaseModel?.IsAI">
+                                        <label class="btn green float-right" title="Chọn ảnh"><i class="material-icons">attach_file</i><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden (change)="AIImageInputChange($event)"></label>
+                                    </div>
+                                    <div class="ai-model-picker" *ngIf="ChatHistoryService.BaseParameter.BaseModel?.IsAI">
+                                        <label for="ai-model-select">Model AI</label>
+                                        <select id="ai-model-select" class="browser-default" [ngModel]="AIModelId" (ngModelChange)="AIModelChange($event)">
+                                            <option *ngFor="let model of AIModels" [value]="model.ModelId">{{model.Label}}</option>
+                                        </select>
+                                    </div>
+                                    <ul *ngIf="IsShow" class="dropdown-suggestions">
+                                        <li *ngFor="let Membership of ChatHistoryService.BaseParameter.BaseModel.ListChatMembershipFilter"
+                                            (click)="MembershipSelect(Membership)">
+                                            {{Membership.UserName}}-{{Membership.Name}}-{{Membership.Search}}
+                                        </li>
+                                    </ul>
+                                    </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

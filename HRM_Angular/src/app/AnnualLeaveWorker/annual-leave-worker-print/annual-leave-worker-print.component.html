@@ -1,0 +1,173 @@
+<div class="annualLeaveWorker-print-page ant-app">
+  <div class="annualLeaveWorker-print-controls">
+    <a class="ant-btn ant-btn-default"
+       [routerLink]="Detail ? ['/AnnualLeaveWorker/Detail', Detail.ApprovalRequestId] : ['/AnnualLeaveWorker']">
+      {{ 'common.back' | translate }}
+    </a>
+    <button *ngIf="Detail" type="button" class="ant-btn ant-btn-primary" (click)="Print()">
+      <i class="material-icons" aria-hidden="true">print</i>{{ 'annual-leave-worker.detail.print' | translate }}
+    </button>
+  </div>
+  <p *ngIf="IsLoading" role="status">{{ 'annual-leave-worker.detail.printLoading' | translate }}</p>
+  <div *ngIf="ErrorKey" class="ant-alert ant-alert-error" role="alert">
+      <div class="ant-alert-content">
+        <span class="ant-alert-message">
+          {{ ('annual-leave-worker.detail.' + ErrorKey) | translate }}
+        </span>
+      </div>
+  </div>
+  <article *ngIf="Detail as detail" class="annualLeaveWorker-print-sheet">
+    <header class="annualLeaveWorker-print-header">
+      <img class="annualLeaveWorker-print-logo" src="assets/image/logo.png" alt="DONGJIN GLOBAL">
+      <div class="annualLeaveWorker-print-heading">
+        <strong>DONGJIN-GLOBAL COMPANY</strong>
+        <span>ANNUAL LEAVE REQUEST</span>
+        <span>ĐỀ NGHỊ NGHỈ PHÉP CÔNG NHÂN</span>
+      </div>
+    </header>
+
+    <table class="annualLeaveWorker-print-approval">
+      <tbody>
+        <tr>
+          <td class="annualLeaveWorker-print-label">
+            {{ 'annual-leave-worker.createdDate' | translate }}
+          </td>
+          <td class="annualLeaveWorker-print-value">
+            {{ detail.CreatedDate | date:'yyyy.MM.dd HH:mm' }}
+          </td>
+          <td class="annualLeaveWorker-print-label annualLeaveWorker-print-approvers-label" rowspan="4">
+            {{ 'annual-leave-worker.form.approvalFlow' | translate }}
+          </td>
+          <td class="annualLeaveWorker-print-role">
+            <strong>{{ 'annual-leave-worker.creator' | translate }}</strong>
+          </td>
+          <td *ngFor="let step of MainApprovers" class="annualLeaveWorker-print-role">
+            <strong>{{ step.Responsibilities || ('annual-leave-worker.form.approver' | translate) }}</strong>
+          </td>
+          <td *ngIf="RelatedApprovers.length"
+              class="annualLeaveWorker-print-role annualLeaveWorker-print-related">
+            <strong>{{ 'annual-leave-worker.form.related' | translate }}</strong>
+          </td>
+        </tr>
+        <tr>
+          <td class="annualLeaveWorker-print-label">
+            {{ 'annual-leave-worker.detail.printDocumentType' | translate }}
+          </td>
+          <td class="annualLeaveWorker-print-value">
+            {{ detail.StoragePeriod === 10 ? ('annual-leave-worker.detail.printInternalDocument' | translate) : detail.StoragePeriod === 15 ? ('annual-leave-worker.detail.printExternalDocument' | translate) : '—' }}
+          </td>
+          <td class="annualLeaveWorker-print-signature-cell" rowspan="2">
+            <ng-container *ngIf="SignatureUrl(detail.CreatedBySignature) as signature; else creatorUnsigned">
+              <img class="annualLeaveWorker-print-signature" [src]="signature"
+                   [alt]="'annual-leave-worker.detail.printSignature' | translate">
+              <small>{{ detail.CreatedDate | date:'yyyy.MM.dd HH:mm' }}</small>
+            </ng-container>
+            <ng-template #creatorUnsigned>
+              <small>{{ 'annual-leave-worker.detail.printUnsigned' | translate }}</small>
+            </ng-template>
+          </td>
+          <td *ngFor="let step of MainApprovers" class="annualLeaveWorker-print-signature-cell" rowspan="2">
+            <ng-container *ngTemplateOutlet="approvalStep; context: { $implicit: step }"></ng-container>
+          </td>
+          <td *ngIf="RelatedApprovers.length"
+              class="annualLeaveWorker-print-signature-cell annualLeaveWorker-print-related" rowspan="2">
+            <div *ngFor="let step of RelatedApprovers" class="annualLeaveWorker-print-related-step">
+              <ng-container *ngTemplateOutlet="approvalStep; context: { $implicit: step }"></ng-container>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="annualLeaveWorker-print-label">
+            {{ 'annual-leave-worker.detail.printStoragePeriod' | translate }}
+          </td>
+          <td class="annualLeaveWorker-print-value">
+            {{ detail.StoragePeriod == null ? '—' : ('annual-leave-worker.detail.printStorageYears' | translate:{ years: detail.StoragePeriod }) }}
+          </td>
+        </tr>
+        <tr>
+          <td class="annualLeaveWorker-print-label">
+            {{ 'annual-leave-worker.requestCode' | translate }}
+          </td>
+          <td class="annualLeaveWorker-print-value">{{ detail.RequestCode }}</td>
+          <td class="annualLeaveWorker-print-person">
+            <strong>{{ detail.CreatedByDepartmentName || '—' }}</strong>
+            <small>{{ detail.CreatedByName || '—' }}</small>
+          </td>
+          <td *ngFor="let step of MainApprovers" class="annualLeaveWorker-print-person">
+            <strong>{{ step.DepartmentName || '—' }}</strong>
+            <small>{{ step.ApproverName || '—' }}</small>
+            <small *ngIf="step.Position">{{ step.Position }}</small>
+          </td>
+          <td *ngIf="RelatedApprovers.length" class="annualLeaveWorker-print-person annualLeaveWorker-print-related">
+            <div *ngFor="let step of RelatedApprovers" class="annualLeaveWorker-print-related-person">
+              <strong>{{ step.DepartmentName || '—' }}</strong>
+              <small>{{ step.ApproverName || '—' }}</small>
+              <small *ngIf="step.Position">{{ step.Position }}</small>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="annualLeaveWorker-print-label">
+            {{ 'annual-leave-worker.form.requestTitle' | translate }}
+          </td>
+          <td colspan="100%" class="annualLeaveWorker-print-title">{{ detail.Title }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ng-template #unsigned>
+      <small>{{ 'annual-leave-worker.detail.printUnsigned' | translate }}</small>
+    </ng-template>
+    <ng-template #approvalStep let-step>
+      <ng-container *ngIf="step.ApprovedDate && step.Status === 'Approved'; else notApproved">
+        <img *ngIf="SignatureUrl(step.SignatureImage) as signature; else unsigned"
+             class="annualLeaveWorker-print-signature" [src]="signature"
+             [alt]="'annual-leave-worker.detail.printSignature' | translate">
+        <small>{{ step.ApprovedDate | date:'yyyy.MM.dd HH:mm' }}</small>
+      </ng-container>
+      <ng-template #notApproved>
+        <ng-container *ngIf="step.ApprovedDate && step.Status === 'Rejected'; else unsigned">
+          <small>
+            <strong>{{ 'annual-leave-worker.detail.stepStatuses.Rejected' | translate }}</strong>
+          </small>
+          <small>{{ step.ApprovedDate | date:'yyyy.MM.dd HH:mm' }}</small>
+        </ng-container>
+      </ng-template>
+    </ng-template>
+    <h2 class="annualLeaveWorker-print-workers-title">{{ 'annual-leave-worker.form.workerList' | translate }}</h2>
+    <table class="annualLeaveWorker-print-workers">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{{ 'annual-leave-worker.employeeCode' | translate }}</th>
+          <th>{{ 'annual-leave-worker.employeeName' | translate }}</th>
+          <th>{{ 'annual-leave-worker.workerDepartment' | translate }}</th>
+          <th>{{ 'annual-leave-worker.fromDate' | translate }}</th>
+          <th>{{ 'annual-leave-worker.toDate' | translate }}</th>
+          <th>{{ 'annual-leave-worker.form.leaveDays' | translate }}</th>
+          <th>{{ 'annual-leave-worker.form.leaveType' | translate }}</th>
+          <th>{{ 'annual-leave-worker.form.reason' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let line of detail.Details; let index = index">
+          <td>{{ index + 1 }}</td>
+          <td>{{ line.EmployeeCode }}</td>
+          <td>{{ line.EmployeeName }}</td>
+          <td>{{ line.DepartmentName }}</td>
+          <td>
+            {{ line.FromDate | date:'dd/MM/yyyy' }}
+            <small *ngIf="line.FromTime">{{ line.FromTime.slice(0, 5) }}</small>
+          </td>
+          <td>
+            {{ line.ToDate | date:'dd/MM/yyyy' }}
+            <small *ngIf="line.ToTime">{{ line.ToTime.slice(0, 5) }}</small>
+          </td>
+          <td>{{ line.LeaveDays == null ? '—' : line.LeaveDays }}</td>
+          <td>{{ line.LeaveType }}</td>
+          <td>{{ line.LeaveReason }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+</div>

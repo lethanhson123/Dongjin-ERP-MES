@@ -1,0 +1,104 @@
+<div class="employee-page">
+  <aside class="employee-list-panel">
+    <h3>👤 {{ 'employee_profile.office_list_title' | translate }} <small>{{ 'employee_profile.office_list_subtitle' |
+        translate }}</small></h3>
+    <section class="search-box"><strong>{{ 'employee_profile.office_search_title' | translate }}</strong>
+      <div class="search-controls">
+        <input type="search" [placeholder]="'employee_profile.search_placeholder' | translate"
+          [(ngModel)]="MembershipService.BaseParameter.SearchString" (keyup.enter)="MembershipSearch()">
+      </div><small>{{ 'employee_profile.result_count_office' | translate:{count: MembershipService.List?.length || 0}
+        }}</small>
+    </section>
+    <details class="new-employee">
+      <summary (click)="$event.preventDefault(); MembershipAdd()">{{ 'employee_profile.add_office' | translate }}
+      </summary>
+    </details>
+    <div class="employee-list"><button type="button" class="employee-card"
+        *ngFor="let employee of MembershipService.List || []"
+        [class.selected]="MembershipService.BaseParameter.BaseModel?.ID === employee.ID"
+        (click)="selectEmployee(employee)">
+        <span class="employee-name">{{ employee.Name }} <small>{{ employee.Display }}</small></span><b>{{
+          employee.UserName }}</b><small class="department">{{ employee.CategoryHRMPhongBanName }}</small> </button>
+    </div>
+  </aside>
+  <main class="profile-panel">
+    <header class="profile-header">
+      <div>
+        <h2>🪪 {{ 'employee_profile.office_profile_title' | translate }}</h2>
+        <button class="excel-upload" type="button" (click)="openCompensationExcelModal()"
+          aria-label="Upload Excel lương và phụ cấp" title="Upload Excel lương và phụ cấp"><span
+            class="material-icons">cloud_upload</span> Upload Excel lương &amp; phụ cấp</button>
+      </div>
+      <div class="header-actions"><button class="delete" type="button" (click)="MembershipDelete()">{{
+          'employee_profile.delete_office' | translate }}</button><button class="submit" type="button"
+          (click)="MembershipSave()">{{ 'employee_profile.submit_approval' | translate }}</button></div>
+    </header>
+    <nav class="profile-tabs" aria-label="Thông tin nhân viên">
+      <button type="button" [class.active]="activeTab === 'profile'" (click)="activeTab = 'profile'">Hồ sơ</button>
+      <button type="button" [class.active]="activeTab === 'compensation'"
+        [disabled]="!MembershipService.BaseParameter.BaseModel?.ID" (click)="activeTab = 'compensation'">Lương và phụ
+        cấp</button>
+    </nav>
+    <ng-container *ngIf="activeTab === 'profile'; else compensationTab">
+      <div class="form-columns">
+        <section class="form-card">
+          <h3>{{ 'employee_profile.basic_info' | translate }}</h3>
+          <div class="photo-fields"><img class="photo-placeholder"
+              [src]="MembershipService.BaseParameter.BaseModel?.FileName || 'image/noimage.jpg'" alt="Ảnh nhân viên">
+            <div class="photo-placeholder signature">{{ 'employee_profile.signature' | translate }}</div>
+          </div>
+          <label><span>{{ 'employee_profile.employee_code' | translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.UserName"></label><label><span>{{
+              'employee_profile.employee_name' | translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.Name"></label><label><span>{{
+              'employee_profile.display_name' | translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.Display"></label>
+          <label><span>{{ 'employee_profile.birth_date' | translate }}</span><input type="date"
+              [ngModel]="MembershipService.BaseParameter.BaseModel.NgaySinh | date:'yyyy-MM-dd'"
+              (ngModelChange)="MembershipService.BaseParameter.BaseModel.NgaySinh = $event"></label><label><span>{{
+              'employee_profile.nationality' | translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.CategoryHRMQuocGiaName"></label><label><span>{{
+              'employee_profile.department' | translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.CategoryHRMPhongBanName"></label>
+          <label><span>{{ 'employee_profile.email' | translate }}</span><input type="email"
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.Email"></label><label><span>{{
+              'employee_profile.phone' | translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.Phone"></label><label><span>{{
+              'employee_profile.address' | translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.CCCDiaChi"></label>
+          <label><span>{{ 'employee_profile.join_date' | translate }}</span><input type="date"
+              [ngModel]="MembershipService.BaseParameter.BaseModel.NgayVaoLam | date:'yyyy-MM-dd'"
+              (ngModelChange)="MembershipService.BaseParameter.BaseModel.NgayVaoLam = $event"></label><label><span>{{
+              'employee_profile.profile_type' | translate }}</span><select
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.IsOffice">
+              <option [ngValue]="true">{{ 'employee_profile.office_type' | translate }}</option>
+            </select></label><label><span>{{ 'employee_profile.note' | translate }}</span><textarea
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.Note" rows="3"></textarea></label>
+        </section>
+        <section class="form-card">
+          <h3>{{ 'employee_profile.additional_info' | translate }}</h3><label><span>{{ 'employee_profile.position' |
+              translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.CategoryHRMChucDanhName"></label><label><span>{{
+              'employee_profile.rank' | translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.CategoryPositionName"></label><label><span>{{
+              'employee_profile.work_status' | translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.CategoryHRMTinhTrangLamViecName"></label><label><span>{{
+              'employee_profile.identity_number' | translate }}</span><input
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.CCCD"></label><label><span>{{
+              'employee_profile.identity_issue_date' | translate }}</span><input type="date"
+              [ngModel]="MembershipService.BaseParameter.BaseModel.CCCDNgayCap | date:'yyyy-MM-dd'"
+              (ngModelChange)="MembershipService.BaseParameter.BaseModel.CCCDNgayCap = $event"></label><label><span>{{
+              'employee_profile.note' | translate }}</span><textarea
+              [(ngModel)]="MembershipService.BaseParameter.BaseModel.Note" rows="3"></textarea></label>
+        </section>
+      </div>
+    </ng-container>
+    <ng-template #compensationTab>
+      <app-membership-luong-va-phu-cap [membershipCode]="MembershipService.BaseParameter.BaseModel?.UserName || ''"
+        [membershipName]="MembershipService.BaseParameter.BaseModel?.Name || ''"
+        [companyID]="MembershipService.BaseParameter.BaseModel?.CompanyID || MembershipService.BaseParameter.CompanyID || 0"
+        [isOffice]="true">
+      </app-membership-luong-va-phu-cap>
+    </ng-template>
+  </main>
+</div><app-loading *ngIf="MembershipService.IsShowLoading"></app-loading>

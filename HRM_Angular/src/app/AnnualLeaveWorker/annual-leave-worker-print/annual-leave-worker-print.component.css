@@ -1,0 +1,378 @@
+.annualLeaveWorker-print-page {
+  padding: 16px;
+  color: #333;
+  font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  background: #fff;
+}
+
+.annualLeaveWorker-print-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 1100px;
+  margin: 0 auto 16px;
+}
+
+.annualLeaveWorker-print-sheet {
+  box-sizing: border-box;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #fff;
+  overflow-wrap: anywhere;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.annualLeaveWorker-print-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 70px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+}
+
+.annualLeaveWorker-print-logo {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: auto;
+  height: 60px;
+  max-height: 80px;
+  object-fit: contain;
+  transform: translateY(-50%);
+}
+
+.annualLeaveWorker-print-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.annualLeaveWorker-print-heading strong {
+  margin-bottom: 5px;
+  color: #0d6efd;
+  font-size: 18px;
+}
+
+.annualLeaveWorker-print-heading span {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.annualLeaveWorker-print-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.annualLeaveWorker-print-sheet table tbody tr,
+.annualLeaveWorker-print-sheet table tbody tr:nth-child(2n),
+.annualLeaveWorker-print-sheet table tbody tr:hover {
+  background: #fff !important;
+  background-color: #fff !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.annualLeaveWorker-print-approval tbody tr:hover td,
+.annualLeaveWorker-print-workers tbody tr:hover td {
+  background-color: inherit !important;
+}
+
+.annualLeaveWorker-print-approval {
+  min-width: 600px;
+  margin-top: 10px;
+  table-layout: auto !important;
+}
+
+.annualLeaveWorker-print-approval td {
+  border: 1px solid #ddd;
+  padding: 10px 12px;
+  vertical-align: middle;
+  text-align: center;
+  font-size: 10px !important;
+  line-height: 1.3;
+  white-space: normal !important;
+}
+
+.annualLeaveWorker-print-approval .annualLeaveWorker-print-label {
+  width: 100px;
+  background: #f5f5f5 !important;
+  font-weight: 600;
+}
+
+.annualLeaveWorker-print-approval .annualLeaveWorker-print-value,
+.annualLeaveWorker-print-approval .annualLeaveWorker-print-signature-cell,
+.annualLeaveWorker-print-approval .annualLeaveWorker-print-person,
+.annualLeaveWorker-print-approval .annualLeaveWorker-print-title {
+  background-color: #fff !important;
+}
+
+.annualLeaveWorker-print-approval .annualLeaveWorker-print-value {
+  width: 100px;
+}
+
+.annualLeaveWorker-print-approval .annualLeaveWorker-print-approvers-label {
+  width: 60px;
+  min-width: 60px;
+}
+
+.annualLeaveWorker-print-role {
+  width: auto;
+  min-width: 80px;
+}
+
+.annualLeaveWorker-print-approval .annualLeaveWorker-print-related {
+  background: #fff3cd !important;
+}
+
+.annualLeaveWorker-print-signature-cell {
+  height: 74px;
+  width: auto;
+}
+
+.annualLeaveWorker-print-person {
+  font-size: 10px;
+  width: auto;
+}
+
+.annualLeaveWorker-print-person strong,
+.annualLeaveWorker-print-person small {
+  display: block;
+}
+
+.annualLeaveWorker-print-person small {
+  margin-top: 3px;
+  font-size: 8px;
+  line-height: 1.25;
+  white-space: normal !important;
+}
+
+.annualLeaveWorker-print-approval-name {
+  display: block;
+  line-height: 1.3;
+  white-space: normal !important;
+}
+
+.annualLeaveWorker-print-signature-cell > small {
+  display: block;
+  margin-top: 4px;
+  font-size: 9px;
+  line-height: 1.25;
+  white-space: normal !important;
+}
+
+.annualLeaveWorker-print-related-person + .annualLeaveWorker-print-related-person {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid #ccc;
+}
+
+.annualLeaveWorker-print-title {
+  text-align: left;
+}
+
+.annualLeaveWorker-print-sheet h2 {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.annualLeaveWorker-print-workers {
+  font-size: 10px;
+}
+
+.annualLeaveWorker-print-workers th,
+.annualLeaveWorker-print-workers td {
+  border: 1px solid #000;
+  padding: 6px 7px;
+  vertical-align: middle;
+  overflow-wrap: break-word;
+  font-size: 10px !important;
+  line-height: 1.3;
+  white-space: normal !important;
+}
+
+.annualLeaveWorker-print-workers th {
+  background: #f0f0f0 !important;
+  font-weight: 700;
+  text-align: center;
+  text-transform: none;
+  white-space: normal !important;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.annualLeaveWorker-print-workers td {
+  background-color: #fff !important;
+}
+
+.annualLeaveWorker-print-workers th:nth-child(1),
+.annualLeaveWorker-print-workers td:nth-child(1) {
+  width: 4%;
+  text-align: center;
+}
+
+.annualLeaveWorker-print-workers th:nth-child(2),
+.annualLeaveWorker-print-workers td:nth-child(2) {
+  width: 10%;
+}
+
+.annualLeaveWorker-print-workers th:nth-child(3),
+.annualLeaveWorker-print-workers td:nth-child(3) {
+  width: 13%;
+}
+
+.annualLeaveWorker-print-workers th:nth-child(4),
+.annualLeaveWorker-print-workers td:nth-child(4) {
+  width: 14%;
+}
+
+.annualLeaveWorker-print-workers th:nth-child(5),
+.annualLeaveWorker-print-workers td:nth-child(5),
+.annualLeaveWorker-print-workers th:nth-child(6),
+.annualLeaveWorker-print-workers td:nth-child(6) {
+  width: 12%;
+  text-align: center;
+}
+
+.annualLeaveWorker-print-workers th:nth-child(7),
+.annualLeaveWorker-print-workers td:nth-child(7) {
+  width: 7%;
+  text-align: center;
+}
+
+.annualLeaveWorker-print-workers th:nth-child(8),
+.annualLeaveWorker-print-workers td:nth-child(8) {
+  width: 8%;
+}
+
+.annualLeaveWorker-print-workers th:nth-child(9),
+.annualLeaveWorker-print-workers td:nth-child(9) {
+  width: 20%;
+}
+
+.annualLeaveWorker-print-workers tbody tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.annualLeaveWorker-print-sheet table,
+.annualLeaveWorker-print-sheet table:hover,
+.annualLeaveWorker-print-sheet tr,
+.annualLeaveWorker-print-sheet tr:hover,
+.annualLeaveWorker-print-sheet td,
+.annualLeaveWorker-print-sheet td:hover,
+.annualLeaveWorker-print-sheet th,
+.annualLeaveWorker-print-sheet th:hover {
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+.annualLeaveWorker-print-related-step + .annualLeaveWorker-print-related-step {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #ccc;
+}
+
+.annualLeaveWorker-print-signature {
+  display: block;
+  width: auto;
+  max-width: 80px;
+  max-height: 40px;
+  margin: 5px auto;
+  object-fit: contain;
+}
+
+.annualLeaveWorker-print-sheet small {
+  font-size: 9px;
+}
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  /* Ẩn shell HRM trên bản in; popup screen vẫn dùng layout chung của ứng dụng. */
+  ::ng-deep body:has(app-annual-leave-worker-print) #header,
+  ::ng-deep body:has(app-annual-leave-worker-print) app-root > :not(#main),
+  ::ng-deep body:has(app-annual-leave-worker-print) .sidenav-overlay,
+  ::ng-deep body:has(app-annual-leave-worker-print) .drag-target {
+    display: none !important;
+  }
+
+  ::ng-deep html body.vertical-layout:has(app-annual-leave-worker-print) #main {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transition: none !important;
+  }
+
+  ::ng-deep body:has(app-annual-leave-worker-print) #main > .row {
+    margin: 0 !important;
+  }
+
+  .annualLeaveWorker-print-controls {
+    display: none !important;
+  }
+
+  .annualLeaveWorker-print-page {
+    padding: 0;
+  }
+
+  .annualLeaveWorker-print-sheet {
+    width: 100%;
+    max-width: 190mm;
+    margin: 0;
+    padding: 0;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+
+  .annualLeaveWorker-print-sheet tr,
+  .annualLeaveWorker-print-sheet section,
+  .annualLeaveWorker-print-sheet header {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .annualLeaveWorker-print-sheet thead {
+    display: table-header-group;
+  }
+
+  .annualLeaveWorker-print-sheet th {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .annualLeaveWorker-print-sheet table,
+  .annualLeaveWorker-print-sheet tr,
+  .annualLeaveWorker-print-sheet td,
+  .annualLeaveWorker-print-sheet th {
+    box-shadow: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .annualLeaveWorker-print-workers {
+    font-size: 9px;
+  }
+
+  .annualLeaveWorker-print-workers th,
+  .annualLeaveWorker-print-workers td {
+    padding: 3px 4px;
+  }
+}

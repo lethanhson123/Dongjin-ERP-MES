@@ -1,0 +1,87 @@
+<div class="salary-page">
+  <div class="company-filter">
+    <label for="salary-company">🏢 Công ty | 회사</label>
+    <select id="salary-company" class="browser-default salary-company-select" [(ngModel)]="CategoryHRMLuongvaPhucapService.BaseParameter.CompanyID"
+      name="salaryCompany" (change)="companyChange()">
+      <option *ngFor="let company of CompanyService.ListFilter" [ngValue]="company.ID">
+        {{ company.Name }}
+      </option>
+    </select>
+    <div class="company-search">
+      <input type="text" [(ngModel)]="CategoryHRMLuongvaPhucapService.BaseParameter.SearchString"
+        name="salarySearch" placeholder="Tìm kiếm..." (keyup.enter)="companyChange()" aria-label="Tìm kiếm danh mục lương">
+      <button type="button" class="company-search__button" title="Tìm kiếm" aria-label="Tìm kiếm" (click)="companyChange()">
+        <span class="material-icons">search</span>
+      </button>
+    </div>
+  </div>
+
+  <section class="salary-card">
+    <header class="salary-card__header">Thông tin lương trên HĐLĐ</header>
+    <div class="salary-table">
+      <div class="salary-row salary-row--head">
+        <div>Tên khoản</div>
+        <div>Số tiền</div>
+        <div></div>
+      </div>
+      <div class="salary-row" *ngFor="let item of contractItems; let i = index">
+        <div class="salary-name">
+          <input [(ngModel)]="item.name" [name]="'contractName' + i" aria-label="Tên khoản lương hợp đồng" placeholder="Nhập tên khoản" (blur)="saveItem(item, 'CONTRACT')">
+        </div>
+        <div class="salary-value">
+          <input type="number" min="0" [(ngModel)]="item.amount" [name]="'contractAmount' + i" aria-label="Số tiền" (blur)="saveItem(item, 'CONTRACT')">
+        </div>
+        <div class="salary-delete"><button type="button" class="delete-button" aria-label="Xóa khoản lương" title="Xóa" (click)="deleteItem(item, 'CONTRACT')"><span class="material-icons">delete</span></button></div>
+      </div>
+    </div>
+    <footer class="salary-card__footer">
+      <button type="button" class="add-button" (click)="addItem('CONTRACT')">＋ Thêm khoản</button>
+    </footer>
+  </section>
+
+  <section class="salary-card">
+    <header class="salary-card__header">Lương thực tế phát sinh (A)</header>
+    <div class="salary-table">
+      <div class="salary-row salary-row--head">
+        <div>Tên khoản</div>
+        <div>Số tiền</div>
+        <div></div>
+      </div>
+      <div class="salary-row" *ngFor="let item of actualItems; let i = index">
+        <div class="salary-name">
+          <input [(ngModel)]="item.name" [name]="'actualName' + i" aria-label="Tên khoản lương thực tế" placeholder="Nhập tên khoản" (blur)="saveItem(item, 'ACTUAL')">
+        </div>
+        <div class="salary-value">
+          <input type="number" min="0" [(ngModel)]="item.amount" [name]="'actualAmount' + i" aria-label="Số tiền" (blur)="saveItem(item, 'ACTUAL')">
+        </div>
+        <div class="salary-delete"><button type="button" class="delete-button" aria-label="Xóa khoản lương thực tế" title="Xóa" (click)="deleteItem(item, 'ACTUAL')"><span class="material-icons">delete</span></button></div>
+      </div>
+    </div>
+    <footer class="salary-card__footer">
+      <button type="button" class="add-button" (click)="addItem('ACTUAL')">＋ Thêm khoản</button>
+    </footer>
+  </section>
+
+  <section class="salary-card">
+    <header class="salary-card__header">Khấu trừ (B)</header>
+    <div class="salary-table">
+      <div class="salary-row salary-row--head">
+        <div>Tên khoản</div>
+        <div>Số tiền</div>
+        <div></div>
+      </div>
+      <div class="salary-row" *ngFor="let item of deductionItems; let i = index">
+        <div class="salary-name">
+          <input [(ngModel)]="item.name" [name]="'deductionName' + i" aria-label="Tên khoản khấu trừ" placeholder="Nhập tên khoản" (blur)="saveItem(item, 'DEDUCTION')">
+        </div>
+        <div class="salary-value">
+          <input type="number" min="0" [(ngModel)]="item.amount" [name]="'deductionAmount' + i" aria-label="Số tiền" (blur)="saveItem(item, 'DEDUCTION')">
+        </div>
+        <div class="salary-delete"><button type="button" class="delete-button" aria-label="Xóa khoản khấu trừ" title="Xóa" (click)="deleteItem(item, 'DEDUCTION')"><span class="material-icons">delete</span></button></div>
+      </div>
+    </div>
+    <footer class="salary-card__footer">
+      <button type="button" class="add-button" (click)="addItem('DEDUCTION')">＋ Thêm khoản</button>
+    </footer>
+  </section>
+</div>

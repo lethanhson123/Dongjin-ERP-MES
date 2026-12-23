@@ -1,0 +1,22 @@
+/* Đồng bộ scroll/zoom với màn HRMSoDoToChuc gốc. */
+:host ::ng-deep .KhungOverflowParent {
+    transform: none !important;
+}
+
+:host ::ng-deep .KhungOverflowChild {
+    transform-origin: top left;
+}
+
+.KhungOverflow1 {
+    display: block;
+}
+
+:host ::ng-deep .KhungOverflowParent.is-space-down {
+    cursor: grab;
+}
+
+:host ::ng-deep .KhungOverflowParent.is-panning {
+    cursor: grabbing;
+    user-select: none;
+    -webkit-user-select: none;
+}

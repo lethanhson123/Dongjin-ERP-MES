@@ -1,0 +1,56 @@
+<div class="row">
+    <div class="col s12 m12 l11">
+        <h6>List tag</h6>
+    </div>
+    <div class="col s12 m12 l1 right-align-md">
+        <button title="Close" class="btn waves-effect waves-light purple lightrn-1" (click)="Close()">
+            <i class="material-icons">close</i>
+        </button>
+    </div>
+    <div class="KhungOverflow">
+        <table *ngIf="!NotificationService.IsMobile" mat-table matSort #MembershipSort="matSort"
+            [dataSource]="MembershipService.DataSourceFilter">
+            <ng-container matColumnDef="Active">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Active</th>
+                <td mat-cell *matCellDef="let element">
+                    <label>
+                        <input type="checkbox" class="form-check-input" [(ngModel)]="element.Active" />
+                        <span></span>
+                    </label>
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="ID">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                <td mat-cell *matCellDef="let element">
+                    <input class="form-control" type="number" placeholder="ID" name="ID{{element.ID}}"
+                        [(ngModel)]="element.ID">
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="Code">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                <td mat-cell *matCellDef="let element">
+                    <input class="form-control" type="text" placeholder="Code" name="Code{{element.Code}}"
+                        [(ngModel)]="element.Code">
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="Name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Korea</th>
+                <td mat-cell *matCellDef="let element">
+                    <input class="form-control" type="text" placeholder="Korea" name="Name{{element.Name}}"
+                        [(ngModel)]="element.Name">
+                </td>
+            </ng-container>
+            <ng-container matColumnDef="Display">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Viet Nam</th>
+                <td mat-cell *matCellDef="let element">
+                    <input class="form-control" type="text" placeholder="Viet Nam" name="Display{{element.Display}}"
+                        [(ngModel)]="element.Display">
+                </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="MembershipService.DisplayColumns101">
+            </tr>
+            <tr mat-row *matRowDef="let row; columns: MembershipService.DisplayColumns101;">
+            </tr>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,5 @@
+.mat-column-Active label,
+.mat-column-IsBlank label,
+.mat-column-IsAll label {
+    position: relative;
+}

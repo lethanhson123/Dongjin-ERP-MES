@@ -389,7 +389,7 @@ export class WarehouseOutputInfoAdminComponent {
     }
   }
   WarehouseOutputDetailBarcodeSave(element: WarehouseOutputDetailBarcode) {
-    //this.WarehouseOutputService.IsShowLoading = true;
+    this.WarehouseOutputService.IsShowLoading = true;
     element.ParentID = this.WarehouseOutputService.BaseParameter.BaseModel.ID;
     this.WarehouseOutputDetailBarcodeService.BaseParameter.BaseModel = element;
     this.WarehouseOutputDetailBarcodeService.SaveAsync().subscribe(
@@ -404,9 +404,21 @@ export class WarehouseOutputInfoAdminComponent {
       () => {
         this.WarehouseOutputService.IsShowLoading = false;
       }
+    );    
+  }
+  WarehouseOutputDetailBarcodeSync() {
+    this.WarehouseOutputService.IsShowLoading = true;   
+    this.WarehouseOutputDetailBarcodeService.SyncByParentID_IsSyncAsync().subscribe(
+      res => {
+        //this.WarehouseInputDetailSearch();
+        this.WarehouseOutputDetailBarcodeSearch();
+      },
+      err => {
+      },
+      () => {
+        this.WarehouseOutputService.IsShowLoading = false;
+      }
     );
-    this.WarehouseOutputDetailSearch();
-    this.WarehouseOutputDetailBarcodeSearch();
   }
   @ViewChild("WarehouseOutputDetailTABLE") WarehouseOutputDetailTable: ElementRef;
   WarehouseOutputDetailExcel() {

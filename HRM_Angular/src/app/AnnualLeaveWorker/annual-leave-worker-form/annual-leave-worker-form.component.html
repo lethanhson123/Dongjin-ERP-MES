@@ -1,0 +1,541 @@
+<div class="row annualLeaveWorker-page annualLeaveWorker-form-page ant-app">
+  <div class="col s12">
+    <div class="card card-default ant-card annualLeaveWorker-list-card">
+      <div id="breadcrumbs-wrapper" class="annualLeaveWorker-page-header">
+          <h6><i class="material-icons" aria-hidden="true">event_note</i>{{ (Form?.Id ? 'annual-leave-worker.detail.title' : 'annual-leave-worker.form.createTitle') | translate }}</h6>
+        <ol class="breadcrumbs mb-0 annualLeaveWorker-breadcrumbs">
+          <li class="breadcrumb-item"><a href="javascript:void(0);" (click)="ClosePopup()">&lt;&lt;&lt; {{ 'common.back' | translate }}</a></li>
+          <li class="breadcrumb-item"><a>{{ 'common.hrm' | translate }}</a></li>
+          <li class="breadcrumb-item"><a routerLink="/AnnualLeaveWorker">{{ 'annual-leave-worker.title' | translate }}</a></li>
+          <li class="breadcrumb-item active">{{ (Form?.Id ? 'annual-leave-worker.detail.title' : 'annual-leave-worker.create') | translate }}</li>
+        </ol>
+      </div>
+      <div *ngIf="IsUnavailable" class="annualLeaveWorker-form-content">
+        <div class="ant-alert ant-alert-error" role="alert">
+          <div class="ant-alert-content">
+            <div class="ant-alert-message">
+              {{ DraftErrorKey || ('annual-leave-worker.form.draftLoadFailed' | translate) }}
+            </div>
+          </div>
+        </div>
+        <button *ngIf="CanRetryDraft" type="button" class="ant-btn ant-btn-default"
+                (click)="RetryDraft()">
+          {{ 'annual-leave-worker.form.retryLookup' | translate }}
+        </button>
+        <a class="ant-btn ant-btn-default" href="javascript:void(0);" (click)="ClosePopup()">
+          {{ 'common.back' | translate }}
+        </a>
+      </div>
+      <ng-container *ngIf="Form && !IsUnavailable">
+        <div class="annualLeaveWorker-form-toolbar">
+          <div class="annualLeaveWorker-form-summary">
+            <strong>{{ 'annual-leave-worker.requestCode' | translate }}: {{ Form.RequestCode || ('annual-leave-worker.form.autoCode' | translate) }}</strong>
+            <span class="ant-tag annualLeaveWorker-approval-status" [attr.data-status]="Draft?.Status || 'Draft'">{{ ('annual-leave-worker.statuses.' + (Draft?.Status || 'Draft')) | translate }}</span>
+          </div>
+          <div *ngIf="Draft" class="annualLeaveWorker-header-actions"
+               [attr.inert]="IsSavingDraft || IsCopyingDraft || IsLoadingDraft || IsDeletingDraft || NeedsDraftReload ? '' : null">
+            <button *ngIf="!CanEditDraft" type="button" class="ant-btn ant-btn-primary"
+                    (click)="OpenPrintPopup()">
+              <i class="material-icons" aria-hidden="true">print</i>
+              {{ 'annual-leave-worker.detail.print' | translate }}
+            </button>
+            <ng-container *ngIf="CanEditDraft">
+              <button type="button" class="ant-btn ant-btn-success" (click)="OpenImport()">
+                <i class="material-icons" aria-hidden="true">file_upload</i>
+                {{ 'annual-leave-worker.form.importExcel' | translate }}
+              </button>
+              <button *ngIf="Draft" type="button" class="ant-btn ant-btn-danger"
+                      [disabled]="IsDeletingDraft || ImportDialog" (click)="DeleteDraft()">
+                <i class="material-icons" aria-hidden="true">delete</i>
+                {{ 'annual-leave-worker.form.deleteDraft' | translate }}
+              </button>
+              <button type="button" class="ant-btn ant-btn-primary"
+                      [disabled]="ImportDialog || IsSavingDraft" (click)="Save(false)">
+                <i class="material-icons"
+                   [class.annualLeaveWorker-spin-icon]="IsSavingDraft && !DraftProgressKey.includes('submitting')"
+                   aria-hidden="true">
+                  {{ IsSavingDraft && !DraftProgressKey.includes('submitting') ? 'sync' : 'save' }}
+                </i>
+                {{ (IsSavingDraft && !DraftProgressKey.includes('submitting') ? 'annual-leave-worker.form.' + DraftProgressKey : 'annual-leave-worker.form.saveDraft') | translate }}
+              </button>
+              <button *ngIf="Draft?.CanSubmit" type="button" class="ant-btn ant-btn-success"
+                      [disabled]="ImportDialog || IsSavingDraft" (click)="Save(true)">
+                <i class="material-icons"
+                   [class.annualLeaveWorker-spin-icon]="IsSavingDraft && DraftProgressKey.includes('submitting')"
+                   aria-hidden="true">
+                  {{ IsSavingDraft && DraftProgressKey.includes('submitting') ? 'sync' : 'send' }}
+                </i>
+                {{ (IsSavingDraft && DraftProgressKey.includes('submitting') ? 'annual-leave-worker.form.' + DraftProgressKey : 'annual-leave-worker.form.submit') | translate }}
+              </button>
+            </ng-container>
+            <button *ngIf="Draft?.CanRecall" type="button"
+                    class="ant-btn annualLeaveWorker-recall-button" (click)="RecallApproval()">
+              <i class="material-icons" aria-hidden="true">undo</i>
+              {{ 'annual-leave-worker.form.recallApproval' | translate }}
+            </button>
+          </div>
+        </div>
+        <div *ngIf="DraftActionError || IsCopyingDraft" class="annualLeaveWorker-form-content">
+          <div *ngIf="DraftActionError" class="ant-alert ant-alert-error" role="alert">
+            <div class="ant-alert-content">
+              <div class="ant-alert-message">{{ DraftActionError }}</div>
+            </div>
+            <button *ngIf="NeedsDraftReload" type="button" class="ant-btn ant-btn-default"
+                    [disabled]="IsLoadingDraft" (click)="RetryDraft()">
+              {{ 'annual-leave-worker.form.reloadDraft' | translate }}
+            </button>
+          </div>
+          <p *ngIf="IsCopyingDraft" role="status">{{ 'annual-leave-worker.form.copyingDraft' | translate }}</p>
+        </div>
+          <div class="annualLeaveWorker-form-content"
+               [attr.inert]="IsSavingDraft || IsCopyingDraft || IsLoadingDraft || IsDeletingDraft || NeedsDraftReload ? '' : null">
+          <div *ngIf="CanEditDraft && GetPersonnelWarningKeys().length"
+               class="ant-alert ant-alert-error annualLeaveWorker-form-alert" role="alert">
+            <div class="ant-alert-content">
+              <div *ngFor="let key of GetPersonnelWarningKeys()" class="ant-alert-message">
+                {{ ('annual-leave-worker.form.errors.' + key) | translate }}
+              </div>
+            </div>
+          </div>
+          <div *ngIf="CanEditDraft && ErrorKeys.length"
+               class="ant-alert ant-alert-error annualLeaveWorker-form-alert" role="alert">
+            <i class="material-icons ant-alert-icon" aria-hidden="true">error_outline</i>
+            <div class="ant-alert-content">
+              <div *ngFor="let key of ErrorKeys" class="ant-alert-message">
+                {{ ('annual-leave-worker.form.errors.' + key) | translate }}
+              </div>
+            </div>
+          </div>
+           <div *ngIf="CanEditDraft && WorkerLookupError"
+                class="ant-alert ant-alert-error annualLeaveWorker-form-alert" role="alert">
+             <i class="material-icons ant-alert-icon" aria-hidden="true">error_outline</i>
+             <div class="ant-alert-content">
+               <div class="ant-alert-message">{{ WorkerLookupError }}</div>
+             </div>
+             <button type="button" class="ant-btn ant-btn-default"
+                     [disabled]="IsLoadingWorkerLookups" (click)="RetryWorkerLookup()">
+               {{ 'annual-leave-worker.form.retryLookup' | translate }}
+             </button>
+           </div>
+              <div *ngIf="MessageKey === 'submittedEmailWarning'"
+                   class="ant-alert ant-alert-error annualLeaveWorker-action-notice" role="alert">
+                <i class="material-icons ant-alert-icon" aria-hidden="true">error_outline</i>
+                <div class="ant-alert-content">
+                  <div class="ant-alert-message">
+                    {{ ('annual-leave-worker.form.' + MessageKey) | translate }}
+                  </div>
+                </div>
+          </div>
+
+
+          <section class="annualLeaveWorker-form-section">
+            <div class="annualLeaveWorker-section-heading">
+              <h6>
+                <i class="material-icons" aria-hidden="true">assignment_ind</i>
+                {{ 'annual-leave-worker.form.approvalFlow' | translate }}
+              </h6>
+            </div>
+            <div class="ant-table-scroll">
+              <table class="ant-table annualLeaveWorker-approval-table">
+              <thead>
+                <tr>
+                  <th>{{ 'annual-leave-worker.creator' | translate }}</th>
+                  <th *ngFor="let step of Form.Steps; let index = index"
+                      [class.annualLeaveWorker-related-step]="step.Role === 'related'">
+                <div class="annualLeaveWorker-step-heading"><span>{{ index + 1 }}. {{ ('annual-leave-worker.form.' + step.Role) | translate }}</span>
+                  <div *ngIf="CanEditDraft" class="annualLeaveWorker-step-actions">
+                    <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-icon-button"
+                            [disabled]="index === 0" (click)="MoveStep(index, -1)"
+                            [title]="'annual-leave-worker.form.moveLeft' | translate"
+                            [attr.aria-label]="'annual-leave-worker.form.moveLeft' | translate">
+                      <i class="material-icons" aria-hidden="true">chevron_left</i>
+                    </button>
+                    <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-icon-button"
+                            [disabled]="index === Form.Steps.length - 1" (click)="MoveStep(index, 1)"
+                            [title]="'annual-leave-worker.form.moveRight' | translate"
+                            [attr.aria-label]="'annual-leave-worker.form.moveRight' | translate">
+                      <i class="material-icons" aria-hidden="true">chevron_right</i>
+                    </button>
+                    <button type="button"
+                            class="ant-btn ant-btn-default annualLeaveWorker-icon-button annualLeaveWorker-delete-button"
+                            (click)="Form.Steps.splice(index, 1)"
+                            [title]="'annual-leave-worker.form.remove' | translate"
+                            [attr.aria-label]="'annual-leave-worker.form.remove' | translate">
+                      <i class="material-icons" aria-hidden="true">delete</i>
+                    </button>
+                  </div>
+                </div>
+                  </th>
+                  <th *ngIf="CanEditDraft" class="annualLeaveWorker-approval-add-column">
+                    <button type="button" class="ant-btn ant-btn-primary" (click)="OpenUserSelection()">
+                      + A/R
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="annualLeaveWorker-approval-details">
+                      <span class="annualLeaveWorker-approval-person">
+                        <img class="annualLeaveWorker-approval-avatar" [src]="CreatorAvatarUrl"
+                             (error)="$any($event.target).src = 'assets/fonts/feather/user.svg'"
+                             alt="" aria-hidden="true">
+                        {{ CreatorName }}
+                      </span>
+                      <span class="annualLeaveWorker-approval-department">
+                        {{ CreatorDepartment || '—' }}
+                      </span>
+                      <span class="ant-tag annualLeaveWorker-approval-status"
+                            [attr.data-status]="Draft?.Status === 'Draft' ? 'Draft' : 'Submitted'">
+                        {{ (Draft?.Status === 'Draft' ? 'annual-leave-worker.detail.notSubmitted' : 'annual-leave-worker.detail.submittedLabel') | translate }}
+                      </span>
+                    </div>
+                  </td>
+                  <td *ngFor="let step of Form.Steps">
+                    <div class="annualLeaveWorker-approval-details">
+                      <span class="annualLeaveWorker-approval-person">
+                        <img class="annualLeaveWorker-approval-avatar"
+                             [src]="GetPerson(step.PersonId)?.Picture || 'assets/fonts/feather/user.svg'"
+                             (error)="$any($event.target).src = 'assets/fonts/feather/user.svg'"
+                             alt="" aria-hidden="true">
+                        {{ GetPersonName(step.PersonId) }}
+                      </span>
+                      <span class="annualLeaveWorker-approval-department">
+                        {{ GetPersonDepartment(step.PersonId) }}
+                      </span>
+                      <span *ngIf="GetStepStatus(step.PersonId)"
+                            class="ant-tag annualLeaveWorker-approval-status"
+                            [attr.data-status]="GetStepStatus(step.PersonId)">
+                        {{ ('annual-leave-worker.detail.stepStatuses.' + GetStepStatus(step.PersonId)) | translate }}
+                      </span>
+                    </div>
+                  </td>
+                  <td *ngIf="CanEditDraft"></td>
+                </tr>
+              </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="annualLeaveWorker-form-section annualLeaveWorker-request-fields">
+            <div class="annualLeaveWorker-title-field">
+              <label for="annualLeaveWorkerFormTitle">
+                <span *ngIf="CanEditDraft" class="annualLeaveWorker-required" aria-hidden="true">*</span>
+                {{ 'annual-leave-worker.form.requestTitle' | translate }}
+              </label>
+              <input id="annualLeaveWorkerFormTitle" class="ant-input" aria-required="true"
+                     [(ngModel)]="Form.Title" maxlength="200" [readonly]="!CanEditDraft">
+            </div>
+            <div>
+              <label id="annualLeaveWorkerFormCompanyLabel">
+                <span *ngIf="CanEditDraft" class="annualLeaveWorker-required" aria-hidden="true">*</span>
+                {{ 'annual-leave-worker.form.company' | translate }}
+              </label>
+              <mat-select class="ant-select" panelClass="ant-select-dropdown"
+                          [disableOptionCentering]="true" aria-required="true"
+                          aria-labelledby="annualLeaveWorkerFormCompanyLabel"
+                          [(ngModel)]="Form.CompanyId" (selectionChange)="CompanyChanged()"
+                          [disabled]="!CanEditDraft || ImportDialog">
+                <mat-option *ngFor="let company of CompanyOptions" [value]="company.Id">
+                  {{ company.Code ? company.Code + ' - ' : '' }}{{ company.Name }}
+                </mat-option>
+              </mat-select>
+            </div>
+            <div>
+              <label for="annualLeaveWorkerFormDivision">
+                {{ 'annual-leave-worker.form.division' | translate }}
+              </label>
+              <input id="annualLeaveWorkerFormDivision" class="ant-input"
+                     [value]="'annual-leave-worker.form.production' | translate" disabled>
+            </div>
+          </section>
+
+          <section class="annualLeaveWorker-form-section">
+              <div class="annualLeaveWorker-section-heading">
+                <h6>
+                  <i class="material-icons" aria-hidden="true">people</i>
+                  {{ 'annual-leave-worker.form.workerList' | translate }} ({{ Form.Lines.length }})
+                </h6>
+                <button *ngIf="CanEditDraft" type="button" class="ant-btn ant-btn-primary"
+                        (click)="AddLine()">
+                  <i class="material-icons" aria-hidden="true">add</i>
+                  {{ 'annual-leave-worker.form.addWorker' | translate }}
+                </button>
+              </div>
+              <div *ngIf="CanEditDraft && LeaveTypeLookupError"
+                   class="ant-alert ant-alert-error annualLeaveWorker-form-alert" role="alert">
+                <div class="ant-alert-content">
+                  <div class="ant-alert-message">{{ GetLeaveTypeErrorMessage() }}</div>
+                </div>
+                <button type="button" class="ant-btn ant-btn-default" (click)="RetryLeaveTypeLookup()">
+                  {{ 'annual-leave-worker.form.retryLookup' | translate }}
+                </button>
+              </div>
+              <div class="ant-table-scroll">
+                <table class="ant-table annualLeaveWorker-input-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>
+                      <span class="annualLeaveWorker-required" aria-hidden="true">*</span>
+                      {{ 'annual-leave-worker.form.worker' | translate }}
+                    </th>
+                    <th>{{ 'annual-leave-worker.workerDepartment' | translate }}</th>
+                    <th>
+                      <span class="annualLeaveWorker-required" aria-hidden="true">*</span>
+                      {{ 'annual-leave-worker.fromDate' | translate }}
+                    </th>
+                    <th>
+                      <span class="annualLeaveWorker-required" aria-hidden="true">*</span>
+                      {{ 'annual-leave-worker.form.fromTime' | translate }}
+                      <i class="material-icons annualLeaveWorker-info-tooltip"
+                         [title]="'annual-leave-worker.form.timeFormatTooltip' | translate"
+                         [attr.aria-label]="'annual-leave-worker.form.timeFormatTooltip' | translate"
+                         tabindex="0" aria-hidden="false">info</i>
+                    </th>
+                    <th>
+                      <span class="annualLeaveWorker-required" aria-hidden="true">*</span>
+                      {{ 'annual-leave-worker.toDate' | translate }}
+                    </th>
+                    <th>
+                      <span class="annualLeaveWorker-required" aria-hidden="true">*</span>
+                      {{ 'annual-leave-worker.form.toTime' | translate }}
+                      <i class="material-icons annualLeaveWorker-info-tooltip"
+                         [title]="'annual-leave-worker.form.timeFormatTooltip' | translate"
+                         [attr.aria-label]="'annual-leave-worker.form.timeFormatTooltip' | translate"
+                         tabindex="0" aria-hidden="false">info</i>
+                    </th>
+                    <th>
+                      {{ 'annual-leave-worker.form.leaveDays' | translate }}
+                      <i class="material-icons annualLeaveWorker-info-tooltip"
+                         [title]="'annual-leave-worker.form.leaveDaysTooltip' | translate"
+                         [attr.aria-label]="'annual-leave-worker.form.leaveDaysTooltip' | translate"
+                         tabindex="0" aria-hidden="false">info</i>
+                    </th>
+                    <th>
+                      <span class="annualLeaveWorker-required" aria-hidden="true">*</span>
+                      {{ 'annual-leave-worker.form.leaveType' | translate }}
+                    </th>
+                    <th>
+                      <span class="annualLeaveWorker-required" aria-hidden="true">*</span>
+                      {{ 'annual-leave-worker.form.reason' | translate }}
+                    </th>
+                    <th *ngIf="CanEditDraft">{{ 'annual-leave-worker.action' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <ng-container *ngFor="let line of Form.Lines; let index = index">
+                    <tr [class.annualLeaveWorker-invalid-row]="LineErrors[index]?.length">
+                      <td>{{ index + 1 }}</td>
+                      <td>
+                        <app-single-select-search *ngIf="CanEditDraft; else readOnlyWorker"
+                                                  [Options]="WorkerPickerOptions"
+                                                  [Value]="line.EmployeeCode"
+                                                  [SelectedLabel]="GetWorkerLabel(line.EmployeeCode)"
+                                                  [Disabled]="!CanEditDraft"
+                                                  [Loading]="IsLoadingWorkerLookups"
+                                                  [ErrorMessage]="WorkerLookupError"
+                                                  [LoadingText]="'annual-leave-worker.form.workerLookupLoading' | translate"
+                                                  [RetryText]="'annual-leave-worker.form.retryLookup' | translate"
+                                                  [NoResultsText]="'annual-leave-worker.form.workerLookupEmpty' | translate"
+                                                  [SearchEnabled]="!!Draft"
+                                                  (Opened)="OpenWorkerPicker()"
+                                                  (ValueChange)="WorkerPickerValueChanged(index, $event)"
+                                                  (SearchChanged)="WorkerPickerSearchChanged($event)"
+                                                  (Retry)="RetryWorkerLookup()">
+                        </app-single-select-search>
+                        <ng-template #readOnlyWorker>
+                          <span class="annualLeaveWorker-read-only-value">
+                            {{ GetWorkerLabel(line.EmployeeCode) || '—' }}
+                          </span>
+                        </ng-template>
+                      </td>
+                      <td>{{ GetDepartment(line.EmployeeCode) }}</td>
+                      <td>
+                        <input class="ant-input" type="date" [(ngModel)]="line.FromDate"
+                               [readonly]="!CanEditDraft"
+                               [attr.aria-label]="('annual-leave-worker.fromDate' | translate) + ' ' + (index + 1)">
+                      </td>
+                      <td>
+                        <input class="ant-input" type="time" [(ngModel)]="line.FromTime"
+                               [readonly]="!CanEditDraft"
+                               [attr.aria-label]="('annual-leave-worker.form.fromTime' | translate) + ' ' + (index + 1)">
+                      </td>
+                      <td>
+                        <input class="ant-input" type="date" [(ngModel)]="line.ToDate"
+                               [readonly]="!CanEditDraft"
+                               [attr.aria-label]="('annual-leave-worker.toDate' | translate) + ' ' + (index + 1)">
+                      </td>
+                      <td>
+                        <input class="ant-input" type="time" [(ngModel)]="line.ToTime"
+                               [readonly]="!CanEditDraft"
+                               [attr.aria-label]="('annual-leave-worker.form.toTime' | translate) + ' ' + (index + 1)">
+                      </td>
+                      <td class="annualLeaveWorker-days-cell">{{ Days(line) }}</td>
+                    <td>
+                      <app-single-select-search *ngIf="CanEditDraft; else readOnlyLeaveType"
+                                                [Options]="LeaveTypePickerOptions"
+                                                [Value]="line.LeaveType"
+                                                [SelectedLabel]="GetLeaveTypeLabel(line.LeaveType)"
+                                                [Disabled]="!CanEditDraft"
+                                                [Loading]="IsLoadingLeaveTypes"
+                                                [ErrorMessage]="LeaveTypeLookupError"
+                                                [LoadingText]="'annual-leave-worker.form.leaveTypeLookupLoading' | translate"
+                                                [RetryText]="'annual-leave-worker.form.retryLookup' | translate"
+                                                [NoResultsText]="'annual-leave-worker.form.leaveTypeLookupEmpty' | translate"
+                                                [SearchEnabled]="false"
+                                                (Retry)="RetryLeaveTypeLookup()"
+                                                (Opened)="EnsureLeaveTypesLoaded()"
+                                                (ValueChange)="LeaveTypeValueChanged(index, $event)">
+                      </app-single-select-search>
+                        <ng-template #readOnlyLeaveType>
+                          <span class="annualLeaveWorker-read-only-value">
+                            {{ GetLeaveTypeLabel(line.LeaveType) || '—' }}
+                          </span>
+                        </ng-template>
+                      </td>
+                      <td>
+                        <input class="ant-input" [(ngModel)]="line.LeaveReason" maxlength="1000"
+                               [readonly]="!CanEditDraft"
+                               [attr.aria-label]="('annual-leave-worker.form.reason' | translate) + ' ' + (index + 1)">
+                      </td>
+                      <td *ngIf="CanEditDraft">
+                        <div class="annualLeaveWorker-worker-actions">
+                          <button type="button" class="ant-btn ant-btn-default annualLeaveWorker-icon-button"
+                                  (click)="CopyLine(index)"
+                                  [title]="'annual-leave-worker.form.copy' | translate"
+                                  [attr.aria-label]="'annual-leave-worker.form.copy' | translate">
+                            <i class="material-icons" aria-hidden="true">content_copy</i>
+                          </button>
+                          <button type="button"
+                                  class="ant-btn ant-btn-default annualLeaveWorker-icon-button annualLeaveWorker-delete-button"
+                                  (click)="RemoveLine(index)"
+                                  [title]="'annual-leave-worker.form.remove' | translate"
+                                  [attr.aria-label]="'annual-leave-worker.form.remove' | translate">
+                            <i class="material-icons" aria-hidden="true">delete</i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr *ngIf="LineErrors[index]?.length">
+                      <td [attr.colspan]="CanEditDraft ? 11 : 10" class="annualLeaveWorker-line-errors">
+                        <div *ngFor="let key of LineErrors[index]">
+                          {{ index + 1 }}. {{ ('annual-leave-worker.form.errors.' + key) | translate }}
+                        </div>
+                      </td>
+                    </tr>
+                  </ng-container>
+                  <tr *ngIf="!Form.Lines.length">
+                    <td [attr.colspan]="CanEditDraft ? 11 : 10">
+                      {{ 'annual-leave-worker.form.errors.linesRequired' | translate }}
+                    </td>
+                  </tr>
+                </tbody>
+                </table>
+              </div>
+          </section>
+
+          <section class="annualLeaveWorker-form-section">
+            <div class="annualLeaveWorker-section-heading">
+              <h6>
+                <i class="material-icons" aria-hidden="true">visibility</i>
+                {{ 'annual-leave-worker.form.viewers' | translate }}
+              </h6>
+              <button *ngIf="CanEditDraft" type="button"
+                      class="ant-btn ant-btn-text ant-btn-primary annualLeaveWorker-section-text-button"
+                      (click)="OpenUserSelection()">
+                <i class="material-icons" aria-hidden="true">add</i>
+                {{ 'annual-leave-worker.form.addViewer' | translate }}
+              </button>
+            </div>
+            <div class="annualLeaveWorker-viewer-tags">
+              <p *ngIf="!Form.ViewerIds.length && !Form.ViewerDepartments.length" class="annualLeaveWorker-form-muted">{{ 'annual-leave-worker.form.noViewers' | translate }}</p>
+              <span *ngFor="let id of Form.ViewerIds" class="ant-tag annualLeaveWorker-viewer-tag">
+                <img class="annualLeaveWorker-approval-avatar"
+                     [src]="GetPerson(id)?.Picture || 'assets/fonts/feather/user.svg'"
+                     (error)="$any($event.target).src = 'assets/fonts/feather/user.svg'"
+                     alt="" aria-hidden="true">
+                <span>
+                  {{ GetPerson(id)?.Name }}
+                  <span *ngIf="GetPerson(id)?.Department">({{ GetPerson(id)?.Department }})</span>
+                </span>
+                <button *ngIf="CanEditDraft" type="button" class="annualLeaveWorker-tag-remove"
+                        (click)="RemoveViewerPerson(id)"
+                        [title]="'annual-leave-worker.form.remove' | translate"
+                        [attr.aria-label]="('annual-leave-worker.form.remove' | translate) + ' ' + GetPerson(id)?.Name">
+                  ×
+                </button>
+              </span>
+              <span *ngFor="let department of Form.ViewerDepartments; let index = index"
+                    class="ant-tag annualLeaveWorker-viewer-tag annualLeaveWorker-viewer-department">
+                <i class="material-icons" aria-hidden="true">business</i>
+                <span>{{ department.Name }}</span>
+                <button *ngIf="CanEditDraft" type="button" class="annualLeaveWorker-tag-remove"
+                        (click)="RemoveViewerDepartment(index)"
+                        [title]="'annual-leave-worker.form.remove' | translate"
+                        [attr.aria-label]="('annual-leave-worker.form.remove' | translate) + ' ' + department.Name">
+                  ×
+                </button>
+              </span>
+            </div>
+          </section>
+
+          <section class="annualLeaveWorker-form-section">
+            <div class="annualLeaveWorker-section-heading">
+              <h6>
+                <i class="material-icons" aria-hidden="true">attach_file</i>
+                {{ 'annual-leave-worker.form.attachments' | translate }}
+              </h6>
+              <button *ngIf="CanChangeAttachments" type="button"
+                      class="ant-btn ant-btn-text ant-btn-primary annualLeaveWorker-section-text-button"
+                      (click)="AttachmentInput.click()">
+                <i class="material-icons" aria-hidden="true">attach_file</i>
+                {{ 'annual-leave-worker.form.addAttachment' | translate }}
+              </button>
+            </div>
+            <input #AttachmentInput type="file" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png,.ppt,.pptx" [disabled]="!CanChangeAttachments" (change)="AddAttachments($event)">
+            <p *ngIf="!Form.Attachments.length" class="annualLeaveWorker-form-muted">{{ 'annual-leave-worker.form.noAttachments' | translate }}</p>
+            <div *ngFor="let attachment of Form.Attachments; let index = index" class="annualLeaveWorker-attachment">
+              <i class="material-icons" aria-hidden="true">attach_file</i>
+              <button *ngIf="attachment.Id as attachmentId; else newAttachment" type="button" class="ant-btn ant-btn-link" (click)="DownloadAttachment(attachmentId, attachment.Name)">{{ attachment.Name }}</button>
+              <ng-template #newAttachment><span>{{ attachment.Name }}</span></ng-template>
+              <span>({{ attachment.Size / 1024 | number:'1.0-1' }} KB)</span>
+              <button *ngIf="CanChangeAttachments" type="button"
+                      class="ant-btn ant-btn-default annualLeaveWorker-icon-button annualLeaveWorker-delete-button"
+                      (click)="Form.Attachments.splice(index, 1)"
+                      [title]="'annual-leave-worker.form.remove' | translate"
+                      [attr.aria-label]="'annual-leave-worker.form.remove' | translate">
+                <i class="material-icons" aria-hidden="true">delete</i>
+              </button>
+            </div>
+          </section>
+
+          <section *ngIf="Draft?.Status !== 'Draft'" class="annualLeaveWorker-form-section annualLeaveWorker-history-section">
+            <div class="annualLeaveWorker-section-heading">
+              <h6>
+                <i class="material-icons" aria-hidden="true">history</i>
+                {{ 'annual-leave-worker.form.operationHistory' | translate }}
+              </h6>
+            </div>
+            <div class="annualLeaveWorker-operation-history">
+              <div *ngIf="!Draft?.Histories?.length" class="annualLeaveWorker-form-muted">{{ 'annual-leave-worker.form.noOperationHistory' | translate }}</div>
+              <div *ngFor="let history of Draft?.Histories" class="annualLeaveWorker-operation-history-item">
+                <i class="material-icons" aria-hidden="true">schedule</i>
+                <span>
+                  {{ history.ActionDate | date:'dd/MM/yyyy HH:mm' }} -
+                  <strong>{{ ('annual-leave-worker.form.historyActions.' + history.Action) | translate }}</strong>:
+                  {{ history.Description }}
+                  <ng-container *ngIf="history.PerformedByName">
+                    ({{ history.PerformedByName }})
+                  </ng-container>
+                </span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>
+<app-loading *ngIf="IsLoadingDraft"></app-loading>

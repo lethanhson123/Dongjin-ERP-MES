@@ -1,0 +1,220 @@
+<div class="row">
+    <div class="pt-2 pb-0" id="breadcrumbs-wrapper">
+        <div class="container">
+            <div class="row">
+                <div class="col s12 m6 l6">
+                    <h6 class="breadcrumbs-title">
+                        WIP History
+                        <span style="font-size: 24px;"
+                            *ngIf="ProductionOrderOutputScheduleService.List">({{ProductionOrderOutputScheduleService.List.length}})</span>
+                    </h6>
+                </div>
+                <div class="col s12 m6 l6 right-align-md">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col s12 m12 l12">
+        <div class="card card card-default scrollspy">
+            <div class="card-content">
+                <div class="col s12 m12 l1">
+                    <select class="browser-default form-select"
+                        [(ngModel)]="ProductionOrderOutputScheduleService.BaseParameter.CompanyID">
+                        <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+                            {{item.Name}}
+                        </option>
+                    </select>
+                </div>
+                <div class="col s12 m12 l2">
+                    <input [ngModel]="ProductionOrderOutputScheduleService.BaseParameter.Date | date:'yyyy-MM-dd'"
+                        style="text-align: right;" (ngModelChange)="Date($event)"
+                        (keyup.enter)="ProductionOrderOutputScheduleSearch()" [ngModelOptions]="{ updateOn: 'blur' }"
+                        type="date" class="form-control" autocomplete="off">
+                </div>
+                <div class="col s12 m12 l1">
+                    <button title="search" (click)="ProductionOrderOutputScheduleSearch()"
+                        class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+                        <i class="material-icons">search</i>
+                    </button>
+                </div>
+                <div class="col s12 m12 l3">
+                    <mat-select class="browser-default form-select" panelClass="my-custom-dropdown-panel"
+                        style="border-bottom-color: #000000; border-bottom-width: 1px; border-bottom-style: solid; font-size: 40px; color: green;"
+                        [(ngModel)]="ProductionOrderOutputScheduleService.BaseParameter.ID"
+                        (selectionChange)="WarehouseOutputSearch(1)">
+                        <input [(ngModel)]="ProductionOrderOutputScheduleService.BaseParameter.SearchString"
+                            style="font-size: 40px; color: green;"
+                            (keyup)="ProductionOrderOutputScheduleFilter($event.target.value)">
+                        <mat-option style="height: 30px; padding: 10px; margin: 10px;"
+                            *ngFor="let item of ProductionOrderOutputScheduleService.ListFilter01" [value]="item.ID">
+                            <b style="color: green; font-size: 20px;">{{item.Code}}</b>
+                        </mat-option>
+                    </mat-select>
+                </div>
+                <div class="col s12 m12 l2">
+                    <mat-select class="browser-default form-select" panelClass="my-custom-dropdown-panel"
+                        style="border-bottom-color: #000000; border-bottom-width: 1px; border-bottom-style: solid; font-size: 40px; color: green;"
+                        [(ngModel)]="ProductionOrderOutputScheduleService.BaseParameter.Code"
+                        (selectionChange)="WarehouseOutputSearch(2)">
+                        <input [(ngModel)]="ProductionOrderOutputScheduleService.BaseParameter.SearchStringFilter"
+                            style="font-size: 40px; color: green;"
+                            (keyup)="ProductionOrderOutputScheduleFilter001($event.target.value)">
+                        <mat-option style="height: 30px; padding: 10px; margin: 10px; font-size: 20px;"
+                            *ngFor="let item of ProductionOrderOutputScheduleService.ListFilter02"
+                            [value]="item.MaterialCode">
+                            <b style="color: green; font-size: 20px;">{{item.MaterialCode}}</b>
+                        </mat-option>
+                    </mat-select>
+                </div>
+                <div class="col s12 m12 l3">
+                    <input #SearchString [(ngModel)]="WarehouseOutputDetailBarcodeService.BaseParameter.SearchString"
+                        placeholder="Scan barcode ..." class="form-control"
+                        (keyup.enter)="WarehouseOutputDetailBarcodeSearch001()">
+                </div>
+                <div class="row">
+                    <div class="col s12 m12 l12">
+                        <ul class="tabs">
+                            <li class="tab col l6 p-0">
+                                <a id="ATag001" class="active p-0" href="#Tag001">Lắp rắp | 집회</a>
+                            </li>
+                            <li class="tab col l2 p-0">
+                                <a id="ATag002" class="p-0" href="#Tag002">Gia công | 가공</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="Tag001">
+                    <div class="col s12 m12 l4">
+                        <div class="KhungOverflow60">
+                            <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                                #WarehouseOutputSort01="matSort" [dataSource]="WarehouseOutputService.DataSource01">
+                                <ng-container matColumnDef="ID">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                            routerLink="/WarehouseOutputInfo/{{element.ID}}"><b>{{element.ID}}</b></a>
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="Code">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>OUTPUT</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <a style="cursor: pointer;" class="link-primary"
+                                            (click)="WarehouseOutputChange(element)"><b>{{element.Code}}</b></a>
+                                    </td>
+                                </ng-container>
+                                <tr mat-header-row *matHeaderRowDef="WarehouseOutputService.DisplayColumns017">
+                                </tr>
+                                <tr mat-row *matRowDef="let row; columns: WarehouseOutputService.DisplayColumns017;">
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l8">
+                        <div class="KhungOverflow60">
+                            <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                                #WarehouseOutputDetailBarcodeSort01="matSort"
+                                [dataSource]="WarehouseOutputDetailBarcodeService.DataSource01">
+                                <ng-container matColumnDef="ID">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        {{element.ParentID}} - {{element.ID}}
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="Barcode">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <b *ngIf="element.IsScan" style="color: green;">{{element.Barcode}}</b>
+                                        <b *ngIf="!element.IsScan">{{element.Barcode}}</b>
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="Quantity">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <b *ngIf="element.IsScan" style="color: green;">{{element.Quantity |
+                                            number:
+                                            '1.0-3'}}</b>
+                                        <b *ngIf="!element.IsScan">{{element.Quantity |
+                                            number:
+                                            '1.0-3'}}</b>
+                                    </td>
+                                </ng-container>
+                                <tr mat-header-row
+                                    *matHeaderRowDef="WarehouseOutputDetailBarcodeService.DisplayColumns044">
+                                </tr>
+                                <tr mat-row
+                                    *matRowDef="let row; columns: WarehouseOutputDetailBarcodeService.DisplayColumns044;">
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div id="Tag002">
+                    <div class="col s12 m12 l4">
+                        <div class="KhungOverflow60">
+                            <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                                #WarehouseOutputSort02="matSort" [dataSource]="WarehouseOutputService.DataSource02">
+                                <ng-container matColumnDef="ID">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <a style="cursor: pointer;" class="link-primary" target="_blank"
+                                            routerLink="/WarehouseOutputInfo/{{element.ID}}"><b>{{element.ID}}</b></a>
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="Code">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>OUTPUT</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <a style="cursor: pointer;" class="link-primary"
+                                            (click)="WarehouseOutputChange(element)"><b>{{element.Code}}</b></a>
+                                    </td>
+                                </ng-container>
+                                <tr mat-header-row *matHeaderRowDef="WarehouseOutputService.DisplayColumns017">
+                                </tr>
+                                <tr mat-row *matRowDef="let row; columns: WarehouseOutputService.DisplayColumns017;">
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col s12 m12 l8">
+                        <div class="KhungOverflow60">
+                            <table *ngIf="!NotificationService.IsMobile" mat-table matSort
+                                #WarehouseOutputDetailBarcodeSort02="matSort"
+                                [dataSource]="WarehouseOutputDetailBarcodeService.DataSource02">
+                                <ng-container matColumnDef="ID">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        {{element.ParentID}} - {{element.ID}}
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="Barcode">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <b *ngIf="element.IsScan" style="color: green;">{{element.Barcode}}</b>
+                                        <b *ngIf="!element.IsScan">{{element.Barcode}}</b>
+                                    </td>
+                                </ng-container>
+                                <ng-container matColumnDef="Quantity">
+                                    <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                                    <td mat-cell *matCellDef="let element">
+                                        <b *ngIf="element.IsScan" style="color: green;">{{element.Quantity |
+                                            number:
+                                            '1.0-3'}}</b>
+                                        <b *ngIf="!element.IsScan">{{element.Quantity |
+                                            number:
+                                            '1.0-3'}}</b>
+                                    </td>
+                                </ng-container>
+                                <tr mat-header-row
+                                    *matHeaderRowDef="WarehouseOutputDetailBarcodeService.DisplayColumns044">
+                                </tr>
+                                <tr mat-row
+                                    *matRowDef="let row; columns: WarehouseOutputDetailBarcodeService.DisplayColumns044;">
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<app-loading *ngIf="ProductionOrderOutputScheduleService.IsShowLoading"></app-loading>

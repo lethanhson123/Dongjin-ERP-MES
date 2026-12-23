@@ -1,0 +1,785 @@
+<style>
+  .arrow-right-sharp {
+    clip-path: polygon(0% 0%, 90% 0%, 100% 50%, 90% 100%, 0% 100%) !important;
+    -webkit-clip-path: polygon(0% 0%, 90% 0%, 100% 50%, 90% 100%, 0% 100%) !important;
+    overflow: hidden;    
+    border-radius: 0px !important;    
+  }
+</style>
+
+<div class="row">
+  <div class="col s12 m12 l3 m-0">
+    <div class="card card card-default scrollspy m-0">
+      <div class="card-content">
+        <div class="col s12 m12 l12">
+          <h6 class="breadcrumbs-title">
+            Work Order
+            <span style="font-size: 24px;"
+              *ngIf="ProductionOrderOutputScheduleService.List">({{ProductionOrderOutputScheduleService.List.length}})</span>
+          </h6>
+        </div>
+        <div class="col s12 m12 l5">
+          <select class="browser-default form-select"
+            [(ngModel)]="ProductionOrderOutputScheduleService.BaseParameter.CompanyID">
+            <option *ngFor="let item of CompanyService.ListFilter;" [value]="item.ID">
+              {{item.Name}}
+            </option>
+          </select>
+        </div>
+        <div class="col s12 m12 l7">
+          <input [ngModel]="ProductionOrderOutputScheduleService.BaseParameter.Date | date:'yyyy-MM-dd'"
+            style="text-align: right;" (ngModelChange)="Date($event)" [ngModelOptions]="{ updateOn: 'blur' }"
+            type="date" class="form-control" autocomplete="off">
+        </div>
+        <div class="col s12 m12 l9">
+          <input [(ngModel)]="ProductionOrderOutputScheduleService.BaseParameter.SearchString" placeholder="Search ..."
+            class="form-control" (keyup.enter)="ProductionOrderOutputScheduleSearch()">
+        </div>
+        <div class="col s12 m12 l3">
+          <button title="search" (click)="ProductionOrderOutputScheduleSearch()"
+            class="btn waves-effect waves-light green darken-1" style="width: 100%;">
+            <i class="material-icons">search</i>
+          </button>
+        </div>
+        <div class="KhungOverflow70">
+          <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ProductionOrderOutputScheduleSort="matSort"
+            [dataSource]="ProductionOrderOutputScheduleService.DataSource">
+            <ng-container matColumnDef="No">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                No
+              </th>
+              <td mat-cell *matCellDef="let element; index as i;">
+                <div *ngIf="ProductionOrderOutputSchedulePaginator">
+                  {{
+                  ProductionOrderOutputSchedulePaginator.pageSize *
+                  ProductionOrderOutputSchedulePaginator.pageIndex + i + 1
+                  }}
+                </div>
+              </td>
+              <ng-container matColumnDef="Code">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Work Order</th>
+                <td mat-cell *matCellDef="let element">
+                  <a class="link-primary" (click)="ProductionOrderOutputScheduleChange(element)" title="{{element.ID}}"
+                    style="font-size: 14px;"><b>{{element.Code}}</b></a>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Plan</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  {{element.Quantity |
+                  number:
+                  '1.0-3'}}
+                </td>
+              </ng-container>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="ProductionOrderOutputScheduleService.DisplayColumns008">
+            </tr>
+            <tr mat-row *matRowDef="let row; columns: ProductionOrderOutputScheduleService.DisplayColumns008;">
+            </tr>
+          </table>
+          <mat-paginator *ngIf="!NotificationService.IsMobile" #ProductionOrderOutputSchedulePaginator="matPaginator"
+            [pageSizeOptions]="[10,20,50,100,1000]" [pageSize]="20" [showFirstLastButtons]></mat-paginator>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col s12 m12 l9 m-0">
+    <div class="card card card-default scrollspy m-0">
+      <div class="card-content">
+        <div id="card-stats" style="margin: 0px !important; padding: 0px !important; margin-top: -10px !important;">
+          <div class="row">
+            <div class="col s12 m6 l3">
+              <div class="card animate fadeLeft mb-0">
+                <div class="card-content green darken-4 white-text">
+                  <p class="card-stats-title">Work Order</p>
+                  <a target="_blank" class="link-primary"
+                    href="{{TraceabilityURL}}ProductionOrder/{{ProductionOrderOutputScheduleService.BaseParameter.BaseModel.ParentID}}">
+                    <h4 class="card-stats-number white-text" style="font-size: 12px !important;">
+                      {{ProductionOrderOutputScheduleService.BaseParameter.BaseModel.Code}}
+                    </h4>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l3">
+              <div class="card animate fadeLeft mb-0">
+                <div class="card-content green darken-4 white-text">
+                  <p class="card-stats-title">ECN</p>
+                  <a target="_blank" class="link-primary"
+                    href="{{TraceabilityURL}}BOMInfo/{{ProductionOrderOutputScheduleService.BaseParameter.BaseModel.BOMID}}">
+                    <h4 class="card-stats-number white-text" style="font-size: 18px !important;">
+                      {{ProductionOrderOutputScheduleService.BaseParameter.BaseModel.BOMECN}}</h4>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l3">
+              <div class="card animate fadeRight mb-0">
+                <div class="card-content green darken-4 white-text">
+                  <p class="card-stats-title">Finish Goods</p>
+                  <h4 class="card-stats-number white-text">
+                    {{ProductionOrderOutputScheduleService.BaseParameter.BaseModel.MaterialCode}}</h4>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l3">
+              <div class="card animate fadeRight mb-0">
+                <div class="card-content green darken-4 white-text">
+                  <p class="card-stats-title">Plan</p>
+                  <h4 class="card-stats-number white-text">
+                    {{ProductionOrderOutputScheduleService.BaseParameter.BaseModel.Quantity |
+                    number:
+                    '1.0-3'}}</h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="card-stats" style="margin: 0px !important; padding: 0px !important;">
+          <div class="row">
+            <div class="col s12 m6 l2">
+              <div class="card animate fadeLeft mb-0 arrow-right-sharp">
+                <div class="card-content white-text" (click)="Show(4)" style="cursor: pointer;" [ngClass]="IsShow04 ? 'blue' : 'brown'">
+                  <p class="card-stats-title">NVL | 원자재</p>
+                  <h6 class="card-stats-number white-text" style="font-size: 18px;">
+                    {{ReportDetailService.BaseResult.Count06 |
+                    number:
+                    '1.0-3'}} / {{ProductionOrderOutputScheduleService.BaseParameter.BaseModel.Quantity |
+                    number:
+                    '1.0-3'}} set
+                  </h6>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l2">
+              <div class="card animate fadeLeft mb-0 arrow-right-sharp">
+                <div class="card-content white-text" (click)="Show(5)" style="cursor: pointer;" [ngClass]="IsShow05 ? 'blue' : 'brown'">
+                  <p class="card-stats-title">WIP | 생산자재</p>
+                  <h6 class="card-stats-number white-text" style="font-size: 18px;">
+                    {{ReportDetailService.BaseResult.Count07 |
+                    number:
+                    '1.0-3'}} / {{ReportDetailService.BaseResult.Count06 |
+                    number:
+                    '1.0-3'}} set
+                  </h6>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l4"
+              style="display: flex; align-items: center; justify-content: center; min-height: 96px; padding: 0;">
+              <div
+                style="position: relative; width: 90%; height: 2px; background-color: #000; margin: 0px; justify-content: center; justify-items: center;">
+                <div
+                  style="position: absolute; right: -8px; top: -7px; width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 12px solid #000;">
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l2">
+              <div class="card animate fadeLeft mb-0 arrow-right-sharp">
+                <div class="card-content white-text" (click)="Show(2)" style="cursor: pointer;" [ngClass]="IsShow02 ? 'blue' : 'brown'">
+                  <p class="card-stats-title">Lắp ráp | 조립</p>
+                  <h6 class="card-stats-number white-text" style="font-size: 18px;">
+                    {{ReportDetailService.BaseResult.Count02 |
+                    number:
+                    '1.0-3'}} / {{ReportDetailService.BaseResult.Count09 |
+                    number:
+                    '1.0-3'}} set</h6>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l2">
+              <div class="card animate fadeLeft mb-0">
+                <div class="card-content white-text" (click)="Show(1)" style="cursor: pointer;" [ngClass]="IsShow01 ? 'blue' : 'brown'">
+                  <p class="card-stats-title">FG | 완제품</p>
+                  <h6 class="card-stats-number white-text" style="font-size: 18px;">
+                    {{ReportDetailService.BaseResult.Count01 |
+                    number:
+                    '1.0-3'}} / {{ReportDetailService.BaseResult.Count02 |
+                    number:
+                    '1.0-3'}} set</h6>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l2">
+             <h6>Note</h6>
+             <h6 style="font-size: 14px !important; color: orange;">Actual / Previous stage</h6>
+             <h6 style="font-size: 14px !important; color: orange;">실제 / 이전 단계</h6>
+            </div>
+            <div class="col s12 m6 l2"
+              style="display: flex; align-items: center; justify-content: center; min-height: 96px; padding: 0;">
+              <div style="position: relative; width: 100%; height: 100%; display: flex; align-items: center;">
+                <div
+                  style="position: absolute; left: 50%; bottom: 50%; width: 2px; height: 35px; background-color: #000;">
+                </div>
+                <div style="position: absolute; right: 20%; width: 30%; height: 2px; background-color: #000;">
+                  <div
+                    style="position: absolute; right: -8px; top: -7px; width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 12px solid #000;">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l2">
+              <div class="card animate fadeLeft mb-0 arrow-right-sharp">
+                <div class="card-content white-text" (click)="Show(3)" style="cursor: pointer;" [ngClass]="IsShow03 ? 'blue' : 'brown'">
+                  <p class="card-stats-title">Gia công | 가공</p>
+                  <h6 class="card-stats-number white-text" style="font-size: 18px;">
+                    {{ReportDetailService.BaseResult.Count05 |
+                    number:
+                    '1.0-3'}} / {{ReportDetailService.BaseResult.Count07 |
+                    number:
+                    '1.0-3'}} set
+                  </h6>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l2">
+              <div class="card animate fadeLeft mb-0 arrow-right-sharp">
+                <div class="card-content white-text" (click)="Show(9)" style="cursor: pointer;" [ngClass]="IsShow09 ? 'blue' : 'brown'">
+                  <p class="card-stats-title">SET</p>
+                  <h6 class="card-stats-number white-text" style="font-size: 18px;">
+                    {{ReportDetailService.BaseResult.Count09 |
+                    number:
+                    '1.0-3'}} / {{ReportDetailService.BaseResult.Count05 |
+                    number:
+                    '1.0-3'}} set
+                  </h6>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l2"
+              style="display: flex; align-items: center; justify-content: center; min-height: 96px; padding: 0;">
+              <div style="position: relative; width: 100%; height: 100%; display: flex; align-items: center;">
+                <div style="position: absolute; left: 20%; width: 30%; height: 2px; background-color: #000;"></div>
+                <div
+                  style="position: absolute; right: 50%; bottom: 50%; width: 2px; height: 35px; background-color: #000;">
+                  <div
+                    style="position: absolute; left: calc(50% - 7px); top: -11px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid #000;">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col s12 m6 l2">
+            </div>
+          </div>
+        </div>
+        <div *ngIf="IsShow01">
+          <div class="col s12 m12 l12">
+            <h6 style="font-size: 20px;" class="breadcrumbs-title">Thành phẩm | 완제품
+            </h6>
+          </div>
+          <div class="KhungOverflow">
+            <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ReportDetailSort01="matSort"
+              [dataSource]="ReportDetailService.DataSource01">
+              <ng-container matColumnDef="No">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  No
+                </th>
+                <td mat-cell *matCellDef="let element; index as i;">
+                  <div *ngIf="ReportDetailPaginator01">
+                    {{
+                    ReportDetailPaginator01.pageSize *
+                    ReportDetailPaginator01.pageIndex + i + 1
+                    }}
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Date01">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                <td mat-cell *matCellDef="let element">
+                  {{element.Date01 |
+                  date:'dd/MM/yyyy'}}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Code01">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
+                <td mat-cell *matCellDef="let element" style="white-space: pre;">
+                  <a style="cursor: pointer;" class="link-primary" target="_blank"
+                    [href]="TraceabilityURL + 'Barcode/' + EncodeURIComponent(element.Code01)"><b>{{element.Code01}}</b></a>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Code">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                <td mat-cell *matCellDef="let element">
+                  <b>{{element.Code}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity01">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b>{{element.Quantity01}}</b>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="ReportDetailService.DisplayColumns011">
+              </tr>
+              <tr mat-row *matRowDef="let row; columns: ReportDetailService.DisplayColumns011;">
+              </tr>
+            </table>
+            <mat-paginator *ngIf="!NotificationService.IsMobile" #ReportDetailPaginator01="matPaginator"
+              [pageSizeOptions]="[10,20,50,100,1000]" [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+          </div>
+        </div>
+        <div *ngIf="IsShow02">
+          <div class="col s12 m12 l12">
+            <h6 style="font-size: 20px;" class="breadcrumbs-title">Lắp ráp | 조립
+            </h6>
+          </div>
+          <div class="KhungOverflow">
+            <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ReportDetailSort02="matSort"
+              [dataSource]="ReportDetailService.DataSource02">
+              <ng-container matColumnDef="No">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  No
+                </th>
+                <td mat-cell *matCellDef="let element; index as i;">
+                  <div *ngIf="ReportDetailPaginator02">
+                    {{
+                    ReportDetailPaginator02.pageSize *
+                    ReportDetailPaginator02.pageIndex + i + 1
+                    }}
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Date01">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                <td mat-cell *matCellDef="let element">
+                  {{element.Date01 |
+                  date:'dd/MM/yyyy HH:mm:ss'}}
+                </td>
+              </ng-container>              
+              <ng-container matColumnDef="Code">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                <td mat-cell *matCellDef="let element">
+                  <b>{{element.Code}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Name">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
+                <td mat-cell *matCellDef="let element">
+                  <b>{{element.Name}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Display">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Line</th>
+                <td mat-cell *matCellDef="let element">
+                  <b>{{element.Display}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Description">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>ECN</th>
+                <td mat-cell *matCellDef="let element">
+                  <b>{{element.Description}}</b>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="ReportDetailService.DisplayColumns016">
+              </tr>
+              <tr mat-row *matRowDef="let row; columns: ReportDetailService.DisplayColumns016;">
+              </tr>
+            </table>
+            <mat-paginator *ngIf="!NotificationService.IsMobile" #ReportDetailPaginator02="matPaginator"
+              [pageSizeOptions]="[10,20,50,100,1000]" [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+          </div>
+        </div>
+        <div *ngIf="IsShow03">
+          <div class="col s12 m12 l12">
+            <h6 class="breadcrumbs-title">Gia công | 가공
+            </h6>
+          </div>
+          <div class="col s12 m12 l4">
+            <div class="KhungOverflow">
+              <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ReportDetailSort05="matSort"
+                [dataSource]="ReportDetailService.DataSource05">
+                <ng-container matColumnDef="No">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    No
+                  </th>
+                  <td mat-cell *matCellDef="let element; index as i;">
+                    <div *ngIf="ReportDetailPaginator05">
+                      {{
+                      ReportDetailPaginator05.pageSize *
+                      ReportDetailPaginator05.pageIndex + i + 1
+                      }}
+                    </div>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Code">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                  <td mat-cell *matCellDef="let element">
+                    <b *ngIf="element.Quantity01>0" style="color: green;">{{element.Code}}</b>
+                    <b *ngIf="element.Quantity01<=0" style="color: red;">{{element.Code}}</b>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity01">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                  <td mat-cell *matCellDef="let element" style="text-align: right;">
+                    <b *ngIf="element.Quantity01>0" style="color: green;">{{element.Quantity01 |
+                      number:
+                      '1.2-3'}}</b>
+                    <b *ngIf="element.Quantity01<=0" style="color: red;">{{element.Quantity01 |
+                      number:
+                      '1.2-3'}}</b>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="ReportDetailService.DisplayColumns012">
+                </tr>
+                <tr mat-row *matRowDef="let row; columns: ReportDetailService.DisplayColumns012;">
+                </tr>
+              </table>
+              <mat-paginator *ngIf="!NotificationService.IsMobile" #ReportDetailPaginator05="matPaginator"
+                [pageSizeOptions]="[10,20,50,100, 1000]" [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+            </div>
+          </div>
+          <div class="col s12 m12 l8">
+            <div class="KhungOverflow">
+              <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ReportDetailSort03="matSort"
+                [dataSource]="ReportDetailService.DataSource03">
+                <ng-container matColumnDef="No">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    No
+                  </th>
+                  <td mat-cell *matCellDef="let element; index as i;">
+                    <div *ngIf="ReportDetailPaginator03">
+                      {{
+                      ReportDetailPaginator03.pageSize *
+                      ReportDetailPaginator03.pageIndex + i + 1
+                      }}
+                    </div>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Date01">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                  <td mat-cell *matCellDef="let element">
+                    {{element.Date01 |
+                    date:'dd/MM/yyyy HH:mm:ss'}}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Code01">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
+                  <td mat-cell *matCellDef="let element" style="white-space: pre;">
+                    <a style="cursor: pointer;" class="link-primary" target="_blank"
+                      [href]="TraceabilityURL + 'Barcode/' + EncodeURIComponent(element.Code01)"><b>{{element.Code01}}</b></a>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Code">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                  <td mat-cell *matCellDef="let element">
+                    <b>{{element.Code}}</b>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Display">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+                  <td mat-cell *matCellDef="let element">
+                    {{element.Display}}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity01">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                  <td mat-cell *matCellDef="let element" style="text-align: right;">
+                    <b>{{element.Quantity01 |
+                      number:
+                      '1.2-3'}}</b>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="ReportDetailService.DisplayColumns017">
+                </tr>
+                <tr mat-row *matRowDef="let row; columns: ReportDetailService.DisplayColumns017;">
+                </tr>
+              </table>
+              <mat-paginator *ngIf="!NotificationService.IsMobile" #ReportDetailPaginator03="matPaginator"
+                [pageSizeOptions]="[10,20,50,100,1000]" [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+            </div>
+          </div>
+
+        </div>
+        <div *ngIf="IsShow09">
+          <div class="col s12 m12 l12">
+            <h6 class="breadcrumbs-title">SET
+            </h6>
+          </div>
+          <div class="col s12 m12 l4">
+            <div class="KhungOverflow">
+              <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ReportDetailSort09="matSort"
+                [dataSource]="ReportDetailService.DataSource09">
+                <ng-container matColumnDef="No">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    No
+                  </th>
+                  <td mat-cell *matCellDef="let element; index as i;">
+                    <div *ngIf="ReportDetailPaginator09">
+                      {{
+                      ReportDetailPaginator09.pageSize *
+                      ReportDetailPaginator09.pageIndex + i + 1
+                      }}
+                    </div>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Code">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                  <td mat-cell *matCellDef="let element">
+                    <b *ngIf="element.Quantity01>0" style="color: green;">{{element.Code}}</b>
+                    <b *ngIf="element.Quantity01<=0" style="color: red;">{{element.Code}}</b>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity01">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                  <td mat-cell *matCellDef="let element" style="text-align: right;">
+                    <b *ngIf="element.Quantity01>0" style="color: green;">{{element.Quantity01 |
+                      number:
+                      '1.2-3'}}</b>
+                    <b *ngIf="element.Quantity01<=0" style="color: red;">{{element.Quantity01 |
+                      number:
+                      '1.2-3'}}</b>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="ReportDetailService.DisplayColumns012">
+                </tr>
+                <tr mat-row *matRowDef="let row; columns: ReportDetailService.DisplayColumns012;">
+                </tr>
+              </table>
+              <mat-paginator *ngIf="!NotificationService.IsMobile" #ReportDetailPaginator09="matPaginator"
+                [pageSizeOptions]="[10,20,50,100, 1000]" [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+            </div>
+          </div>
+          <div class="col s12 m12 l8">
+            <div class="KhungOverflow">
+              <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ReportDetailSort08="matSort"
+                [dataSource]="ReportDetailService.DataSource08">
+                <ng-container matColumnDef="No">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    No
+                  </th>
+                  <td mat-cell *matCellDef="let element; index as i;">
+                    <div *ngIf="ReportDetailPaginator08">
+                      {{
+                      ReportDetailPaginator08.pageSize *
+                      ReportDetailPaginator08.pageIndex + i + 1
+                      }}
+                    </div>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Date01">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+                  <td mat-cell *matCellDef="let element">
+                    {{element.Date01 |
+                    date:'dd/MM/yyyy HH:mm:ss'}}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Code01">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Barcode</th>
+                  <td mat-cell *matCellDef="let element" style="white-space: pre;">
+                    <a style="cursor: pointer;" class="link-primary" target="_blank"
+                      [href]="TraceabilityURL + 'Barcode/' + EncodeURIComponent(element.Code01)"><b>{{element.Code01}}</b></a>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Code">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                  <td mat-cell *matCellDef="let element">
+                    <b>{{element.Code}}</b>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Display">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+                  <td mat-cell *matCellDef="let element">
+                    {{element.Display}}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="Quantity01">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>Quantity</th>
+                  <td mat-cell *matCellDef="let element" style="text-align: right;">
+                    <b>{{element.Quantity01 |
+                      number:
+                      '1.2-3'}}</b>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="ReportDetailService.DisplayColumns017">
+                </tr>
+                <tr mat-row *matRowDef="let row; columns: ReportDetailService.DisplayColumns017;">
+                </tr>
+              </table>
+              <mat-paginator *ngIf="!NotificationService.IsMobile" #ReportDetailPaginator08="matPaginator"
+                [pageSizeOptions]="[10,20,50,100,1000]" [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="IsShow04">
+          <div class="col s12 m12 l12">
+            <h6 style="font-size: 20px;" class="breadcrumbs-title">Nguyên vật liệu | 원자재
+            </h6>
+          </div>
+          <div class="KhungOverflow">
+            <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ReportDetailSort06="matSort"
+              [dataSource]="ReportDetailService.DataSource06">
+              <ng-container matColumnDef="No">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  No
+                </th>
+                <td mat-cell *matCellDef="let element; index as i;">
+                  <div *ngIf="ReportDetailPaginator06">
+                    {{
+                    ReportDetailPaginator06.pageSize *
+                    ReportDetailPaginator06.pageIndex + i + 1
+                    }}
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Description">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Category</th>
+                <td mat-cell *matCellDef="let element">
+                  <b>{{element.Description}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Code">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                <td mat-cell *matCellDef="let element">
+                  <b>{{element.Code}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity03">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Plan</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b>{{element.Quantity03 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity02">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>BOM</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b>{{element.Quantity02 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity04">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Request</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b>{{element.Quantity04 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity01">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Actual</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b>{{element.Quantity01 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity06">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Actual SET</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b *ngIf="element.Quantity06>0" style="color: green;">{{element.Quantity06 |
+                    number:
+                    '1.2-3'}}</b>
+                  <b *ngIf="element.Quantity06<=0" style="color: red;">{{element.Quantity06 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity05">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>GAP</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b>{{element.Quantity05 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="ReportDetailService.DisplayColumns014">
+              </tr>
+              <tr mat-row *matRowDef="let row; columns: ReportDetailService.DisplayColumns014;">
+              </tr>
+            </table>
+            <mat-paginator *ngIf="!NotificationService.IsMobile" #ReportDetailPaginator06="matPaginator"
+              [pageSizeOptions]="[10,20,50,100,1000]" [pageSize]="1000" [showFirstLastButtons]></mat-paginator>
+          </div>
+        </div>
+        <div *ngIf="IsShow05">
+          <div class="col s12 m12 l12">
+            <h6 style="font-size: 20px;" class="breadcrumbs-title">WIP | 생산자재
+            </h6>
+          </div>
+          <div class="KhungOverflow">
+            <table *ngIf="!NotificationService.IsMobile" mat-table matSort #ReportDetailSort07="matSort"
+              [dataSource]="ReportDetailService.DataSource07">
+              <ng-container matColumnDef="No">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  No
+                </th>
+                <td mat-cell *matCellDef="let element; index as i;">
+                  <div *ngIf="ReportDetailPaginator07">
+                    {{
+                    ReportDetailPaginator07.pageSize *
+                    ReportDetailPaginator07.pageIndex + i + 1
+                    }}
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Code">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+                <td mat-cell *matCellDef="let element">
+                  <b>{{element.Code}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity01">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>INPUT</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b>{{element.Quantity01 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity02">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>BOM</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b>{{element.Quantity02 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity03">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Gia công | 가공</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b>{{element.Quantity03 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity04">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>OUTPUT</th>
+                <td mat-cell *matCellDef="let element" style="text-align: right;">
+                  <b>{{element.Quantity04 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Quantity05" style="text-align: right;">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>STOCK</th>
+                <td mat-cell *matCellDef="let element">
+                  <b *ngIf="element.Quantity05>0" style="color: green;">{{element.Quantity05 |
+                    number:
+                    '1.2-3'}}</b>
+                  <b *ngIf="element.Quantity05<=0" style="color: red;">{{element.Quantity05 |
+                    number:
+                    '1.2-3'}}</b>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="Description">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Category</th>
+                <td mat-cell *matCellDef="let element">
+                  {{element.Description}}
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="ReportDetailService.DisplayColumns015">
+              </tr>
+              <tr mat-row *matRowDef="let row; columns: ReportDetailService.DisplayColumns015;">
+              </tr>
+            </table>
+            <mat-paginator *ngIf="!NotificationService.IsMobile" #ReportDetailPaginator07="matPaginator"
+              [pageSizeOptions]="[10,20,50,100,1000]" [pageSize]="1000000" [showFirstLastButtons]></mat-paginator>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<app-loading *ngIf="ProductionOrderOutputScheduleService.IsShowLoading"></app-loading>

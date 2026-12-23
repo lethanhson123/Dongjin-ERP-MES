@@ -1,0 +1,57 @@
+/* Định dạng riêng cho phần danh mục của modal Membership Group. */
+.membership-menu-group-modal-header {
+    align-items: center;
+}
+
+.membership-menu-group-modal-message {
+    color: red;
+}
+
+.membership-menu-group-divider {
+    margin-top: 24px;
+    margin-bottom: 24px;
+}
+
+.membership-menu-group-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.membership-menu-group-catalog-title,
+.membership-menu-group-menu-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.membership-menu-group-active-control {
+    display: flex;
+    justify-content: center;
+}
+
+.membership-menu-group-catalog-title h6,
+.membership-menu-group-menu-toolbar h6 {
+    flex: 1;
+    margin: 0;
+}
+
+.membership-menu-group-menu-toolbar select {
+    flex: 1;
+    min-width: 0;
+}
+
+.membership-menu-group-catalogs table {
+    width: 100%;
+}
+
+/* Đồng bộ định dạng ô dữ liệu với modal Membership: tên in đậm, Parent căn trái. */
+.membership-menu-group-name-cell {
+    text-align: left;
+    font-weight: bold;
+}
+
+.membership-menu-group-parent-cell {
+    text-align: left;
+}
