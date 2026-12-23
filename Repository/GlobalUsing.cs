@@ -19,5 +19,6 @@ global using Repository.Interface;
 
 global using Helper;
 
+global using Microsoft.EntityFrameworkCore.Storage;
 
 

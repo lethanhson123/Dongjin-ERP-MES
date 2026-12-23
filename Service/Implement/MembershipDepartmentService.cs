@@ -53,7 +53,7 @@
             if (model.CategoryDepartmentID > 0)
             {
                 var CategoryDepartment = _CategoryDepartmentRepository.GetByID(model.CategoryDepartmentID.Value);
-                model.CategoryDepartmentName = CategoryDepartment.CompanyName + "-" + CategoryDepartment.Name;
+                model.CategoryDepartmentName = CategoryDepartment.CompanyName + "-" + CategoryDepartment.ParentName + "-" + CategoryDepartment.Name;
             }
         }
         public override async Task<BaseResult<MembershipDepartment>> SaveAsync(BaseParameter<MembershipDepartment> BaseParameter)
@@ -78,6 +78,9 @@
         {
             var result = new BaseResult<MembershipDepartment>();
             var ListCategoryDepartment = await _CategoryDepartmentRepository.GetByActiveToListAsync(true);
+            var ListCategoryDepartmentID = ListCategoryDepartment.Select(o => o.ID).ToList();
+            result.ListFilter = await _MembershipDepartmentRepository.GetByCondition(o => o.ParentID == BaseParameter.ParentID && !ListCategoryDepartmentID.Contains(o.CategoryDepartmentID ?? 0)).ToListAsync();
+            await _MembershipDepartmentRepository.RemoveRangeAsync(result.ListFilter);
             foreach (var CategoryDepartment in ListCategoryDepartment)
             {
                 var MembershipDepartment = new MembershipDepartment();
@@ -88,6 +91,45 @@
                 await SaveAsync(BaseParameter);
             }
             result.List = await _MembershipDepartmentRepository.GetByParentIDToListAsync(BaseParameter.ParentID.Value);
+            return result;
+        }
+        public virtual async Task<BaseResult<MembershipDepartment>> CreateAutoAsync(BaseParameter<MembershipDepartment> BaseParameter)
+        {
+            var result = new BaseResult<MembershipDepartment>();
+            var ListMembership = await _MembershipRepository.GetAllToListAsync();
+            var ListCategoryDepartment = await _CategoryDepartmentRepository.GetByCondition(o => o.IsAll == true).ToListAsync();
+            var ListMembershipDepartment = await _MembershipDepartmentRepository.GetAllToListAsync();
+
+            var ListMembershipDepartmentAdd = new List<MembershipDepartment>();
+            var ListMembershipDepartmentUpdate = new List<MembershipDepartment>();
+
+            foreach (var Membership in ListMembership)
+            {
+                foreach (var CategoryDepartment in ListCategoryDepartment)
+                {
+                    var MembershipDepartment = new MembershipDepartment();
+                    MembershipDepartment.CategoryDepartmentID = CategoryDepartment.ID;
+                    MembershipDepartment.CategoryDepartmentName = CategoryDepartment.Name;
+                    MembershipDepartment.Name = CategoryDepartment.Name;
+                    MembershipDepartment.Code = CategoryDepartment.Code;
+                    MembershipDepartment.Description = CategoryDepartment.Description;
+                    MembershipDepartment.FileName = CategoryDepartment.FileName;
+                    MembershipDepartment.SortOrder = CategoryDepartment.SortOrder;
+                    MembershipDepartment.ParentID = Membership.ID;
+                    MembershipDepartment.Active = true;
+                    var MembershipDepartmentCheck = ListMembershipDepartment.FirstOrDefault(o => o.ParentID == MembershipDepartment.ParentID && o.CategoryDepartmentID == MembershipDepartment.CategoryDepartmentID);
+                    if (MembershipDepartmentCheck == null)
+                    {
+                        ListMembershipDepartmentAdd.Add(MembershipDepartment);
+                    }
+                    else
+                    {
+                        ListMembershipDepartmentUpdate.Add(MembershipDepartment);
+                    }
+                }
+            }
+            await _MembershipDepartmentRepository.AddRangeAsync(ListMembershipDepartmentAdd);
+            await _MembershipDepartmentRepository.UpdateRangeAsync(ListMembershipDepartmentUpdate);
             return result;
         }
     }

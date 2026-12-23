@@ -23,7 +23,7 @@
             {
                 System.IO.Directory.CreateDirectory(folderPathRoot);
             }
-            string fileName = model.GetType().Name + ".json";
+            string fileName = model.GetType().Name + "_" + GlobalHelper.InitializationDateTimeCode + ".json";
             string path = Path.Combine(folderPathRoot, fileName);
             bool isFileExists = System.IO.File.Exists(path);
             if (!isFileExists)
@@ -42,6 +42,7 @@
         public override void Initialization(CategoryMenu model)
         {
             BaseInitialization(model);
+            model.ParentName = GlobalHelper.InitializationString;
             if (model.ParentID > 0)
             {
                 var Parent = _CategoryMenuRepository.GetByID(model.ParentID.Value);
@@ -54,12 +55,59 @@
             var result = new BaseResult<CategoryMenu>();
             if (BaseParameter.MembershipID > 0)
             {
-                List<long> ListMembershipMenuID = await _MembershipMenuRepository.GetByCondition(item => item.ParentID == BaseParameter.MembershipID && item.Active == BaseParameter.Active).Select(item => item.CategoryMenuID.Value).ToListAsync();
+                List<long> ListMembershipMenuID = await _MembershipMenuRepository.GetByCondition(o => o.ParentID == BaseParameter.MembershipID && o.Active == BaseParameter.Active).Select(o => o.CategoryMenuID.Value).ToListAsync();
                 if (ListMembershipMenuID.Count > 0)
                 {
-                    result.List = await _CategoryMenuRepository.GetByCondition(o => ListMembershipMenuID.Contains(o.ID) && o.Active == true && o.SortOrder < 100000).ToListAsync();
+                    result.List = await _CategoryMenuRepository.GetByCondition(o => ListMembershipMenuID.Contains(o.ID) && o.Active == BaseParameter.Active && o.SortOrder < 1000000).ToListAsync();
                 }
             }
+            return result;
+        }
+        public virtual async Task<BaseResult<CategoryMenu>> GetByMembershipID_ApplicationIDToListAsync(BaseParameter<CategoryMenu> BaseParameter)
+        {
+            var result = new BaseResult<CategoryMenu>();
+            if (BaseParameter.MembershipID > 0 && BaseParameter.ApplicationID > 0)
+            {
+                List<long> ListMembershipMenuID = await _MembershipMenuRepository.GetByCondition(o => o.ParentID == BaseParameter.MembershipID && o.ApplicationID == BaseParameter.ApplicationID).Select(o => o.CategoryMenuID.Value).ToListAsync();
+                if (ListMembershipMenuID.Count > 0)
+                {
+                    result.List = await _CategoryMenuRepository.GetByCondition(o => ListMembershipMenuID.Contains(o.ID) && o.ApplicationID == BaseParameter.ApplicationID && o.SortOrder < 100000).ToListAsync();
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<CategoryMenu>> GetByMembershipID_ApplicationID_ActiveToListAsync(BaseParameter<CategoryMenu> BaseParameter)
+        {
+            var result = new BaseResult<CategoryMenu>();
+            if (BaseParameter.MembershipID > 0 && BaseParameter.ApplicationID > 0)
+            {
+                List<long> ListMembershipMenuID = await _MembershipMenuRepository.GetByCondition(o => o.ParentID == BaseParameter.MembershipID && o.ApplicationID == BaseParameter.ApplicationID && o.Active == BaseParameter.Active).Select(o => o.CategoryMenuID.Value).ToListAsync();
+                if (ListMembershipMenuID.Count > 0)
+                {
+                    result.List = await _CategoryMenuRepository.GetByCondition(o => ListMembershipMenuID.Contains(o.ID) && o.Active == BaseParameter.Active && o.SortOrder < 1000000).ToListAsync();
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<CategoryMenu>> GetByApplicationIDToListAsync(BaseParameter<CategoryMenu> BaseParameter)
+        {
+            var result = new BaseResult<CategoryMenu>();
+            if (BaseParameter.ApplicationID > 0)
+            {
+                result.List = await _CategoryMenuRepository.GetByCondition(o => o.ApplicationID == BaseParameter.ApplicationID && o.SortOrder < 100000).ToListAsync();
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<CategoryMenu>> GetByApplicationIDAndEmptyToListAsync(BaseParameter<CategoryMenu> BaseParameter)
+        {
+            var result = new BaseResult<CategoryMenu>();
+            result.List = new List<CategoryMenu>();
+            if (BaseParameter.ApplicationID > 0)
+            {
+                result.List = await _CategoryMenuRepository.GetByCondition(o => o.ApplicationID == BaseParameter.ApplicationID).ToListAsync();
+            }
+            var CategoryMenu = new CategoryMenu();
+            result.List.Add(CategoryMenu);
             return result;
         }
     }

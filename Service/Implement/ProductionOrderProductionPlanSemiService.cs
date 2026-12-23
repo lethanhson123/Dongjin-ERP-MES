@@ -103,22 +103,11 @@
                 }
             }
 
-            if (model.MaterialID > 0)
-            {
-            }
-            else
-            {
-                var Material = _MaterialRepository.GetByDescription(model.MaterialCode, model.CompanyID);
-                model.MaterialID = Material.ID;
-            }
-            if (model.MaterialID > 0)
-            {
-                var Material = _MaterialRepository.GetByID(model.MaterialID.Value);
-                model.MaterialID = Material.ID;
-                model.MaterialCode = Material.Code;
-                model.MaterialName = Material.Name;
-                model.QuantitySNP = Material.QuantitySNP;
-            }
+            var Material = _MaterialRepository.GetByDescription(model.MaterialCode, model.CompanyID);
+            model.MaterialID = Material.ID;
+            model.MaterialCode = Material.Code;
+            model.MaterialName = Material.Name;
+            model.QuantitySNP = Material.QuantitySNP;
 
             model.Priority = model.Priority ?? 1;
 

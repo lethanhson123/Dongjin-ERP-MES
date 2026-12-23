@@ -1,5 +1,6 @@
 ﻿global using System.Linq.Expressions;
 global using System.Data.SqlClient;
+global using MySqlConnector;
 
 global using Microsoft.Extensions.DependencyInjection;
 global using Microsoft.EntityFrameworkCore;
@@ -10,8 +11,8 @@ global using Repository.Implement;
 global using Repository.Interface;
 
 global using MESData.Model;
-//global using MESRepository.Implement;
-//global using MESRepository.Interface;
+global using MESRepository.Implement;
+global using MESRepository.Interface;
 //global using DJGData.Model;
 //global using DJGData.Context;
 //global using DJGData.Repository.Implement;
@@ -20,6 +21,10 @@ global using MESData.Model;
 global using Service.Model;
 global using Service.Implement;
 global using Service.Interface;
+
+global using RDData.Model;
+global using RDRepository.Implement;
+global using RDRepository.Interface;
 
 global using Helper;
 global using Helper.Model;
@@ -46,7 +51,6 @@ global using Microsoft.AspNetCore.Hosting;
 
 global using Newtonsoft.Json;
 
-global using MySqlConnector;
 global using System.Dynamic;
 
 global using System.Reflection;
@@ -57,3 +61,4 @@ global using OfficeOpenXml;
 global using OfficeOpenXml.FormulaParsing.Excel.Functions.Logical;
 
 global using System.ComponentModel.DataAnnotations;
+global using System.Text.RegularExpressions;

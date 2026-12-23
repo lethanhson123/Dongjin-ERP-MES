@@ -76,6 +76,7 @@
             await SyncWarehouseInputDetailBarcodeAsync(BaseParameter);
             return result;
         }
+
         public virtual async Task<BaseResult<Inventory>> SyncWarehouseInputDetailBarcodeAsync(BaseParameter<Inventory> BaseParameter)
         {
             var result = new BaseResult<Inventory>();
@@ -95,35 +96,128 @@
                                     {
                                         var ListInventoryDetailBarcodeUpdate = new List<InventoryDetailBarcode>();
                                         var ListInventoryDetailBarcodeAdd = new List<InventoryDetailBarcode>();
+                                        string MariaDBConectionString = GlobalHelper.MESConectionStringByCompanyID(BaseParameter.BaseModel.CompanyID.Value);
+                                        string sql = GlobalHelper.InitializationString;
+                                        DataSet ds = new DataSet();
                                         var ListInventoryDetailBarcode = await _InventoryDetailBarcodeService.GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ID).ToListAsync();
-                                        var ListWarehouseInput = await _WarehouseInputRepository.GetByCondition(o => o.CustomerID == BaseParameter.BaseModel.SupplierID && o.Active == true).OrderBy(o => o.Date).ToListAsync();
-                                        if (ListWarehouseInput.Count > 0)
+                                        switch (BaseParameter.BaseModel.SupplierID)
                                         {
-                                            var ListWarehouseInputID = ListWarehouseInput.Select(o => o.ID).ToList();
-                                            var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID > 0 && ListWarehouseInputID.Contains(o.ParentID ?? 0) && o.Active == true && o.QuantityInventory > 0).ToListAsync();
-                                            //var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.Barcode == "9C9083$$4,000$$2522$$74113$$20251216$$01" && o.ParentID > 0 && ListWarehouseInputID.Contains(o.ParentID ?? 0) && o.Active == true && o.QuantityInventory > 0).ToListAsync();
-                                            if (ListWarehouseInputDetailBarcode.Count > 0)
-                                            {
-                                                foreach (var WarehouseInputDetailBarcode in ListWarehouseInputDetailBarcode)
+                                            case 108:
+                                            case 199:
+                                                sql = "SELECT * FROM tdpdmtim where VLID_DSCN_YN='N' AND YEAR(VLID_DTM)=2026";
+                                                List<tdpdmtim> Listtdpdmtim = new List<tdpdmtim>();
+                                                ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                                                for (int i = 0; i < ds.Tables.Count; i++)
                                                 {
-                                                    var InventoryDetailBarcode = ListInventoryDetailBarcode.Where(o => o.Barcode == WarehouseInputDetailBarcode.Barcode).FirstOrDefault();
+                                                    DataTable dt = ds.Tables[i];
+                                                    Listtdpdmtim.AddRange(SQLHelper.ToList<tdpdmtim>(dt));
+                                                }
+                                                var ListtrackmtimVLID_PART_IDX = Listtdpdmtim.Select(o => o.VLID_PART_IDX).Distinct().ToList();
+                                                var ListVLID_PART_IDX = string.Join(",", ListtrackmtimVLID_PART_IDX);
+                                                sql = " SELECT * FROM tspart where PART_IDX IN (" + ListVLID_PART_IDX + ")";
+                                                List<tspart> Listtspart = new List<tspart>();
+                                                ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                                                for (int i = 0; i < ds.Tables.Count; i++)
+                                                {
+                                                    DataTable dt = ds.Tables[i];
+                                                    Listtspart.AddRange(SQLHelper.ToList<tspart>(dt));
+                                                }
+                                                foreach (var tdpdmtim in Listtdpdmtim)
+                                                {
+                                                    var InventoryDetailBarcode = ListInventoryDetailBarcode.Where(o => o.Barcode == tdpdmtim.VLID_BARCODE).FirstOrDefault();
                                                     if (InventoryDetailBarcode == null)
                                                     {
                                                         InventoryDetailBarcode = new InventoryDetailBarcode();
                                                     }
-                                                    InventoryDetailBarcode.MESID = WarehouseInputDetailBarcode.ID;
+                                                    InventoryDetailBarcode.MESID = tdpdmtim.PDMTIN_IDX;
                                                     InventoryDetailBarcode.ParentID = BaseParameter.BaseModel.ID;
                                                     InventoryDetailBarcode.ParentName = BaseParameter.BaseModel.Code;
                                                     InventoryDetailBarcode.CompanyID = BaseParameter.BaseModel.CompanyID;
                                                     InventoryDetailBarcode.CompanyName = BaseParameter.BaseModel.CompanyName;
                                                     InventoryDetailBarcode.Active = false;
-                                                    InventoryDetailBarcode.MaterialID = WarehouseInputDetailBarcode.MaterialID;
-                                                    InventoryDetailBarcode.MaterialName = WarehouseInputDetailBarcode.MaterialName;
-                                                    InventoryDetailBarcode.CategoryLocationName = WarehouseInputDetailBarcode.CategoryLocationName;
-                                                    InventoryDetailBarcode.ProductName = WarehouseInputDetailBarcode.CategoryLocationName;
-                                                    InventoryDetailBarcode.FileName = WarehouseInputDetailBarcode.FileName;
-                                                    InventoryDetailBarcode.Barcode = WarehouseInputDetailBarcode.Barcode;
-                                                    InventoryDetailBarcode.Description = WarehouseInputDetailBarcode.Description;
+                                                    InventoryDetailBarcode.MaterialID = 0;
+                                                    InventoryDetailBarcode.MaterialName = GlobalHelper.InitializationString;
+                                                    InventoryDetailBarcode.CategoryLocationName = GlobalHelper.InitializationString;
+                                                    InventoryDetailBarcode.ProductName = GlobalHelper.InitializationString;
+                                                    InventoryDetailBarcode.FileName = GlobalHelper.InitializationString;
+                                                    InventoryDetailBarcode.Barcode = tdpdmtim.VLID_BARCODE;
+                                                    InventoryDetailBarcode.Description = tdpdmtim.VLID_GRP;
+                                                    var tspart = Listtspart.Where(o => o.PART_IDX == tdpdmtim.VLID_PART_IDX).FirstOrDefault();
+                                                    if (tspart != null)
+                                                    {
+                                                        InventoryDetailBarcode.MaterialID = tspart.PART_IDX;
+                                                        InventoryDetailBarcode.MaterialName = tspart.PART_NO;
+                                                    }
+
+                                                    decimal? QTY = 1;
+                                                    bool IsSave = true;
+                                                    if (InventoryDetailBarcode.ID > 0)
+                                                    {
+                                                        if (InventoryDetailBarcode.Quantity == QTY)
+                                                        {
+                                                            IsSave = false;
+                                                        }
+                                                    }
+                                                    if (IsSave == true)
+                                                    {
+                                                        InventoryDetailBarcode.Quantity = QTY;
+                                                        if (InventoryDetailBarcode.ID > 0)
+                                                        {
+                                                            ListInventoryDetailBarcodeUpdate.Add(InventoryDetailBarcode);
+                                                        }
+                                                        else
+                                                        {
+                                                            ListInventoryDetailBarcodeAdd.Add(InventoryDetailBarcode);
+                                                        }
+                                                    }
+
+                                                }
+                                                break;
+                                            case 205:
+                                            case 206:
+                                                sql = "SELECT* FROM trackmtim where RACKCODE = 'INPUT'";
+                                                List<trackmtim> Listtrackmtim = new List<trackmtim>();
+                                                ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                                                for (int i = 0; i < ds.Tables.Count; i++)
+                                                {
+                                                    DataTable dt = ds.Tables[i];
+                                                    Listtrackmtim.AddRange(SQLHelper.ToList<trackmtim>(dt));
+                                                }
+                                                var ListtrackmtimRACK_IDX = Listtrackmtim.Select(o => o.RACK_IDX).Distinct().ToList();
+                                                var ListRACK_IDX = string.Join(",", ListtrackmtimRACK_IDX);
+                                                sql = " SELECT* FROM trackmaster where RACK_IDX IN (" + ListRACK_IDX + ")";
+                                                List<trackmaster> Listtrackmaster = new List<trackmaster>();
+                                                ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                                                for (int i = 0; i < ds.Tables.Count; i++)
+                                                {
+                                                    DataTable dt = ds.Tables[i];
+                                                    Listtrackmaster.AddRange(SQLHelper.ToList<trackmaster>(dt));
+                                                }
+                                                foreach (var trackmtim in Listtrackmtim)
+                                                {
+                                                    var InventoryDetailBarcode = ListInventoryDetailBarcode.Where(o => o.Barcode == trackmtim.BARCODE_NM).FirstOrDefault();
+                                                    if (InventoryDetailBarcode == null)
+                                                    {
+                                                        InventoryDetailBarcode = new InventoryDetailBarcode();
+                                                    }
+                                                    InventoryDetailBarcode.MESID = trackmtim.TRACK_IDX;
+                                                    InventoryDetailBarcode.ParentID = BaseParameter.BaseModel.ID;
+                                                    InventoryDetailBarcode.ParentName = BaseParameter.BaseModel.Code;
+                                                    InventoryDetailBarcode.CompanyID = BaseParameter.BaseModel.CompanyID;
+                                                    InventoryDetailBarcode.CompanyName = BaseParameter.BaseModel.CompanyName;
+                                                    InventoryDetailBarcode.Active = false;
+                                                    InventoryDetailBarcode.MaterialID = trackmtim.MaterialID;
+                                                    InventoryDetailBarcode.MaterialName = trackmtim.LEAD_NM;
+                                                    InventoryDetailBarcode.CategoryLocationName = GlobalHelper.InitializationString;
+                                                    InventoryDetailBarcode.ProductName = GlobalHelper.InitializationString;
+                                                    InventoryDetailBarcode.FileName = GlobalHelper.InitializationString;
+                                                    InventoryDetailBarcode.Barcode = trackmtim.BARCODE_NM;
+                                                    InventoryDetailBarcode.Description = GlobalHelper.InitializationString;
+                                                    var trackmaster = Listtrackmaster.Where(o => o.RACK_IDX == trackmtim.RACK_IDX).FirstOrDefault();
+                                                    if (trackmaster != null)
+                                                    {
+                                                        InventoryDetailBarcode.Description = trackmaster.HOOK_RACK;
+                                                    }
                                                     if (!string.IsNullOrEmpty(InventoryDetailBarcode.Barcode))
                                                     {
                                                         if (InventoryDetailBarcode.Barcode.Contains("$"))
@@ -131,35 +225,123 @@
                                                             InventoryDetailBarcode.MaterialName = InventoryDetailBarcode.Barcode.Split('$')[0];
                                                         }
                                                     }
-
+                                                    decimal? QTY = (decimal)trackmtim.QTY;
                                                     bool IsSave = true;
                                                     if (InventoryDetailBarcode.ID > 0)
                                                     {
-                                                        if (InventoryDetailBarcode.Quantity == WarehouseInputDetailBarcode.QuantityInventory)
+                                                        if (InventoryDetailBarcode.Quantity == QTY)
                                                         {
                                                             IsSave = false;
                                                         }
                                                     }
                                                     if (IsSave == true)
                                                     {
-                                                        InventoryDetailBarcode.Quantity = WarehouseInputDetailBarcode.QuantityInventory;
+                                                        InventoryDetailBarcode.Quantity = QTY;
                                                         if (InventoryDetailBarcode.ID > 0)
                                                         {
                                                             ListInventoryDetailBarcodeUpdate.Add(InventoryDetailBarcode);
-                                                            //await _InventoryDetailBarcodeRepository.UpdateAsync(InventoryDetailBarcode);
                                                         }
                                                         else
                                                         {
                                                             ListInventoryDetailBarcodeAdd.Add(InventoryDetailBarcode);
-                                                            //await _InventoryDetailBarcodeRepository.AddAsync(InventoryDetailBarcode);
+                                                        }
+                                                    }
+
+                                                }
+                                                break;
+                                            case 23:
+                                            case 188:
+                                                var ListWarehouseInput = await _WarehouseInputRepository.GetByCondition(o => o.CustomerID == BaseParameter.BaseModel.SupplierID && o.Active == true).OrderBy(o => o.Date).ToListAsync();
+                                                if (ListWarehouseInput.Count > 0)
+                                                {
+                                                    var ListWarehouseInputID = ListWarehouseInput.Select(o => o.ID).ToList();
+
+                                                    var ListWarehouseInputNew = new List<WarehouseInput>();
+                                                    var ListWarehouseInputNewID = new List<long>();
+                                                    if (!string.IsNullOrEmpty(BaseParameter.BaseModel.OriginalEquipmentManufacturer))
+                                                    {
+                                                        if (BaseParameter.BaseModel.Date != null)
+                                                        {
+                                                            ListWarehouseInputNew = await _WarehouseInputRepository.GetByCondition(o => o.CustomerID == BaseParameter.BaseModel.SupplierID && o.Active == true && o.OriginalEquipmentManufacturer == BaseParameter.BaseModel.OriginalEquipmentManufacturer && o.Date != null && o.Date.Value.Date >= BaseParameter.BaseModel.Date.Value.Date).ToListAsync();
+                                                            if (ListWarehouseInputNew.Count > 0)
+                                                            {
+                                                                ListWarehouseInputNewID = ListWarehouseInputNew.Select(o => o.ID).Distinct().ToList();
+                                                            }
+                                                        }
+                                                    }
+
+                                                    var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID > 0 && ListWarehouseInputID.Contains(o.ParentID ?? 0) && o.Active == true && o.QuantityInventory > 0 && !string.IsNullOrEmpty(o.Barcode) && !o.Barcode.ToLower().Contains("stock")).ToListAsync();
+                                                    if (ListWarehouseInputDetailBarcode.Count > 0)
+                                                    {
+                                                        foreach (var WarehouseInputDetailBarcode in ListWarehouseInputDetailBarcode)
+                                                        {
+                                                            var InventoryDetailBarcode = ListInventoryDetailBarcode.Where(o => o.Barcode == WarehouseInputDetailBarcode.Barcode).FirstOrDefault();
+                                                            if (InventoryDetailBarcode == null)
+                                                            {
+                                                                InventoryDetailBarcode = new InventoryDetailBarcode();
+                                                            }
+                                                            InventoryDetailBarcode.MESID = WarehouseInputDetailBarcode.ID;
+                                                            InventoryDetailBarcode.ParentID = BaseParameter.BaseModel.ID;
+                                                            InventoryDetailBarcode.ParentName = BaseParameter.BaseModel.Code;
+                                                            InventoryDetailBarcode.CompanyID = BaseParameter.BaseModel.CompanyID;
+                                                            InventoryDetailBarcode.CompanyName = BaseParameter.BaseModel.CompanyName;
+                                                            InventoryDetailBarcode.CategoryDepartmentID = BaseParameter.BaseModel.SupplierID;
+                                                            InventoryDetailBarcode.CategoryDepartmentName = BaseParameter.BaseModel.SupplierName;
+                                                            InventoryDetailBarcode.Active = false;
+                                                            InventoryDetailBarcode.MaterialID = WarehouseInputDetailBarcode.MaterialID;
+                                                            InventoryDetailBarcode.MaterialName = WarehouseInputDetailBarcode.MaterialName;
+                                                            InventoryDetailBarcode.CategoryLocationName = WarehouseInputDetailBarcode.CategoryLocationName;
+                                                            InventoryDetailBarcode.ProductName = WarehouseInputDetailBarcode.CategoryLocationName;
+                                                            InventoryDetailBarcode.FileName = WarehouseInputDetailBarcode.OriginalEquipmentManufacturer;
+                                                            InventoryDetailBarcode.Barcode = WarehouseInputDetailBarcode.Barcode;
+                                                            InventoryDetailBarcode.Description = WarehouseInputDetailBarcode.Description;
+
+                                                            if (!string.IsNullOrEmpty(InventoryDetailBarcode.Barcode))
+                                                            {
+                                                                if (InventoryDetailBarcode.Barcode.Contains("$"))
+                                                                {
+                                                                    InventoryDetailBarcode.MaterialName = InventoryDetailBarcode.Barcode.Split('$')[0];
+                                                                }
+                                                            }
+
+                                                            bool IsSave = true;
+                                                            //if (InventoryDetailBarcode.ID > 0)
+                                                            //{
+                                                            //    if (InventoryDetailBarcode.Quantity == WarehouseInputDetailBarcode.QuantityInventory)
+                                                            //    {
+                                                            //        IsSave = false;
+                                                            //    }
+                                                            //}                                                           
+                                                            if (IsSave == true)
+                                                            {
+                                                                InventoryDetailBarcode.Quantity = WarehouseInputDetailBarcode.QuantityInventory;
+
+                                                                if (ListWarehouseInputNewID.Count > 0)
+                                                                {
+                                                                    if (ListWarehouseInputNewID.Contains(WarehouseInputDetailBarcode.ParentID ?? 0))
+                                                                    {
+                                                                        InventoryDetailBarcode.Active = true;
+                                                                        InventoryDetailBarcode.Quantity01 = InventoryDetailBarcode.Quantity;
+                                                                        InventoryDetailBarcode.Date01 = WarehouseInputDetailBarcode.DateScan;
+                                                                    }
+                                                                }
+
+                                                                if (InventoryDetailBarcode.ID > 0)
+                                                                {
+                                                                    ListInventoryDetailBarcodeUpdate.Add(InventoryDetailBarcode);
+                                                                }
+                                                                else
+                                                                {
+                                                                    ListInventoryDetailBarcodeAdd.Add(InventoryDetailBarcode);
+                                                                }
+                                                            }
                                                         }
                                                     }
                                                 }
-
-                                                await _InventoryDetailBarcodeRepository.UpdateRangeAsync(ListInventoryDetailBarcodeUpdate);
-                                                await _InventoryDetailBarcodeRepository.AddRangeAsync(ListInventoryDetailBarcodeAdd);
-                                            }
+                                                break;
                                         }
+                                        await _InventoryDetailBarcodeRepository.UpdateRangeAsync(ListInventoryDetailBarcodeUpdate);
+                                        await _InventoryDetailBarcodeRepository.AddRangeAsync(ListInventoryDetailBarcodeAdd);
                                     }
                                 }
                             }
@@ -198,7 +380,7 @@
             var result = new BaseResult<Inventory>();
             if (BaseParameter.CategoryDepartmentID > 0)
             {
-                result.List = await GetByCondition(o => o.SupplierID == BaseParameter.CategoryDepartmentID && o.Active == true && o.IsSync == true && o.IsComplete != true).OrderByDescending(o => o.Date).ToListAsync();
+                result.List = await GetByCondition(o => o.SupplierID == BaseParameter.CategoryDepartmentID && o.Active == true && o.IsComplete != true).OrderByDescending(o => o.Date).ToListAsync();
             }
             return result;
         }

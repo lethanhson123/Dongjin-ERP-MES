@@ -112,7 +112,7 @@
                                 WarehouseOutputMaterial.ParentID = ListWarehouseOutputDetailBarcodeMaterial[0].ParentID;
                                 WarehouseOutputMaterial.ParentName = ListWarehouseOutputDetailBarcodeMaterial[0].ParentName;
                                 WarehouseOutputMaterial.MaterialID = ListWarehouseOutputDetailBarcodeMaterial[0].MaterialID;
-                                WarehouseOutputMaterial.MaterialName = ListWarehouseOutputDetailBarcodeMaterial[0].MaterialName;                                
+                                WarehouseOutputMaterial.MaterialName = ListWarehouseOutputDetailBarcodeMaterial[0].MaterialName;
                                 var BaseParameterWarehouseOutputMaterial = new BaseParameter<WarehouseOutputMaterial>();
                                 BaseParameterWarehouseOutputMaterial.BaseModel = WarehouseOutputMaterial;
                                 await _WarehouseOutputMaterialService.SaveAsync(BaseParameterWarehouseOutputMaterial);

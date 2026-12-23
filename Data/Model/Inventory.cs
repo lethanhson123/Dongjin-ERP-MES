@@ -26,6 +26,7 @@
         public string? WarehouseOutputName { get; set; }
         public int? QuantityBegin { get; set; }
         public int? QuantityEnd { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
         public Inventory()
         {
             IsSync = false;

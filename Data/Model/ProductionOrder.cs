@@ -14,7 +14,7 @@
         public string? CustomerName { get; set; }
         public bool? IsComplete { get; set; }
         public bool? IsSync { get; set; }
-
+        public string? OriginalEquipmentManufacturer { get; set; }
         public ProductionOrder()
         {
             Active = true;

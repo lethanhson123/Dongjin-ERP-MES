@@ -10,11 +10,13 @@
         private readonly ICategoryVehicleRepository _CategoryVehicleRepository;
         private readonly ICategoryFamilyRepository _CategoryFamilyRepository;
         private readonly IBOMRepository _BOMRepository;
+        private readonly IBOMDetailRepository _BOMDetailRepository;
         private readonly IProductionOrderBOMService _ProductionOrderBOMService;
         private readonly IProductionOrderProductionPlanService _ProductionOrderProductionPlanService;
+        private readonly IProductionOrderProductionPlanRepository _ProductionOrderProductionPlanRepository;
         private readonly IProductionOrderBOMDetailRepository _ProductionOrderBOMDetailRepository;
         private readonly IProductionOrderMaterialService _ProductionOrderMaterialService;
-
+        private readonly IWarehouseOutputRepository _WarehouseOutputRepository;
         private readonly IMembershipRepository _MembershipRepository;
         private readonly IWebHostEnvironment _WebHostEnvironment;
         public ProductionOrderDetailService(IProductionOrderDetailRepository ProductionOrderDetailRepository
@@ -25,10 +27,13 @@
             , ICategoryVehicleRepository categoryVehicleRepository
             , ICategoryFamilyRepository categoryFamilyRepository
             , IBOMRepository BOMRepository
+            , IBOMDetailRepository BOMDetailRepository
             , IProductionOrderBOMService ProductionOrderBOMService
             , IProductionOrderProductionPlanService ProductionOrderProductionPlanService
+            , IProductionOrderProductionPlanRepository ProductionOrderProductionPlanRepository
             , IProductionOrderBOMDetailRepository ProductionOrderBOMDetailRepository
             , IProductionOrderMaterialService ProductionOrderMaterialService
+            , IWarehouseOutputRepository WarehouseOutputRepository
             , IMembershipRepository MembershipRepository
             , IWebHostEnvironment WebHostEnvironment
 
@@ -41,10 +46,13 @@
             _CategoryVehicleRepository = categoryVehicleRepository;
             _CategoryFamilyRepository = categoryFamilyRepository;
             _BOMRepository = BOMRepository;
+            _BOMDetailRepository = BOMDetailRepository;
             _ProductionOrderBOMService = ProductionOrderBOMService;
             _ProductionOrderProductionPlanService = ProductionOrderProductionPlanService;
+            _ProductionOrderProductionPlanRepository = ProductionOrderProductionPlanRepository;
             _ProductionOrderBOMDetailRepository = ProductionOrderBOMDetailRepository;
             _ProductionOrderMaterialService = ProductionOrderMaterialService;
+            _WarehouseOutputRepository = WarehouseOutputRepository;
             _MembershipRepository = MembershipRepository;
             _WebHostEnvironment = WebHostEnvironment;
         }
@@ -52,6 +60,7 @@
         {
             BaseInitialization(model);
 
+            DateTime? Date = GlobalHelper.InitializationDateTime;
             if (model.ParentID > 0)
             {
                 var Parent = _ProductionOrderRepository.GetByID(model.ParentID.Value);
@@ -60,84 +69,50 @@
                 model.Name = Parent.Name;
                 model.CompanyID = Parent.CompanyID;
                 model.CompanyName = Parent.CompanyName;
-                model.Active = model.Active ?? Parent.Active;
+                model.Active = Parent.Active;
+                model.OriginalEquipmentManufacturer = Parent.OriginalEquipmentManufacturer;
+                Date = Parent.Date;
+
             }
-            if (model.CategoryFamilyID > 0)
+            if (!string.IsNullOrEmpty(model.CategoryFamilyName))
             {
-                var CategoryFamily = _CategoryFamilyRepository.GetByID(model.CategoryFamilyID.Value);
-                model.CategoryFamilyName = CategoryFamily.Name;
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(model.CategoryFamilyName))
+                var CategoryFamily = _CategoryFamilyRepository.GetByName(model.CategoryFamilyName);
+                if (CategoryFamily.ID == 0)
                 {
-                    var CategoryFamily = _CategoryFamilyRepository.GetByName(model.CategoryFamilyName);
-                    if (CategoryFamily.ID == 0)
-                    {
-                        CategoryFamily.Active = true;
-                        CategoryFamily.Name = model.CategoryUnitName;
-                        _CategoryFamilyRepository.Add(CategoryFamily);
-                    }
-                    model.CategoryFamilyID = CategoryFamily.ID;
+                    CategoryFamily.Active = true;
+                    CategoryFamily.Name = model.CategoryUnitName;
+                    _CategoryFamilyRepository.Add(CategoryFamily);
                 }
+                model.CategoryFamilyID = CategoryFamily.ID;
             }
-            if (model.CategoryUnitID > 0)
+            if (!string.IsNullOrEmpty(model.CategoryUnitName))
             {
-                var CategoryUnit = _CategoryUnitRepository.GetByID(model.CategoryUnitID.Value);
-                model.CategoryUnitName = CategoryUnit.Name;
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(model.CategoryUnitName))
+                var CategoryUnit = _CategoryUnitRepository.GetByName(model.CategoryUnitName);
+                if (CategoryUnit.ID == 0)
                 {
-                    var CategoryUnit = _CategoryUnitRepository.GetByName(model.CategoryUnitName);
-                    if (CategoryUnit.ID == 0)
-                    {
-                        CategoryUnit.Active = true;
-                        CategoryUnit.Name = model.CategoryUnitName;
-                        _CategoryUnitRepository.Add(CategoryUnit);
-                    }
-                    model.CategoryUnitID = CategoryUnit.ID;
+                    CategoryUnit.Active = true;
+                    CategoryUnit.Name = model.CategoryUnitName;
+                    _CategoryUnitRepository.Add(CategoryUnit);
                 }
+                model.CategoryUnitID = CategoryUnit.ID;
             }
-            var Material = _MaterialRepository.GetByDescription(model.MaterialCode, model.CompanyID);
+            var Material = _MaterialRepository.GetByDescription(model.MaterialCode, model.CompanyID, 10);
             model.MaterialID = Material.ID;
             model.MaterialCode = Material.Code;
             model.MaterialName = Material.Name;
 
 
             model.BOMID = model.BOMID ?? 0;
-            if (!string.IsNullOrEmpty(model.BOMECN))
-            {
-                model.BOMECN = model.BOMECN.Trim();
-                var BOM = _BOMRepository.GetByCondition(o => o.CompanyID == model.CompanyID && o.Active == true && o.MaterialID == model.MaterialID && o.Code == model.BOMECN).OrderByDescending(o => o.Date).FirstOrDefault();
-                if (BOM == null)
-                {
-                    BOM = _BOMRepository.GetByCondition(o => o.CompanyID == model.CompanyID && o.Active == true && o.MaterialCode == model.MaterialCode && o.Code == model.BOMECN).OrderByDescending(o => o.Date).FirstOrDefault();
-                }
-                if (BOM != null && BOM.ID > 0)
-                {
-                    model.BOMID = BOM.ID;
-                }
-            }
-            else
-            {
-                var BOM = _BOMRepository.GetByCondition(o => o.CompanyID == model.CompanyID && o.Active == true && o.MaterialID == model.MaterialID).OrderByDescending(o => o.Date).FirstOrDefault();
-                if (BOM == null)
-                {
-                    BOM = _BOMRepository.GetByCondition(o => o.CompanyID == model.CompanyID && o.Active == true && o.MaterialCode == model.MaterialCode).OrderByDescending(o => o.Date).FirstOrDefault();
-                }
-                if (BOM != null && BOM.ID > 0)
-                {
-                    model.BOMID = BOM.ID;
-                    model.BOMECN = BOM.Code;
-                    model.BOMECNVersion = BOM.Version;
-                }
-            }
+
             if (model.Priority == null || model.Priority == 0)
             {
                 var List = GetByCondition(o => o.ParentID == model.ParentID && o.MaterialID > 0).ToList();
                 model.Priority = List.Count + 1;
+            }
+            model.Quantity01 = model.Quantity01 ?? 1;
+            if (model.Quantity01 < 1)
+            {
+                model.Quantity01 = 1;
             }
             model.Quantity00 = GlobalHelper.InitializationNumber;
             model.QuantityActual00 = GlobalHelper.InitializationNumber;
@@ -161,34 +136,53 @@
                 {
                     model.Active = false;
                 }
+
+                var ListBOMDetail = _BOMDetailRepository.GetByCondition(o => o.ParentID == model.BOMID).ToList();
+                if (ListBOMDetail.Count == 0)
+                {
+                    model.Active = false;
+                }
             }
         }
         public override async Task<BaseResult<ProductionOrderDetail>> SaveAsync(BaseParameter<ProductionOrderDetail> BaseParameter)
         {
             var result = new BaseResult<ProductionOrderDetail>();
-            if (BaseParameter != null && BaseParameter.BaseModel != null)
+            if (BaseParameter != null && BaseParameter.BaseModel != null && BaseParameter.BaseModel.ParentID > 0 && BaseParameter.BaseModel.CompanyID > 0 && !string.IsNullOrEmpty(BaseParameter.BaseModel.MaterialCode))
             {
-                if (string.IsNullOrEmpty(BaseParameter.BaseModel.BOMECN))
+                var BOM = new BOM();
+                if (!string.IsNullOrEmpty(BaseParameter.BaseModel.BOMECN))
                 {
-                    var BOM = _BOMRepository.GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Active == true && o.MaterialID == BaseParameter.BaseModel.MaterialID).OrderByDescending(o => o.Date).FirstOrDefault();
-                    if (BOM == null)
+                    if (!string.IsNullOrEmpty(BaseParameter.BaseModel.BOMECNVersion))
                     {
-                        BOM = _BOMRepository.GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Active == true && o.MaterialCode == BaseParameter.BaseModel.MaterialCode).OrderByDescending(o => o.Date).FirstOrDefault();
+                        BOM = await _BOMRepository.GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Active == true && o.MaterialCode == BaseParameter.BaseModel.MaterialCode && o.Code == BaseParameter.BaseModel.BOMECN && o.Version == BaseParameter.BaseModel.BOMECNVersion).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
                     }
-                    if (BOM != null && BOM.ID > 0)
+                    else
                     {
-                        BaseParameter.BaseModel.BOMID = BOM.ID;
-                        BaseParameter.BaseModel.BOMECN = BOM.Code;
-                        BaseParameter.BaseModel.BOMECNVersion = BOM.Version;
+                        BOM = await _BOMRepository.GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Active == true && o.MaterialCode == BaseParameter.BaseModel.MaterialCode && o.Code == BaseParameter.BaseModel.BOMECN).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
                     }
                 }
-                var ModelCheck = await GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ParentID && o.MaterialID == BaseParameter.BaseModel.MaterialID && o.BOMECN == BaseParameter.BaseModel.BOMECN && o.BOMECNVersion == BaseParameter.BaseModel.BOMECNVersion).FirstOrDefaultAsync();
+                else
+                {
+                    BOM = await _BOMRepository.GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Active == true && o.MaterialCode == BaseParameter.BaseModel.MaterialCode).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
+                }
+                if (BOM != null && BOM.ID > 0)
+                {
+                    BaseParameter.BaseModel.BOMID = BOM.ID;
+                    BaseParameter.BaseModel.BOMECN = BOM.Code;
+                    BaseParameter.BaseModel.BOMECNVersion = BOM.Version;
+                    BaseParameter.BaseModel.Active = BOM.Active;
+                    if (DateTime.Now.Year > 2026)
+                    {
+                        BaseParameter.BaseModel.Active = BOM.IsReleased;
+                    }
+                }
+                var ModelCheck = await GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ParentID && o.MaterialCode == BaseParameter.BaseModel.MaterialCode && o.BOMECN == BaseParameter.BaseModel.BOMECN && o.BOMECNVersion == BaseParameter.BaseModel.BOMECNVersion).FirstOrDefaultAsync();
                 SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
                 bool IsUpdate = false;
                 if (BaseParameter.BaseModel.ID > 0)
                 {
                     IsUpdate = true;
-                    result = await UpdateAsync(BaseParameter);
+                    //result = await UpdateAsync(BaseParameter);
                 }
                 else
                 {
@@ -198,11 +192,8 @@
                 {
                     try
                     {
-                        if (IsUpdate == false)
-                        {
-                            BaseParameter.BaseModel = result.BaseModel;
-                            await SyncAsync(BaseParameter);
-                        }
+                        BaseParameter.BaseModel = result.BaseModel;
+                        await SyncAsync(BaseParameter);
                     }
                     catch (Exception ex)
                     {
@@ -292,35 +283,20 @@
                     {
                         if (BaseParameter.BaseModel.ParentID > 0)
                         {
-                            if (BaseParameter.BaseModel.MaterialID > 0)
+                            if (BaseParameter.BaseModel.BOMID > 0)
                             {
-                                var ProductionOrder = await _ProductionOrderRepository.GetByIDAsync(BaseParameter.BaseModel.ParentID.Value);
-                                if (ProductionOrder.ID > 0)
-                                {
-                                    var BOM = new BOM();
-                                    if (BaseParameter.BaseModel.BOMID > 0)
-                                    {
-                                        BOM = await _BOMRepository.GetByIDAsync(BaseParameter.BaseModel.BOMID.Value);
-                                    }
-                                    if (BOM.ID == 0)
-                                    {
-                                        //BOM = await _BOMRepository.GetByCondition(o => o.CompanyID == ProductionOrder.CompanyID && o.MaterialID == BaseParameter.BaseModel.MaterialID && o.Active == true).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
-                                    }
-                                    if (BOM != null && BOM.ID > 0)
-                                    {
-                                        var ProductionOrderBOM = new ProductionOrderBOM();
-                                        ProductionOrderBOM.ParentID = BaseParameter.BaseModel.ParentID;
-                                        ProductionOrderBOM.ProductionOrderDetailID = BaseParameter.BaseModel.ID;
-                                        ProductionOrderBOM.MaterialID = BaseParameter.BaseModel.MaterialID;
-                                        ProductionOrderBOM.CategoryUnitID = BaseParameter.BaseModel.CategoryUnitID;
-                                        ProductionOrderBOM.CategoryFamilyID = BaseParameter.BaseModel.CategoryFamilyID;
-                                        ProductionOrderBOM.QuantityPO = BaseParameter.BaseModel.Quantity00;
-                                        ProductionOrderBOM.BOMID = BOM.ID;
-                                        var BaseParameterProductionOrderBOM = new BaseParameter<ProductionOrderBOM>();
-                                        BaseParameterProductionOrderBOM.BaseModel = ProductionOrderBOM;
-                                        await _ProductionOrderBOMService.SaveAsync(BaseParameterProductionOrderBOM);
-                                    }
-                                }
+                                var ProductionOrderBOM = new ProductionOrderBOM();
+                                ProductionOrderBOM.ParentID = BaseParameter.BaseModel.ParentID;
+                                ProductionOrderBOM.ProductionOrderDetailID = BaseParameter.BaseModel.ID;
+                                ProductionOrderBOM.MaterialID = BaseParameter.BaseModel.MaterialID;
+                                ProductionOrderBOM.MaterialCode = BaseParameter.BaseModel.MaterialCode;
+                                ProductionOrderBOM.CategoryUnitID = BaseParameter.BaseModel.CategoryUnitID;
+                                ProductionOrderBOM.CategoryFamilyID = BaseParameter.BaseModel.CategoryFamilyID;
+                                ProductionOrderBOM.QuantityPO = BaseParameter.BaseModel.Quantity00;
+                                ProductionOrderBOM.BOMID = BaseParameter.BaseModel.BOMID;
+                                var BaseParameterProductionOrderBOM = new BaseParameter<ProductionOrderBOM>();
+                                BaseParameterProductionOrderBOM.BaseModel = ProductionOrderBOM;
+                                await _ProductionOrderBOMService.SaveAsync(BaseParameterProductionOrderBOM);
                             }
                         }
                     }
@@ -492,6 +468,87 @@
             }
             return DaySpan;
         }
+        public virtual async Task<BaseResult<ProductionOrderDetail>> GetByCompanyIDViaProductionOrderToListAsync(BaseParameter<ProductionOrderDetail> BaseParameter)
+        {
+            var result = new BaseResult<ProductionOrderDetail>();
+            result.List = new List<ProductionOrderDetail>();
+            if (BaseParameter.CompanyID > 0)
+            {
+                BaseParameter.Date = GlobalHelper.InitializationDateTime;
+                var ListProductionOrder = await _ProductionOrderRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Active == true && o.Date != null && o.Date.Value.Date <= BaseParameter.Date.Value.Date).ToListAsync();
+                if (ListProductionOrder.Count > 0)
+                {
+                    var ListProductionOrderIDString = string.Join(",", ListProductionOrder.Select(o => o.ID));
+                    string sql = $@"UPDATE ProductionOrderDetail JOIN ProductionOrder ON ProductionOrderDetail.ParentID = ProductionOrder.ID SET ProductionOrderDetail.ParentName = ProductionOrder.Code WHERE ProductionOrder.ID IN ({ListProductionOrderIDString})";
+                    await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+
+                    var ListProductionOrderID = ListProductionOrder.Select(o => o.ID).ToList();
+                    result.List = await GetByCondition(o => ListProductionOrderID.Contains(o.ParentID ?? 0) && o.Active == true).ToListAsync();
+                }
+            }
+            result.List = result.List.OrderByDescending(o => o.ParentID).ThenBy(o => o.MaterialCode).ToList();
+            return result;
+        }
+        public virtual async Task<BaseResult<ProductionOrderDetail>> GetDashboardByCompanyIDToListAsync(BaseParameter<ProductionOrderDetail> BaseParameter)
+        {
+            var result = new BaseResult<ProductionOrderDetail>();
+            result.List = new List<ProductionOrderDetail>();
+            if (BaseParameter.CompanyID > 0)
+            {
+                var MariaDBConectionString = GlobalHelper.MESConectionStringByCompanyID(BaseParameter.CompanyID.Value);
+                BaseParameter.Date = new DateTime(2026, 9, 17, 0, 0, 0);
+                var ListProductionOrder = await _ProductionOrderRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Active == true && o.Date != null && o.Date.Value.Date <= BaseParameter.Date.Value.Date).ToListAsync();
+                if (ListProductionOrder.Count > 0)
+                {
+                    var ListProductionOrderID = ListProductionOrder.Select(o => o.ID).ToList();
+                    string ListProductionOrderIDString = string.Join(", ", ListProductionOrderID.Select(b => $"{b}"));
+                    result.List = await GetByCondition(o => ListProductionOrderID.Contains(o.ParentID ?? 0) && o.Active == true).ToListAsync();
+
+                    var ListProductionOrderDetailMaterialID = result.List.Select(o => o.MaterialID).Distinct().ToList();
+                    result.Count01 = ListProductionOrder.Count;
+                    result.Count02 = ListProductionOrderDetailMaterialID.Count;
+
+                    var tspart = new tspart();
+                    var Listtspart = new List<tspart>();
+                    var sql = @"SELECT * FROM tspart";
+                    var ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                    for (int i = 0; i < ds.Tables.Count; i++)
+                    {
+                        DataTable dt = ds.Tables[i];
+                        Listtspart.AddRange(SQLHelper.ToList<tspart>(dt));
+                    }
+                    if (Listtspart.Count > 0)
+                    {
+                        var ListSQL = new StringBuilder();
+                        foreach (var ProductionOrderDetail in result.List)
+                        {
+                            tspart = Listtspart.Where(o => o.PART_NO == ProductionOrderDetail.MaterialCode).FirstOrDefault();
+                            if (tspart != null && tspart.PART_IDX > 0)
+                            {
+                                sql = @"UPDATE tdpdmtim SET POID=" + ProductionOrderDetail.ParentID + " WHERE POID IS NULL AND VLID_PART_IDX=" + tspart.PART_IDX + " AND CREATE_DTM>='" + BaseParameter.Date.Value.ToString("yyyy-MM-dd HH:mm:ss") + "';";
+                                ListSQL.AppendLine(sql);
+                            }
+                        }
+                        sql = ListSQL.ToString();
+                        await MySQLHelper.ExecuteNonQueryAsync(MariaDBConectionString, sql);
+                    }
+                    var Listtdpdmtim = new List<tdpdmtim>();
+                    sql = @"SELECT * FROM tdpdmtim WHERE POID IN (" + ListProductionOrderIDString + ")";
+                    ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                    for (int i = 0; i < ds.Tables.Count; i++)
+                    {
+                        DataTable dt = ds.Tables[i];
+                        Listtdpdmtim.AddRange(SQLHelper.ToList<tdpdmtim>(dt));
+                    }
+                    result.Count03 = Listtdpdmtim.Count;
+
+                    var ListWarehouseOutput = await _WarehouseOutputRepository.GetByCondition(o => o.Active == true && ListProductionOrderID.Contains(o.ParentID ?? 0)).ToListAsync();
+                    result.Count04 = ListWarehouseOutput.Count;
+                }
+            }
+            result.List = result.List.OrderByDescending(o => o.ParentID).ThenBy(o => o.MaterialCode).ToList();
+            return result;
+        }
         public virtual async Task<BaseResult<ProductionOrderDetail>> GetByParentIDAndSearchStringToListAsync(BaseParameter<ProductionOrderDetail> BaseParameter)
         {
             var result = new BaseResult<ProductionOrderDetail>();
@@ -513,76 +570,145 @@
                     }
                 }
                 result.List = List;
+                result.ListFilter = result.List.Where(o => o.Active == true).ToList();
                 ProductionOrderDetail ProductionOrderProductionPlanSemiSum = new ProductionOrderDetail();
                 ProductionOrderProductionPlanSemiSum.MaterialCode = "Sum";
                 ProductionOrderProductionPlanSemiSum.Priority = 0;
-                ProductionOrderProductionPlanSemiSum.Quantity00 = result.List.Sum(o => o.Quantity00);
-                ProductionOrderProductionPlanSemiSum.QuantityActual00 = result.List.Sum(o => o.QuantityActual00);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP00 = result.List.Sum(o => o.QuantityGAP00);
+                ProductionOrderProductionPlanSemiSum.Quantity00 = result.ListFilter.Sum(o => o.Quantity00);
+                ProductionOrderProductionPlanSemiSum.QuantityActual00 = result.ListFilter.Sum(o => o.QuantityActual00);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP00 = result.ListFilter.Sum(o => o.QuantityGAP00);
 
-                ProductionOrderProductionPlanSemiSum.Quantity01 = result.List.Sum(o => o.Quantity01);
-                ProductionOrderProductionPlanSemiSum.QuantityActual01 = result.List.Sum(o => o.QuantityActual01);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP01 = result.List.Sum(o => o.QuantityGAP01);
+                ProductionOrderProductionPlanSemiSum.Quantity01 = result.ListFilter.Sum(o => o.Quantity01);
+                ProductionOrderProductionPlanSemiSum.QuantityActual01 = result.ListFilter.Sum(o => o.QuantityActual01);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP01 = result.ListFilter.Sum(o => o.QuantityGAP01);
 
-                ProductionOrderProductionPlanSemiSum.Quantity02 = result.List.Sum(o => o.Quantity02);
-                ProductionOrderProductionPlanSemiSum.QuantityActual02 = result.List.Sum(o => o.QuantityActual02);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP02 = result.List.Sum(o => o.QuantityGAP02);
+                ProductionOrderProductionPlanSemiSum.Quantity02 = result.ListFilter.Sum(o => o.Quantity02);
+                ProductionOrderProductionPlanSemiSum.QuantityActual02 = result.ListFilter.Sum(o => o.QuantityActual02);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP02 = result.ListFilter.Sum(o => o.QuantityGAP02);
 
-                ProductionOrderProductionPlanSemiSum.Quantity03 = result.List.Sum(o => o.Quantity03);
-                ProductionOrderProductionPlanSemiSum.QuantityActual03 = result.List.Sum(o => o.QuantityActual03);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP03 = result.List.Sum(o => o.QuantityGAP03);
+                ProductionOrderProductionPlanSemiSum.Quantity03 = result.ListFilter.Sum(o => o.Quantity03);
+                ProductionOrderProductionPlanSemiSum.QuantityActual03 = result.ListFilter.Sum(o => o.QuantityActual03);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP03 = result.ListFilter.Sum(o => o.QuantityGAP03);
 
-                ProductionOrderProductionPlanSemiSum.Quantity04 = result.List.Sum(o => o.Quantity04);
-                ProductionOrderProductionPlanSemiSum.QuantityActual04 = result.List.Sum(o => o.QuantityActual04);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP04 = result.List.Sum(o => o.QuantityGAP04);
+                ProductionOrderProductionPlanSemiSum.Quantity04 = result.ListFilter.Sum(o => o.Quantity04);
+                ProductionOrderProductionPlanSemiSum.QuantityActual04 = result.ListFilter.Sum(o => o.QuantityActual04);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP04 = result.ListFilter.Sum(o => o.QuantityGAP04);
 
-                ProductionOrderProductionPlanSemiSum.Quantity05 = result.List.Sum(o => o.Quantity05);
-                ProductionOrderProductionPlanSemiSum.QuantityActual05 = result.List.Sum(o => o.QuantityActual05);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP05 = result.List.Sum(o => o.QuantityGAP05);
+                ProductionOrderProductionPlanSemiSum.Quantity05 = result.ListFilter.Sum(o => o.Quantity05);
+                ProductionOrderProductionPlanSemiSum.QuantityActual05 = result.ListFilter.Sum(o => o.QuantityActual05);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP05 = result.ListFilter.Sum(o => o.QuantityGAP05);
 
-                ProductionOrderProductionPlanSemiSum.Quantity06 = result.List.Sum(o => o.Quantity06);
-                ProductionOrderProductionPlanSemiSum.QuantityActual06 = result.List.Sum(o => o.QuantityActual06);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP06 = result.List.Sum(o => o.QuantityGAP06);
+                ProductionOrderProductionPlanSemiSum.Quantity06 = result.ListFilter.Sum(o => o.Quantity06);
+                ProductionOrderProductionPlanSemiSum.QuantityActual06 = result.ListFilter.Sum(o => o.QuantityActual06);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP06 = result.ListFilter.Sum(o => o.QuantityGAP06);
 
-                ProductionOrderProductionPlanSemiSum.Quantity07 = result.List.Sum(o => o.Quantity07);
-                ProductionOrderProductionPlanSemiSum.QuantityActual07 = result.List.Sum(o => o.QuantityActual07);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP07 = result.List.Sum(o => o.QuantityGAP07);
+                ProductionOrderProductionPlanSemiSum.Quantity07 = result.ListFilter.Sum(o => o.Quantity07);
+                ProductionOrderProductionPlanSemiSum.QuantityActual07 = result.ListFilter.Sum(o => o.QuantityActual07);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP07 = result.ListFilter.Sum(o => o.QuantityGAP07);
 
-                ProductionOrderProductionPlanSemiSum.Quantity08 = result.List.Sum(o => o.Quantity08);
-                ProductionOrderProductionPlanSemiSum.QuantityActual08 = result.List.Sum(o => o.QuantityActual08);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP08 = result.List.Sum(o => o.QuantityGAP08);
+                ProductionOrderProductionPlanSemiSum.Quantity08 = result.ListFilter.Sum(o => o.Quantity08);
+                ProductionOrderProductionPlanSemiSum.QuantityActual08 = result.ListFilter.Sum(o => o.QuantityActual08);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP08 = result.ListFilter.Sum(o => o.QuantityGAP08);
 
-                ProductionOrderProductionPlanSemiSum.Quantity09 = result.List.Sum(o => o.Quantity09);
-                ProductionOrderProductionPlanSemiSum.QuantityActual09 = result.List.Sum(o => o.QuantityActual09);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP09 = result.List.Sum(o => o.QuantityGAP09);
+                ProductionOrderProductionPlanSemiSum.Quantity09 = result.ListFilter.Sum(o => o.Quantity09);
+                ProductionOrderProductionPlanSemiSum.QuantityActual09 = result.ListFilter.Sum(o => o.QuantityActual09);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP09 = result.ListFilter.Sum(o => o.QuantityGAP09);
 
-                ProductionOrderProductionPlanSemiSum.Quantity10 = result.List.Sum(o => o.Quantity10);
-                ProductionOrderProductionPlanSemiSum.QuantityActual10 = result.List.Sum(o => o.QuantityActual10);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP10 = result.List.Sum(o => o.QuantityGAP10);
+                ProductionOrderProductionPlanSemiSum.Quantity10 = result.ListFilter.Sum(o => o.Quantity10);
+                ProductionOrderProductionPlanSemiSum.QuantityActual10 = result.ListFilter.Sum(o => o.QuantityActual10);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP10 = result.ListFilter.Sum(o => o.QuantityGAP10);
 
-                ProductionOrderProductionPlanSemiSum.Quantity11 = result.List.Sum(o => o.Quantity11);
-                ProductionOrderProductionPlanSemiSum.QuantityActual11 = result.List.Sum(o => o.QuantityActual11);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP11 = result.List.Sum(o => o.QuantityGAP11);
+                ProductionOrderProductionPlanSemiSum.Quantity11 = result.ListFilter.Sum(o => o.Quantity11);
+                ProductionOrderProductionPlanSemiSum.QuantityActual11 = result.ListFilter.Sum(o => o.QuantityActual11);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP11 = result.ListFilter.Sum(o => o.QuantityGAP11);
 
-                ProductionOrderProductionPlanSemiSum.Quantity12 = result.List.Sum(o => o.Quantity12);
-                ProductionOrderProductionPlanSemiSum.QuantityActual12 = result.List.Sum(o => o.QuantityActual12);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP12 = result.List.Sum(o => o.QuantityGAP12);
+                ProductionOrderProductionPlanSemiSum.Quantity12 = result.ListFilter.Sum(o => o.Quantity12);
+                ProductionOrderProductionPlanSemiSum.QuantityActual12 = result.ListFilter.Sum(o => o.QuantityActual12);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP12 = result.ListFilter.Sum(o => o.QuantityGAP12);
 
-                ProductionOrderProductionPlanSemiSum.Quantity13 = result.List.Sum(o => o.Quantity13);
-                ProductionOrderProductionPlanSemiSum.QuantityActual13 = result.List.Sum(o => o.QuantityActual13);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP13 = result.List.Sum(o => o.QuantityGAP13);
+                ProductionOrderProductionPlanSemiSum.Quantity13 = result.ListFilter.Sum(o => o.Quantity13);
+                ProductionOrderProductionPlanSemiSum.QuantityActual13 = result.ListFilter.Sum(o => o.QuantityActual13);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP13 = result.ListFilter.Sum(o => o.QuantityGAP13);
 
-                ProductionOrderProductionPlanSemiSum.Quantity14 = result.List.Sum(o => o.Quantity14);
-                ProductionOrderProductionPlanSemiSum.QuantityActual14 = result.List.Sum(o => o.QuantityActual14);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP14 = result.List.Sum(o => o.QuantityGAP14);
+                ProductionOrderProductionPlanSemiSum.Quantity14 = result.ListFilter.Sum(o => o.Quantity14);
+                ProductionOrderProductionPlanSemiSum.QuantityActual14 = result.ListFilter.Sum(o => o.QuantityActual14);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP14 = result.ListFilter.Sum(o => o.QuantityGAP14);
 
-                ProductionOrderProductionPlanSemiSum.Quantity15 = result.List.Sum(o => o.Quantity15);
-                ProductionOrderProductionPlanSemiSum.QuantityActual15 = result.List.Sum(o => o.QuantityActual15);
-                ProductionOrderProductionPlanSemiSum.QuantityGAP15 = result.List.Sum(o => o.QuantityGAP15);               
+                ProductionOrderProductionPlanSemiSum.Quantity15 = result.ListFilter.Sum(o => o.Quantity15);
+                ProductionOrderProductionPlanSemiSum.QuantityActual15 = result.ListFilter.Sum(o => o.QuantityActual15);
+                ProductionOrderProductionPlanSemiSum.QuantityGAP15 = result.ListFilter.Sum(o => o.QuantityGAP15);
 
                 result.List.Add(ProductionOrderProductionPlanSemiSum);
             }
             result.List = result.List.OrderBy(o => o.Priority).ThenBy(o => o.MaterialCode).ToList(); ;
+
+
+            return result;
+        }
+        public virtual async Task<BaseResult<ProductionOrderDetail>> Update20261222Async(BaseParameter<ProductionOrderDetail> BaseParameter)
+        {
+            var result = new BaseResult<ProductionOrderDetail>();
+            result.BaseModel = new ProductionOrderDetail();
+            if (BaseParameter.BaseModel != null && BaseParameter.BaseModel.ID > 0)
+            {
+                var BOM = new BOM();
+                if (!string.IsNullOrEmpty(BaseParameter.BaseModel.BOMECN))
+                {
+                    if (!string.IsNullOrEmpty(BaseParameter.BaseModel.BOMECNVersion))
+                    {
+                        BOM = await _BOMRepository.GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Active == true && o.MaterialCode == BaseParameter.BaseModel.MaterialCode && o.Code == BaseParameter.BaseModel.BOMECN && o.Version == BaseParameter.BaseModel.BOMECNVersion).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
+                    }
+                    else
+                    {
+                        BOM = await _BOMRepository.GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Active == true && o.MaterialCode == BaseParameter.BaseModel.MaterialCode && o.Code == BaseParameter.BaseModel.BOMECN).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
+                    }
+                }
+                else
+                {
+                    BOM = await _BOMRepository.GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Active == true && o.MaterialCode == BaseParameter.BaseModel.MaterialCode).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
+                }
+                if (BOM != null && BOM.ID > 0)
+                {
+                    BaseParameter.BaseModel.BOMID = BOM.ID;
+                    BaseParameter.BaseModel.BOMECN = BOM.Code;
+                    BaseParameter.BaseModel.BOMECNVersion = BOM.Version;
+                    BaseParameter.BaseModel.Active = BOM.Active;
+                    if (DateTime.Now.Year > 2026)
+                    {
+                        BaseParameter.BaseModel.Active = BOM.IsReleased;
+                    }
+                }
+                if (BaseParameter.BaseModel.BOMID == 0)
+                {
+                    BaseParameter.BaseModel.Active = false;
+                }
+                else
+                {
+
+                    var ListBOM = _BOMRepository.GetByCondition(o => o.ParentID == BaseParameter.BaseModel.BOMID).ToList();
+                    if (ListBOM.Count == 0)
+                    {
+                        BaseParameter.BaseModel.Active = false;
+                    }
+
+                    var ListBOMDetail = _BOMDetailRepository.GetByCondition(o => o.ParentID == BaseParameter.BaseModel.BOMID).ToList();
+                    if (ListBOMDetail.Count == 0)
+                    {
+                        BaseParameter.BaseModel.Active = false;
+                    }
+                }
+                await _ProductionOrderDetailRepository.UpdateAsync(BaseParameter.BaseModel);
+                result.BaseModel = BaseParameter.BaseModel;
+                var ListProductionOrderProductionPlan = await _ProductionOrderProductionPlanRepository.GetByCondition(o => o.ProductionOrderDetailID == BaseParameter.BaseModel.ID).ToListAsync();
+                foreach (var ProductionOrderProductionPlan in ListProductionOrderProductionPlan)
+                {
+                    ProductionOrderProductionPlan.BOMID = BaseParameter.BaseModel.ID;
+                    ProductionOrderProductionPlan.BOMECN = BaseParameter.BaseModel.BOMECN;
+                    ProductionOrderProductionPlan.BOMECNVersion = BaseParameter.BaseModel.BOMECNVersion;
+                    ProductionOrderProductionPlan.Active = BaseParameter.BaseModel.Active;
+                }
+                await _ProductionOrderProductionPlanRepository.UpdateRangeAsync(ListProductionOrderProductionPlan);
+            }
             return result;
         }
     }

@@ -22,6 +22,12 @@
             var result = new BaseResult<ZaloZNS>();
             if (!string.IsNullOrEmpty(BaseParameter.SearchString))
             {
+                BaseParameter.SearchString = BaseParameter.SearchString.Trim();
+                BaseParameter.SearchString = BaseParameter.SearchString.Replace(" ", "");
+                BaseParameter.SearchString = BaseParameter.SearchString.Replace(" ", "");
+                BaseParameter.SearchString = BaseParameter.SearchString.Replace(" ", "");
+                BaseParameter.SearchString = BaseParameter.SearchString.Replace(".", "");
+                BaseParameter.SearchString = BaseParameter.SearchString.Replace(",", "");
                 var BaseParameterZaloToken = new BaseParameter<ZaloToken>();
                 var BaseResultZaloToken = await _ZaloTokenService.GetLatestAsync(BaseParameterZaloToken);
                 if (BaseResultZaloToken.BaseModel != null && BaseResultZaloToken.BaseModel.ID > 0)
@@ -40,7 +46,7 @@
                         }
                         if (!string.IsNullOrEmpty(ZaloZNSDataRequest.phone))
                         {
-                            ZaloZNSDataRequest.template_id = "556163";
+                            ZaloZNSDataRequest.template_id = GlobalHelper.ZaloTemplateID;
                             ZaloZNSDataRequest.tracking_id = GlobalHelper.InitializationGUICode;
                             template_data template_data = new template_data();
                             ZaloZNSDataRequest.template_data = template_data;

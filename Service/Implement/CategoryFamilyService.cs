@@ -7,21 +7,26 @@
         public CategoryFamilyService(ICategoryFamilyRepository CategoryFamilyRepository) : base(CategoryFamilyRepository)
         {
             _CategoryFamilyRepository = CategoryFamilyRepository;
-        }
+        }       
         public override async Task<BaseResult<CategoryFamily>> SaveAsync(BaseParameter<CategoryFamily> BaseParameter)
         {
             var result = new BaseResult<CategoryFamily>();
             if (BaseParameter.BaseModel != null)
             {
-                var ModelCheck = await GetByCondition(o => o.Name == BaseParameter.BaseModel.Name).FirstOrDefaultAsync();
-                SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
-                if (BaseParameter.BaseModel.ID > 0)
+                if (!string.IsNullOrEmpty(BaseParameter.BaseModel.Name))
                 {
-                    result = await UpdateAsync(BaseParameter);
-                }
-                else
-                {
-                    result = await AddAsync(BaseParameter);
+                    BaseParameter.BaseModel.Name = BaseParameter.BaseModel.Name.Trim();
+                    BaseParameter.BaseModel.Name = BaseParameter.BaseModel.Name.ToUpper();
+                    var ModelCheck = await GetByCondition(o => o.Name == BaseParameter.BaseModel.Name).FirstOrDefaultAsync();
+                    SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
+                    if (BaseParameter.BaseModel.ID > 0)
+                    {
+                        result = await UpdateAsync(BaseParameter);
+                    }
+                    else
+                    {
+                        result = await AddAsync(BaseParameter);
+                    }
                 }
             }
             return result;

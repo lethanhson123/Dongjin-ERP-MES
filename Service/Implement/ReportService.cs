@@ -15,6 +15,7 @@
         private readonly IInvoiceInputRepository _InvoiceInputRepository;
         private readonly IProductionOrderRepository _ProductionOrderRepository;
         private readonly IProductionOrderProductionPlanSemiRepository _ProductionOrderProductionPlanSemiRepository;
+        private readonly IProductionOrderOutputScheduleRepository _ProductionOrderOutputScheduleRepository;
         private readonly ICategoryDepartmentRepository _CategoryDepartmentRepository;
         private readonly IBOMRepository _BOMRepository;
         private readonly IWarehouseStockRepository _WarehouseStockRepository;
@@ -29,6 +30,7 @@
             , IInvoiceInputRepository InvoiceInputRepository
             , IProductionOrderRepository ProductionOrderRepository
             , IProductionOrderProductionPlanSemiRepository ProductionOrderProductionPlanSemiRepository
+            , IProductionOrderOutputScheduleRepository ProductionOrderOutputScheduleRepository
             , ICategoryDepartmentRepository CategoryDepartmentRepository
             , IBOMRepository bOMRepository
             , IWarehouseStockRepository WarehouseStockRepository
@@ -46,6 +48,7 @@
             _InvoiceInputRepository = InvoiceInputRepository;
             _ProductionOrderRepository = ProductionOrderRepository;
             _ProductionOrderProductionPlanSemiRepository = ProductionOrderProductionPlanSemiRepository;
+            _ProductionOrderOutputScheduleRepository = ProductionOrderOutputScheduleRepository;
             _CategoryDepartmentRepository = CategoryDepartmentRepository;
             _BOMRepository = bOMRepository;
             _WarehouseStockRepository = WarehouseStockRepository;
@@ -1122,8 +1125,7 @@
             }
             return result;
         }
-
-
+       
     }
 }
 

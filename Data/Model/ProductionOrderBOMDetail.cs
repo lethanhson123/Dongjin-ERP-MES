@@ -3,7 +3,9 @@
     public partial class ProductionOrderBOMDetail : BaseModel
     {
         public long? BOMID { get; set; }
-        public string? ECN { get; set; }
+        public string? BOMCode { get; set; }
+        public string? BOMName { get; set; }
+        public string? BOMVersion { get; set; }
         public long? ProductionOrderBOMID { get; set; }
         public long? ProductionOrderDetailID { get; set; }        
         public long? BOMDetailID { get; set; }
@@ -21,7 +23,8 @@
         public decimal? QuantityBOM { get; set; }
         public decimal? QuantityPO { get; set; }
         public decimal? Quantity { get; set; }
-
+        public decimal? QuantityActual { get; set; }
+        public decimal? QuantityGAP { get; set; }
         public ProductionOrderBOMDetail()
         {
         }

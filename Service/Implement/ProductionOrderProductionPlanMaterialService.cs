@@ -70,77 +70,41 @@
                 model.MaterialName01 = GlobalHelper.InitializationString;
             }
 
-            if (model.CategoryFamilyID > 0)
+            if (!string.IsNullOrEmpty(model.CategoryFamilyName))
             {
-                var CategoryFamily = _CategoryFamilyRepository.GetByID(model.CategoryFamilyID.Value);
-                model.CategoryFamilyName = CategoryFamily.Name;
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(model.CategoryFamilyName))
+                var CategoryFamily = _CategoryFamilyRepository.GetByName(model.CategoryFamilyName);
+                if (CategoryFamily.ID == 0)
                 {
-                    var CategoryFamily = _CategoryFamilyRepository.GetByName(model.CategoryFamilyName);
-                    if (CategoryFamily.ID == 0)
-                    {
-                        CategoryFamily.Active = true;
-                        CategoryFamily.Name = model.CategoryUnitName;
-                        _CategoryFamilyRepository.Add(CategoryFamily);
-                    }
-                    model.CategoryFamilyID = CategoryFamily.ID;
+                    CategoryFamily.Active = true;
+                    CategoryFamily.Name = model.CategoryUnitName;
+                    _CategoryFamilyRepository.Add(CategoryFamily);
                 }
-            }
-           
-            if (model.CategoryUnitID > 0)
-            {
-                var CategoryUnit = _CategoryUnitRepository.GetByID(model.CategoryUnitID.Value);
-                model.CategoryUnitName = CategoryUnit.Name;
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(model.CategoryUnitName))
-                {
-                    var CategoryUnit = _CategoryUnitRepository.GetByName(model.CategoryUnitName);
-                    if (CategoryUnit.ID == 0)
-                    {
-                        CategoryUnit.Active = true;
-                        CategoryUnit.Name = model.CategoryUnitName;
-                        _CategoryUnitRepository.Add(CategoryUnit);
-                    }
-                    model.CategoryUnitID = CategoryUnit.ID;
-                }
-            }           
-            if (model.MaterialID > 0)
-            {
-            }
-            else
-            {
-                var Material = _MaterialRepository.GetByDescription(model.MaterialCode, model.CompanyID);
-                model.MaterialID = Material.ID;
-            }
-            if (model.MaterialID > 0)
-            {
-                var Material = _MaterialRepository.GetByID(model.MaterialID.Value);
-                model.MaterialID = Material.ID;
-                model.MaterialCode = Material.Code;
-                model.MaterialName = Material.Name;
-                model.QuantitySNP = Material.QuantitySNP;
-                model.IsSNP = Material.IsSNP;
+                model.CategoryFamilyID = CategoryFamily.ID;
             }
 
-            if (model.MaterialID01 > 0)
+            if (!string.IsNullOrEmpty(model.CategoryUnitName))
             {
+                var CategoryUnit = _CategoryUnitRepository.GetByName(model.CategoryUnitName);
+                if (CategoryUnit.ID == 0)
+                {
+                    CategoryUnit.Active = true;
+                    CategoryUnit.Name = model.CategoryUnitName;
+                    _CategoryUnitRepository.Add(CategoryUnit);
+                }
+                model.CategoryUnitID = CategoryUnit.ID;
             }
-            else
-            {
-                var Material = _MaterialRepository.GetByDescription(model.MaterialCode01, model.CompanyID);
-                model.MaterialID01 = Material.ID;
-            }
-            if (model.MaterialID01 > 0)
-            {
-                var Material = _MaterialRepository.GetByID(model.MaterialID01.Value);
-                model.MaterialCode01 = Material.Code;
-                model.MaterialName01 = Material.Name;
-            }
+
+            var Material = _MaterialRepository.GetByDescription(model.MaterialCode, model.CompanyID);
+            model.MaterialID = Material.ID;
+            model.MaterialCode = Material.Code;
+            model.MaterialName = Material.Name;
+            model.QuantitySNP = Material.QuantitySNP;
+            model.IsSNP = Material.IsSNP;
+
+            Material = _MaterialRepository.GetByDescription(model.MaterialCode01, model.CompanyID);
+            model.MaterialID01 = Material.ID;
+            model.MaterialCode01 = Material.Code;
+            model.MaterialName01 = Material.Name;
 
             if (model.BOMID > 0)
             {
@@ -548,8 +512,7 @@
 
             SQLHelper.InitializationDateTimeName<ProductionOrderProductionPlanMaterial>(model);
             SQLHelper.InitializationQuantityGAP<ProductionOrderProductionPlanMaterial>(model);
-            SQLHelper.InitializationQuantity00<ProductionOrderProductionPlanMaterial>(model);
-            //SQLHelper.InitializationQuantityActual00<ProductionOrderProductionPlanMaterial>(model);
+            SQLHelper.InitializationQuantity00<ProductionOrderProductionPlanMaterial>(model);            
 
             model.QuantityInventory00 = model.QuantityInventory00 + model.QuantityInvoice;
             model.QuantityInventory00 = model.QuantityInventory00 ?? 0;

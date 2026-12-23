@@ -21,13 +21,18 @@
         public string? WarehouseRequestName { get; set; }
         public bool? IsSync { get; set; }
         public bool? IsComplete { get; set; }
+        public bool? IsConfirm { get; set; }
         public long? MembershipID { get; set; }
         public string? MembershipCode { get; set; }
         public string? MembershipName { get; set; }
+        public long? ProductionOrderOutputScheduleID { get; set; }
+        public string? WorkOrder { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
         public WarehouseOutput()
         {
             IsSync = false;
             IsComplete = false;
+            IsConfirm = false;
             Active = true;
             Date = DateTime.Now;          
         }

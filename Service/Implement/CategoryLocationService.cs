@@ -266,7 +266,9 @@
                             HTMLContent = r.ReadToEnd();
                         }
                     }
-                    HTMLContent = HTMLContent.Replace(@"[FileName]", BaseParameter.BaseModel.FileName);
+                    var URL = GlobalHelper.TraceabilitySite + "CategoryLocation/" + BaseParameter.BaseModel.CategoryDepartmentID + "/" + BaseParameter.BaseModel.Name;
+                    var FileName = QRCodeHelper.CreateQRCodeViaString(URL);
+                    HTMLContent = HTMLContent.Replace(@"[FileName]", FileName);
                     HTMLContent = HTMLContent.Replace(@"[Name]", BaseParameter.BaseModel.Name);
 
                     string fileName = SheetName + "_" + GlobalHelper.InitializationDateTimeCode + ".html";
@@ -284,7 +286,6 @@
                     result.Message = GlobalHelper.URLSite + "/" + GlobalHelper.Download + "/" + SheetName + "/" + fileName;
                 }
             }
-
             return result;
         }
         public virtual async Task<BaseResult<CategoryLocation>> PrintByCategoryDepartmentIDAsync(BaseParameter<CategoryLocation> BaseParameter)
@@ -308,7 +309,9 @@
                                 HTMLContentSub = r.ReadToEnd();
                             }
                         }
-                        HTMLContentSub = HTMLContentSub.Replace(@"[FileName]", CategoryLocation.FileName);
+                        var URL = GlobalHelper.TraceabilitySite + "CategoryLocation/" + CategoryLocation.CategoryDepartmentID + "/" + CategoryLocation.Name;
+                        var FileName = QRCodeHelper.CreateQRCodeViaString(URL);
+                        HTMLContentSub = HTMLContentSub.Replace(@"[FileName]", FileName);
                         HTMLContentSub = HTMLContentSub.Replace(@"[Name]", CategoryLocation.Name);
 
                         HTMLContent.AppendLine(HTMLContentSub);
@@ -399,6 +402,28 @@
                         CategoryLocation.Name = CategoryLocation.Code;
                         BaseParameter.BaseModel = CategoryLocation;
                         await SaveAsync(BaseParameter);
+                    }
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<CategoryLocation>> GetByCompanyID_AutoFromRackAsync(BaseParameter<CategoryLocation> BaseParameter)
+        {
+            var result = new BaseResult<CategoryLocation>();
+            result.List = new List<CategoryLocation>();
+            if (BaseParameter.CompanyID > 0)
+            {
+                var ListCategoryRack = await _CategoryRackRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Active == BaseParameter.Active).OrderBy(o => o.SortOrder).ToListAsync();
+                foreach (var CategoryRack in ListCategoryRack)
+                {
+                    for (var i = 1; i <= CategoryRack.Count; i++)
+                    {
+                        for (var j = 1; j <= CategoryRack.Sum; j++)
+                        {
+                            var CategoryLocation = new CategoryLocation();
+                            CategoryLocation.Name = $"{CategoryRack.Name}-{i:D2}-{j:D2}";
+                            result.List.Add(CategoryLocation);
+                        }
                     }
                 }
             }

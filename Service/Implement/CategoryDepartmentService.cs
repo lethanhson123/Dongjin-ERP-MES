@@ -3,16 +3,16 @@
     public class CategoryDepartmentService : BaseService<CategoryDepartment, ICategoryDepartmentRepository>
     , ICategoryDepartmentService
     {
-        private readonly ICategoryDepartmentRepository _CategoryDepartmentRepository;        
+        private readonly ICategoryDepartmentRepository _CategoryDepartmentRepository;
         private readonly IMembershipDepartmentRepository _MembershipDepartmentRepository;
         private readonly IWebHostEnvironment _WebHostEnvironment;
-        public CategoryDepartmentService(ICategoryDepartmentRepository CategoryDepartmentRepository            
+        public CategoryDepartmentService(ICategoryDepartmentRepository CategoryDepartmentRepository
             , IMembershipDepartmentRepository MembershipDepartmentRepository
             , IWebHostEnvironment WebHostEnvironment
 
             ) : base(CategoryDepartmentRepository)
         {
-            _CategoryDepartmentRepository = CategoryDepartmentRepository;            
+            _CategoryDepartmentRepository = CategoryDepartmentRepository;
             _MembershipDepartmentRepository = MembershipDepartmentRepository;
             _WebHostEnvironment = WebHostEnvironment;
         }
@@ -24,7 +24,7 @@
             {
                 System.IO.Directory.CreateDirectory(folderPathRoot);
             }
-            string fileName = model.GetType().Name + ".json";
+            string fileName = model.GetType().Name + "_" + GlobalHelper.InitializationDateTimeCode + ".json";
             string path = Path.Combine(folderPathRoot, fileName);
             bool isFileExists = System.IO.File.Exists(path);
             if (!isFileExists)
@@ -56,11 +56,11 @@
                 model.Note = model.Code + ";" + model.Note;
             }
         }
-        
+
         public virtual async Task<BaseResult<CategoryDepartment>> CreateAutoAsync(BaseParameter<CategoryDepartment> BaseParameter)
         {
             var result = new BaseResult<CategoryDepartment>();
-            
+
 
             return result;
         }
@@ -88,6 +88,24 @@
                 {
                     result.List = await _CategoryDepartmentRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && ListMembershipDepartmentID.Contains(o.ID) && o.Active == true).ToListAsync();
                 }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<CategoryDepartment>> GetByCompanyID_IsNewToListAsync(BaseParameter<CategoryDepartment> BaseParameter)
+        {
+            var result = new BaseResult<CategoryDepartment>();
+            if (BaseParameter.CompanyID > 0)
+            {
+                result.List = await _CategoryDepartmentRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.IsNew == true).ToListAsync();
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<CategoryDepartment>> GetByCompanyID_Active_IsOfficeToListAsync(BaseParameter<CategoryDepartment> BaseParameter)
+        {
+            var result = new BaseResult<CategoryDepartment>();
+            if (BaseParameter.CompanyID > 0)
+            {
+                result.List = await _CategoryDepartmentRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Active == true && o.IsOffice == true).ToListAsync();
             }
             return result;
         }

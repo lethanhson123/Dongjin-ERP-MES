@@ -40,6 +40,8 @@
         public string? CategoryLocationName { get; set; }
         public long? CategoryFamilyID { get; set; }
         public string? CategoryFamilyName { get; set; }
+        public long? CategoryDepartmentID { get; set; }
+        public string? CategoryDepartmentName { get; set; }
         public bool? IsScan { get; set; }
         public long? MESID { get; set; }
         public string? GroupCode { get; set; }
@@ -76,6 +78,10 @@
         public string? BOMECNVersion { get; set; }
         public DateTime? BOMDate { get; set; }
         public string? InvoiceInputName { get; set; }
+        public decimal? Quantity04 { get; set; }
+        public decimal? Quantity05 { get; set; }
+        public decimal? Quantity06 { get; set; }
+        public decimal? Quantity07 { get; set; }
         public InventoryDetailBarcode()
         {
             Active = false;

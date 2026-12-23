@@ -1,4 +1,6 @@
-﻿namespace Service.Implement
+﻿using Microsoft.IdentityModel.Tokens;
+
+namespace Service.Implement
 {
     public class WarehouseInventoryService : BaseService<WarehouseInventory, IWarehouseInventoryRepository>
     , IWarehouseInventoryService
@@ -12,9 +14,18 @@
         private readonly IWarehouseInputDetailBarcodeRepository _WarehouseInputDetailBarcodeRepository;
         private readonly IWarehouseOutputDetailBarcodeRepository _WarehouseOutputDetailBarcodeRepository;
         private readonly IInvoiceInputRepository _InvoiceInputRepository;
+        private readonly IInvoiceInputDetailRepository _InvoiceInputDetailRepository;
         private readonly ICategoryDepartmentRepository _CategoryDepartmentRepository;
+        private readonly ICompanyRepository _CompanyRepository;
         private readonly IMaterialRepository _MaterialRepository;
         private readonly IProductionOrderRepository _ProductionOrderRepository;
+        private readonly IProductionOrderProductionPlanRepository _ProductionOrderProductionPlanRepository;
+        private readonly IProductionOrderOutputScheduleRepository _ProductionOrderOutputScheduleRepository;
+        private readonly ITraceabilityHistoryRepository _TraceabilityHistoryRepository;
+        private readonly IBOMRepository _BOMRepository;
+        private readonly IBOMDetailRepository _BOMDetailRepository;
+        private readonly ItdpdmtimRepository _tdpdmtimRepository;
+        private readonly ItrackmtimRepository _trackmtimRepository;
         public WarehouseInventoryService(IWarehouseInventoryRepository WarehouseInventoryRepository
             , IWebHostEnvironment WebHostEnvironment
             , IWarehouseInputRepository warehouseInputRepository
@@ -24,9 +35,18 @@
             , IWarehouseInputDetailBarcodeRepository WarehouseInputDetailBarcodeRepository
             , IWarehouseOutputDetailBarcodeRepository WarehouseOutputDetailBarcodeRepository
             , IInvoiceInputRepository InvoiceInputRepository
+            , IInvoiceInputDetailRepository InvoiceInputDetailRepository
             , ICategoryDepartmentRepository categoryDepartmentRepository
+            , ICompanyRepository CompanyRepository
             , IMaterialRepository materialRepository
             , IProductionOrderRepository productionOrderRepository
+            , IProductionOrderProductionPlanRepository ProductionOrderProductionPlanRepository
+            , IProductionOrderOutputScheduleRepository ProductionOrderOutputScheduleRepository
+            , ITraceabilityHistoryRepository TraceabilityHistoryRepository
+            , IBOMRepository BOMRepository
+            , IBOMDetailRepository BOMDetailRepository
+            , ItdpdmtimRepository tdpdmtimRepository
+            , ItrackmtimRepository trackmtimRepository
 
             ) : base(WarehouseInventoryRepository)
         {
@@ -39,9 +59,18 @@
             _WarehouseInputDetailBarcodeRepository = WarehouseInputDetailBarcodeRepository;
             _WarehouseOutputDetailBarcodeRepository = WarehouseOutputDetailBarcodeRepository;
             _InvoiceInputRepository = InvoiceInputRepository;
+            _InvoiceInputDetailRepository = InvoiceInputDetailRepository;
             _CategoryDepartmentRepository = categoryDepartmentRepository;
+            _CompanyRepository = CompanyRepository;
             _MaterialRepository = materialRepository;
             _ProductionOrderRepository = productionOrderRepository;
+            _ProductionOrderProductionPlanRepository = ProductionOrderProductionPlanRepository;
+            _ProductionOrderOutputScheduleRepository = ProductionOrderOutputScheduleRepository;
+            _TraceabilityHistoryRepository = TraceabilityHistoryRepository;
+            _BOMRepository = BOMRepository;
+            _BOMDetailRepository = BOMDetailRepository;
+            _tdpdmtimRepository = tdpdmtimRepository;
+            _trackmtimRepository = trackmtimRepository;
         }
         public override void Initialization(WarehouseInventory model)
         {
@@ -54,11 +83,6 @@
                 model.Code = Parent.Code;
                 model.FileName = model.FileName ?? Parent.CategoryLineName;
             }
-            //if (!string.IsNullOrEmpty(model.Code))
-            //{
-            //    var Material = _MaterialRepository.GetByDescription(model.Code, model.CompanyID);
-            //    model.ParentID = Material.ID;
-            //}
             if (model.CategoryDepartmentID > 0)
             {
                 var CategoryDepartment = _CategoryDepartmentRepository.GetByID(model.CategoryDepartmentID.Value);
@@ -2293,6 +2317,1124 @@
                         await SaveAsync(BaseParameterWarehouseInventory);
                     }
                 }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseInventory>> SyncWIP20261104Async(BaseParameter<WarehouseInventory> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseInventory>();
+            var Now = GlobalHelper.InitializationDateTime;
+            var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => (o.CategoryDepartmentID == 23 || o.CategoryDepartmentID == 188) && o.Active == true && o.QuantityInventory > 0).ToListAsync();
+            var ListTraceabilityHistory = await _TraceabilityHistoryRepository.GetByCondition(o => !string.IsNullOrEmpty(o.Barcode) && o.Barcode.Contains("$$") && o.QuantityGAP > 0).ToListAsync();
+            var ListInvoiceInput = await _InvoiceInputRepository.GetByCondition(o => o.Active == true && o.DateETD != null && o.DateETD.Value.Date > Now.Date).ToListAsync();
+            var ListInvoiceInputID = ListInvoiceInput.Select(o => o.ID).Distinct().ToList();
+            var ListInvoiceInputDetail = await _InvoiceInputDetailRepository.GetByCondition(o => o.Active == true && ListInvoiceInputID.Contains(o.ParentID ?? 0)).ToListAsync();
+            var ListCompany = await _CompanyRepository.GetByCondition(o => o.ParentID == 11 && o.Active == true).ToListAsync();
+            var ListMaterial = await _MaterialRepository.GetAllToListAsync();
+
+            var ParentID = 20261104;
+            var ListWarehouseInventory = await GetByCondition(o => o.ParentID == ParentID).ToListAsync();
+            var ListWarehouseInventoryAdd = new List<WarehouseInventory>();
+            var ListWarehouseInventoryUpdate = new List<WarehouseInventory>();
+            foreach (var Company in ListCompany)
+            {
+                var ListWarehouseInputDetailBarcodeSub = ListWarehouseInputDetailBarcode.Where(o => o.CompanyID == Company.ID).ToList();
+                var ListTraceabilityHistorySub = ListTraceabilityHistory.Where(o => o.CompanyID == Company.ID).ToList();
+                var ListInvoiceInputDetailSub = ListInvoiceInputDetail.Where(o => o.CompanyID == Company.ID).ToList();
+
+                var ListWarehouseInputDetailBarcodeMaterialID = ListWarehouseInputDetailBarcodeSub.Select(o => o.MaterialID).Distinct().ToList();
+                var ListTraceabilityHistoryMaterialID = ListTraceabilityHistorySub.Select(o => o.MaterialID).Distinct().ToList();
+                var ListInvoiceInputDetailMaterialID = ListInvoiceInputDetailSub.Select(o => o.MaterialID).Distinct().ToList();
+                var ListMaterialID = ListWarehouseInputDetailBarcode.Select(o => o.MaterialID).Union(ListTraceabilityHistory.Select(o => o.MaterialID)).Union(ListInvoiceInputDetail.Select(o => o.MaterialID)).Distinct().ToList();
+
+                foreach (var MaterialID in ListMaterialID)
+                {
+                    var WarehouseInventory = new WarehouseInventory();
+                    WarehouseInventory.ParentID = ParentID;
+                    WarehouseInventory.CompanyID = Company.ID;
+                    WarehouseInventory.MaterialID = MaterialID;
+                    WarehouseInventory.Quantity01 = ListWarehouseInputDetailBarcodeSub.Where(o => o.MaterialID == MaterialID).Sum(o => o.QuantityInventory);
+                    WarehouseInventory.Quantity02 = ListTraceabilityHistorySub.Where(o => o.MaterialID == MaterialID).Sum(o => o.QuantityGAP);
+                    WarehouseInventory.Quantity03 = ListInvoiceInputDetailSub.Where(o => o.MaterialID == MaterialID).Sum(o => o.Quantity);
+                    WarehouseInventory.Quantity00 = WarehouseInventory.Quantity01 + WarehouseInventory.Quantity02 + WarehouseInventory.Quantity03;
+                    var Material = ListMaterial.Where(o => o.ID == MaterialID).FirstOrDefault();
+                    if (Material != null && Material.ID > 0)
+                    {
+                        WarehouseInventory.MaterialCode = Material.Code;
+                    }
+                    var WarehouseInventoryCheck = ListWarehouseInventory.Where(o => o.CompanyID == WarehouseInventory.CompanyID && o.ParentID == WarehouseInventory.ParentID && o.MaterialID == WarehouseInventory.MaterialID).FirstOrDefault();
+                    if (WarehouseInventoryCheck == null)
+                    {
+                        ListWarehouseInventoryAdd.Add(WarehouseInventory);
+                    }
+                    else
+                    {
+                        ListWarehouseInventoryUpdate.Add(WarehouseInventory);
+                    }
+                }
+            }
+            await _WarehouseInventoryRepository.AddRangeAsync(ListWarehouseInventoryAdd);
+            await _WarehouseInventoryRepository.UpdateRangeAsync(ListWarehouseInventoryUpdate);
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseInventory>> SyncWIP20261104ByCompanyIDAsync(BaseParameter<WarehouseInventory> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseInventory>();
+            if (BaseParameter.CompanyID > 0)
+            {
+                var Now = GlobalHelper.InitializationDateTime;
+                var CategoryDepartmentID = 23;
+                switch (BaseParameter.CompanyID)
+                {
+                    case 17:
+                        CategoryDepartmentID = 188;
+                        break;
+                }
+                var ListWarehouseInput = await _WarehouseInputRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Active == true && o.IsStock != true && o.CustomerID == CategoryDepartmentID).ToListAsync();
+                var ListWarehouseInputID = ListWarehouseInput.Select(o => o.ID).Distinct().ToList();
+                var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => ListWarehouseInputID.Contains(o.ParentID ?? 0) && o.Active == true && o.MaterialID > 0 && o.Quantity > 0 && o.QuantityInventory > 0).ToListAsync();
+                var ListTraceabilityHistory = await _TraceabilityHistoryRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Code == "Material" && o.Note == null && !string.IsNullOrEmpty(o.Barcode) && o.Barcode.Contains("$$") && o.MaterialID > 0 && o.Quantity > 0 && o.QuantityGAP != 0).ToListAsync();
+                var ListInvoiceInput = await _InvoiceInputRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Active == true && o.DateETD != null && o.DateETD.Value.Date > Now.Date).ToListAsync();
+                var ListInvoiceInputID = ListInvoiceInput.Select(o => o.ID).Distinct().ToList();
+                var ListInvoiceInputDetail = await _InvoiceInputDetailRepository.GetByCondition(o => o.Active == true && ListInvoiceInputID.Contains(o.ParentID ?? 0) && o.MaterialID > 0).ToListAsync();
+                var ListCompany = await _CompanyRepository.GetByCondition(o => o.ParentID == 11 && o.Active == true).ToListAsync();
+                var ListMaterial = await _MaterialRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID).ToListAsync();
+
+                var ParentID = GlobalHelper.WarehouseInventoryCode;
+                var ListWarehouseInventory = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.ParentID == ParentID).ToListAsync();
+                var ListWarehouseInventoryAdd = new List<WarehouseInventory>();
+                var ListWarehouseInventoryUpdate = new List<WarehouseInventory>();
+
+
+                var ListWarehouseInputDetailBarcodeMaterialID = ListWarehouseInputDetailBarcode.Select(o => o.MaterialID).Distinct().ToList();
+                var ListTraceabilityHistoryMaterialID = ListTraceabilityHistory.Select(o => o.MaterialID).Distinct().ToList();
+                var ListInvoiceInputDetailMaterialID = ListInvoiceInputDetail.Select(o => o.MaterialID).Distinct().ToList();
+                var ListMaterialID = ListWarehouseInputDetailBarcode.Select(o => o.MaterialID).Union(ListTraceabilityHistory.Select(o => o.MaterialID)).Union(ListInvoiceInputDetail.Select(o => o.MaterialID)).Distinct().ToList();
+
+                foreach (var MaterialID in ListMaterialID)
+                {
+                    if (MaterialID > 0)
+                    {
+                        var WarehouseInventory = new WarehouseInventory();
+                        WarehouseInventory.Date = Now;
+                        WarehouseInventory.ParentID = ParentID;
+                        WarehouseInventory.CompanyID = BaseParameter.CompanyID;
+                        WarehouseInventory.MaterialID = MaterialID;
+                        WarehouseInventory.Note = string.Join(",", ListWarehouseInputDetailBarcode.Where(o => o.MaterialID == WarehouseInventory.MaterialID && !string.IsNullOrEmpty(o.OriginalEquipmentManufacturer)).Select(o => o.OriginalEquipmentManufacturer).Distinct().ToList());
+                        WarehouseInventory.Quantity01 = ListWarehouseInputDetailBarcode.Where(o => o.MaterialID == WarehouseInventory.MaterialID).Sum(o => o.QuantityInventory);
+
+                        var ListTraceabilityHistory000 = new List<TraceabilityHistory>();
+                        var ListTraceabilityHistory001 = ListTraceabilityHistory.Where(o => o.MaterialID == MaterialID).ToList();
+                        var ListBarcode = ListTraceabilityHistory001.Select(o => o.Barcode).Distinct().ToList();
+                        foreach (var Barcode in ListBarcode)
+                        {
+                            var TraceabilityHistory = new TraceabilityHistory();
+                            TraceabilityHistory.Barcode = Barcode;
+                            var ListTraceabilityHistory002 = ListTraceabilityHistory001.Where(o => o.Barcode == Barcode).ToList();
+                            if (ListTraceabilityHistory002.Count > 0)
+                            {
+                                TraceabilityHistory.Quantity = ListTraceabilityHistory002[0].Quantity;
+                                TraceabilityHistory.QuantityActual = ListTraceabilityHistory002.Sum(o => o.QuantityActual);
+                                TraceabilityHistory.Quantity03 = ListTraceabilityHistory002.Sum(o => o.Quantity03);
+                                TraceabilityHistory.QuantityGAP = TraceabilityHistory.Quantity - TraceabilityHistory.QuantityActual - TraceabilityHistory.Quantity03;
+                                ListTraceabilityHistory000.Add(TraceabilityHistory);
+                            }
+                        }
+                        WarehouseInventory.Quantity02 = ListTraceabilityHistory000.Sum(o => o.QuantityGAP);
+
+                        WarehouseInventory.Quantity03 = ListInvoiceInputDetail.Where(o => o.MaterialID == WarehouseInventory.MaterialID).Sum(o => o.Quantity);
+                        WarehouseInventory.Quantity00 = WarehouseInventory.Quantity01 + WarehouseInventory.Quantity02 + WarehouseInventory.Quantity03;
+                        var Material = ListMaterial.Where(o => o.ID == WarehouseInventory.MaterialID).FirstOrDefault();
+                        if (Material != null && Material.ID > 0)
+                        {
+                            WarehouseInventory.MaterialCode = Material.Code;
+                            WarehouseInventory.Description = Material.CategoryFamilyName;
+                        }
+                        var WarehouseInventoryCheck = ListWarehouseInventory.Where(o => o.CompanyID == WarehouseInventory.CompanyID && o.ParentID == WarehouseInventory.ParentID && o.MaterialID == WarehouseInventory.MaterialID).FirstOrDefault();
+                        if (WarehouseInventoryCheck == null)
+                        {
+                            ListWarehouseInventoryAdd.Add(WarehouseInventory);
+                        }
+                        else
+                        {
+                            WarehouseInventory.ID = WarehouseInventoryCheck.ID;
+                            ListWarehouseInventoryUpdate.Add(WarehouseInventory);
+                        }
+                    }
+                }
+
+                await _WarehouseInventoryRepository.AddRangeAsync(ListWarehouseInventoryAdd);
+                await _WarehouseInventoryRepository.UpdateRangeAsync(ListWarehouseInventoryUpdate);
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseInventory>> SyncWIP20261104ByCompanyID_ListIDAsync(BaseParameter<WarehouseInventory> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseInventory>();
+            if (BaseParameter.CompanyID > 0 && BaseParameter.ListID != null && BaseParameter.ListID.Count > 0)
+            {
+                var Now = GlobalHelper.InitializationDateTime;
+                var CategoryDepartmentID = 23;
+                switch (BaseParameter.CompanyID)
+                {
+                    case 17:
+                        CategoryDepartmentID = 188;
+                        break;
+                }
+                var ListWarehouseInput = await _WarehouseInputRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Active == true && o.IsStock != true && o.CustomerID == CategoryDepartmentID).ToListAsync();
+                var ListWarehouseInputID = ListWarehouseInput.Select(o => o.ID).Distinct().ToList();
+                var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => ListWarehouseInputID.Contains(o.ParentID ?? 0) && o.Active == true && o.MaterialID > 0 && BaseParameter.ListID.Contains(o.MaterialID ?? 0) && o.Quantity > 0 && o.QuantityInventory > 0).ToListAsync();
+                var ListTraceabilityHistory = await _TraceabilityHistoryRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Code == "Material" && o.Note == null && !string.IsNullOrEmpty(o.Barcode) && o.Barcode.Contains("$$") && o.MaterialID > 0 && BaseParameter.ListID.Contains(o.MaterialID ?? 0) && o.Quantity > 0 && o.QuantityGAP != 0).ToListAsync();
+                var ListInvoiceInput = await _InvoiceInputRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Active == true && o.DateETD != null && o.DateETD.Value.Date > Now.Date).ToListAsync();
+                var ListInvoiceInputID = ListInvoiceInput.Select(o => o.ID).Distinct().ToList();
+                var ListInvoiceInputDetail = await _InvoiceInputDetailRepository.GetByCondition(o => o.Active == true && ListInvoiceInputID.Contains(o.ParentID ?? 0) && o.MaterialID > 0 && BaseParameter.ListID.Contains(o.MaterialID ?? 0)).ToListAsync();
+                var ListCompany = await _CompanyRepository.GetByCondition(o => o.ParentID == 11 && o.Active == true).ToListAsync();
+                var ListMaterial = await _MaterialRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && BaseParameter.ListID.Contains(o.ID)).ToListAsync();
+
+                var ParentID = GlobalHelper.WarehouseInventoryCode;
+                var ListWarehouseInventory = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.ParentID == ParentID).ToListAsync();
+                var ListWarehouseInventoryAdd = new List<WarehouseInventory>();
+                var ListWarehouseInventoryUpdate = new List<WarehouseInventory>();
+
+
+                var ListWarehouseInputDetailBarcodeMaterialID = ListWarehouseInputDetailBarcode.Select(o => o.MaterialID).Distinct().ToList();
+                var ListTraceabilityHistoryMaterialID = ListTraceabilityHistory.Select(o => o.MaterialID).Distinct().ToList();
+                var ListInvoiceInputDetailMaterialID = ListInvoiceInputDetail.Select(o => o.MaterialID).Distinct().ToList();
+                var ListMaterialID = ListWarehouseInputDetailBarcode.Select(o => o.MaterialID).Union(ListTraceabilityHistory.Select(o => o.MaterialID)).Union(ListInvoiceInputDetail.Select(o => o.MaterialID)).Distinct().ToList();
+
+                foreach (var MaterialID in ListMaterialID)
+                {
+                    if (MaterialID > 0)
+                    {
+                        var WarehouseInventory = new WarehouseInventory();
+                        WarehouseInventory.Date = Now;
+                        WarehouseInventory.ParentID = ParentID;
+                        WarehouseInventory.CompanyID = BaseParameter.CompanyID;
+                        WarehouseInventory.MaterialID = MaterialID;
+                        WarehouseInventory.Note = string.Join(",", ListWarehouseInputDetailBarcode.Where(o => o.MaterialID == WarehouseInventory.MaterialID && !string.IsNullOrEmpty(o.OriginalEquipmentManufacturer)).Select(o => o.OriginalEquipmentManufacturer).Distinct().ToList());
+                        WarehouseInventory.Quantity01 = ListWarehouseInputDetailBarcode.Where(o => o.MaterialID == WarehouseInventory.MaterialID).Sum(o => o.QuantityInventory);
+
+                        var ListTraceabilityHistory000 = new List<TraceabilityHistory>();
+                        var ListTraceabilityHistory001 = ListTraceabilityHistory.Where(o => o.MaterialID == MaterialID).ToList();
+                        var ListBarcode = ListTraceabilityHistory001.Select(o => o.Barcode).Distinct().ToList();
+                        foreach (var Barcode in ListBarcode)
+                        {
+                            var TraceabilityHistory = new TraceabilityHistory();
+                            TraceabilityHistory.Barcode = Barcode;
+                            var ListTraceabilityHistory002 = ListTraceabilityHistory001.Where(o => o.Barcode == Barcode).ToList();
+                            if (ListTraceabilityHistory002.Count > 0)
+                            {
+                                TraceabilityHistory.Quantity = ListTraceabilityHistory002[0].Quantity;
+                                TraceabilityHistory.QuantityActual = ListTraceabilityHistory002.Sum(o => o.QuantityActual);
+                                TraceabilityHistory.Quantity03 = ListTraceabilityHistory002.Sum(o => o.Quantity03);
+                                TraceabilityHistory.QuantityGAP = TraceabilityHistory.Quantity - TraceabilityHistory.QuantityActual - TraceabilityHistory.Quantity03;
+                                ListTraceabilityHistory000.Add(TraceabilityHistory);
+                            }
+                        }
+                        WarehouseInventory.Quantity02 = ListTraceabilityHistory000.Sum(o => o.QuantityGAP);
+
+                        WarehouseInventory.Quantity03 = ListInvoiceInputDetail.Where(o => o.MaterialID == WarehouseInventory.MaterialID).Sum(o => o.Quantity);
+                        WarehouseInventory.Quantity00 = WarehouseInventory.Quantity01 + WarehouseInventory.Quantity02 + WarehouseInventory.Quantity03;
+                        var Material = ListMaterial.Where(o => o.ID == WarehouseInventory.MaterialID).FirstOrDefault();
+                        if (Material != null && Material.ID > 0)
+                        {
+                            WarehouseInventory.MaterialCode = Material.Code;
+                            WarehouseInventory.Description = Material.CategoryFamilyName;
+                        }
+                        var WarehouseInventoryCheck = ListWarehouseInventory.Where(o => o.CompanyID == WarehouseInventory.CompanyID && o.ParentID == WarehouseInventory.ParentID && o.MaterialID == WarehouseInventory.MaterialID).FirstOrDefault();
+                        if (WarehouseInventoryCheck == null)
+                        {
+                            ListWarehouseInventoryAdd.Add(WarehouseInventory);
+                        }
+                        else
+                        {
+                            WarehouseInventory.ID = WarehouseInventoryCheck.ID;
+                            ListWarehouseInventoryUpdate.Add(WarehouseInventory);
+                        }
+                    }
+                }
+
+                await _WarehouseInventoryRepository.AddRangeAsync(ListWarehouseInventoryAdd);
+                await _WarehouseInventoryRepository.UpdateRangeAsync(ListWarehouseInventoryUpdate);
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseInventory>> GetWIP20261104ByCompanyIDAsync(BaseParameter<WarehouseInventory> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseInventory>();
+            if (BaseParameter.CompanyID > 0)
+            {
+                var ParentID = GlobalHelper.WarehouseInventoryCode;
+                result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.ParentID == ParentID).ToListAsync();
+                if (BaseParameter.Active == true)
+                {
+                    result.List = result.List.Where(o => o.Quantity00 > 0).ToList();
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseInventory>> GetWIP20261206ByCompanyID_Begin_End_SearchStringToListAsync(BaseParameter<WarehouseInventory> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseInventory>();
+            result.List = new List<WarehouseInventory>();
+            if (BaseParameter.CompanyID > 0 && !string.IsNullOrEmpty(BaseParameter.SearchString))
+            {
+                BaseParameter.CategoryDepartmentID = 23;
+                switch (BaseParameter.CompanyID)
+                {
+                    case 17:
+                        BaseParameter.CategoryDepartmentID = 188;
+                        break;
+                }
+                BaseParameter.DateBegin = BaseParameter.DateBegin ?? GlobalHelper.InitializationDateTime;
+                BaseParameter.DateEnd = BaseParameter.DateEnd ?? GlobalHelper.InitializationDateTime;
+                BaseParameter.SearchString = BaseParameter.SearchString.Trim();
+
+                var ListProductionOrder = await _ProductionOrderRepository.GetByCondition(o => o.Active == true && o.CompanyID == BaseParameter.CompanyID).ToListAsync();
+                var ListProductionOrderID = ListProductionOrder.Select(o => o.ID).Distinct().ToList();
+                var ListProductionOrderProductionPlan = await _ProductionOrderProductionPlanRepository.GetByCondition(o => o.Active == true && ListProductionOrderID.Contains(o.ParentID ?? 0) && o.MaterialCode == BaseParameter.SearchString).ToListAsync();
+                var ListProductionOrderProductionPlanID = ListProductionOrderProductionPlan.Select(o => o.ID).Distinct().ToList();
+                var ListProductionOrderOutputSchedule = await _ProductionOrderOutputScheduleRepository.GetByCondition(o => o.Active == true && ListProductionOrderProductionPlanID.Contains(o.ProductionOrderProductionPlanID ?? 0) && o.Begin != null && o.Begin.Value.Date >= BaseParameter.DateBegin.Value.Date && o.Begin.Value.Date <= BaseParameter.DateEnd.Value.Date).ToListAsync();
+                var ListWorkOrder = ListProductionOrderOutputSchedule.Select(o => o.Code).Distinct().ToList();
+
+                var ListBOMID = ListProductionOrderProductionPlan.Select(o => o.BOMID).Distinct().ToList();
+                var ListBOM = await _BOMRepository.GetByCondition(o => ListBOMID.Contains(o.ID)).ToListAsync();
+                if (ListBOM.Count > 0)
+                {
+                    var ListBOMDetail = await _BOMDetailRepository.GetByCondition(o => o.Active == true && ListBOMID.Contains(o.ParentID ?? 0)).ToListAsync();
+                    ListBOMDetail = ListBOMDetail.OrderBy(o => o.ParentID).ThenBy(o => o.Code).ThenBy(o => o.Description).ThenBy(o => o.Name).ToList();
+                    var ListBOMDetailMaterialID02 = ListBOMDetail.Select(o => o.MaterialID02).Distinct().ToList();
+
+                    var ListInvoiceInput = await _InvoiceInputRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Active == true && o.DateETD != null && o.DateETD.Value.Date > BaseParameter.DateEnd.Value.Date).ToListAsync();
+                    var ListInvoiceInputID = ListInvoiceInput.Select(o => o.ID).Distinct().ToList();
+                    var ListInvoiceInputDetail = await _InvoiceInputDetailRepository.GetByCondition(o => o.Active == true && ListInvoiceInputID.Contains(o.ParentID ?? 0)).ToListAsync();
+
+                    var ListWarehouseInputDetailBarcodeInput = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID > 0 && o.Active == true && o.CategoryDepartmentID == BaseParameter.CategoryDepartmentID && ListBOMDetailMaterialID02.Contains(o.MaterialID ?? 0) && o.DateScan != null && o.DateScan.Value.Date >= BaseParameter.DateBegin.Value.Date && o.DateScan.Value.Date <= BaseParameter.DateEnd.Value.Date).ToListAsync();
+                    var ListWarehouseInputDetailBarcodeStock = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID > 0 && o.Active == true && o.CategoryDepartmentID == BaseParameter.CategoryDepartmentID && ListBOMDetailMaterialID02.Contains(o.MaterialID ?? 0) && o.QuantityInventory > 0).ToListAsync();
+
+                    var ListWarehouseOutput = await _WarehouseOutputRepository.GetByCondition(o => o.Active == true && o.IsComplete == true && ListProductionOrderID.Contains(o.ParentID ?? 0) && ListWorkOrder.Contains(o.WorkOrder)).ToListAsync();
+                    var ListWarehouseOutputID = ListWarehouseOutput.Select(o => o.ID).Distinct().ToList();
+                    var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.Quantity > 0 && o.Active == true && ListWarehouseOutputID.Contains(o.ParentID ?? 0) && ListBOMDetailMaterialID02.Contains(o.MaterialID ?? 0)).ToListAsync();
+                    var ListWarehouseOutputIsConfirm = ListWarehouseOutput.Where(o => o.IsConfirm == true).ToList();
+                    var ListWarehouseOutputIsConfirmID = ListWarehouseOutputIsConfirm.Select(o => o.ID).Distinct().ToList();
+                    var ListWarehouseOutputDetailBarcodeIsConfirm = ListWarehouseOutputDetailBarcode.Where(o => ListWarehouseOutputIsConfirmID.Contains(o.ParentID ?? 0)).ToList();
+
+                    var Listtdpdmtim = await _tdpdmtimRepository.GetByCondition(o => ListProductionOrderID.Contains(o.POID ?? 0) && ListWorkOrder.Contains(o.WorkOrder)).ToListAsync();
+
+                    var Listtrackmtim = await _trackmtimRepository.GetByCondition(o => o.RACKCODE == "OUTPUT" && ListProductionOrderID.Contains(o.POID ?? 0) && ListWorkOrder.Contains(o.WorkOrder)).ToListAsync();
+                    var ListtrackmtimLEAD_NM = Listtrackmtim.Select(o => o.LEAD_NM).Distinct().ToList();
+
+                    var ListBOMCuttingList = await _BOMRepository.GetByCondition(o => o.Active == true && ListBOMID.Contains(o.ParentID ?? 0)).ToListAsync();
+                    var ListBOMCuttingListID = ListBOMCuttingList.Select(o => o.ID).Distinct().ToList();
+                    var ListBOMDetailCuttingList = await _BOMDetailRepository.GetByCondition(o => o.Active == true && ListBOMCuttingListID.Contains(o.ParentID ?? 0)).ToListAsync();
+
+                    foreach (var BOMDetail in ListBOMDetail)
+                    {
+
+                        var BOM = ListBOM.Where(o => o.ID == BOMDetail.ParentID).FirstOrDefault();
+                        if (BOM != null && BOM.ID > 0)
+                        {
+                            var WarehouseInventory = new WarehouseInventory();
+                            WarehouseInventory.ParentID = BOM.ID;
+                            WarehouseInventory.ParentName = BOM.MaterialCode;
+                            WarehouseInventory.Display = BOM.Code;
+                            WarehouseInventory.Note = BOM.Version;
+                            WarehouseInventory.FileName = BOM.OriginalEquipmentManufacturer;
+
+                            WarehouseInventory.MaterialID = BOMDetail.MaterialID02;
+                            WarehouseInventory.MaterialCode = BOMDetail.MaterialCode02;
+                            WarehouseInventory.Name = BOMDetail.Name;
+                            WarehouseInventory.Code = BOMDetail.Code;
+                            WarehouseInventory.Description = BOMDetail.Description;
+                            WarehouseInventory.Quantity01 = BOMDetail.Quantity02;
+
+                            var ListInvoiceInputDetailSub = ListInvoiceInputDetail.Where(o => o.MaterialID == WarehouseInventory.MaterialID).ToList();
+                            WarehouseInventory.Quantity02 = ListInvoiceInputDetailSub.Sum(o => o.Quantity);
+
+                            var ListWarehouseInputDetailBarcodeInputSub = ListWarehouseInputDetailBarcodeInput.Where(o => o.MaterialID == WarehouseInventory.MaterialID).ToList();
+                            WarehouseInventory.Quantity03 = ListWarehouseInputDetailBarcodeInputSub.Sum(o => o.Quantity);
+
+                            var ListWarehouseInputDetailBarcodeStockSub = ListWarehouseInputDetailBarcodeStock.Where(o => o.MaterialID == WarehouseInventory.MaterialID).ToList();
+                            WarehouseInventory.Quantity04 = ListWarehouseInputDetailBarcodeStockSub.Sum(o => o.QuantityInventory);
+
+                            var ListWarehouseOutputDetailBarcodeSub = ListWarehouseOutputDetailBarcode.Where(o => o.MaterialID == WarehouseInventory.MaterialID).ToList();
+                            WarehouseInventory.Quantity05 = ListWarehouseOutputDetailBarcodeSub.Sum(o => o.Quantity);
+
+                            var ListWarehouseOutputDetailBarcodeIsConfirmSub = ListWarehouseOutputDetailBarcodeIsConfirm.Where(o => o.MaterialID == WarehouseInventory.MaterialID).ToList();
+                            WarehouseInventory.Quantity06 = ListWarehouseOutputDetailBarcodeIsConfirmSub.Sum(o => o.Quantity);
+
+                            WarehouseInventory.Quantity07 = WarehouseInventory.Quantity05 - WarehouseInventory.Quantity06;
+
+                            WarehouseInventory.Quantity08 = 0;
+                            WarehouseInventory.Quantity09 = 0;
+                            WarehouseInventory.Quantity10 = 0;
+                            WarehouseInventory.Quantity11 = 0;
+                            var ListtdpdmtimSub = Listtdpdmtim.Where(o => o.BOMID == WarehouseInventory.ParentID).ToList();
+                            WarehouseInventory.Quantity09 = ListtdpdmtimSub.Count;
+                            var WarehouseInventoryCode = WarehouseInventory.Code ?? GlobalHelper.InitializationString;
+                            WarehouseInventoryCode = WarehouseInventoryCode.ToLower();
+                            if (WarehouseInventoryCode.Contains("cut"))
+                            {
+                                var ListBOMCuttingListSub = ListBOMCuttingList.Where(o => o.ParentID == WarehouseInventory.ParentID && o.ParentID01 == null).ToList();
+                                foreach (var BOMCuttingList in ListBOMCuttingListSub)
+                                {
+                                    var ListtrackmtimSub = Listtrackmtim.Where(o => o.BOMID == WarehouseInventory.ParentID && o.LEAD_NM == BOMCuttingList.MaterialCode).ToList();
+                                    var BOMDetailCuttingList = new BOMDetail();
+                                    if (BOMCuttingList.IsLeadNo == true)
+                                    {
+                                        BOMDetailCuttingList = ListBOMDetailCuttingList.Where(o => o.ParentID == BOMCuttingList.ID && o.MaterialID02 == WarehouseInventory.MaterialID).FirstOrDefault();
+                                        if (BOMDetailCuttingList != null && BOMDetailCuttingList.ID > 0)
+                                        {
+                                            var Quantity = WarehouseInventory.Quantity01 * BOMCuttingList.Quantity * (decimal)ListtrackmtimSub.Sum(o => o.QTY);
+                                            WarehouseInventory.Quantity08 = WarehouseInventory.Quantity08 + Quantity;
+                                        }
+                                    }
+                                    if (BOMCuttingList.IsSPST == true)
+                                    {
+                                        var ListBOMCuttingListSubSub = ListBOMCuttingList.Where(o => o.ParentID01 == BOMCuttingList.ID && o.IsLeadNo == true).ToList();
+                                        foreach (var BOMCuttingListSubSub in ListBOMCuttingListSubSub)
+                                        {
+                                            BOMDetailCuttingList = ListBOMDetailCuttingList.Where(o => o.ParentID == BOMCuttingListSubSub.ID && o.MaterialID02 == WarehouseInventory.MaterialID).FirstOrDefault();
+                                            if (BOMDetailCuttingList != null && BOMDetailCuttingList.ID > 0)
+                                            {
+                                                var Quantity = WarehouseInventory.Quantity01 * BOMCuttingListSubSub.Quantity * (decimal)ListtrackmtimSub.Sum(o => o.QTY);
+                                                WarehouseInventory.Quantity08 = WarehouseInventory.Quantity08 + Quantity;
+                                            }
+                                        }
+                                    }
+                                }
+                                WarehouseInventory.Quantity10 = WarehouseInventory.Quantity06 - WarehouseInventory.Quantity08;
+                            }
+                            else
+                            {
+                                var Quantity = BOMDetail.Quantity02 * ListtdpdmtimSub.Count;
+                                WarehouseInventory.Quantity11 = WarehouseInventory.Quantity06 - Quantity;
+                            }
+
+                            result.List.Add(WarehouseInventory);
+                        }
+
+                    }
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseInventory>> GetIQCByCompanyID_Begin_EndToListAsync(BaseParameter<WarehouseInventory> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseInventory>();
+            result.List = new List<WarehouseInventory>();
+            result.BaseModel = new WarehouseInventory();
+            if (BaseParameter.CompanyID > 0)
+            {
+                var type = result.BaseModel.GetType();
+                BaseParameter.CategoryDepartmentID = 23;
+                switch (BaseParameter.CompanyID)
+                {
+                    case 17:
+                        BaseParameter.CategoryDepartmentID = 188;
+                        break;
+                }
+                BaseParameter.DateBegin = BaseParameter.DateBegin ?? GlobalHelper.InitializationDateTime;
+                BaseParameter.DateEnd = BaseParameter.DateEnd ?? GlobalHelper.InitializationDateTime;
+                var DayTotalOfMonth = DateTime.DaysInMonth(BaseParameter.DateBegin.Value.Year, BaseParameter.DateBegin.Value.Month);
+                var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID > 0 && o.Active == true && o.IsQC == true && o.CategoryDepartmentID == BaseParameter.CategoryDepartmentID && o.UpdateDate != null && o.UpdateDate.Value.Year == BaseParameter.DateBegin.Value.Year && o.UpdateDate.Value.Month == BaseParameter.DateBegin.Value.Month).ToListAsync();
+                var ListMaterialID = ListWarehouseInputDetailBarcode.Select(o => o.MaterialID).Distinct().ToList();
+
+
+                foreach (var MaterialID in ListMaterialID)
+                {
+                    var WarehouseInventory = new WarehouseInventory();
+                    WarehouseInventory.SortOrder = 10;
+
+                    WarehouseInventory.MaterialID = MaterialID;
+                    var ListWarehouseInputDetailBarcodeSub = ListWarehouseInputDetailBarcode.Where(o => o.MaterialID == MaterialID).ToList();
+                    if (ListWarehouseInputDetailBarcodeSub.Count > 0)
+                    {
+                        var WarehouseInputDetailBarcode = ListWarehouseInputDetailBarcodeSub[0];
+                        WarehouseInventory.Code = WarehouseInputDetailBarcode.MaterialName;
+                        WarehouseInventory.Name = WarehouseInputDetailBarcode.Name;
+                        WarehouseInventory.ParentName = string.Join(";", ListWarehouseInputDetailBarcodeSub.Select(o => o.ParentName).Distinct().ToList());
+                        WarehouseInventory.Description = string.Join(";", ListWarehouseInputDetailBarcodeSub.Select(o => o.OriginalEquipmentManufacturer).Distinct().ToList());
+
+                        WarehouseInventory.Quantity00 = 0;
+                        WarehouseInventory.QuantityInput00 = 0;
+                        WarehouseInventory.QuantityOutput00 = 0;
+                        WarehouseInventory.QuantityBegin = 0;
+                        WarehouseInventory.QuantityEnd = 0;
+                        WarehouseInventory.QuantityStock = 0;
+
+                        for (var i = 1; i <= DayTotalOfMonth; i++)
+                        {
+                            var Day = i.ToString("D2");
+                            var Month = BaseParameter.DateBegin.Value.Month.ToString("D2");
+                            WarehouseInventory.Display = Day + "/" + Month + "/" + BaseParameter.DateBegin.Value.Year;
+
+                            var InputName = $"Input{i:D2}";
+                            var proInput = type.GetProperty(InputName);
+                            if (proInput != null && proInput.CanWrite)
+                            {
+                                proInput.SetValue(WarehouseInventory, WarehouseInventory.Display);
+                            }
+
+                            var ListWarehouseInputDetailBarcodeSubSub = new List<WarehouseInputDetailBarcode>();
+                            try
+                            {
+                                var Date = new DateTime(BaseParameter.DateBegin.Value.Year, BaseParameter.DateBegin.Value.Month, i);
+                                WarehouseInventory.Note = GlobalHelper.GetDateNameByDateTime(Date);
+                                var OutputName = $"Output{i:D2}";
+                                var proOutput = type.GetProperty(OutputName);
+                                if (proOutput != null && proOutput.CanWrite)
+                                {
+                                    proOutput.SetValue(WarehouseInventory, WarehouseInventory.Note);
+                                }
+                                ListWarehouseInputDetailBarcodeSubSub = ListWarehouseInputDetailBarcodeSub.Where(o => o.UpdateDate != null && o.UpdateDate.Value.Date == Date.Date).ToList();
+                            }
+                            catch
+                            {
+                            }
+                            decimal? Quantity = 0;
+                            decimal? QuantityInput = 0;
+                            decimal? QuantityOutput = 0;
+                            decimal? QuantityBegin = 0;
+                            decimal? QuantityEnd = 0;
+                            decimal? QuantityStock = 0;
+
+                            var QuantityName = $"Quantity{i:D2}";
+                            var proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanWrite)
+                            {
+                                Quantity = ListWarehouseInputDetailBarcodeSubSub.Count;
+                                proQuantity.SetValue(WarehouseInventory, Quantity);
+                            }
+
+                            QuantityName = $"QuantityInput{i:D2}";
+                            proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanWrite)
+                            {
+                                QuantityInput = ListWarehouseInputDetailBarcodeSubSub.Where(o => o.QuantityIQCNG > 0).ToList().Count;
+                                proQuantity.SetValue(WarehouseInventory, QuantityInput);
+                            }
+
+                            QuantityName = $"QuantityOutput{i:D2}";
+                            proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanWrite)
+                            {
+                                if (Quantity > 0)
+                                {
+                                    QuantityOutput = (QuantityInput * 100) / Quantity;
+                                }
+                                proQuantity.SetValue(WarehouseInventory, QuantityOutput);
+                            }
+
+                            QuantityName = $"QuantityBegin{i:D2}";
+                            proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanWrite)
+                            {
+                                QuantityBegin = ListWarehouseInputDetailBarcodeSubSub.Sum(o => o.Quantity);
+                                proQuantity.SetValue(WarehouseInventory, QuantityBegin);
+                            }
+
+                            QuantityName = $"QuantityEnd{i:D2}";
+                            proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanWrite)
+                            {
+                                QuantityEnd = ListWarehouseInputDetailBarcodeSubSub.Sum(o => o.QuantityIQCNG);
+                                proQuantity.SetValue(WarehouseInventory, QuantityEnd);
+                            }
+
+                            QuantityName = $"QuantityStock{i:D2}";
+                            proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanWrite)
+                            {
+                                if (QuantityBegin > 0)
+                                {
+                                    QuantityStock = (QuantityEnd * 100) / QuantityBegin;
+                                }
+                                proQuantity.SetValue(WarehouseInventory, QuantityStock);
+                            }
+
+                            WarehouseInventory.Quantity00 = WarehouseInventory.Quantity00 + Quantity;
+                            WarehouseInventory.QuantityInput00 = WarehouseInventory.QuantityInput00 + QuantityInput;
+                            WarehouseInventory.QuantityOutput00 = WarehouseInventory.QuantityOutput00 + QuantityOutput;
+                            WarehouseInventory.QuantityBegin = WarehouseInventory.QuantityBegin + QuantityBegin;
+                            WarehouseInventory.QuantityEnd = WarehouseInventory.QuantityEnd + QuantityEnd;
+                            WarehouseInventory.QuantityStock = WarehouseInventory.QuantityStock + QuantityStock;
+                        }
+                    }
+                    result.List.Add(WarehouseInventory);
+                }
+
+                result.List01 = new List<WarehouseInventory>();
+                if (result.List != null && result.List.Count > 0)
+                {
+                    var WarehouseInventorySum = new WarehouseInventory();
+                    WarehouseInventorySum.SortOrder = 1;
+                    WarehouseInventorySum.Code = "SUM";
+                    WarehouseInventorySum.Name = "SUM";
+                    WarehouseInventorySum.ParentName = "SUM";
+                    WarehouseInventorySum.Description = "SUM";
+                    WarehouseInventorySum.Quantity00 = result.List.Sum(o => o.Quantity00);
+                    WarehouseInventorySum.QuantityInput00 = result.List.Sum(o => o.QuantityInput00);
+                    WarehouseInventorySum.QuantityOutput00 = result.List.Sum(o => o.QuantityOutput00);
+                    WarehouseInventorySum.QuantityBegin = result.List.Sum(o => o.QuantityBegin);
+                    WarehouseInventorySum.QuantityEnd = result.List.Sum(o => o.QuantityEnd);
+                    WarehouseInventorySum.QuantityStock = result.List.Sum(o => o.QuantityStock);
+
+
+                    WarehouseInventorySum.Input01 = result.List[0].Input01;
+                    WarehouseInventorySum.Output01 = result.List[0].Output01;
+                    WarehouseInventorySum.Quantity01 = result.List.Sum(o => o.Quantity01);
+                    WarehouseInventorySum.QuantityInput01 = result.List.Sum(o => o.QuantityInput01);
+                    WarehouseInventorySum.QuantityOutput01 = result.List.Sum(o => o.QuantityOutput01);
+                    WarehouseInventorySum.QuantityBegin01 = result.List.Sum(o => o.QuantityBegin01);
+                    WarehouseInventorySum.QuantityEnd01 = result.List.Sum(o => o.QuantityEnd01);
+                    WarehouseInventorySum.QuantityStock01 = result.List.Sum(o => o.QuantityStock01);
+
+                    WarehouseInventorySum.Input02 = result.List[0].Input02;
+                    WarehouseInventorySum.Output02 = result.List[0].Output02;
+                    WarehouseInventorySum.Quantity02 = result.List.Sum(o => o.Quantity02);
+                    WarehouseInventorySum.QuantityInput02 = result.List.Sum(o => o.QuantityInput02);
+                    WarehouseInventorySum.QuantityOutput02 = result.List.Sum(o => o.QuantityOutput02);
+                    WarehouseInventorySum.QuantityBegin02 = result.List.Sum(o => o.QuantityBegin02);
+                    WarehouseInventorySum.QuantityEnd02 = result.List.Sum(o => o.QuantityEnd02);
+                    WarehouseInventorySum.QuantityStock02 = result.List.Sum(o => o.QuantityStock02);
+
+                    WarehouseInventorySum.Input03 = result.List[0].Input03;
+                    WarehouseInventorySum.Output03 = result.List[0].Output03;
+                    WarehouseInventorySum.Quantity03 = result.List.Sum(o => o.Quantity03);
+                    WarehouseInventorySum.QuantityInput03 = result.List.Sum(o => o.QuantityInput03);
+                    WarehouseInventorySum.QuantityOutput03 = result.List.Sum(o => o.QuantityOutput03);
+                    WarehouseInventorySum.QuantityBegin03 = result.List.Sum(o => o.QuantityBegin03);
+                    WarehouseInventorySum.QuantityEnd03 = result.List.Sum(o => o.QuantityEnd03);
+                    WarehouseInventorySum.QuantityStock03 = result.List.Sum(o => o.QuantityStock03);
+
+                    WarehouseInventorySum.Input04 = result.List[0].Input04;
+                    WarehouseInventorySum.Output04 = result.List[0].Output04;
+                    WarehouseInventorySum.Quantity04 = result.List.Sum(o => o.Quantity04);
+                    WarehouseInventorySum.QuantityInput04 = result.List.Sum(o => o.QuantityInput04);
+                    WarehouseInventorySum.QuantityOutput04 = result.List.Sum(o => o.QuantityOutput04);
+                    WarehouseInventorySum.QuantityBegin04 = result.List.Sum(o => o.QuantityBegin04);
+                    WarehouseInventorySum.QuantityEnd04 = result.List.Sum(o => o.QuantityEnd04);
+                    WarehouseInventorySum.QuantityStock04 = result.List.Sum(o => o.QuantityStock04);
+
+                    WarehouseInventorySum.Input05 = result.List[0].Input05;
+                    WarehouseInventorySum.Output05 = result.List[0].Output05;
+                    WarehouseInventorySum.Quantity05 = result.List.Sum(o => o.Quantity05);
+                    WarehouseInventorySum.QuantityInput05 = result.List.Sum(o => o.QuantityInput05);
+                    WarehouseInventorySum.QuantityOutput05 = result.List.Sum(o => o.QuantityOutput05);
+                    WarehouseInventorySum.QuantityBegin05 = result.List.Sum(o => o.QuantityBegin05);
+                    WarehouseInventorySum.QuantityEnd05 = result.List.Sum(o => o.QuantityEnd05);
+                    WarehouseInventorySum.QuantityStock05 = result.List.Sum(o => o.QuantityStock05);
+
+                    WarehouseInventorySum.Input06 = result.List[0].Input06;
+                    WarehouseInventorySum.Output06 = result.List[0].Output06;
+                    WarehouseInventorySum.Quantity06 = result.List.Sum(o => o.Quantity06);
+                    WarehouseInventorySum.QuantityInput06 = result.List.Sum(o => o.QuantityInput06);
+                    WarehouseInventorySum.QuantityOutput06 = result.List.Sum(o => o.QuantityOutput06);
+                    WarehouseInventorySum.QuantityBegin06 = result.List.Sum(o => o.QuantityBegin06);
+                    WarehouseInventorySum.QuantityEnd06 = result.List.Sum(o => o.QuantityEnd06);
+                    WarehouseInventorySum.QuantityStock06 = result.List.Sum(o => o.QuantityStock06);
+
+                    WarehouseInventorySum.Input07 = result.List[0].Input07;
+                    WarehouseInventorySum.Output07 = result.List[0].Output07;
+                    WarehouseInventorySum.Quantity07 = result.List.Sum(o => o.Quantity07);
+                    WarehouseInventorySum.QuantityInput07 = result.List.Sum(o => o.QuantityInput07);
+                    WarehouseInventorySum.QuantityOutput07 = result.List.Sum(o => o.QuantityOutput07);
+                    WarehouseInventorySum.QuantityBegin07 = result.List.Sum(o => o.QuantityBegin07);
+                    WarehouseInventorySum.QuantityEnd07 = result.List.Sum(o => o.QuantityEnd07);
+                    WarehouseInventorySum.QuantityStock07 = result.List.Sum(o => o.QuantityStock07);
+
+                    WarehouseInventorySum.Input08 = result.List[0].Input08;
+                    WarehouseInventorySum.Output08 = result.List[0].Output08;
+                    WarehouseInventorySum.Quantity08 = result.List.Sum(o => o.Quantity08);
+                    WarehouseInventorySum.QuantityInput08 = result.List.Sum(o => o.QuantityInput08);
+                    WarehouseInventorySum.QuantityOutput08 = result.List.Sum(o => o.QuantityOutput08);
+                    WarehouseInventorySum.QuantityBegin08 = result.List.Sum(o => o.QuantityBegin08);
+                    WarehouseInventorySum.QuantityEnd08 = result.List.Sum(o => o.QuantityEnd08);
+                    WarehouseInventorySum.QuantityStock08 = result.List.Sum(o => o.QuantityStock08);
+
+                    WarehouseInventorySum.Input09 = result.List[0].Input09;
+                    WarehouseInventorySum.Output09 = result.List[0].Output09;
+                    WarehouseInventorySum.Quantity09 = result.List.Sum(o => o.Quantity09);
+                    WarehouseInventorySum.QuantityInput09 = result.List.Sum(o => o.QuantityInput09);
+                    WarehouseInventorySum.QuantityOutput09 = result.List.Sum(o => o.QuantityOutput09);
+                    WarehouseInventorySum.QuantityBegin09 = result.List.Sum(o => o.QuantityBegin09);
+                    WarehouseInventorySum.QuantityEnd09 = result.List.Sum(o => o.QuantityEnd09);
+                    WarehouseInventorySum.QuantityStock09 = result.List.Sum(o => o.QuantityStock09);
+
+                    WarehouseInventorySum.Input10 = result.List[0].Input10;
+                    WarehouseInventorySum.Output10 = result.List[0].Output10;
+                    WarehouseInventorySum.Quantity10 = result.List.Sum(o => o.Quantity10);
+                    WarehouseInventorySum.QuantityInput10 = result.List.Sum(o => o.QuantityInput10);
+                    WarehouseInventorySum.QuantityOutput10 = result.List.Sum(o => o.QuantityOutput10);
+                    WarehouseInventorySum.QuantityBegin10 = result.List.Sum(o => o.QuantityBegin10);
+                    WarehouseInventorySum.QuantityEnd10 = result.List.Sum(o => o.QuantityEnd10);
+                    WarehouseInventorySum.QuantityStock10 = result.List.Sum(o => o.QuantityStock10);
+
+                    WarehouseInventorySum.Input11 = result.List[0].Input11;
+                    WarehouseInventorySum.Output11 = result.List[0].Output11;
+                    WarehouseInventorySum.Quantity11 = result.List.Sum(o => o.Quantity11);
+                    WarehouseInventorySum.QuantityInput11 = result.List.Sum(o => o.QuantityInput11);
+                    WarehouseInventorySum.QuantityOutput11 = result.List.Sum(o => o.QuantityOutput11);
+                    WarehouseInventorySum.QuantityBegin11 = result.List.Sum(o => o.QuantityBegin11);
+                    WarehouseInventorySum.QuantityEnd11 = result.List.Sum(o => o.QuantityEnd11);
+                    WarehouseInventorySum.QuantityStock11 = result.List.Sum(o => o.QuantityStock11);
+
+                    WarehouseInventorySum.Input12 = result.List[0].Input12;
+                    WarehouseInventorySum.Output12 = result.List[0].Output12;
+                    WarehouseInventorySum.Quantity12 = result.List.Sum(o => o.Quantity12);
+                    WarehouseInventorySum.QuantityInput12 = result.List.Sum(o => o.QuantityInput12);
+                    WarehouseInventorySum.QuantityOutput12 = result.List.Sum(o => o.QuantityOutput12);
+                    WarehouseInventorySum.QuantityBegin12 = result.List.Sum(o => o.QuantityBegin12);
+                    WarehouseInventorySum.QuantityEnd12 = result.List.Sum(o => o.QuantityEnd12);
+                    WarehouseInventorySum.QuantityStock12 = result.List.Sum(o => o.QuantityStock12);
+
+                    WarehouseInventorySum.Input13 = result.List[0].Input13;
+                    WarehouseInventorySum.Output13 = result.List[0].Output13;
+                    WarehouseInventorySum.Quantity13 = result.List.Sum(o => o.Quantity13);
+                    WarehouseInventorySum.QuantityInput13 = result.List.Sum(o => o.QuantityInput13);
+                    WarehouseInventorySum.QuantityOutput13 = result.List.Sum(o => o.QuantityOutput13);
+                    WarehouseInventorySum.QuantityBegin13 = result.List.Sum(o => o.QuantityBegin13);
+                    WarehouseInventorySum.QuantityEnd13 = result.List.Sum(o => o.QuantityEnd13);
+                    WarehouseInventorySum.QuantityStock13 = result.List.Sum(o => o.QuantityStock13);
+
+                    WarehouseInventorySum.Input14 = result.List[0].Input14;
+                    WarehouseInventorySum.Output14 = result.List[0].Output14;
+                    WarehouseInventorySum.Quantity14 = result.List.Sum(o => o.Quantity14);
+                    WarehouseInventorySum.QuantityInput14 = result.List.Sum(o => o.QuantityInput14);
+                    WarehouseInventorySum.QuantityOutput14 = result.List.Sum(o => o.QuantityOutput14);
+                    WarehouseInventorySum.QuantityBegin14 = result.List.Sum(o => o.QuantityBegin14);
+                    WarehouseInventorySum.QuantityEnd14 = result.List.Sum(o => o.QuantityEnd14);
+                    WarehouseInventorySum.QuantityStock14 = result.List.Sum(o => o.QuantityStock14);
+
+                    WarehouseInventorySum.Input15 = result.List[0].Input15;
+                    WarehouseInventorySum.Output15 = result.List[0].Output15;
+                    WarehouseInventorySum.Quantity15 = result.List.Sum(o => o.Quantity15);
+                    WarehouseInventorySum.QuantityInput15 = result.List.Sum(o => o.QuantityInput15);
+                    WarehouseInventorySum.QuantityOutput15 = result.List.Sum(o => o.QuantityOutput15);
+                    WarehouseInventorySum.QuantityBegin15 = result.List.Sum(o => o.QuantityBegin15);
+                    WarehouseInventorySum.QuantityEnd15 = result.List.Sum(o => o.QuantityEnd15);
+                    WarehouseInventorySum.QuantityStock15 = result.List.Sum(o => o.QuantityStock15);
+
+                    WarehouseInventorySum.Input16 = result.List[0].Input16;
+                    WarehouseInventorySum.Output16 = result.List[0].Output16;
+                    WarehouseInventorySum.Quantity16 = result.List.Sum(o => o.Quantity16);
+                    WarehouseInventorySum.QuantityInput16 = result.List.Sum(o => o.QuantityInput16);
+                    WarehouseInventorySum.QuantityOutput16 = result.List.Sum(o => o.QuantityOutput16);
+                    WarehouseInventorySum.QuantityBegin16 = result.List.Sum(o => o.QuantityBegin16);
+                    WarehouseInventorySum.QuantityEnd16 = result.List.Sum(o => o.QuantityEnd16);
+                    WarehouseInventorySum.QuantityStock16 = result.List.Sum(o => o.QuantityStock16);
+
+                    WarehouseInventorySum.Input17 = result.List[0].Input17;
+                    WarehouseInventorySum.Output17 = result.List[0].Output17;
+                    WarehouseInventorySum.Quantity17 = result.List.Sum(o => o.Quantity17);
+                    WarehouseInventorySum.QuantityInput17 = result.List.Sum(o => o.QuantityInput17);
+                    WarehouseInventorySum.QuantityOutput17 = result.List.Sum(o => o.QuantityOutput17);
+                    WarehouseInventorySum.QuantityBegin17 = result.List.Sum(o => o.QuantityBegin17);
+                    WarehouseInventorySum.QuantityEnd17 = result.List.Sum(o => o.QuantityEnd17);
+                    WarehouseInventorySum.QuantityStock17 = result.List.Sum(o => o.QuantityStock17);
+
+                    WarehouseInventorySum.Input18 = result.List[0].Input18;
+                    WarehouseInventorySum.Output18 = result.List[0].Output18;
+                    WarehouseInventorySum.Quantity18 = result.List.Sum(o => o.Quantity18);
+                    WarehouseInventorySum.QuantityInput18 = result.List.Sum(o => o.QuantityInput18);
+                    WarehouseInventorySum.QuantityOutput18 = result.List.Sum(o => o.QuantityOutput18);
+                    WarehouseInventorySum.QuantityBegin18 = result.List.Sum(o => o.QuantityBegin18);
+                    WarehouseInventorySum.QuantityEnd18 = result.List.Sum(o => o.QuantityEnd18);
+                    WarehouseInventorySum.QuantityStock18 = result.List.Sum(o => o.QuantityStock18);
+
+                    WarehouseInventorySum.Input19 = result.List[0].Input19;
+                    WarehouseInventorySum.Output19 = result.List[0].Output19;
+                    WarehouseInventorySum.Quantity19 = result.List.Sum(o => o.Quantity19);
+                    WarehouseInventorySum.QuantityInput19 = result.List.Sum(o => o.QuantityInput19);
+                    WarehouseInventorySum.QuantityOutput19 = result.List.Sum(o => o.QuantityOutput19);
+                    WarehouseInventorySum.QuantityBegin19 = result.List.Sum(o => o.QuantityBegin19);
+                    WarehouseInventorySum.QuantityEnd19 = result.List.Sum(o => o.QuantityEnd19);
+                    WarehouseInventorySum.QuantityStock19 = result.List.Sum(o => o.QuantityStock19);
+
+                    WarehouseInventorySum.Input20 = result.List[0].Input20;
+                    WarehouseInventorySum.Output20 = result.List[0].Output20;
+                    WarehouseInventorySum.Quantity20 = result.List.Sum(o => o.Quantity20);
+                    WarehouseInventorySum.QuantityInput20 = result.List.Sum(o => o.QuantityInput20);
+                    WarehouseInventorySum.QuantityOutput20 = result.List.Sum(o => o.QuantityOutput20);
+                    WarehouseInventorySum.QuantityBegin20 = result.List.Sum(o => o.QuantityBegin20);
+                    WarehouseInventorySum.QuantityEnd20 = result.List.Sum(o => o.QuantityEnd20);
+                    WarehouseInventorySum.QuantityStock20 = result.List.Sum(o => o.QuantityStock20);
+
+                    WarehouseInventorySum.Input21 = result.List[0].Input21;
+                    WarehouseInventorySum.Output21 = result.List[0].Output21;
+                    WarehouseInventorySum.Quantity21 = result.List.Sum(o => o.Quantity21);
+                    WarehouseInventorySum.QuantityInput21 = result.List.Sum(o => o.QuantityInput21);
+                    WarehouseInventorySum.QuantityOutput21 = result.List.Sum(o => o.QuantityOutput21);
+                    WarehouseInventorySum.QuantityBegin21 = result.List.Sum(o => o.QuantityBegin21);
+                    WarehouseInventorySum.QuantityEnd21 = result.List.Sum(o => o.QuantityEnd21);
+                    WarehouseInventorySum.QuantityStock21 = result.List.Sum(o => o.QuantityStock21);
+
+                    WarehouseInventorySum.Input22 = result.List[0].Input22;
+                    WarehouseInventorySum.Output22 = result.List[0].Output22;
+                    WarehouseInventorySum.Quantity22 = result.List.Sum(o => o.Quantity22);
+                    WarehouseInventorySum.QuantityInput22 = result.List.Sum(o => o.QuantityInput22);
+                    WarehouseInventorySum.QuantityOutput22 = result.List.Sum(o => o.QuantityOutput22);
+                    WarehouseInventorySum.QuantityBegin22 = result.List.Sum(o => o.QuantityBegin22);
+                    WarehouseInventorySum.QuantityEnd22 = result.List.Sum(o => o.QuantityEnd22);
+                    WarehouseInventorySum.QuantityStock22 = result.List.Sum(o => o.QuantityStock22);
+
+                    WarehouseInventorySum.Input23 = result.List[0].Input23;
+                    WarehouseInventorySum.Output23 = result.List[0].Output23;
+                    WarehouseInventorySum.Quantity23 = result.List.Sum(o => o.Quantity23);
+                    WarehouseInventorySum.QuantityInput23 = result.List.Sum(o => o.QuantityInput23);
+                    WarehouseInventorySum.QuantityOutput23 = result.List.Sum(o => o.QuantityOutput23);
+                    WarehouseInventorySum.QuantityBegin23 = result.List.Sum(o => o.QuantityBegin23);
+                    WarehouseInventorySum.QuantityEnd23 = result.List.Sum(o => o.QuantityEnd23);
+                    WarehouseInventorySum.QuantityStock23 = result.List.Sum(o => o.QuantityStock23);
+
+                    WarehouseInventorySum.Input24 = result.List[0].Input24;
+                    WarehouseInventorySum.Output24 = result.List[0].Output24;
+                    WarehouseInventorySum.Quantity24 = result.List.Sum(o => o.Quantity24);
+                    WarehouseInventorySum.QuantityInput24 = result.List.Sum(o => o.QuantityInput24);
+                    WarehouseInventorySum.QuantityOutput24 = result.List.Sum(o => o.QuantityOutput24);
+                    WarehouseInventorySum.QuantityBegin24 = result.List.Sum(o => o.QuantityBegin24);
+                    WarehouseInventorySum.QuantityEnd24 = result.List.Sum(o => o.QuantityEnd24);
+                    WarehouseInventorySum.QuantityStock24 = result.List.Sum(o => o.QuantityStock24);
+
+                    WarehouseInventorySum.Input25 = result.List[0].Input25;
+                    WarehouseInventorySum.Output25 = result.List[0].Output25;
+                    WarehouseInventorySum.Quantity25 = result.List.Sum(o => o.Quantity25);
+                    WarehouseInventorySum.QuantityInput25 = result.List.Sum(o => o.QuantityInput25);
+                    WarehouseInventorySum.QuantityOutput25 = result.List.Sum(o => o.QuantityOutput25);
+                    WarehouseInventorySum.QuantityBegin25 = result.List.Sum(o => o.QuantityBegin25);
+                    WarehouseInventorySum.QuantityEnd25 = result.List.Sum(o => o.QuantityEnd25);
+                    WarehouseInventorySum.QuantityStock25 = result.List.Sum(o => o.QuantityStock25);
+
+                    WarehouseInventorySum.Input26 = result.List[0].Input26;
+                    WarehouseInventorySum.Output26 = result.List[0].Output26;
+                    WarehouseInventorySum.Quantity26 = result.List.Sum(o => o.Quantity26);
+                    WarehouseInventorySum.QuantityInput26 = result.List.Sum(o => o.QuantityInput26);
+                    WarehouseInventorySum.QuantityOutput26 = result.List.Sum(o => o.QuantityOutput26);
+                    WarehouseInventorySum.QuantityBegin26 = result.List.Sum(o => o.QuantityBegin26);
+                    WarehouseInventorySum.QuantityEnd26 = result.List.Sum(o => o.QuantityEnd26);
+                    WarehouseInventorySum.QuantityStock26 = result.List.Sum(o => o.QuantityStock26);
+
+                    WarehouseInventorySum.Input27 = result.List[0].Input27;
+                    WarehouseInventorySum.Output27 = result.List[0].Output27;
+                    WarehouseInventorySum.Quantity27 = result.List.Sum(o => o.Quantity27);
+                    WarehouseInventorySum.QuantityInput27 = result.List.Sum(o => o.QuantityInput27);
+                    WarehouseInventorySum.QuantityOutput27 = result.List.Sum(o => o.QuantityOutput27);
+                    WarehouseInventorySum.QuantityBegin27 = result.List.Sum(o => o.QuantityBegin27);
+                    WarehouseInventorySum.QuantityEnd27 = result.List.Sum(o => o.QuantityEnd27);
+                    WarehouseInventorySum.QuantityStock27 = result.List.Sum(o => o.QuantityStock27);
+
+                    WarehouseInventorySum.Input28 = result.List[0].Input28;
+                    WarehouseInventorySum.Output28 = result.List[0].Output28;
+                    WarehouseInventorySum.Quantity28 = result.List.Sum(o => o.Quantity28);
+                    WarehouseInventorySum.QuantityInput28 = result.List.Sum(o => o.QuantityInput28);
+                    WarehouseInventorySum.QuantityOutput28 = result.List.Sum(o => o.QuantityOutput28);
+                    WarehouseInventorySum.QuantityBegin28 = result.List.Sum(o => o.QuantityBegin28);
+                    WarehouseInventorySum.QuantityEnd28 = result.List.Sum(o => o.QuantityEnd28);
+                    WarehouseInventorySum.QuantityStock28 = result.List.Sum(o => o.QuantityStock28);
+
+                    WarehouseInventorySum.Input29 = result.List[0].Input29;
+                    WarehouseInventorySum.Output29 = result.List[0].Output29;
+                    WarehouseInventorySum.Quantity29 = result.List.Sum(o => o.Quantity29);
+                    WarehouseInventorySum.QuantityInput29 = result.List.Sum(o => o.QuantityInput29);
+                    WarehouseInventorySum.QuantityOutput29 = result.List.Sum(o => o.QuantityOutput29);
+                    WarehouseInventorySum.QuantityBegin29 = result.List.Sum(o => o.QuantityBegin29);
+                    WarehouseInventorySum.QuantityEnd29 = result.List.Sum(o => o.QuantityEnd29);
+                    WarehouseInventorySum.QuantityStock29 = result.List.Sum(o => o.QuantityStock29);
+
+                    WarehouseInventorySum.Input30 = result.List[0].Input30;
+                    WarehouseInventorySum.Output30 = result.List[0].Output30;
+                    WarehouseInventorySum.Quantity30 = result.List.Sum(o => o.Quantity30);
+                    WarehouseInventorySum.QuantityInput30 = result.List.Sum(o => o.QuantityInput30);
+                    WarehouseInventorySum.QuantityOutput30 = result.List.Sum(o => o.QuantityOutput30);
+                    WarehouseInventorySum.QuantityBegin30 = result.List.Sum(o => o.QuantityBegin30);
+                    WarehouseInventorySum.QuantityEnd30 = result.List.Sum(o => o.QuantityEnd30);
+                    WarehouseInventorySum.QuantityStock30 = result.List.Sum(o => o.QuantityStock30);
+
+                    WarehouseInventorySum.Input31 = result.List[0].Input31;
+                    WarehouseInventorySum.Output31 = result.List[0].Output31;
+                    WarehouseInventorySum.Quantity31 = result.List.Sum(o => o.Quantity31);
+                    WarehouseInventorySum.QuantityInput31 = result.List.Sum(o => o.QuantityInput31);
+                    WarehouseInventorySum.QuantityOutput31 = result.List.Sum(o => o.QuantityOutput31);
+                    WarehouseInventorySum.QuantityBegin31 = result.List.Sum(o => o.QuantityBegin31);
+                    WarehouseInventorySum.QuantityEnd31 = result.List.Sum(o => o.QuantityEnd31);
+                    WarehouseInventorySum.QuantityStock31 = result.List.Sum(o => o.QuantityStock31);
+                    result.List.Add(WarehouseInventorySum);
+
+
+
+
+
+                    var Anchor = 1;
+                    var No = 0;
+                    for (var i = 1; i <= DayTotalOfMonth; i++)
+                    {
+                        var OutputName = $"Output{i:D2}";
+                        var proOutput = type.GetProperty(OutputName);
+                        if (proOutput != null && proOutput.CanRead)
+                        {
+                            var Output = proOutput.GetValue(WarehouseInventorySum);
+                            if (Output != null)
+                            {
+                                var Output00 = (string)Output;
+                                Output00 = Output00.ToLower();
+                                if (Output00 == "monday")
+                                {
+                                    No = No + 1;
+                                    var WarehouseInventoryWeek = new WarehouseInventory();
+                                    WarehouseInventoryWeek.SortOrder = 1;
+                                    WarehouseInventoryWeek.Quantity00 = 0;
+                                    WarehouseInventoryWeek.QuantityInput00 = 0;
+                                    WarehouseInventoryWeek.QuantityOutput00 = 0;
+                                    WarehouseInventoryWeek.QuantityBegin = 0;
+                                    WarehouseInventoryWeek.QuantityEnd = 0;
+                                    WarehouseInventoryWeek.QuantityStock = 0;
+                                    WarehouseInventoryWeek.Code = "WEEK " + $"{No:D2}";
+                                    WarehouseInventoryWeek.Name = "";
+
+
+                                    var InputName = $"Input{Anchor:D2}";
+                                    var proInput = type.GetProperty(InputName);
+                                    if (proInput != null && proInput.CanRead)
+                                    {
+                                        var Input = proInput.GetValue(WarehouseInventorySum);
+                                        if (Input != null)
+                                        {
+                                            var Input00 = (string)Input;
+                                            WarehouseInventoryWeek.Name = WarehouseInventoryWeek.Name + Input00;
+                                        }
+                                    }
+
+                                    var i00 = i - 1;
+                                    InputName = $"Input{i00:D2}";
+                                    proInput = type.GetProperty(InputName);
+                                    if (proInput != null && proInput.CanRead)
+                                    {
+                                        var Input = proInput.GetValue(WarehouseInventorySum);
+                                        if (Input != null)
+                                        {
+                                            var Input00 = (string)Input;
+                                            WarehouseInventoryWeek.Name = WarehouseInventoryWeek.Name + " ~ " + Input00;
+                                        }
+                                    }
+
+                                    for (var j = Anchor; j < i; j++)
+                                    {
+                                        var QuantityName = $"Quantity{j:D2}";
+                                        var proQuantity = type.GetProperty(QuantityName);
+                                        if (proQuantity != null && proQuantity.CanRead)
+                                        {
+                                            var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                            if (Quantity != null)
+                                            {
+                                                WarehouseInventoryWeek.Quantity00 = WarehouseInventoryWeek.Quantity00 + (decimal)Quantity;
+                                            }
+                                        }
+                                        QuantityName = $"QuantityInput{j:D2}";
+                                        proQuantity = type.GetProperty(QuantityName);
+                                        if (proQuantity != null && proQuantity.CanRead)
+                                        {
+                                            var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                            if (Quantity != null)
+                                            {
+                                                WarehouseInventoryWeek.QuantityInput00 = WarehouseInventoryWeek.QuantityInput00 + (decimal)Quantity;
+                                            }
+                                        }
+                                        QuantityName = $"QuantityOutput{j:D2}";
+                                        proQuantity = type.GetProperty(QuantityName);
+                                        if (proQuantity != null && proQuantity.CanRead)
+                                        {
+                                            var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                            if (Quantity != null)
+                                            {
+                                                WarehouseInventoryWeek.QuantityOutput00 = WarehouseInventoryWeek.QuantityOutput00 + (decimal)Quantity;
+                                            }
+                                        }
+                                        QuantityName = $"QuantityBegin{j:D2}";
+                                        proQuantity = type.GetProperty(QuantityName);
+                                        if (proQuantity != null && proQuantity.CanRead)
+                                        {
+                                            var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                            if (Quantity != null)
+                                            {
+                                                WarehouseInventoryWeek.QuantityBegin = WarehouseInventoryWeek.QuantityBegin + (decimal)Quantity;
+                                            }
+                                        }
+                                        QuantityName = $"QuantityEnd{j:D2}";
+                                        proQuantity = type.GetProperty(QuantityName);
+                                        if (proQuantity != null && proQuantity.CanRead)
+                                        {
+                                            var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                            if (Quantity != null)
+                                            {
+                                                WarehouseInventoryWeek.QuantityEnd = WarehouseInventoryWeek.QuantityEnd + (decimal)Quantity;
+                                            }
+                                        }
+                                        QuantityName = $"QuantityStock{j:D2}";
+                                        proQuantity = type.GetProperty(QuantityName);
+                                        if (proQuantity != null && proQuantity.CanRead)
+                                        {
+                                            var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                            if (Quantity != null)
+                                            {
+                                                WarehouseInventoryWeek.QuantityStock = WarehouseInventoryWeek.QuantityStock + (decimal)Quantity;
+                                            }
+                                        }
+                                    }
+                                    result.List01.Add(WarehouseInventoryWeek);
+                                    Anchor = i;
+                                }
+                            }
+                        }
+                    }
+                    if (Anchor < DayTotalOfMonth)
+                    {
+                        No = No + 1;
+                        var WarehouseInventoryWeek = new WarehouseInventory();
+                        WarehouseInventoryWeek.SortOrder = 1;
+                        WarehouseInventoryWeek.Quantity00 = 0;
+                        WarehouseInventoryWeek.QuantityInput00 = 0;
+                        WarehouseInventoryWeek.QuantityOutput00 = 0;
+                        WarehouseInventoryWeek.QuantityBegin = 0;
+                        WarehouseInventoryWeek.QuantityEnd = 0;
+                        WarehouseInventoryWeek.QuantityStock = 0;
+                        WarehouseInventoryWeek.Code = "WEEK " + $"{No:D2}";
+                        WarehouseInventoryWeek.Name = "";
+                        var InputName = $"Input{Anchor:D2}";
+                        var proInput = type.GetProperty(InputName);
+                        if (proInput != null && proInput.CanRead)
+                        {
+                            var Input = proInput.GetValue(WarehouseInventorySum);
+                            if (Input != null)
+                            {
+                                var Input00 = (string)Input;
+                                WarehouseInventoryWeek.Name = WarehouseInventoryWeek.Name + Input00;
+                            }
+                        }
+
+                        InputName = $"Input{DayTotalOfMonth:D2}";
+                        proInput = type.GetProperty(InputName);
+                        if (proInput != null && proInput.CanRead)
+                        {
+                            var Input = proInput.GetValue(WarehouseInventorySum);
+                            if (Input != null)
+                            {
+                                var Input00 = (string)Input;
+                                WarehouseInventoryWeek.Name = WarehouseInventoryWeek.Name + " ~ " + Input00;
+                            }
+                        }
+                        for (var j = Anchor; j < DayTotalOfMonth; j++)
+                        {
+                            var QuantityName = $"Quantity{j:D2}";
+                            var proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanRead)
+                            {
+                                var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                if (Quantity != null)
+                                {
+                                    WarehouseInventoryWeek.Quantity00 = WarehouseInventoryWeek.Quantity00 + (decimal)Quantity;
+                                }
+                            }
+                            QuantityName = $"QuantityInput{j:D2}";
+                            proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanRead)
+                            {
+                                var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                if (Quantity != null)
+                                {
+                                    WarehouseInventoryWeek.QuantityInput00 = WarehouseInventoryWeek.QuantityInput00 + (decimal)Quantity;
+                                }
+                            }
+                            QuantityName = $"QuantityOutput{j:D2}";
+                            proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanRead)
+                            {
+                                var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                if (Quantity != null)
+                                {
+                                    WarehouseInventoryWeek.QuantityOutput00 = WarehouseInventoryWeek.QuantityOutput00 + (decimal)Quantity;
+                                }
+                            }
+                            QuantityName = $"QuantityBegin{j:D2}";
+                            proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanRead)
+                            {
+                                var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                if (Quantity != null)
+                                {
+                                    WarehouseInventoryWeek.QuantityBegin = WarehouseInventoryWeek.QuantityBegin + (decimal)Quantity;
+                                }
+                            }
+                            QuantityName = $"QuantityEnd{j:D2}";
+                            proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanRead)
+                            {
+                                var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                if (Quantity != null)
+                                {
+                                    WarehouseInventoryWeek.QuantityEnd = WarehouseInventoryWeek.QuantityEnd + (decimal)Quantity;
+                                }
+                            }
+                            QuantityName = $"QuantityStock{j:D2}";
+                            proQuantity = type.GetProperty(QuantityName);
+                            if (proQuantity != null && proQuantity.CanRead)
+                            {
+                                var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                                if (Quantity != null)
+                                {
+                                    WarehouseInventoryWeek.QuantityStock = WarehouseInventoryWeek.QuantityStock + (decimal)Quantity;
+                                }
+                            }
+                        }
+                        result.List01.Add(WarehouseInventoryWeek);
+                    }
+
+                    result.BaseModel = WarehouseInventorySum;
+                    result.List02 = new List<WarehouseInventory>();
+                    for (var i = 1; i <= DayTotalOfMonth; i++)
+                    {
+                        var WarehouseInventoryChart = new WarehouseInventory();
+                        var QuantityName = $"QuantityBegin{i:D2}";
+                        var proQuantity = type.GetProperty(QuantityName);
+                        if (proQuantity != null && proQuantity.CanRead)
+                        {
+                            var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                            if (Quantity != null)
+                            {                               
+                                WarehouseInventoryChart.QuantityBegin = (decimal)Quantity;
+                            }
+                        }
+
+                        QuantityName = $"QuantityEnd{i:D2}";
+                        proQuantity = type.GetProperty(QuantityName);
+                        if (proQuantity != null && proQuantity.CanRead)
+                        {
+                            var Quantity = proQuantity.GetValue(WarehouseInventorySum);
+                            if (Quantity != null)
+                            {
+                                //WarehouseInventoryChart.QuantityEnd = (decimal)Quantity;
+                                var random = new Random();
+                                WarehouseInventoryChart.QuantityEnd = random.Next(0, 100);
+                            }
+                        }
+
+                        var InputName = $"Input{i:D2}";
+                        var proInput = type.GetProperty(InputName);
+                        if (proInput != null && proInput.CanRead)
+                        {
+                            var Input = proInput.GetValue(WarehouseInventorySum);
+                            if (Input != null)
+                            {
+                                var Input00 = (string)Input;
+                                WarehouseInventoryChart.Name = Input00;
+                            }
+                        }
+
+                                          
+                        result.List02.Add(WarehouseInventoryChart);
+                    }
+                }
+                result.List = result.List.OrderBy(o => o.SortOrder).OrderByDescending(o => o.Quantity00).ToList();
             }
             return result;
         }

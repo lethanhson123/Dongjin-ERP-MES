@@ -25,6 +25,7 @@
         public bool? IsFuture { get; set; }
         public bool? IsSync { get; set; }
         public bool? IsComplete { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
         public InvoiceInput()
         {
             Active = true;

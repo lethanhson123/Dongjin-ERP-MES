@@ -1,8 +1,9 @@
 ﻿namespace Service.Interface
 {
     public interface IMaterialService : IBaseService<Material>
-    {       
+    {        
         Task<BaseResult<Material>> CreateAutoAsync(BaseParameter<Material> BaseParameter);
+        Task<BaseResult<Material>> SyncCategoryMaterialNameAsync(BaseParameter<Material> BaseParameter);
         Task<BaseResult<Material>> SyncParentChildAsync(BaseParameter<Material> BaseParameter);
         Task<BaseResult<Material>> SyncByWarehouseAsync(BaseParameter<Material> BaseParameter);
         Task<BaseResult<Material>> GetByWarehouseInputIDToListAsync(BaseParameter<Material> BaseParameter);

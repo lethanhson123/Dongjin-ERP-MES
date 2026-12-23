@@ -8,6 +8,7 @@
         Task<BaseResult<CategoryLocation>> PrintByCategoryDepartmentIDAsync(BaseParameter<CategoryLocation> BaseParameter);
         Task<BaseResult<CategoryLocation>> PrintByParentIDAsync(BaseParameter<CategoryLocation> BaseParameter);
         Task<BaseResult<CategoryLocation>> CreateAutoAsync(BaseParameter<CategoryLocation> BaseParameter);
+        Task<BaseResult<CategoryLocation>> GetByCompanyID_AutoFromRackAsync(BaseParameter<CategoryLocation> BaseParameter);
     }
 }
 

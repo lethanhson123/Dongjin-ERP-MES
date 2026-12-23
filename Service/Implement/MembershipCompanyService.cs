@@ -78,6 +78,9 @@
         {
             var result = new BaseResult<MembershipCompany>();
             var ListCompany = await _CompanyRepository.GetByActiveToListAsync(true);
+            var ListCompanyID = ListCompany.Select(o => o.ID).ToList();
+            result.ListFilter = await _MembershipCompanyRepository.GetByCondition(o => o.ParentID == BaseParameter.ParentID && !ListCompanyID.Contains(o.CompanyID ?? 0)).ToListAsync();
+            await _MembershipCompanyRepository.RemoveRangeAsync(result.ListFilter);
             foreach (var Company in ListCompany)
             {
                 var MembershipCompany = new MembershipCompany();
@@ -88,6 +91,45 @@
                 await SaveAsync(BaseParameter);
             }
             result.List = await _MembershipCompanyRepository.GetByParentIDToListAsync(BaseParameter.ParentID.Value);
+            return result;
+        }
+        public virtual async Task<BaseResult<MembershipCompany>> CreateAutoAsync(BaseParameter<MembershipCompany> BaseParameter)
+        {
+            var result = new BaseResult<MembershipCompany>();
+            var ListMembership = await _MembershipRepository.GetAllToListAsync();
+            var ListCompany = await _CompanyRepository.GetByCondition(o => o.IsAll == true).ToListAsync();
+            var ListMembershipCompany = await _MembershipCompanyRepository.GetAllToListAsync();
+
+            var ListMembershipCompanyAdd = new List<MembershipCompany>();
+            var ListMembershipCompanyUpdate = new List<MembershipCompany>();
+
+            foreach (var Membership in ListMembership)
+            {
+                foreach (var Company in ListCompany)
+                {
+                    var MembershipCompany = new MembershipCompany();
+                    MembershipCompany.CompanyID = Company.ID;
+                    MembershipCompany.CompanyName = Company.Name;
+                    MembershipCompany.Name = Company.Name;
+                    MembershipCompany.Code = Company.Code;
+                    MembershipCompany.Description = Company.Description;
+                    MembershipCompany.FileName = Company.FileName;
+                    MembershipCompany.SortOrder = Company.SortOrder;
+                    MembershipCompany.ParentID = Membership.ID;
+                    MembershipCompany.Active = true;
+                    var MembershipCompanyCheck = ListMembershipCompany.FirstOrDefault(o => o.ParentID == MembershipCompany.ParentID && o.CompanyID == MembershipCompany.CompanyID);
+                    if (MembershipCompanyCheck == null)
+                    {
+                        ListMembershipCompanyAdd.Add(MembershipCompany);
+                    }
+                    else
+                    {
+                        ListMembershipCompanyUpdate.Add(MembershipCompany);
+                    }
+                }
+            }
+            await _MembershipCompanyRepository.AddRangeAsync(ListMembershipCompanyAdd);
+            await _MembershipCompanyRepository.UpdateRangeAsync(ListMembershipCompanyUpdate);
             return result;
         }
     }

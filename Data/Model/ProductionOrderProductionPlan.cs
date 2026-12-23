@@ -13,6 +13,9 @@
         public string? CategoryFamilyName { get; set; }
         public long? CategoryLineID { get; set; }
         public string? CategoryLineName { get; set; }
+        public long? CategoryDepartmentID { get; set; }
+        public string? CategoryDepartmentName { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
         public long? BOMID { get; set; }
         public string? BOMECN { get; set; }
         public string? BOMECNVersion { get; set; }

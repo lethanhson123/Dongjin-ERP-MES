@@ -26,6 +26,7 @@
         Task<BaseResult<T>> GetByNameAsync(BaseParameter<T> BaseParameter);
         BaseResult<T> GetByCode(BaseParameter<T> BaseParameter);
         Task<BaseResult<T>> GetByCodeAsync(BaseParameter<T> BaseParameter);
+        Task<BaseResult<T>> GetSortOrderAsync(BaseParameter<T> BaseParameter);
         BaseResult<T> GetAllToList();
         Task<BaseResult<T>> GetAllToListAsync();
         BaseResult<T> GetByIDToList(BaseParameter<T> BaseParameter);
@@ -48,6 +49,7 @@
         Task<BaseResult<T>> GetBySearchStringToListAsync(BaseParameter<T> BaseParameter);
         BaseResult<T> GetByPageAndPageSizeToList(BaseParameter<T> BaseParameter);
         Task<BaseResult<T>> GetByPageAndPageSizeToListAsync(BaseParameter<T> BaseParameter);
+        Task<BaseResult<T>> GetPagedListAsync(BaseParameter<T> BaseParameter);
         BaseResult<T> ExecuteNonQueryByStoredProcedure(string storedProcedureName, params SqlParameter[] parameters);
         Task<BaseResult<T>> ExecuteNonQueryByStoredProcedureAsync(string storedProcedureName, params SqlParameter[] parameters);
         BaseResult<T> GetByStoredProcedureToList(string storedProcedureName, params SqlParameter[] parameters);

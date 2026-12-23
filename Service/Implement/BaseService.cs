@@ -18,7 +18,31 @@
             BaseInitialization(model);
         }
         public virtual void BaseInitialization(T model)
+        {            
+        }
+
+        /// <summary>
+        /// Clamp the shared BaseModel text fields to their DB column widths so an over-long
+        /// value cannot silently truncate (or fault) at the database. Subclasses that override
+        /// Initialization call this via InitializationSave/Initialization.
+        /// </summary>
+        protected static void ApplyBaseFieldLengthLimits(T model)
         {
+            if (model == null) return;
+            model.Code = Clamp(model.Code, 200);
+            model.Name = Clamp(model.Name, 200);
+            model.Display = Clamp(model.Display, 200);
+            model.FileName = Clamp(model.FileName, 200);
+            model.CompanyName = Clamp(model.CompanyName, 200);
+            model.ParentName = Clamp(model.ParentName, 200);
+            model.Description = Clamp(model.Description, 2000);
+            model.Note = Clamp(model.Note, 2000);
+        }
+
+        private static string? Clamp(string? value, int maxLength)
+        {
+            if (string.IsNullOrEmpty(value) || value.Length <= maxLength) return value;
+            return value.Substring(0, maxLength);
         }
         public virtual T SetModelByModelCheck(T Model, T ModelCheck)
         {
@@ -33,6 +57,8 @@
                     Model.CreateDate = ModelCheck.CreateDate;
                     Model.Active = Model.Active ?? ModelCheck.Active;
                     Model.SortOrder = Model.SortOrder ?? ModelCheck.SortOrder;
+                    Model.CompanyID = Model.CompanyID ?? ModelCheck.CompanyID;
+                    Model.ParentID = Model.ParentID ?? ModelCheck.ParentID;
                 }
             }
             return Model;
@@ -91,6 +117,7 @@
         {
             var result = new BaseResult<T>();
             Initialization(BaseParameter.BaseModel);
+            ApplyBaseFieldLengthLimits(BaseParameter.BaseModel);
             result.Count = _repository.Add(BaseParameter.BaseModel);
             result.BaseModel = BaseParameter.BaseModel;
             return result;
@@ -99,6 +126,7 @@
         {
             var result = new BaseResult<T>();
             Initialization(BaseParameter.BaseModel);
+            ApplyBaseFieldLengthLimits(BaseParameter.BaseModel);
             result.Count = await _repository.AddAsync(BaseParameter.BaseModel);
             result.BaseModel = BaseParameter.BaseModel;
             return result;
@@ -107,6 +135,7 @@
         {
             var result = new BaseResult<T>();
             Initialization(BaseParameter.BaseModel);
+            ApplyBaseFieldLengthLimits(BaseParameter.BaseModel);
             result.Count = _repository.Update(BaseParameter.BaseModel);
             result.BaseModel = BaseParameter.BaseModel;
             return result;
@@ -115,6 +144,7 @@
         {
             var result = new BaseResult<T>();
             Initialization(BaseParameter.BaseModel);
+            ApplyBaseFieldLengthLimits(BaseParameter.BaseModel);
             result.Count = await _repository.UpdateAsync(BaseParameter.BaseModel);
             result.BaseModel = BaseParameter.BaseModel;
             return result;
@@ -209,6 +239,12 @@
         {
             var result = new BaseResult<T>();
             result.BaseModel = await _repository.GetByCodeAsync(BaseParameter.Name);
+            return result;
+        }
+        public virtual async Task<BaseResult<T>> GetSortOrderAsync(BaseParameter<T> BaseParameter)
+        {
+            var result = new BaseResult<T>();
+            result.BaseModel = await GetByCondition(o => 1 == 1).OrderByDescending(o => o.SortOrder).FirstOrDefaultAsync();
             return result;
         }
         public virtual BaseResult<T> GetAllToList()
@@ -365,6 +401,20 @@
         {
             var result = new BaseResult<T>();
             result.List = await _repository.GetByPageAndPageSizeToListAsync(BaseParameter.Page.Value, BaseParameter.PageSize.Value);
+            return result;
+        }
+
+        public virtual async Task<BaseResult<T>> GetPagedListAsync(BaseParameter<T> BaseParameter)
+        {
+            var result = new BaseResult<T>();
+            var pageIndex = Math.Max(0, BaseParameter.PageIndex ?? BaseParameter.Page ?? 0);
+            var pageSize = Math.Clamp(BaseParameter.PageSize ?? 20, 1, 500);
+            var query = _repository.GetByCondition(_ => true);
+            result.TotalCount = result.Count = await query.CountAsync();
+            result.PageIndex = pageIndex;
+            result.PageSize = pageSize;
+            result.List = await query.OrderBy(item => item.ID)
+                .Skip(pageIndex * pageSize).Take(pageSize).ToListAsync();
             return result;
         }
         public virtual BaseResult<T> ExecuteNonQueryByStoredProcedure(string storedProcedureName, params SqlParameter[] parameters)

@@ -10,6 +10,7 @@
         public string? CategoryUnitName { get; set; }
         public long? CategoryFamilyID { get; set; }
         public string? CategoryFamilyName { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
         public long? BOMID { get; set; }
         public string? BOMECN { get; set; }
         public string? BOMECNVersion { get; set; }

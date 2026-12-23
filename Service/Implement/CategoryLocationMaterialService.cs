@@ -72,56 +72,50 @@
         public virtual async Task<BaseResult<CategoryLocationMaterial>> CreateAutoAsync(BaseParameter<CategoryLocationMaterial> BaseParameter)
         {
             var result = new BaseResult<CategoryLocationMaterial>();
-            if (BaseParameter.CategoryDepartmentID > 0)
+            if (BaseParameter.CompanyID > 0 && BaseParameter.CategoryDepartmentID > 0)
             {
-                MySQLHelper.ERPSyncAsync02(GlobalHelper.ERP_MariaDBConectionString);
+                await MySQLHelper.ERPSyncAsync02(GlobalHelper.ERP_MariaDBConectionString);
                 var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.CategoryDepartmentID == BaseParameter.CategoryDepartmentID && o.Active == true && !string.IsNullOrEmpty(o.CategoryLocationName) && o.QuantityInventory > 0).ToListAsync();
                 if (ListWarehouseInputDetailBarcode.Count > 0)
                 {
+                    var ListCategoryLocationMaterialAdd = new List<CategoryLocationMaterial>();
                     var ListCategoryLocation = await _CategoryLocationRepository.GetByCondition(o => o.Active == true && o.CategoryDepartmentID == BaseParameter.CategoryDepartmentID).ToListAsync();
+                    var ListCategoryLocationID = ListCategoryLocation.Select(o => o.ID).Distinct().ToList();
+                    var ListCategoryLocationIDString = string.Join(",", ListCategoryLocationID);
+                    string sql = @"delete from CategoryLocationMaterial where ParentID in (" + ListCategoryLocationIDString + ")";
+                    await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
                     foreach (var CategoryLocation in ListCategoryLocation)
                     {
-                        string sql = @"delete from CategoryLocationMaterial where ParentID=" + CategoryLocation.ID;
-                        await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
-
                         var ListWarehouseInputDetailBarcodeCategoryLocation = ListWarehouseInputDetailBarcode.Where(o => o.CategoryLocationName == CategoryLocation.Name).ToList();
                         if (ListWarehouseInputDetailBarcodeCategoryLocation.Count > 0)
                         {
                             var ListWarehouseInputDetailBarcodeCategoryLocationMaterialName = ListWarehouseInputDetailBarcodeCategoryLocation.Select(o => o.MaterialName).Distinct().ToList();
                             foreach (var MaterialName in ListWarehouseInputDetailBarcodeCategoryLocationMaterialName)
                             {
-                                var CategoryLocationMaterial = await GetByCondition(o => o.ParentName == CategoryLocation.Name && o.MaterialName == MaterialName).FirstOrDefaultAsync();
-                                if (CategoryLocationMaterial == null)
-                                {
-                                    CategoryLocationMaterial = new CategoryLocationMaterial();
-                                }
+                                var CategoryLocationMaterial = new CategoryLocationMaterial();
+                                CategoryLocationMaterial.Active = true;
+                                CategoryLocationMaterial.CompanyID = BaseParameter.CompanyID;
                                 CategoryLocationMaterial.ParentID = CategoryLocation.ID;
                                 CategoryLocationMaterial.ParentName = CategoryLocation.Name;
                                 CategoryLocationMaterial.MaterialName = MaterialName;
-                                CategoryLocationMaterial.Count = ListWarehouseInputDetailBarcode.Where(o => o.CategoryLocationName == CategoryLocation.Name && o.MaterialName == MaterialName).ToList().Count;
-                                var BaseParameterCategoryLocationMaterial = new BaseParameter<CategoryLocationMaterial>();
-                                BaseParameterCategoryLocationMaterial.BaseModel = CategoryLocationMaterial;
-                                await SaveAsync(BaseParameterCategoryLocationMaterial);
+                                var ListWarehouseInputDetailBarcodeSub = ListWarehouseInputDetailBarcode.Where(o => o.CategoryLocationName == CategoryLocation.Name && o.MaterialName == MaterialName).ToList();
+                                CategoryLocationMaterial.Count = ListWarehouseInputDetailBarcodeSub.Count;
+                                CategoryLocationMaterial.Quantity = ListWarehouseInputDetailBarcodeSub.Sum(o => o.QuantityInventory);
+                                if (ListWarehouseInputDetailBarcodeSub.Count > 0)
+                                {
+                                    CategoryLocationMaterial.MaterialID = ListWarehouseInputDetailBarcodeSub[0].MaterialID;
+                                }
+                                ListCategoryLocationMaterialAdd.Add(CategoryLocationMaterial);
                             }
                         }
                     }
-
-                    //var ListWarehouseInputDetailBarcodeSub = ListWarehouseInputDetailBarcode.Where(o => !ListWarehouseInputDetailBarcodeID.Contains(o.ID)).ToList();
-                    //var ListWarehouseInputDetailBarcodeCategoryLocationMaterialIDSub = ListWarehouseInputDetailBarcodeSub.Select(o => o.MaterialID).Distinct().ToList();
-                    //foreach (var MaterialID in ListWarehouseInputDetailBarcodeCategoryLocationMaterialIDSub)
-                    //{
-                    //    var CategoryLocationMaterial = new CategoryLocationMaterial();
-                    //    CategoryLocationMaterial.ParentID = GlobalHelper.CategoryLocationID;
-                    //    CategoryLocationMaterial.MaterialID = MaterialID;
-                    //    CategoryLocationMaterial.Count = ListWarehouseInputDetailBarcodeSub.Where(o => o.MaterialID == MaterialID).ToList().Count;
-                    //    var BaseParameterCategoryLocationMaterial = new BaseParameter<CategoryLocationMaterial>();
-                    //    BaseParameterCategoryLocationMaterial.BaseModel = CategoryLocationMaterial;
-                    //    await SaveAsync(BaseParameterCategoryLocationMaterial);
-                    //}
+                    result.Count = await _CategoryLocationMaterialRepository.AddRangeAsync(ListCategoryLocationMaterialAdd);
                 }
             }
             return result;
         }
+
+
     }
 }
 

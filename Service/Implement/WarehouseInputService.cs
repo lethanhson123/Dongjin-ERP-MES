@@ -15,6 +15,7 @@
         private readonly IInvoiceInputRepository _InvoiceInputRepository;
         private readonly IInvoiceInputDetailRepository _InvoiceInputDetailRepository;
 
+
         private readonly IWarehouseOutputRepository _WarehouseOutputRepository;
         private readonly IWarehouseOutputDetailRepository _WarehouseOutputDetailRepository;
         private readonly IWarehouseOutputDetailBarcodeRepository _WarehouseOutputDetailBarcodeRepository;
@@ -36,6 +37,7 @@
             , IWarehouseInputDetailBarcodeMaterialService WarehouseInputDetailBarcodeMaterialService
             , IInvoiceInputRepository invoiceInputRepository
             , IInvoiceInputDetailRepository invoiceInputDetailRepository
+
             , IWarehouseOutputRepository WarehouseOutputRepository
             , IWarehouseOutputDetailRepository WarehouseOutputDetailRepository
             , IWarehouseOutputDetailBarcodeRepository WarehouseOutputDetailBarcodeRepository
@@ -60,6 +62,7 @@
             _WarehouseInputDetailBarcodeMaterialService = WarehouseInputDetailBarcodeMaterialService;
             _InvoiceInputRepository = invoiceInputRepository;
             _InvoiceInputDetailRepository = invoiceInputDetailRepository;
+
 
             _WarehouseOutputRepository = WarehouseOutputRepository;
             _WarehouseOutputDetailRepository = WarehouseOutputDetailRepository;
@@ -99,10 +102,13 @@
             {
                 var InvoiceInput = _InvoiceInputRepository.GetByID(model.InvoiceInputID.Value);
                 model.InvoiceInputName = InvoiceInput.Code;
+                model.OriginalEquipmentManufacturer = InvoiceInput.OriginalEquipmentManufacturer;
                 model.CompanyID = model.CompanyID ?? InvoiceInput.CustomerID;
                 model.Date = model.Date ?? InvoiceInput.DateETA;
                 model.Code = model.Code ?? model.InvoiceInputName;
                 model.TotalFinal = model.TotalFinal ?? InvoiceInput.TotalFinal;
+                model.ParentID = model.ParentID ?? InvoiceInput.ParentID;
+                model.ParentName = model.ParentName ?? InvoiceInput.ParentName;
             }
             if (model.WarehouseOutputID > 0)
             {
@@ -128,6 +134,8 @@
                 model.Date = model.Date ?? WarehouseOutput.Date;
                 model.Code = model.Code ?? WarehouseOutput.Code;
                 model.Name = model.Name ?? WarehouseOutput.Name;
+                model.ParentID = model.ParentID ?? WarehouseOutput.ParentID;
+                model.ParentName = model.ParentName ?? WarehouseOutput.ParentName;
 
                 model.CreateUserID = model.CreateUserID ?? WarehouseOutput.CreateUserID;
                 model.CreateUserCode = model.CreateUserCode ?? WarehouseOutput.CreateUserCode;
@@ -139,6 +147,8 @@
                     model.CreateUserID = WarehouseRequest.CreateUserID;
                     model.CreateUserCode = WarehouseRequest.CreateUserCode;
                     model.CreateUserName = WarehouseRequest.CreateUserName;
+                    model.ParentID = model.ParentID ?? WarehouseRequest.ParentID;
+                    model.ParentName = model.ParentName ?? WarehouseRequest.ParentName;
                 }
             }
             model.Date = model.Date ?? GlobalHelper.InitializationDateTime;
@@ -212,6 +222,8 @@
             model.Discount = model.Discount ?? GlobalHelper.InitializationNumber;
             model.TotalTax = model.Total * (model.Tax / 100);
             model.TotalDiscount = model.Total * (model.Discount / 100);
+
+
         }
         public virtual void InitializationSaveHookRack(WarehouseInput model)
         {
@@ -235,6 +247,51 @@
             model.Code = model.Code ?? model.Date.Value.ToString("yyyyMMddhhmmss") + model.Date.Value.Ticks.ToString();
             model.Name = model.Name ?? model.Code;
         }
+        public virtual void InitializationSaveFinishGoods_FA(WarehouseInput model)
+        {
+            BaseInitialization(model);
+
+            if (model.SupplierID > 0)
+            {
+                var CategoryDepartment = _CategoryDepartmentRepository.GetByID(model.SupplierID.Value);
+                model.SupplierName = CategoryDepartment.Name;
+            }
+            if (model.CustomerID > 0)
+            {
+                var CategoryDepartment = _CategoryDepartmentRepository.GetByID(model.CustomerID.Value);
+                model.CustomerName = CategoryDepartment.Name;
+            }
+            model.Date = model.Date ?? GlobalHelper.InitializationDateTime;
+            model.Year = model.Date.Value.Year;
+            model.Month = model.Date.Value.Month;
+            model.Day = model.Date.Value.Day;
+            model.Code = model.Code ?? model.InvoiceInputName;
+            model.Code = model.Code ?? model.Date.Value.ToString("yyyyMMddhhmmss") + model.Date.Value.Ticks.ToString();
+            model.Name = model.Name ?? model.Code;
+        }
+        public virtual void InitializationSaveFinishGoods_QC(WarehouseInput model)
+        {
+            BaseInitialization(model);
+
+            if (model.SupplierID > 0)
+            {
+                var CategoryDepartment = _CategoryDepartmentRepository.GetByID(model.SupplierID.Value);
+                model.SupplierName = CategoryDepartment.Name;
+            }
+            if (model.CustomerID > 0)
+            {
+                var CategoryDepartment = _CategoryDepartmentRepository.GetByID(model.CustomerID.Value);
+                model.CustomerName = CategoryDepartment.Name;
+            }
+            model.Date = model.Date ?? GlobalHelper.InitializationDateTime;
+            model.Year = model.Date.Value.Year;
+            model.Month = model.Date.Value.Month;
+            model.Day = model.Date.Value.Day;
+            model.Code = model.Code ?? model.InvoiceInputName;
+            model.Code = model.Code ?? model.Date.Value.ToString("yyyyMMddhhmmss") + model.Date.Value.Ticks.ToString();
+            model.Name = model.Name ?? model.Code;
+        }
+
         public override WarehouseInput SetModelByModelCheck(WarehouseInput Model, WarehouseInput ModelCheck)
         {
             if (ModelCheck != null)
@@ -361,6 +418,80 @@
             }
             return result;
         }
+        public virtual async Task<BaseResult<WarehouseInput>> SaveFinishGoods_FAAsync(BaseParameter<WarehouseInput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseInput>();
+            InitializationSaveFinishGoods_FA(BaseParameter.BaseModel);
+            var ModelCheck = new WarehouseInput();
+            ModelCheck = await GetByCondition(o => o.Code == BaseParameter.BaseModel.Code && o.CompanyID == BaseParameter.BaseModel.CompanyID).OrderBy(o => o.ID).FirstOrDefaultAsync();
+            SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
+            bool IsSave = true;
+            if (string.IsNullOrEmpty(BaseParameter.BaseModel.Code))
+            {
+                IsSave = false;
+            }
+            if (BaseParameter.BaseModel.SupplierID == null)
+            {
+                IsSave = false;
+            }
+            if (BaseParameter.BaseModel.CustomerID == null)
+            {
+                IsSave = false;
+            }
+            if (BaseParameter.BaseModel.CompanyID == null)
+            {
+                IsSave = false;
+            }
+            if (IsSave == true)
+            {
+                if (BaseParameter.BaseModel.ID > 0)
+                {
+                    result = await UpdateAsync(BaseParameter);
+                }
+                else
+                {
+                    result = await AddAsync(BaseParameter);
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseInput>> SaveFinishGoods_QCAsync(BaseParameter<WarehouseInput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseInput>();
+            InitializationSaveFinishGoods_QC(BaseParameter.BaseModel);
+            var ModelCheck = new WarehouseInput();
+            ModelCheck = await GetByCondition(o => o.Code == BaseParameter.BaseModel.Code && o.CompanyID == BaseParameter.BaseModel.CompanyID).OrderBy(o => o.ID).FirstOrDefaultAsync();
+            SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
+            bool IsSave = true;
+            if (string.IsNullOrEmpty(BaseParameter.BaseModel.Code))
+            {
+                IsSave = false;
+            }
+            if (BaseParameter.BaseModel.SupplierID == null)
+            {
+                IsSave = false;
+            }
+            if (BaseParameter.BaseModel.CustomerID == null)
+            {
+                IsSave = false;
+            }
+            if (BaseParameter.BaseModel.CompanyID == null)
+            {
+                IsSave = false;
+            }
+            if (IsSave == true)
+            {
+                if (BaseParameter.BaseModel.ID > 0)
+                {
+                    result = await UpdateAsync(BaseParameter);
+                }
+                else
+                {
+                    result = await AddAsync(BaseParameter);
+                }
+            }
+            return result;
+        }
         public override async Task<BaseResult<WarehouseInput>> RemoveAsync(BaseParameter<WarehouseInput> BaseParameter)
         {
             var result = new BaseResult<WarehouseInput>();
@@ -375,6 +506,23 @@
             result = await SyncInvoiceInputAsync(BaseParameter);
             await SyncWarehouseInputDetailAsync(BaseParameter);
             //await SyncWarehouseInputDetailBarcodeAsync(BaseParameter);
+            await SyncBySQLAsync(BaseParameter);
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseInput>> SyncBySQLAsync(BaseParameter<WarehouseInput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseInput>();
+            if (BaseParameter.BaseModel != null)
+            {
+                if (BaseParameter.BaseModel.ID > 0)
+                {
+                    if (BaseParameter.BaseModel.CustomerID > 0)
+                    {
+                        string sql = "update WarehouseInputDetailBarcode set CategoryDepartmentID=" + BaseParameter.BaseModel.CustomerID + " where ParentID=" + BaseParameter.BaseModel.ID;
+                        result.Message = await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+                    }
+                }
+            }
             return result;
         }
         public virtual async Task<BaseResult<WarehouseInput>> SyncWarehouseInputAsync(BaseParameter<WarehouseInput> BaseParameter)
@@ -439,8 +587,10 @@
                                             WarehouseInputDetail.MaterialID = item.MaterialID;
                                             WarehouseInputDetail.MaterialName = item.MaterialName;
                                             WarehouseInputDetail.QuantitySNP = item.QuantitySNP;
+                                            WarehouseInputDetail.IsSNP = item.IsSNP;
                                             WarehouseInputDetail.Display = item.Display;
                                             WarehouseInputDetail.Description = item.Description;
+                                            WarehouseInputDetail.Maker = item.Maker;
                                             var BaseParameterWarehouseInputDetail = new BaseParameter<WarehouseInputDetail>();
                                             BaseParameterWarehouseInputDetail.BaseModel = WarehouseInputDetail;
                                             await _WarehouseInputDetailService.SaveAsync(BaseParameterWarehouseInputDetail);
@@ -491,50 +641,6 @@
                                         BaseParameterWarehouseInputDetailBarcode.BaseModel = WarehouseInputDetailBarcode;
                                         await _WarehouseInputDetailBarcodeService.SaveAsync(BaseParameterWarehouseInputDetailBarcode);
                                     }
-
-                                    //var ListWarehouseOutputDetail = await _WarehouseOutputDetailRepository.GetByParentIDToListAsync(WarehouseOutput.ID);
-                                    //if (ListWarehouseOutputDetail != null && ListWarehouseOutputDetail.Count > 0)
-                                    //{
-                                    //    foreach (var WarehouseOutputDetail in ListWarehouseOutputDetail)
-                                    //    {
-                                    //        WarehouseInputDetail WarehouseInputDetail = new WarehouseInputDetail();
-                                    //        WarehouseInputDetail.ParentID = BaseParameter.BaseModel.ID;
-                                    //        WarehouseInputDetail.Active = WarehouseOutputDetail.Active;
-                                    //        WarehouseInputDetail.Barcode = WarehouseOutputDetail.Barcode;
-                                    //        WarehouseInputDetail.QuantityInvoice = WarehouseOutputDetail.QuantityActual;
-                                    //        WarehouseInputDetail.Quantity = WarehouseInputDetail.QuantityInvoice;
-                                    //        WarehouseInputDetail.Price = WarehouseOutputDetail.Price;
-                                    //        WarehouseInputDetail.Total = WarehouseOutputDetail.Total;
-                                    //        WarehouseInputDetail.TotalInvoice = WarehouseInputDetail.Total;
-                                    //        WarehouseInputDetail.CategoryUnitID = WarehouseOutputDetail.CategoryUnitID;
-                                    //        WarehouseInputDetail.MaterialID = WarehouseOutputDetail.MaterialID;
-                                    //        var BaseParameterWarehouseInputDetail = new BaseParameter<WarehouseInputDetail>();
-                                    //        BaseParameterWarehouseInputDetail.BaseModel = WarehouseInputDetail;
-                                    //        var BaseResultWarehouseInputDetail = await _WarehouseInputDetailService.SaveAsync(BaseParameterWarehouseInputDetail);
-                                    //        if (BaseResultWarehouseInputDetail != null)
-                                    //        {
-                                    //            if (BaseResultWarehouseInputDetail.BaseModel != null)
-                                    //            {
-                                    //                if (BaseResultWarehouseInputDetail.BaseModel.ID > 0)
-                                    //                {
-                                    //                    var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.ParentID == WarehouseOutputDetail.ParentID && o.MaterialID == WarehouseOutputDetail.MaterialID).ToListAsync();
-                                    //                    foreach (var WarehouseOutputDetailBarcode in ListWarehouseOutputDetailBarcode)
-                                    //                    {
-                                    //                        var WarehouseInputDetailBarcode = new WarehouseInputDetailBarcode();
-                                    //                        WarehouseInputDetailBarcode.ParentID = BaseResultWarehouseInputDetail.BaseModel.ParentID;
-                                    //                        WarehouseInputDetailBarcode.WarehouseInputDetailID = BaseResultWarehouseInputDetail.BaseModel.ID;
-                                    //                        WarehouseInputDetailBarcode.MaterialID = BaseResultWarehouseInputDetail.BaseModel.MaterialID;
-                                    //                        WarehouseInputDetailBarcode.Barcode = WarehouseOutputDetailBarcode.Barcode;
-                                    //                        WarehouseInputDetailBarcode.Quantity = WarehouseOutputDetailBarcode.Quantity;
-                                    //                        var BaseParameterWarehouseInputDetailBarcode = new BaseParameter<WarehouseInputDetailBarcode>();
-                                    //                        BaseParameterWarehouseInputDetailBarcode.BaseModel = WarehouseInputDetailBarcode;
-                                    //                        await _WarehouseInputDetailBarcodeService.SaveAsync(BaseParameterWarehouseInputDetailBarcode);
-                                    //                    }
-                                    //                }
-                                    //            }
-                                    //        }
-                                    //    }
-                                    //}
                                 }
                                 await _WarehouseInputRepository.UpdateAsync(BaseParameter.BaseModel);
                             }
@@ -577,17 +683,20 @@
         {
             var result = new BaseResult<WarehouseInput>();
             result.Count = 0;
-            var List = await _WarehouseInputDetailRepository.GetByParentIDToListAsync(BaseParameter.ID);
-            if (List != null && List.Count > 0)
+            var ListWarehouseInputDetail = await _WarehouseInputDetailRepository.GetByParentIDToListAsync(BaseParameter.ID);
+            for (var i = 0; i < ListWarehouseInputDetail.Count; i++)
             {
-                foreach (var item in List)
-                {
-                    BaseParameter<WarehouseInputDetail> BaseParameterWarehouseInputDetail = new BaseParameter<WarehouseInputDetail>();
-                    BaseParameterWarehouseInputDetail.ID = item.ID;
-                    var resultWarehouseInputDetail = await _WarehouseInputDetailService.RemoveAsync(BaseParameterWarehouseInputDetail);
-                    result.Count = result.Count + resultWarehouseInputDetail.Count;
-                }
+                ListWarehouseInputDetail[i].Active = false;
             }
+            await _WarehouseInputDetailRepository.UpdateRangeAsync(ListWarehouseInputDetail);
+
+            var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByParentIDToListAsync(BaseParameter.ID);
+            for (var i = 0; i < ListWarehouseInputDetailBarcode.Count; i++)
+            {
+                ListWarehouseInputDetailBarcode[i].Active = false;
+            }
+            await _WarehouseInputDetailBarcodeRepository.UpdateRangeAsync(ListWarehouseInputDetailBarcode);
+
             return result;
         }
         public virtual async Task<BaseResult<WarehouseInput>> GetByCustomerID_Active_IsCompleteToListAsync(BaseParameter<WarehouseInput> BaseParameter)
@@ -638,19 +747,37 @@
         public virtual async Task<BaseResult<WarehouseInput>> GetByMembershipID_Active_IsCompleteToListAsync(BaseParameter<WarehouseInput> BaseParameter)
         {
             var result = new BaseResult<WarehouseInput>();
+            //if (BaseParameter.MembershipID > 0)
+            //{
+            //    var ListMembershipDepartment = await _MembershipDepartmentRepository.GetByParentIDAndActiveToListAsync(BaseParameter.MembershipID.Value, true);
+            //    if (ListMembershipDepartment.Count > 0)
+            //    {
+            //        var ListMembershipDepartmentID = ListMembershipDepartment.Select(o => o.CategoryDepartmentID).ToList();
+            //        if (BaseParameter.IsComplete == true)
+            //        {
+            //            result.List = await GetByCondition(o => o.CustomerID != null && ListMembershipDepartmentID.Contains(o.CustomerID.Value) && o.Active == BaseParameter.Active && o.IsComplete == BaseParameter.IsComplete).ToListAsync();
+            //        }
+            //        else
+            //        {
+            //            result.List = await GetByCondition(o => o.CustomerID != null && ListMembershipDepartmentID.Contains(o.CustomerID.Value) && o.Active == BaseParameter.Active && o.IsComplete != true).ToListAsync();
+            //        }
+            //    }
+            //}
             if (BaseParameter.MembershipID > 0)
             {
                 var ListMembershipDepartment = await _MembershipDepartmentRepository.GetByParentIDAndActiveToListAsync(BaseParameter.MembershipID.Value, true);
                 if (ListMembershipDepartment.Count > 0)
                 {
                     var ListMembershipDepartmentID = ListMembershipDepartment.Select(o => o.CategoryDepartmentID).ToList();
+                    var ListDepartment = await _CategoryDepartmentRepository.GetByCondition(o => ListMembershipDepartmentID.Contains(o.ID) && o.Active == true && o.IsSync == true).ToListAsync();
+                    var ListDepartmentID = ListDepartment.Select(o => o.ID).ToList();
                     if (BaseParameter.IsComplete == true)
                     {
-                        result.List = await GetByCondition(o => o.CustomerID != null && ListMembershipDepartmentID.Contains(o.CustomerID.Value) && o.Active == BaseParameter.Active && o.IsComplete == BaseParameter.IsComplete).ToListAsync();
+                        result.List = await GetByCondition(o => ListDepartmentID.Contains(o.CustomerID ?? 0) && o.Active == BaseParameter.Active && o.IsComplete == BaseParameter.IsComplete).ToListAsync();
                     }
                     else
                     {
-                        result.List = await GetByCondition(o => o.CustomerID != null && ListMembershipDepartmentID.Contains(o.CustomerID.Value) && o.Active == BaseParameter.Active && o.IsComplete != true).ToListAsync();
+                        result.List = await GetByCondition(o => ListDepartmentID.Contains(o.CustomerID ?? 0) && o.Active == BaseParameter.Active && o.IsComplete != true).ToListAsync();
                     }
                 }
             }
@@ -806,12 +933,11 @@
                                 {
                                     result.IsCheck = false;
                                     WarehouseInputDetailBarcode.UpdateUserID = BaseParameter.UpdateUserID;
-                                    //WarehouseInputDetailBarcode.DateScan = GlobalHelper.InitializationDateTime;
                                     WarehouseInputDetailBarcode.Active = true;
                                     WarehouseInputDetailBarcode.IsScan = true;
                                     var BaseParameterWarehouseInputDetailBarcode = new BaseParameter<WarehouseInputDetailBarcode>();
                                     BaseParameterWarehouseInputDetailBarcode.BaseModel = WarehouseInputDetailBarcode;
-                                    await _WarehouseInputDetailBarcodeService.SaveAsync(BaseParameterWarehouseInputDetailBarcode);
+                                    await _WarehouseInputDetailBarcodeService.SaveWarehouseAsync(BaseParameterWarehouseInputDetailBarcode);
                                 }
                             }
                         }
@@ -823,19 +949,12 @@
         public virtual async Task<BaseResult<WarehouseInput>> CreateAutoAsync(BaseParameter<WarehouseInput> BaseParameter)
         {
             var result = new BaseResult<WarehouseInput>();
-
-            int pageSize = 10;
-            DateTime Now = new DateTime(2026, 3, 22);
-            var ListWarehouseInput = await GetByCondition(o => o.Active == true && o.WarehouseOutputID > 0 && o.Date != null && o.Date.Value.Date == Now.Date).OrderByDescending(o => o.Date).Skip(BaseParameter.Year.Value * pageSize).Take(pageSize).ToListAsync();
-            //var ListWarehouseInput = await GetByCondition(o => o.Active == true && o.WarehouseOutputID > 0 && o.Date != null && o.Date.Value.Date >= Now.Date).OrderBy(o => o.Date).ToListAsync();
-            //var ListWarehouseInput = await GetByCondition(o => o.ID == 8260).ToListAsync();
-            foreach (var item in ListWarehouseInput)
+            var ListWarehouseInputDetail = await _WarehouseInputDetailService.GetByCondition(o => o.ParentID == 18202 && o.QuantityGAP < 0).OrderBy(o => o.QuantityGAP).ToListAsync();
+            foreach (var WarehouseInputDetail in ListWarehouseInputDetail)
             {
-                item.Active = true;
-                item.IsComplete = true;
-                item.IsSync = false;
-                BaseParameter.BaseModel = item;
-                await SaveAsync(BaseParameter);
+                var BaseParameterWarehouseInputDetail = new BaseParameter<WarehouseInputDetail>();
+                BaseParameterWarehouseInputDetail.BaseModel = WarehouseInputDetail;
+                await _WarehouseInputDetailService.SaveAsync(BaseParameterWarehouseInputDetail);
             }
             return result;
         }
@@ -1259,6 +1378,39 @@
                             }
                         }
                     }
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseInput>> GetByCompanyID_IQCAsync(BaseParameter<WarehouseInput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseInput>();
+            result.List = new List<WarehouseInput>();
+            if (BaseParameter.CompanyID > 0)
+            {
+                BaseParameter.CategoryDepartmentID = 23;
+                switch (BaseParameter.CompanyID)
+                {
+                    case 17:
+                        BaseParameter.CategoryDepartmentID = 188;
+                        break;
+                }
+                result.List = await GetByCondition(o => o.Active == true && o.IsQC != true && o.CompanyID == BaseParameter.CompanyID && o.CustomerID == BaseParameter.CategoryDepartmentID).OrderBy(o => o.Date).ToListAsync();
+                //result.List = await GetByCondition(o => o.Active == true && o.IsQC != true && o.IsComplete != true && o.CompanyID == BaseParameter.CompanyID && o.CustomerID == BaseParameter.CategoryDepartmentID).OrderBy(o => o.Date).ToListAsync();
+                if (result.List.Count > 0)
+                {
+                    var ListID = result.List.Select(o => o.ID).Distinct().ToList();
+                    var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => ListID.Contains(o.ParentID ?? 0) && o.Quantity > 0).ToListAsync();
+                    foreach (var WarehouseInput in result.List)
+                    {
+                        var ListWarehouseInputDetailBarcodeSub = ListWarehouseInputDetailBarcode.Where(o => o.ParentID == WarehouseInput.ID).ToList();
+                        WarehouseInput.Quantity = ListWarehouseInputDetailBarcodeSub.Count;
+                        WarehouseInput.QuantityBox = WarehouseInput.Quantity / 2;
+                        WarehouseInput.QuantityActual = ListWarehouseInputDetailBarcodeSub.Where(o => o.IsQC == true).ToList().Count;
+                        WarehouseInput.QuantityGAP = WarehouseInput.QuantityBox - WarehouseInput.QuantityActual;
+                        WarehouseInput.IsQC = false;
+                    }
+                    await _WarehouseInputRepository.UpdateRangeAsync(result.List);
                 }
             }
             return result;

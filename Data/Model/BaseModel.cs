@@ -4,7 +4,7 @@
     {
         [Key]
         [Required]
-        public long ID { get; set; }
+        public long ID { get; set; }      
         public long? ParentID { get; set; }
         public string? ParentName { get; set; }
         public DateTime? CreateDate { get; set; }
@@ -28,6 +28,7 @@
         public string? CompanyName { get; set; }
         public BaseModel()
         {
+            UpdateDate = GlobalHelper.InitializationDateTime;
         }
     }
 }

@@ -3,6 +3,7 @@
     public partial class ProductionOrderSPSTOrder : BaseModel
     {
         public long? ProductionOrderProductionPlanSemiID { get; set; }
+        public long? ProductionOrderOutputScheduleID { get; set; }
         public long? BOMID01 { get; set; }
         public string? BOMECN01 { get; set; }
         public string? BOMECNVersion01 { get; set; }
@@ -19,6 +20,7 @@
         public long? MaterialID { get; set; }
         public string? MaterialCode { get; set; }
         public string? MaterialName { get; set; }
+        public string? WorkOrder { get; set; }
         public string? Project { get; set; }
         public int? QuantityTotal { get; set; }
         public int? Quantity { get; set; }

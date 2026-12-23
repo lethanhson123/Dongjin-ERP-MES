@@ -2,6 +2,7 @@
 {
     public partial class InvoiceInputDetail : BaseModel
     {
+        public bool? IsSNP { get; set; }
         public bool? IsNew { get; set; }
         public long? MaterialID { get; set; }
         public string? MaterialName { get; set; }
@@ -28,6 +29,8 @@
         public decimal? Coefficient { get; set; }
         public string? PalletNo { get; set; }
         public string? ShippedNo { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
+        public string? Maker { get; set; }
         public InvoiceInputDetail()
         {
             Active = true;

@@ -17,6 +17,9 @@
         Task<BaseResult<WarehouseInput>> SyncFromMES_C03ByCompanyID_Action_IDAsync(BaseParameter<WarehouseInput> BaseParameter);
         Task<BaseResult<WarehouseInput>> SyncFromMESByCompanyID_CategoryDepartmentIDAsync(BaseParameter<WarehouseInput> BaseParameter);
         Task<BaseResult<WarehouseInput>> SaveHookRackAsync(BaseParameter<WarehouseInput> BaseParameter);
+        Task<BaseResult<WarehouseInput>> SaveFinishGoods_FAAsync(BaseParameter<WarehouseInput> BaseParameter);
+        Task<BaseResult<WarehouseInput>> SaveFinishGoods_QCAsync(BaseParameter<WarehouseInput> BaseParameter);
+        Task<BaseResult<WarehouseInput>> GetByCompanyID_IQCAsync(BaseParameter<WarehouseInput> BaseParameter);
     }
 }
 

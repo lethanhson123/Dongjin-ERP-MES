@@ -50,6 +50,8 @@
         public string? CategoryFamilyName { get; set; }
         public long? CategoryCompanyID { get; set; }
         public string? CategoryCompanyName { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
+        public string? Maker { get; set; }
         public WarehouseInputDetail()
         {
             Active = false;

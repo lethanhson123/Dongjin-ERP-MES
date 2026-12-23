@@ -8,6 +8,18 @@
     {
     _context = context;
     }
+
+    public async Task<List<Company>> GetActiveCompaniesAsync(long? companyId = null)
+    {
+        var query = _context.Company
+            .AsNoTracking()
+            .Where(company => company.Active == true);
+
+        if (companyId.HasValue)
+            query = query.Where(company => company.CompanyID == companyId.Value);
+
+        return await query.OrderBy(company => company.SortOrder).ToListAsync();
+    }
     }
     }
 

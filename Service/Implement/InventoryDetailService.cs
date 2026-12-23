@@ -7,11 +7,15 @@
         private readonly IWebHostEnvironment _WebHostEnvironment;
         private readonly IInventoryDetailBarcodeRepository _InventoryDetailBarcodeRepository;
         private readonly IInventoryRepository _InventoryRepository;
+        private readonly IWarehouseInputDetailBarcodeRepository _WarehouseInputDetailBarcodeRepository;
+        private readonly IWarehouseOutputDetailBarcodeRepository _WarehouseOutputDetailBarcodeRepository;
 
         public InventoryDetailService(IInventoryDetailRepository InventoryDetailRepository
             , IWebHostEnvironment WebHostEnvironment
             , IInventoryDetailBarcodeRepository inventoryDetailBarcodeRepository
             , IInventoryRepository InventoryRepository
+            , IWarehouseInputDetailBarcodeRepository WarehouseInputDetailBarcodeRepository
+            , IWarehouseOutputDetailBarcodeRepository WarehouseOutputDetailBarcodeRepository
 
             ) : base(InventoryDetailRepository)
         {
@@ -19,6 +23,8 @@
             _WebHostEnvironment = WebHostEnvironment;
             _InventoryDetailBarcodeRepository = inventoryDetailBarcodeRepository;
             _InventoryRepository = InventoryRepository;
+            _WarehouseInputDetailBarcodeRepository = WarehouseInputDetailBarcodeRepository;
+            _WarehouseOutputDetailBarcodeRepository = WarehouseOutputDetailBarcodeRepository;
         }
         public override void InitializationSave(InventoryDetail model)
         {
@@ -89,54 +95,59 @@
             result.List = new List<InventoryDetail>();
             if (BaseParameter.ParentID > 0)
             {
-                var ListInventoryDetailBarcode = new List<InventoryDetailBarcode>();
+                var Inventory = _InventoryRepository.GetByID(BaseParameter.ParentID.Value);
+                if (Inventory.ID > 0)
+                {
+                    var ListInventoryDetailBarcode = await _InventoryDetailBarcodeRepository.GetByCondition(o => o.ParentID == BaseParameter.ParentID && o.Active == true).ToListAsync();
 
-                if (!string.IsNullOrEmpty(BaseParameter.SearchString))
-                {
-                    BaseParameter.SearchString = BaseParameter.SearchString.Trim();
-                    ListInventoryDetailBarcode = await _InventoryDetailBarcodeRepository.GetByCondition(o => o.ParentID == BaseParameter.ParentID && o.Active == true && o.Week > 0 && o.Week.ToString() == BaseParameter.SearchString).ToListAsync();
-                }
-                else
-                {
-                    ListInventoryDetailBarcode = await _InventoryDetailBarcodeRepository.GetByCondition(o => o.ParentID == BaseParameter.ParentID && o.Active == true).ToListAsync();
-                }
-                if (ListInventoryDetailBarcode.Count > 0)
-                {
-                    string sql = @"DELETE from InventoryDetail WHERE ParentID=" + BaseParameter.ParentID;
-                    await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
-                    var ListInventoryDetailBarcodeWeek = ListInventoryDetailBarcode.Select(o => o.Week).Distinct().OrderBy(o => o).ToList();
-                    foreach (var Week in ListInventoryDetailBarcodeWeek)
+                    if (ListInventoryDetailBarcode.Count > 0)
                     {
-                        var ListInventoryDetailBarcodeSub = ListInventoryDetailBarcode.Where(o => o.Week == Week).OrderByDescending(o => o.Date01).ToList();
-                        if (ListInventoryDetailBarcodeSub.Count > 0)
+                        string sql = @"DELETE from InventoryDetail WHERE ParentID=" + BaseParameter.ParentID;
+                        await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+                        var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.Active == true && o.CategoryDepartmentID == Inventory.SupplierID).ToListAsync();
+                        var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.Active == true && o.CategoryDepartmentID == Inventory.SupplierID).ToListAsync();
+                        var ListInventoryDetailBarcodeWeek = ListInventoryDetailBarcode.Select(o => o.Week).Distinct().OrderBy(o => o).ToList();
+                        foreach (var Week in ListInventoryDetailBarcodeWeek)
                         {
-                            InventoryDetail InventoryDetail = new InventoryDetail();
-                            InventoryDetail.IsExport = true;
-                            InventoryDetail.Active = true;
-                            InventoryDetail.ParentID = BaseParameter.ParentID;
-                            InventoryDetail.UpdateUserCode = ListInventoryDetailBarcodeSub[0].UpdateUserCode01;
-                            InventoryDetail.UpdateUserName = ListInventoryDetailBarcodeSub[0].UpdateUserName01;
-                            InventoryDetail.CreateDate = ListInventoryDetailBarcodeSub[0].Date01;
-                            var ListInventoryDetailBarcodeSubMaterialName = ListInventoryDetailBarcodeSub.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList();
-                            if (ListInventoryDetailBarcodeSubMaterialName.Count > 1)
+                            var ListInventoryDetailBarcodeSub = ListInventoryDetailBarcode.Where(o => o.Week == Week).OrderByDescending(o => o.Date01).ToList();
+                            if (ListInventoryDetailBarcodeSub.Count > 0)
                             {
-                                InventoryDetail.Active = false;
+                                var InventoryDetailBarcode0 = ListInventoryDetailBarcodeSub.Where(o => !string.IsNullOrEmpty(o.UpdateUserCode01)).FirstOrDefault();
+                                if (InventoryDetailBarcode0 == null)
+                                {
+                                    InventoryDetailBarcode0 = ListInventoryDetailBarcodeSub[0];
+                                }
+                                InventoryDetail InventoryDetail = new InventoryDetail();
+                                InventoryDetail.IsExport = true;
+                                InventoryDetail.Active = true;
+                                InventoryDetail.ParentID = Inventory.ID;
+                                InventoryDetail.CategoryDepartmentID = Inventory.SupplierID;
+                                InventoryDetail.CategoryDepartmentName = Inventory.SupplierName;
+
+                                InventoryDetail.UpdateUserCode = InventoryDetailBarcode0.UpdateUserCode01;
+                                InventoryDetail.UpdateUserName = InventoryDetailBarcode0.UpdateUserName01;
+                                InventoryDetail.CreateDate = InventoryDetailBarcode0.Date01;
+                                var ListInventoryDetailBarcodeSubMaterialName = ListInventoryDetailBarcodeSub.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList();
+                                if (ListInventoryDetailBarcodeSubMaterialName.Count > 1)
+                                {
+                                    InventoryDetail.Active = false;
+                                }
+                                InventoryDetail.MaterialName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList());
+                                InventoryDetail.CategoryLocationName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.CategoryLocationName).Distinct().OrderBy(o => o).ToList());
+                                InventoryDetail.FileName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.FileName).Distinct().OrderBy(o => o).ToList());
+                                InventoryDetail.Note = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.Note).Distinct().OrderBy(o => o).ToList());
+                                InventoryDetail.Week = Week;
+                                InventoryDetail.Quantity = ListInventoryDetailBarcodeSub.Sum(o => o.Quantity) ?? 0;
+                                InventoryDetail.QuantityActual = ListInventoryDetailBarcodeSub.Sum(o => o.Quantity01 ?? 0);
+                                InventoryDetail.QuantityGAP = InventoryDetail.Quantity - InventoryDetail.QuantityActual;
+
+                                Initialization2026(InventoryDetail, ListWarehouseInputDetailBarcode, ListWarehouseOutputDetailBarcode, result.List);
+
+                                result.List.Add(InventoryDetail);
                             }
-                            InventoryDetail.MaterialName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList());
-                            InventoryDetail.CategoryLocationName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.CategoryLocationName).Distinct().OrderBy(o => o).ToList());
-                            InventoryDetail.FileName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.FileName).Distinct().OrderBy(o => o).ToList());
-                            InventoryDetail.Note = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.Note).Distinct().OrderBy(o => o).ToList());
-                            InventoryDetail.Week = Week;
-                            InventoryDetail.Quantity = ListInventoryDetailBarcodeSub.Sum(o => o.Quantity) ?? 0;
-                            InventoryDetail.QuantityActual = ListInventoryDetailBarcodeSub.Sum(o => o.Quantity01 ?? 0);
-                            InventoryDetail.QuantityGAP = InventoryDetail.Quantity - InventoryDetail.QuantityActual;
-                            result.List.Add(InventoryDetail);
-                            //BaseParameter<InventoryDetail> BaseParameterInventoryDetail = new BaseParameter<InventoryDetail>();
-                            //BaseParameterInventoryDetail.BaseModel = InventoryDetail;
-                            //await SaveAsync(BaseParameterInventoryDetail);
                         }
+                        await _InventoryDetailRepository.AddRangeAsync(result.List);
                     }
-                    await _InventoryDetailRepository.AddRangeAsync(result.List);
                 }
             }
             return result;
@@ -147,60 +158,166 @@
             result.List = new List<InventoryDetail>();
             if (BaseParameter.ParentID > 0)
             {
-                var ListInventoryDetailBarcode = new List<InventoryDetailBarcode>();
-
-                if (!string.IsNullOrEmpty(BaseParameter.SearchString))
+                var Inventory = _InventoryRepository.GetByID(BaseParameter.ParentID.Value);
+                if (Inventory.ID > 0)
                 {
-                    BaseParameter.SearchString = BaseParameter.SearchString.Trim();
-                    ListInventoryDetailBarcode = await _InventoryDetailBarcodeRepository.GetByCondition(o => o.ParentID == BaseParameter.ParentID && o.Active == true && o.Week > 0 && o.Week.ToString() == BaseParameter.SearchString).ToListAsync();
-                }
-                else
-                {
-                    ListInventoryDetailBarcode = await _InventoryDetailBarcodeRepository.GetByCondition(o => o.ParentID == BaseParameter.ParentID && o.Active == true).ToListAsync();
-                }
-                if (ListInventoryDetailBarcode.Count > 0)
-                {
-                    string sql = @"DELETE from InventoryDetail WHERE ParentID=" + BaseParameter.ParentID;
-                    await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
-                    var ListInventoryDetailBarcodeCategoryLocationName = ListInventoryDetailBarcode.Select(o => o.CategoryLocationName).Distinct().OrderBy(o => o).ToList();
-                    var ListInventoryDetailBarcodeMaterialName = ListInventoryDetailBarcode.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList();
-                    foreach (var CategoryLocationName in ListInventoryDetailBarcodeCategoryLocationName)
+                    var ListInventoryDetailBarcode = await _InventoryDetailBarcodeRepository.GetByCondition(o => o.ParentID == BaseParameter.ParentID && o.Active == true).ToListAsync();
+                    if (ListInventoryDetailBarcode.Count > 0)
                     {
-                        foreach (var MaterialName in ListInventoryDetailBarcodeMaterialName)
+                        string sql = @"DELETE FROM InventoryDetail WHERE ParentID=" + BaseParameter.ParentID;
+                        await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+                        var ListInventoryDetailBarcodeCategoryLocationName = ListInventoryDetailBarcode.Select(o => o.CategoryLocationName).Distinct().OrderBy(o => o).ToList();
+                        var ListInventoryDetailBarcodeMaterialName = ListInventoryDetailBarcode.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList();
+                        var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.Active == true && o.CategoryDepartmentID == Inventory.SupplierID && ListInventoryDetailBarcodeMaterialName.Contains(o.MaterialName)).ToListAsync();
+                        var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.Active == true && o.CategoryDepartmentID == Inventory.SupplierID && ListInventoryDetailBarcodeMaterialName.Contains(o.MaterialName)).ToListAsync();
+                        foreach (var CategoryLocationName in ListInventoryDetailBarcodeCategoryLocationName)
                         {
-                            var ListInventoryDetailBarcodeSub = ListInventoryDetailBarcode.Where(o => o.CategoryLocationName == CategoryLocationName && o.MaterialName == MaterialName).OrderByDescending(o => o.Date01).ToList();
-                            if (ListInventoryDetailBarcodeSub.Count > 0)
+                            foreach (var MaterialName in ListInventoryDetailBarcodeMaterialName)
                             {
-                                InventoryDetail InventoryDetail = new InventoryDetail();
-                                InventoryDetail.IsExport = true;
-                                InventoryDetail.Active = true;
-                                InventoryDetail.ParentID = BaseParameter.ParentID;
-                                InventoryDetail.UpdateUserCode = ListInventoryDetailBarcodeSub[0].UpdateUserCode01;
-                                InventoryDetail.UpdateUserName = ListInventoryDetailBarcodeSub[0].UpdateUserName01;
-                                InventoryDetail.CreateDate = ListInventoryDetailBarcodeSub[0].Date01;
-                                var ListInventoryDetailBarcodeSubMaterialName = ListInventoryDetailBarcodeSub.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList();
-                                if (ListInventoryDetailBarcodeSubMaterialName.Count > 1)
+                                var ListInventoryDetailBarcodeSub = ListInventoryDetailBarcode.Where(o => o.CategoryLocationName == CategoryLocationName && o.MaterialName == MaterialName).OrderByDescending(o => o.Date01).ToList();
+                                if (ListInventoryDetailBarcodeSub.Count > 0)
                                 {
-                                    InventoryDetail.Active = false;
+                                    var InventoryDetail = result.List.Where(o => o.MaterialName == MaterialName && o.CategoryLocationName == CategoryLocationName).FirstOrDefault();
+                                    if (InventoryDetail == null)
+                                    {
+                                        var InventoryDetailBarcode0 = ListInventoryDetailBarcodeSub.Where(o => !string.IsNullOrEmpty(o.UpdateUserCode01)).FirstOrDefault();
+                                        if (InventoryDetailBarcode0 == null)
+                                        {
+                                            InventoryDetailBarcode0 = ListInventoryDetailBarcodeSub[0];
+                                        }
+
+                                        InventoryDetail = new InventoryDetail();
+                                        InventoryDetail.IsExport = true;
+                                        InventoryDetail.Active = true;
+                                        InventoryDetail.ParentID = Inventory.ID;
+                                        InventoryDetail.CategoryDepartmentID = Inventory.SupplierID;
+                                        InventoryDetail.CategoryDepartmentName = Inventory.SupplierName;
+
+                                        InventoryDetail.UpdateUserCode = InventoryDetailBarcode0.UpdateUserCode01;
+                                        InventoryDetail.UpdateUserName = InventoryDetailBarcode0.UpdateUserName01;
+                                        InventoryDetail.CreateDate = InventoryDetailBarcode0.Date01;
+                                        InventoryDetail.UpdateDate = GlobalHelper.InitializationDateTime;
+                                        var ListInventoryDetailBarcodeSubMaterialName = ListInventoryDetailBarcodeSub.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList();
+                                        if (ListInventoryDetailBarcodeSubMaterialName.Count > 1)
+                                        {
+                                            InventoryDetail.Active = false;
+                                        }
+                                        InventoryDetail.MaterialName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList());
+                                        InventoryDetail.CategoryLocationName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.CategoryLocationName).Distinct().OrderBy(o => o).ToList());
+                                        InventoryDetail.FileName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.FileName).Distinct().OrderBy(o => o).ToList());
+                                        InventoryDetail.Note = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.Note).Distinct().OrderBy(o => o).ToList());
+                                        InventoryDetail.Week = 0;
+                                        InventoryDetail.Display = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.Week).Distinct().OrderBy(o => o).ToList());
+                                        InventoryDetail.Quantity = ListInventoryDetailBarcodeSub.Sum(o => o.Quantity) ?? 0;
+                                        InventoryDetail.QuantityActual = ListInventoryDetailBarcodeSub.Sum(o => o.Quantity01 ?? 0);
+                                        InventoryDetail.QuantityGAP = InventoryDetail.Quantity - InventoryDetail.QuantityActual;
+
+                                        Initialization2026(InventoryDetail, ListWarehouseInputDetailBarcode, ListWarehouseOutputDetailBarcode, result.List);
+                                        result.List.Add(InventoryDetail);
+                                    }
                                 }
-                                InventoryDetail.MaterialName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList());
-                                InventoryDetail.CategoryLocationName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.CategoryLocationName).Distinct().OrderBy(o => o).ToList());
-                                InventoryDetail.FileName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.FileName).Distinct().OrderBy(o => o).ToList());
-                                InventoryDetail.Note = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.Note).Distinct().OrderBy(o => o).ToList());
-                                InventoryDetail.Week = 0;
-                                InventoryDetail.Display = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.Week).Distinct().OrderBy(o => o).ToList());
-                                InventoryDetail.Quantity = ListInventoryDetailBarcodeSub.Sum(o => o.Quantity) ?? 0;
-                                InventoryDetail.QuantityActual = ListInventoryDetailBarcodeSub.Sum(o => o.Quantity01 ?? 0);
-                                InventoryDetail.QuantityGAP = InventoryDetail.Quantity - InventoryDetail.QuantityActual;
-                                result.List.Add(InventoryDetail);
-                                //BaseParameter<InventoryDetail> BaseParameterInventoryDetail = new BaseParameter<InventoryDetail>();
-                                //BaseParameterInventoryDetail.BaseModel = InventoryDetail;
-                                //await SaveAsync(BaseParameterInventoryDetail);
                             }
                         }
+                        await _InventoryDetailRepository.AddRangeAsync(result.List);
                     }
-                    await _InventoryDetailRepository.AddRangeAsync(result.List);
                 }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<InventoryDetail>> SyncByParentIDAllToListAsync(BaseParameter<InventoryDetail> BaseParameter)
+        {
+            var result = new BaseResult<InventoryDetail>();
+            result.List = new List<InventoryDetail>();
+            if (BaseParameter.ParentID > 0)
+            {
+                var Inventory = _InventoryRepository.GetByID(BaseParameter.ParentID.Value);
+                if (Inventory.ID > 0)
+                {
+                    var ListInventoryDetailBarcode = await _InventoryDetailBarcodeRepository.GetByCondition(o => o.ParentID == BaseParameter.ParentID && o.Active == true).ToListAsync();
+                    if (ListInventoryDetailBarcode.Count > 0)
+                    {
+                        string sql = @"DELETE FROM InventoryDetail WHERE ParentID=" + BaseParameter.ParentID;
+                        await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+                        var ListInventoryDetailBarcodeCategoryLocationName = ListInventoryDetailBarcode.Select(o => o.CategoryLocationName).Distinct().OrderBy(o => o).ToList();
+                        var ListInventoryDetailBarcodeMaterialName = ListInventoryDetailBarcode.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList();
+                        var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.Active == true && o.CategoryDepartmentID == Inventory.SupplierID && ListInventoryDetailBarcodeMaterialName.Contains(o.MaterialName)).ToListAsync();
+                        var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.Active == true && o.CategoryDepartmentID == Inventory.SupplierID && ListInventoryDetailBarcodeMaterialName.Contains(o.MaterialName)).ToListAsync();
+                        foreach (var MaterialName in ListInventoryDetailBarcodeMaterialName)
+                        {
+                            var ListInventoryDetailBarcodeSub = ListInventoryDetailBarcode.Where(o => o.MaterialName == MaterialName).OrderByDescending(o => o.Date01).ToList();
+                            if (ListInventoryDetailBarcodeSub.Count > 0)
+                            {
+                                var InventoryDetail = result.List.Where(o => o.MaterialName == MaterialName).FirstOrDefault();
+                                if (InventoryDetail == null)
+                                {
+                                    var InventoryDetailBarcode0 = ListInventoryDetailBarcodeSub.Where(o => !string.IsNullOrEmpty(o.UpdateUserCode01)).FirstOrDefault();
+                                    if (InventoryDetailBarcode0 == null)
+                                    {
+                                        InventoryDetailBarcode0 = ListInventoryDetailBarcodeSub[0];
+                                    }
+                                    InventoryDetail = new InventoryDetail();
+                                    InventoryDetail.IsExport = true;
+                                    InventoryDetail.Active = true;
+                                    InventoryDetail.ParentID = Inventory.ID;
+                                    InventoryDetail.CategoryDepartmentID = Inventory.SupplierID;
+                                    InventoryDetail.CategoryDepartmentName = Inventory.SupplierName;
+
+                                    InventoryDetail.UpdateUserCode = InventoryDetailBarcode0.UpdateUserCode01;
+                                    InventoryDetail.UpdateUserName = InventoryDetailBarcode0.UpdateUserName01;
+                                    InventoryDetail.CreateDate = InventoryDetailBarcode0.Date01;
+                                    InventoryDetail.UpdateDate = GlobalHelper.InitializationDateTime;
+                                    var ListInventoryDetailBarcodeSubMaterialName = ListInventoryDetailBarcodeSub.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList();
+                                    if (ListInventoryDetailBarcodeSubMaterialName.Count > 1)
+                                    {
+                                        InventoryDetail.Active = false;
+                                    }
+                                    InventoryDetail.MaterialName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList());
+                                    InventoryDetail.CategoryLocationName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.CategoryLocationName).Distinct().OrderBy(o => o).ToList());
+                                    InventoryDetail.FileName = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.FileName).Distinct().OrderBy(o => o).ToList());
+                                    InventoryDetail.Note = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.Note).Distinct().OrderBy(o => o).ToList());
+                                    InventoryDetail.Week = 0;
+                                    InventoryDetail.Display = string.Join(",", ListInventoryDetailBarcodeSub.Select(o => o.Week).Distinct().OrderBy(o => o).ToList());
+                                    InventoryDetail.Quantity = ListInventoryDetailBarcodeSub.Sum(o => o.Quantity) ?? 0;
+                                    InventoryDetail.QuantityActual = ListInventoryDetailBarcodeSub.Sum(o => o.Quantity01 ?? 0);
+                                    InventoryDetail.QuantityGAP = InventoryDetail.Quantity - InventoryDetail.QuantityActual;
+
+                                    Initialization2026(InventoryDetail, ListWarehouseInputDetailBarcode, ListWarehouseOutputDetailBarcode, result.List);
+                                    result.List.Add(InventoryDetail);
+                                }
+                            }
+                        }
+                        await _InventoryDetailRepository.AddRangeAsync(result.List);
+                    }
+                }
+            }
+            return result;
+        }
+
+        private int Initialization2026(InventoryDetail InventoryDetail, List<WarehouseInputDetailBarcode> ListWarehouseInputDetailBarcode, List<WarehouseOutputDetailBarcode> ListWarehouseOutputDetailBarcode, List<InventoryDetail> ListInventoryDetail)
+        {
+            int result = GlobalHelper.InitializationNumber;
+            switch (InventoryDetail.CategoryDepartmentID)
+            {
+                case 23:
+                case 188:
+                    var InventoryDetailCheck = ListInventoryDetail.Where(o => o.MaterialName == InventoryDetail.MaterialName && o.Quantity07 > 0).FirstOrDefault();
+                    if (InventoryDetailCheck == null)
+                    {
+                        var ListWarehouseInputDetailBarcodeSub = ListWarehouseInputDetailBarcode.Where(o => o.CategoryDepartmentID == InventoryDetail.CategoryDepartmentID && o.MaterialName == InventoryDetail.MaterialName && o.DateScan > InventoryDetail.CreateDate).ToList();
+                        var ListWarehouseOutputDetailBarcodeSub = ListWarehouseOutputDetailBarcode.Where(o => o.CategoryDepartmentID == InventoryDetail.CategoryDepartmentID && o.MaterialName == InventoryDetail.MaterialName && o.DateScan > InventoryDetail.CreateDate).ToList();
+                        InventoryDetail.Quantity04 = ListWarehouseInputDetailBarcodeSub.Sum(o => o.Quantity) ?? 0;
+                        InventoryDetail.Quantity05 = ListWarehouseOutputDetailBarcodeSub.Sum(o => o.Quantity) ?? 0;
+
+
+                    }
+                    else
+                    {
+                        InventoryDetail.Quantity04 = 0;
+                        InventoryDetail.Quantity05 = 0;
+                    }
+                    InventoryDetail.Quantity06 = InventoryDetail.Quantity04 - InventoryDetail.Quantity05;
+                    InventoryDetail.Quantity07 = InventoryDetail.QuantityActual - InventoryDetail.Quantity05;
+                    break;
             }
             return result;
         }
@@ -376,7 +493,7 @@
                 var ListInventoryDetail = await GetByCondition(o => o.ParentID == BaseParameter.ParentID && o.Active == true).ToListAsync();
 
                 var Inventory = await _InventoryRepository.GetByIDAsync(BaseParameter.ParentID.Value);
-                string fileName = BaseParameter.ParentID + "-" + Inventory.Code + @"-DetailActive-" + GlobalHelper.InitializationDateTimeCode + ".xlsx";
+                string fileName = BaseParameter.ParentID + @"-DetailActive-" + GlobalHelper.InitializationDateTimeCode + ".xlsx";
                 var streamExport = new MemoryStream();
                 InitializationExcel(ListInventoryDetail, streamExport);
                 var physicalPathCreate = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.Download, fileName);
@@ -417,6 +534,14 @@
                 column = column + 1;
                 workSheet.Cells[row, column].Value = "GAP";
                 column = column + 1;
+                workSheet.Cells[row, column].Value = "Input";
+                column = column + 1;
+                workSheet.Cells[row, column].Value = "Output";
+                column = column + 1;
+                workSheet.Cells[row, column].Value = "Stock";
+                column = column + 1;
+                workSheet.Cells[row, column].Value = "Sum";
+                column = column + 1;
                 workSheet.Cells[row, column].Value = "Tag List";
 
                 for (int i = 1; i <= column; i++)
@@ -448,9 +573,13 @@
                     workSheet.Cells[row, 9].Value = item.Quantity;
                     workSheet.Cells[row, 10].Value = item.QuantityActual;
                     workSheet.Cells[row, 11].Value = item.QuantityGAP;
-                    workSheet.Cells[row, 12].Value = item.Display;
+                    workSheet.Cells[row, 12].Value = item.Quantity04;
+                    workSheet.Cells[row, 13].Value = item.Quantity05;
+                    workSheet.Cells[row, 14].Value = item.Quantity06;
+                    workSheet.Cells[row, 15].Value = item.Quantity07;
+                    workSheet.Cells[row, 16].Value = item.Display;
 
-                    no= no + 1;
+                    no = no + 1;
 
                     for (int i = 1; i <= column; i++)
                     {

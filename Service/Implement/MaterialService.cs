@@ -7,7 +7,7 @@
         private readonly IMaterialRepository _MaterialRepository;
 
         private readonly IMaterialConvertRepository _MaterialConvertRepository;
-        
+
 
         private readonly ICategoryMaterialRepository _CategoryMaterialRepository;
         private readonly ICategoryLocationRepository _CategoryLocationRepository;
@@ -21,11 +21,17 @@
 
         private readonly IMembershipRepository _MembershipRepository;
 
+        private readonly IPartNoListRepository _PartNoListRepository;
+        private readonly IVehicleRegistrationRepository _VehicleRegistrationRepository;
+        private readonly ICarMarkerRepository _CarMarkerRepository;
+        private readonly IOEMRepository _OEMRepository;
+        private readonly ISubModelRepository _SubModelRepository;
+
 
         public MaterialService(IMaterialRepository MaterialRepository
             , IWebHostEnvironment WebHostEnvironment
             , IMaterialConvertRepository MaterialConvertRepository
-            
+
 
             , IWarehouseInputRepository WarehouseInputRepository
             , IWarehouseOutputRepository WarehouseOutputRepository
@@ -36,14 +42,19 @@
             , ICategoryMaterialRepository CategoryMaterialRepository
             , ICategoryLocationRepository CategoryLocationRepository
             , ICategoryFamilyRepository CategoryFamilyRepository
-
             , IMembershipRepository MembershipRepository
+
+            , IPartNoListRepository PartNoListRepository
+            , IVehicleRegistrationRepository VehicleRegistrationRepository
+            , ICarMarkerRepository CarMarkerRepository
+            , IOEMRepository OEMRepository
+            , ISubModelRepository SubModelRepository
 
             ) : base(MaterialRepository)
         {
             _WebHostEnvironment = WebHostEnvironment;
             _MaterialRepository = MaterialRepository;
-            
+
 
             _MaterialConvertRepository = MaterialConvertRepository;
 
@@ -58,6 +69,12 @@
             _CategoryFamilyRepository = CategoryFamilyRepository;
             _MembershipRepository = MembershipRepository;
 
+            _PartNoListRepository = PartNoListRepository;
+            _VehicleRegistrationRepository = VehicleRegistrationRepository;
+            _CarMarkerRepository = CarMarkerRepository;
+            _OEMRepository = OEMRepository;
+            _SubModelRepository = SubModelRepository;
+
         }
         public override void BaseInitialization(Material model)
         {
@@ -67,7 +84,7 @@
             {
                 System.IO.Directory.CreateDirectory(folderPathRoot);
             }
-            string fileName = model.GetType().Name + ".json";
+            string fileName = model.GetType().Name + "_" + GlobalHelper.InitializationDateTimeCode + ".json";
             string path = Path.Combine(folderPathRoot, fileName);
             bool isFileExists = System.IO.File.Exists(path);
             if (!isFileExists)
@@ -97,79 +114,40 @@
                 var CategoryMaterial = _CategoryMaterialRepository.GetByID(model.CategoryMaterialID.Value);
                 model.CategoryMaterialName = CategoryMaterial.Name;
             }
-            if (model.CategoryFamilyID > 0)
+            if (!string.IsNullOrEmpty(model.CategoryFamilyName))
             {
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(model.CategoryFamilyName))
+                model.CategoryFamilyName = model.CategoryFamilyName.Trim();
+                model.CategoryFamilyName = model.CategoryFamilyName.Replace(@"Enter Family(PC)", @"");
+                model.CategoryFamilyName = model.CategoryFamilyName.ToUpper();
+                var CategoryFamily = _CategoryFamilyRepository.GetByName(model.CategoryFamilyName);
+                if (CategoryFamily.ID == 0)
                 {
-                    model.CategoryFamilyName = model.CategoryFamilyName.Trim();
-                    model.CategoryFamilyName = model.CategoryFamilyName.Replace(@"Enter Family(PC)", @"");
-                    var CategoryFamily = _CategoryFamilyRepository.GetByName(model.CategoryFamilyName);
-                    if (CategoryFamily.ID == 0)
-                    {
-                        CategoryFamily.Active = true;
-                        CategoryFamily.Name = model.CategoryFamilyName;
-                        _CategoryFamilyRepository.Add(CategoryFamily);
-                    }
-                    model.CategoryFamilyID = CategoryFamily.ID;
+                    CategoryFamily.Active = true;
+                    CategoryFamily.Name = model.CategoryFamilyName;
+                    _CategoryFamilyRepository.Add(CategoryFamily);
                 }
+                model.CategoryFamilyID = CategoryFamily.ID;
             }
             if (model.CategoryFamilyID > 0)
             {
                 var CategoryFamily = _CategoryFamilyRepository.GetByID(model.CategoryFamilyID.Value);
                 model.CategoryFamilyName = CategoryFamily.Name;
             }
-            if (model.CategoryLocationID > 0)
+            if (!string.IsNullOrEmpty(model.CategoryLocationName))
             {
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(model.CategoryLocationName))
+                model.CategoryLocationName = model.CategoryLocationName.Trim();
+                var CategoryLocation = _CategoryLocationRepository.GetByName(model.CategoryLocationName);
+                if (CategoryLocation.ID == 0)
                 {
-                    model.CategoryLocationName = model.CategoryLocationName.Trim();
-                    var CategoryLocation = _CategoryLocationRepository.GetByName(model.CategoryLocationName);
-                    if (CategoryLocation.ID == 0)
-                    {
-                        CategoryLocation.Active = true;
-                        CategoryLocation.Name = model.CategoryLocationName;
-                        _CategoryLocationRepository.Add(CategoryLocation);
-                    }
-                    model.CategoryLocationID = CategoryLocation.ID;
+                    CategoryLocation.Active = true;
+                    CategoryLocation.Name = model.CategoryLocationName;
+                    _CategoryLocationRepository.Add(CategoryLocation);
                 }
+                model.CategoryLocationID = CategoryLocation.ID;
             }
-            if (model.CategoryLocationID > 0)
-            {
-                var CategoryLocation = _CategoryLocationRepository.GetByID(model.CategoryLocationID.Value);
-                model.CategoryLocationName = CategoryLocation.Name;
-            }
-            //if (model.CategoryLineID > 0)
-            //{
-            //}
-            //else
-            //{
-            //    if (!string.IsNullOrEmpty(model.CategoryLineName))
-            //    {
-            //        model.CategoryLineName = model.CategoryLineName.Trim();
-            //        var CategoryLine = _CategoryLineRepository.GetByName(model.CategoryLineName);
-            //        if (CategoryLine.ID == 0)
-            //        {
-            //            CategoryLine.Active = true;
-            //            CategoryLine.Name = model.CategoryLineName;
-            //            _CategoryLineRepository.Add(CategoryLine);
-            //        }
-            //        model.CategoryLineID = CategoryLine.ID;
-            //    }
-            //}
-            //if (model.CategoryLineID > 0)
-            //{
-            //    var CategoryLine = _CategoryLineRepository.GetByID(model.CategoryLineID.Value);
-            //    model.CategoryLineName = CategoryLine.Name;
-            //}
             if (!string.IsNullOrEmpty(model.Code))
             {
-                model.FileName = QRCodeHelper.CreateQRCodeViaString(model.Code);
+                //model.FileName = QRCodeHelper.CreateQRCodeViaString(model.Code);
             }
             model.QuantitySNP = model.QuantitySNP ?? 1;
             model.QuantityInput = model.QuantityInput ?? GlobalHelper.InitializationNumber;
@@ -214,7 +192,7 @@
         {
             var result = new BaseResult<Material>();
             InitializationSave(BaseParameter.BaseModel);
-            var ModelCheck = await GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Code == BaseParameter.BaseModel.Code).FirstOrDefaultAsync();
+            var ModelCheck = await GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && !string.IsNullOrEmpty(o.Code) && EF.Functions.Collate(o.Code, "utf8mb4_bin") == BaseParameter.BaseModel.Code).FirstOrDefaultAsync();
             SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
             bool IsSave = true;
             if (string.IsNullOrEmpty(BaseParameter.BaseModel.Code))
@@ -237,14 +215,169 @@
                 }
                 if (result.BaseModel != null && result.BaseModel.ID > 0)
                 {
+                    await SyncAsync(BaseParameter);
                 }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<Material>> SyncAsync(BaseParameter<Material> BaseParameter)
+        {
+            var result = new BaseResult<Material>();
+            await SyncOEMAsync(BaseParameter);
+            return result;
+        }
+        public virtual async Task<BaseResult<Material>> SyncOEMAsync(BaseParameter<Material> BaseParameter)
+        {
+            var result = new BaseResult<Material>();
+            if (BaseParameter != null)
+            {
+                if (BaseParameter.BaseModel != null)
+                {
+                    if (BaseParameter.BaseModel.ID > 0)
+                    {
+                        string sql = @"UPDATE WarehouseInputDetailBarcode JOIN Material ON WarehouseInputDetailBarcode.MaterialID=Material.ID SET WarehouseInputDetailBarcode.OriginalEquipmentManufacturer=Material.OriginalEquipmentManufacturer WHERE WarehouseInputDetailBarcode.OriginalEquipmentManufacturer IS NULL AND Material.ID=" + BaseParameter.BaseModel.ID;
+                        await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+
+                        sql = @"UPDATE WarehouseOutputDetailBarcode JOIN Material ON WarehouseOutputDetailBarcode.MaterialID=Material.ID SET WarehouseOutputDetailBarcode.OriginalEquipmentManufacturer=Material.OriginalEquipmentManufacturer WHERE WarehouseOutputDetailBarcode.OriginalEquipmentManufacturer IS NULL AND Material.ID=" + BaseParameter.BaseModel.ID;
+                        await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+                    }
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<Material>> SyncCategoryMaterialNameAsync(BaseParameter<Material> BaseParameter)
+        {
+            var result = new BaseResult<Material>();
+            // Bổ sung tên loại vật tư cho các Material còn thiếu
+            var ListMaterialMissingCategoryName = await _MaterialRepository.GetByCondition(o => string.IsNullOrEmpty(o.CategoryMaterialName) && o.CategoryMaterialID.HasValue && o.CategoryMaterialID.Value > 0).ToListAsync();
+            if (ListMaterialMissingCategoryName != null && ListMaterialMissingCategoryName.Count > 0)
+            {
+                var ListCategoryMaterial = await _CategoryMaterialRepository.GetAllToListAsync();
+                var ListMaterialCategoryNameUpdate = new List<Material>();
+                for (int i = 0; i < ListMaterialMissingCategoryName.Count; i++)
+                {
+                    var Material = ListMaterialMissingCategoryName[i];
+                    var CategoryMaterial = ListCategoryMaterial.Where(o => o.ID == Material.CategoryMaterialID).FirstOrDefault();
+                    if (CategoryMaterial != null && CategoryMaterial.ID > 0 && !string.IsNullOrEmpty(CategoryMaterial.Name))
+                    {
+                        Material.CategoryMaterialName = CategoryMaterial.Name;
+                        ListMaterialCategoryNameUpdate.Add(Material);
+                    }
+                }
+                if (ListMaterialCategoryNameUpdate.Count > 0)
+                {
+                    int updatedRows = await _MaterialRepository.UpdateRangeAsync(ListMaterialCategoryNameUpdate);
+                    if (updatedRows == 0)
+                    {
+                        result.StatusCode = 500;
+                        result.Message = "Sync CategoryMaterialName không thành công.";
+                        return result;
+                    }
+                }
+                result.Count = ListMaterialCategoryNameUpdate.Count;
             }
             return result;
         }
         public virtual async Task<BaseResult<Material>> CreateAutoAsync(BaseParameter<Material> BaseParameter)
         {
-            var result = new BaseResult<Material>();   
-            
+            var result = new BaseResult<Material>();
+            // Chỉ lấy Material đang dùng mà còn thiếu Name, CarMaker, OEM, VehicleCode hoặc SubModel
+            var ListMaterial = await _MaterialRepository.GetByCondition(o => o.Active == true && (string.IsNullOrEmpty(o.Name) || string.IsNullOrEmpty(o.CarMaker) || string.IsNullOrEmpty(o.OriginalEquipmentManufacturer) || string.IsNullOrEmpty(o.VehicleCode) || string.IsNullOrEmpty(o.SubModel))).ToListAsync();
+            if (ListMaterial != null && ListMaterial.Count > 0)
+            {
+                // Nguồn RAD: chỉ lấy L1 đang dùng, sắp xếp theo Id để trùng Code thì lấy dòng đầu tiên
+                var ListPartNoList = await _PartNoListRepository.GetByCondition(o => o.ParentId > 0 && o.IsActive == 1).OrderBy(o => o.Id).ToListAsync();
+                var ListVehicleRegistration = await _VehicleRegistrationRepository.GetAllToListAsync();
+                var ListCarMarker = await _CarMarkerRepository.GetAllToListAsync();
+                var ListOEM = await _OEMRepository.GetAllToListAsync();
+                var ListSubModel = await _SubModelRepository.GetAllToListAsync();
+                var ListMaterialUpdate = new List<Material>();
+                for (int i = 0; i < ListMaterial.Count; i++)
+                {
+                    var Material = ListMaterial[i];
+                    if (string.IsNullOrEmpty(Material.Code) || Material.CompanyID == null)
+                    {
+                        continue;
+                    }
+                    var PartNoList = ListPartNoList.Where(o => o.CompanyId == Material.CompanyID && o.Code == Material.Code).FirstOrDefault();
+                    if (PartNoList != null && PartNoList.Id > 0 && PartNoList.ParentId > 0)
+                    {
+                        bool IsChanged = false;
+                        // Chỉ fill Name khi Material còn rỗng
+                        if (string.IsNullOrEmpty(Material.Name) && !string.IsNullOrEmpty(PartNoList.Name))
+                        {
+                            Material.Name = PartNoList.Name;
+                            IsChanged = true;
+                        }
+                        // CarMaker, OEM, VehicleCode và SubModel đều lấy từ L0 cha nên chỉ tra cứu cha một lần
+                        if (string.IsNullOrEmpty(Material.CarMaker) || string.IsNullOrEmpty(Material.OriginalEquipmentManufacturer) || string.IsNullOrEmpty(Material.VehicleCode) || string.IsNullOrEmpty(Material.SubModel))
+                        {
+                            var PartNoListParent = ListPartNoList.Where(o => o.Id == PartNoList.ParentId).FirstOrDefault();
+                            if (PartNoListParent == null || PartNoListParent.Id == 0)
+                            {
+                                PartNoListParent = await _PartNoListRepository.GetByCondition(o => o.Id == PartNoList.ParentId).FirstOrDefaultAsync();
+                            }
+                            if (PartNoListParent != null && PartNoListParent.Id > 0)
+                            {
+                                if (string.IsNullOrEmpty(Material.CarMaker) || string.IsNullOrEmpty(Material.VehicleCode))
+                                {
+                                    var VehicleRegistration = ListVehicleRegistration.Where(o => o.Id == PartNoListParent.VehicleRegistrationId).FirstOrDefault();
+                                    if (VehicleRegistration != null && VehicleRegistration.Id > 0)
+                                    {
+                                        if (string.IsNullOrEmpty(Material.CarMaker))
+                                        {
+                                            var CarMarker = ListCarMarker.Where(o => o.Id == VehicleRegistration.CarMarkerId).FirstOrDefault();
+                                            if (CarMarker != null && CarMarker.Id > 0 && !string.IsNullOrEmpty(CarMarker.Code))
+                                            {
+                                                Material.CarMaker = CarMarker.Code;
+                                                IsChanged = true;
+                                            }
+                                        }
+                                        if (string.IsNullOrEmpty(Material.VehicleCode) && !string.IsNullOrEmpty(VehicleRegistration.VehicleCode))
+                                        {
+                                            Material.VehicleCode = VehicleRegistration.VehicleCode;
+                                            IsChanged = true;
+                                        }
+                                    }
+                                }
+                                if (string.IsNullOrEmpty(Material.OriginalEquipmentManufacturer))
+                                {
+                                    var OEM = ListOEM.Where(o => o.Id == PartNoListParent.OEMId).FirstOrDefault();
+                                    if (OEM != null && OEM.Id > 0 && !string.IsNullOrEmpty(OEM.Code))
+                                    {
+                                        Material.OriginalEquipmentManufacturer = OEM.Code;
+                                        IsChanged = true;
+                                    }
+                                }
+                                if (string.IsNullOrEmpty(Material.SubModel))
+                                {
+                                    var SubModel = ListSubModel.Where(o => o.Id == PartNoListParent.SubModelId).FirstOrDefault();
+                                    if (SubModel != null && SubModel.Id > 0 && !string.IsNullOrEmpty(SubModel.Code))
+                                    {
+                                        Material.SubModel = SubModel.Code;
+                                        IsChanged = true;
+                                    }
+                                }
+                            }
+                        }
+                        if (IsChanged == true)
+                        {
+                            ListMaterialUpdate.Add(Material);
+                        }
+                    }
+                }
+                if (ListMaterialUpdate.Count > 0)
+                {
+                    int updatedRows = await _MaterialRepository.UpdateRangeAsync(ListMaterialUpdate);
+                    if (updatedRows == 0)
+                    {
+                        result.StatusCode = 500;
+                        result.Message = "Đồng bộ Material từ RAD không thành công.";
+                        return result;
+                    }
+                }
+                result.Count = ListMaterialUpdate.Count;
+            }
             return result;
         }
         public virtual async Task<BaseResult<Material>> SyncParentChildAsync(BaseParameter<Material> BaseParameter)
@@ -434,26 +567,25 @@
                 if (!string.IsNullOrEmpty(BaseParameter.SearchString))
                 {
                     BaseParameter.SearchString = BaseParameter.SearchString.Trim();
-                    result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && (!string.IsNullOrEmpty(o.Code) && o.Code.Contains(BaseParameter.SearchString))).ToListAsync();
+                    result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.OriginalEquipmentManufacturer == BaseParameter.SearchString).ToListAsync();
                     if (result.List.Count == 0)
                     {
-                        result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && (!string.IsNullOrEmpty(o.OriginalEquipmentManufacturer) && o.OriginalEquipmentManufacturer.Contains(BaseParameter.SearchString))).ToListAsync();
+                        result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.CategoryLocationName == BaseParameter.SearchString).ToListAsync();
                     }
                     if (result.List.Count == 0)
                     {
-                        result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && (!string.IsNullOrEmpty(o.CarMaker) && o.CarMaker.Contains(BaseParameter.SearchString))).ToListAsync();
+                        result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.CategoryFamilyName == BaseParameter.SearchString).ToListAsync();
                     }
                     if (result.List.Count == 0)
                     {
-                        result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && (!string.IsNullOrEmpty(o.CarType) && o.CarType.Contains(BaseParameter.SearchString))).ToListAsync();
-                    }
-                    if (result.List.Count == 0)
-                    {
-                        result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && (!string.IsNullOrEmpty(o.Item) && o.Item.Contains(BaseParameter.SearchString))).ToListAsync();
-                    }
-                    if (result.List.Count == 0)
-                    {
-                        result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && (!string.IsNullOrEmpty(o.DevelopmentStage) && o.DevelopmentStage.Contains(BaseParameter.SearchString))).ToListAsync();
+                        result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && (!string.IsNullOrEmpty(o.Code) && o.Code.Contains(BaseParameter.SearchString))).ToListAsync();
+                        var ListMaterialConvert = await _MaterialConvertRepository.GetByCodeToListAsync(BaseParameter.SearchString);
+                        if (ListMaterialConvert.Count > 0)
+                        {
+                            var ListMaterialConvertParentID = ListMaterialConvert.Select(o => o.ParentID).Distinct().ToList();
+                            var List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && ListMaterialConvertParentID.Contains(o.ID)).ToListAsync();
+                            result.List.AddRange(List);
+                        }
                     }
                     if (result.List.Count == 0)
                     {
@@ -464,11 +596,15 @@
                 {
                     if (BaseParameter.GeneralID > 0)
                     {
-                        result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.CategoryMaterialID == BaseParameter.GeneralID).OrderByDescending(o => o.UpdateDate).Take(100).ToListAsync();
+                        result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.CategoryMaterialID == BaseParameter.GeneralID).OrderByDescending(o => o.UpdateDate).ToListAsync();
                     }
                     else
                     {
                         result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID).Take(100).ToListAsync();
+                    }
+                    if (BaseParameter.Active == true)
+                    {
+                        result.List = result.List.Where(o => o.Source == "RAD" && o.Active == true).ToList();
                     }
                 }
             }
@@ -497,15 +633,22 @@
         }
         public virtual async Task<BaseResult<Material>> GetFromtmmtinByIDToListAsync(BaseParameter<Material> BaseParameter)
         {
-            var result = new BaseResult<Material>();            
+            var result = new BaseResult<Material>();
             return result;
         }
         public virtual async Task<BaseResult<Material>> ExportToExcelAsync(BaseParameter<Material> BaseParameter)
         {
             var result = new BaseResult<Material>();
-            if (BaseParameter.CompanyID > 0 && BaseParameter.GeneralID > 0)
+            if (BaseParameter.CompanyID > 0)
             {
-                result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.CategoryMaterialID == BaseParameter.GeneralID).ToListAsync();
+                if (BaseParameter.GeneralID > 0)
+                {
+                    result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.CategoryMaterialID == BaseParameter.GeneralID).ToListAsync();
+                }
+                else
+                {
+                    result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID).ToListAsync();
+                }
                 var ListMaterial = new List<Material>();
                 foreach (var Material in result.List)
                 {
@@ -551,7 +694,7 @@
                 workSheet.Cells[row, column].Value = "PART NO";
                 column = column + 1;
                 workSheet.Cells[row, column].Value = "PART NAME";
-                column = column + 1;               
+                column = column + 1;
                 workSheet.Cells[row, column].Value = "Family";
                 column = column + 1;
                 workSheet.Cells[row, column].Value = "OEM";
@@ -570,8 +713,10 @@
                 column = column + 1;
                 workSheet.Cells[row, column].Value = "Location";
                 column = column + 1;
+                workSheet.Cells[row, column].Value = "Process";
+                column = column + 1;
                 workSheet.Cells[row, column].Value = "Description";
-                
+
 
 
                 row = row + 1;
@@ -580,7 +725,7 @@
                     workSheet.Cells[row, 1].Value = item.ID;
                     workSheet.Cells[row, 2].Value = item.CompanyName;
                     workSheet.Cells[row, 3].Value = item.CategoryMaterialName;
-                    workSheet.Cells[row, 4].Value = item.Code;                    
+                    workSheet.Cells[row, 4].Value = item.Code;
                     workSheet.Cells[row, 5].Value = item.Name;
                     workSheet.Cells[row, 6].Value = item.CategoryFamilyName;
                     workSheet.Cells[row, 7].Value = item.OriginalEquipmentManufacturer;
@@ -591,7 +736,8 @@
                     workSheet.Cells[row, 12].Value = item.QuantitySNP;
                     workSheet.Cells[row, 13].Value = item.CategoryLineName;
                     workSheet.Cells[row, 14].Value = item.CategoryLocationName;
-                    workSheet.Cells[row, 15].Value = item.Description;
+                    workSheet.Cells[row, 15].Value = item.Process;
+                    workSheet.Cells[row, 16].Value = item.Description;
 
                     for (int i = 1; i <= column; i++)
                     {

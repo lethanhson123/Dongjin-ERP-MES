@@ -17,6 +17,15 @@
         public string? ECN { get; set; }
         public string? BOMECNVersion { get; set; }
         public DateTime? BOMDate { get; set; }
+        public string? Barcode { get; set; }
+        public long? MESID { get; set; }
+        public long? ORDER_IDX { get; set; }
+        public long? TORDER_BOM_IDX { get; set; }
+        public long? InvoiceInputID { get; set; }
+        public string? InvoiceInputName { get; set; }
+        public DateTime? Date { get; set; }
+        public long? CategoryDepartmentID { get; set; }
+        public long? WarehouseInputDetailBarcodeIDMaterial { get; set; }
         public WarehouseInputDetailBarcodeMaterial()
         {
         }

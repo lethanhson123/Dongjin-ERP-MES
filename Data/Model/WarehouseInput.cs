@@ -23,8 +23,16 @@
         public bool? IsSync { get; set; }
         public bool? IsComplete { get; set; }
         public bool? IsStock { get; set; }
+        public bool? IsQC { get; set; }
         public long? WarehouseOutputID { get; set; }
         public string? WarehouseOutputName { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
+        public long? MESID { get; set; }
+        public string? WorkOrder { get; set; }
+        public int? Quantity { get; set; }
+        public int? QuantityBox { get; set; }
+        public int? QuantityActual { get; set; }
+        public int? QuantityGAP { get; set; }
         public WarehouseInput()
         {
             //IsSync = false;

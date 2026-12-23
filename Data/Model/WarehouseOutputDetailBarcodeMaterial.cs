@@ -17,6 +17,9 @@
         public string? ECN { get; set; }
         public string? BOMECNVersion { get; set; }
         public DateTime? BOMDate { get; set; }
+        public string? Barcode { get; set; }
+        public long? MESID { get; set; }
+        public long? TORDER_BOM_IDX { get; set; }
         public WarehouseOutputDetailBarcodeMaterial()
         {
         }

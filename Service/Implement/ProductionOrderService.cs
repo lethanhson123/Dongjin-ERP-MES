@@ -54,6 +54,7 @@
             {
                 model.Code = model.SupplierName + "-" + model.Date.Value.ToString("yyyyMMdd") + "-" + model.Date.Value.Ticks.ToString();
             }
+            model.OriginalEquipmentManufacturer = model.OriginalEquipmentManufacturer ?? model.SupplierName;
         }
         public override ProductionOrder SetModelByModelCheck(ProductionOrder Model, ProductionOrder ModelCheck)
         {
@@ -236,6 +237,7 @@
         {
             var result = new BaseResult<ProductionOrder>();
             result.List = new List<ProductionOrder>();
+            await MySQLHelper.ProductionOrderSyncAsync(GlobalHelper.ERP_MariaDBConectionString);
             if (BaseParameter.CompanyID > 0)
             {
                 if (!string.IsNullOrEmpty(BaseParameter.SearchString))
@@ -252,7 +254,7 @@
                     switch (BaseParameter.Action)
                     {
                         case 1:
-                            result.List = result.List.Where(o => o.Active == true).ToList();
+                            result.List = result.List.Where(o => o.Active == true && o.IsComplete != true).ToList();
                             break;
                         case 2:
                             result.List = result.List.Where(o => o.IsComplete == true).ToList();

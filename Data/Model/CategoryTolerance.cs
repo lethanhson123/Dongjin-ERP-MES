@@ -4,6 +4,7 @@
     {
         public decimal? Begin { get; set; }
         public decimal? End { get; set; }
+        public decimal? Diameter { get; set; }
         public decimal? CCH1 { get; set; }
         public decimal? CCW1 { get; set; }
         public decimal? ICH1 { get; set; }

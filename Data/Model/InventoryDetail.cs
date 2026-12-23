@@ -36,6 +36,12 @@
         public bool? IsExport { get; set; }
         public long? CategoryLocationID { get; set; }
         public string? CategoryLocationName { get; set; }
+        public long? CategoryDepartmentID { get; set; }
+        public string? CategoryDepartmentName { get; set; }
+        public decimal? Quantity04 { get; set; }
+        public decimal? Quantity05 { get; set; }
+        public decimal? Quantity06 { get; set; }
+        public decimal? Quantity07 { get; set; }
 
         public InventoryDetail()
         {

@@ -5,42 +5,63 @@
     {
         private readonly IWarehouseInputDetailBarcodeMaterialRepository _WarehouseInputDetailBarcodeMaterialRepository;
         private readonly IWebHostEnvironment _WebHostEnvironment;
-        private readonly IBOMRepository _BOMRepository;
-        private readonly IBOMDetailRepository _BOMDetailRepository;
-        private readonly IMaterialRepository _MaterialRepository;
-        private readonly ICategoryUnitRepository _CategoryUnitRepository;
-        private readonly ICategoryMaterialRepository _CategoryMaterialRepository;
-        private readonly IWarehouseInputRepository _WarehouseInputRepository;
-        private readonly IWarehouseInputDetailBarcodeRepository _WarehouseInputDetailBarcodeRepository;
         private readonly IWarehouseInputMaterialService _WarehouseInputMaterialService;
+        private readonly ITraceabilityHistoryRepository _TraceabilityHistoryRepository;
+        private readonly IWarehouseInputDetailBarcodeRepository _WarehouseInputDetailBarcodeRepository;
+
+
 
         public WarehouseInputDetailBarcodeMaterialService(IWarehouseInputDetailBarcodeMaterialRepository WarehouseInputDetailBarcodeMaterialRepository
             , IWebHostEnvironment webHostEnvironment
-            , IBOMRepository bomRepository
-            , IBOMDetailRepository BOMDetailRepository
-            , IMaterialRepository materialRepository
-            , ICategoryUnitRepository categoryUnitRepository
-            , ICategoryMaterialRepository categoryMaterialRepository
-            , IWarehouseInputRepository warehouseInputRepository
-            , IWarehouseInputDetailBarcodeRepository warehouseInputDetailBarcodeRepository
             , IWarehouseInputMaterialService WarehouseInputMaterialService
+            , ITraceabilityHistoryRepository TraceabilityHistoryRepository
+            , IWarehouseInputDetailBarcodeRepository WarehouseInputDetailBarcodeRepository
+
 
             ) : base(WarehouseInputDetailBarcodeMaterialRepository)
         {
             _WarehouseInputDetailBarcodeMaterialRepository = WarehouseInputDetailBarcodeMaterialRepository;
             _WebHostEnvironment = webHostEnvironment;
-            _BOMRepository = bomRepository;
-            _BOMDetailRepository = BOMDetailRepository;
-            _MaterialRepository = materialRepository;
-            _CategoryUnitRepository = categoryUnitRepository;
-            _CategoryMaterialRepository = categoryMaterialRepository;
-            _WarehouseInputRepository = warehouseInputRepository;
-            _WarehouseInputDetailBarcodeRepository = warehouseInputDetailBarcodeRepository;
             _WarehouseInputMaterialService = WarehouseInputMaterialService;
+            _TraceabilityHistoryRepository = TraceabilityHistoryRepository;
+            _WarehouseInputDetailBarcodeRepository = WarehouseInputDetailBarcodeRepository;
         }
         public override void InitializationSave(WarehouseInputDetailBarcodeMaterial model)
         {
             model.Active = model.Active ?? true;
+            model.CompanyID = model.CompanyID ?? GlobalHelper.CompanyID;
+            if (string.IsNullOrEmpty(model.Barcode))
+            {
+                if (!string.IsNullOrEmpty(model.Display))
+                {
+                    var TraceabilityHistory = _TraceabilityHistoryRepository.GetByCondition(o => o.ParentID == model.ORDER_IDX && o.MaterialID == model.MaterialID).FirstOrDefault();
+                    if (TraceabilityHistory == null)
+                    {
+                        TraceabilityHistory = _TraceabilityHistoryRepository.GetByCondition(o => o.ParentID == model.ORDER_IDX && o.MaterialCode == model.MaterialName).FirstOrDefault();
+                    }
+                    if (TraceabilityHistory != null && TraceabilityHistory.ID > 0)
+                    {                       
+                        model.Barcode = TraceabilityHistory.Barcode;
+                        model.Date = TraceabilityHistory.Date;
+                    }                   
+                }
+            }
+            if (!string.IsNullOrEmpty(model.Barcode))
+            {
+                long? CategoryDepartmentID = 23;
+                if (model.CompanyID == 17)
+                {
+                    CategoryDepartmentID = 188;
+                }
+                var WarehouseInputDetailBarcode = _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.Active == true && o.Barcode == model.Barcode && o.CategoryDepartmentID == CategoryDepartmentID).FirstOrDefault();
+                if (WarehouseInputDetailBarcode != null && WarehouseInputDetailBarcode.ID > 0)
+                {
+                    model.CategoryDepartmentID = WarehouseInputDetailBarcode.CategoryDepartmentID;
+                    model.WarehouseInputDetailBarcodeIDMaterial = WarehouseInputDetailBarcode.ID;
+                    model.InvoiceInputID = WarehouseInputDetailBarcode.ParentID;
+                    model.InvoiceInputName = WarehouseInputDetailBarcode.ParentName;
+                }
+            }
         }
         public override async Task<BaseResult<WarehouseInputDetailBarcodeMaterial>> SaveAsync(BaseParameter<WarehouseInputDetailBarcodeMaterial> BaseParameter)
         {
@@ -113,7 +134,6 @@
                                 WarehouseInputMaterial.ParentName = ListWarehouseInputDetailBarcodeMaterial[0].ParentName;
                                 WarehouseInputMaterial.MaterialID = ListWarehouseInputDetailBarcodeMaterial[0].MaterialID;
                                 WarehouseInputMaterial.MaterialName = ListWarehouseInputDetailBarcodeMaterial[0].MaterialName;
-                                //WarehouseInputMaterial.Quantity = ListWarehouseInputDetailBarcodeMaterial.Sum(o => o.Quantity);
                                 var BaseParameterWarehouseInputMaterial = new BaseParameter<WarehouseInputMaterial>();
                                 BaseParameterWarehouseInputMaterial.BaseModel = WarehouseInputMaterial;
                                 await _WarehouseInputMaterialService.SaveAsync(BaseParameterWarehouseInputMaterial);

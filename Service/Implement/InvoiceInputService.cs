@@ -43,8 +43,19 @@
             model.Year = model.DateETA.Value.Year;
             model.Month = model.DateETA.Value.Month;
             model.Day = model.DateETA.Value.Day;
-            //model.SupplierID = model.SupplierID ?? GlobalHelper.CompanyID;
-            //model.CustomerID = model.CustomerID ?? GlobalHelper.CompanyID;
+            if (model.ParentID > 0)
+            {
+                var ProductionOrder = _ProductionOrderRepository.GetByID(model.ParentID.Value);
+                model.ParentName = ProductionOrder.Code;
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(model.ParentName))
+                {
+                    var ProductionOrder = _ProductionOrderRepository.GetByCode(model.ParentName);
+                    model.ParentID = ProductionOrder.ID;
+                }
+            }
             model.CompanyID = model.CustomerID ?? GlobalHelper.CompanyID;
             if (model.CompanyID > 0)
             {
@@ -61,22 +72,7 @@
                 var Company = _CompanyRepository.GetByID(model.CustomerID.Value);
                 model.CustomerName = Company.Name;
             }
-            if (model.ProductionOrderID > 0)
-            {
-                var ProductionOrder = _ProductionOrderRepository.GetByID(model.ProductionOrderID.Value);
-                model.ProductionOrderName = ProductionOrder.Code;
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(model.ProductionOrderName))
-                {
-                    var ProductionOrder = _ProductionOrderRepository.GetByCode(model.ProductionOrderName);
-                    if (ProductionOrder.ID > 0)
-                    {
-                        model.ProductionOrderID = ProductionOrder.ID;
-                    }
-                }
-            }
+
             model.Total = model.Total ?? GlobalHelper.InitializationNumber;
             model.Tax = model.Tax ?? GlobalHelper.InitializationNumber;
             model.Discount = model.Discount ?? GlobalHelper.InitializationNumber;
@@ -167,6 +163,21 @@
                     if (BaseParameter.BaseModel.IsComplete == true)
                     {
                         var WarehouseInput = await _WarehouseInputService.GetByCondition(o => o.Active == true && o.IsSync == true && o.InvoiceInputID == BaseParameter.BaseModel.ID).FirstOrDefaultAsync();
+                        if (WarehouseInput != null && WarehouseInput.ID > 0)
+                        {
+                            WarehouseInput.OriginalEquipmentManufacturer = BaseParameter.BaseModel.OriginalEquipmentManufacturer;
+                            string sql = @"UPDATE WarehouseInput SET OriginalEquipmentManufacturer='" + WarehouseInput.OriginalEquipmentManufacturer + "' WHERE ID=" + WarehouseInput.ID;
+                            await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+
+                            sql = @"UPDATE InvoiceInputDetail SET OriginalEquipmentManufacturer='" + WarehouseInput.OriginalEquipmentManufacturer + "' WHERE ParentID=" + WarehouseInput.ID;
+                            await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+
+                            sql = @"UPDATE WarehouseInputDetail SET OriginalEquipmentManufacturer='" + WarehouseInput.OriginalEquipmentManufacturer + "' WHERE ParentID=" + WarehouseInput.ID;
+                            await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+
+                            sql = @"UPDATE WarehouseInputDetailBarcode SET OriginalEquipmentManufacturer='" + WarehouseInput.OriginalEquipmentManufacturer + "' WHERE ParentID=" + WarehouseInput.ID;
+                            await MySQLHelper.ExecuteNonQueryAsync(GlobalHelper.ERP_MariaDBConectionString, sql);
+                        }
                         if (WarehouseInput == null)
                         {
                             WarehouseInput = new WarehouseInput();
@@ -176,7 +187,6 @@
                             BaseParameterWarehouseInput.BaseModel = WarehouseInput;
                             await _WarehouseInputService.SaveAsync(BaseParameterWarehouseInput);
                         }
-
                         //if (BaseParameterWarehouseInput.BaseModel != null && BaseParameterWarehouseInput.BaseModel.ID > 0)
                         //{
                         //    var BaseParameterWarehouseInputDetail = new BaseParameter<WarehouseInputDetail>();

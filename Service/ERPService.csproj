@@ -12,6 +12,9 @@
 		<PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="8.0.3" />
 		<PackageReference Include="EPPlus.Core" Version="1.5.4" />
 		<ProjectReference Include="..\MESData\MESData.csproj" />
+		<ProjectReference Include="..\MESRepository\MESRepository.csproj" />
+		<ProjectReference Include="..\RADModels\RADModels.csproj" />
+		<ProjectReference Include="..\RDService\RDService.csproj" />
 		<ProjectReference Include="..\Repository\ERPRepository.csproj" />
 	</ItemGroup>
 

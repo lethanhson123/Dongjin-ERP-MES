@@ -5,10 +5,12 @@
     {
         private readonly IMembershipHistoryURLRepository _MembershipHistoryURLRepository;
         private readonly IMembershipRepository _MembershipRepository;
-        public MembershipHistoryURLService(IMembershipHistoryURLRepository MembershipHistoryURLRepository, IMembershipRepository membershipRepository) : base(MembershipHistoryURLRepository)
+        private readonly IApplicationRepository _ApplicationRepository;
+        public MembershipHistoryURLService(IMembershipHistoryURLRepository MembershipHistoryURLRepository, IMembershipRepository membershipRepository, IApplicationRepository applicationRepository) : base(MembershipHistoryURLRepository)
         {
             _MembershipHistoryURLRepository = MembershipHistoryURLRepository;
             _MembershipRepository = membershipRepository;
+            _ApplicationRepository = applicationRepository;
         }
         public override void Initialization(MembershipHistoryURL model)
         {
@@ -19,19 +21,21 @@
                 model.ParentName = Membership.UserName;
             }
             model.Date = GlobalHelper.InitializationDateTime;
-            model.Code = model.Code ?? "ERP";
-            switch (model.Code)
-            {
-                case "MES":
-                    var Membership = _MembershipRepository.GetByCondition(o => o.USER_IDX == model.ParentID).FirstOrDefault();
-                    if (Membership != null && Membership.ID > 0)
-                    {
-                        model.ParentID = Membership.ID;
-                    }
-                    break;
-            }
+
             model.CreateUserID = model.CreateUserID ?? model.ParentID;
             model.UpdateUserID = model.UpdateUserID ?? model.ParentID;
+
+            model.Code = model.Code ?? "ERP";
+            if (!string.IsNullOrEmpty(model.URL))
+            {
+                var uri = new Uri(model.URL);
+                model.Note = uri.GetLeftPart(UriPartial.Authority) + "/";
+                var Application = _ApplicationRepository.GetByCondition(o => !string.IsNullOrEmpty(o.Code) && o.Code.Contains(model.Note)).FirstOrDefault();
+                if (Application != null && Application.ID > 0)
+                {
+                    model.Code = Application.Name;
+                }
+            }
         }
         public virtual async Task<BaseResult<MembershipHistoryURL>> GetByParentName_DateToListAsync(BaseParameter<MembershipHistoryURL> BaseParameter)
         {

@@ -26,6 +26,11 @@
 
         private readonly INotificationService _NotificationService;
         private readonly IZaloTokenService _ZaloTokenService;
+        private readonly IProductionOrderRepository _ProductionOrderRepository;
+        private readonly IProductionOrderProductionPlanRepository _ProductionOrderProductionPlanRepository;
+        private readonly IProductionOrderOutputScheduleRepository _ProductionOrderOutputScheduleRepository;
+        private readonly ITraceabilityRepository _TraceabilityRepository;
+
 
         public WarehouseOutputService(IWarehouseOutputRepository WarehouseOutputRepository
              , IWebHostEnvironment WebHostEnvironment
@@ -46,6 +51,11 @@
              , IMaterialConvertRepository MaterialConvertRepository
              , INotificationService NotificationService
              , IZaloTokenService ZaloTokenService
+             , IProductionOrderRepository ProductionOrderRepository
+             , IProductionOrderProductionPlanRepository ProductionOrderProductionPlanRepository
+             , IProductionOrderOutputScheduleRepository ProductionOrderOutputScheduleRepository
+             , ITraceabilityRepository TraceabilityRepository
+
 
             ) : base(WarehouseOutputRepository)
         {
@@ -68,7 +78,10 @@
             _MaterialConvertRepository = MaterialConvertRepository;
             _NotificationService = NotificationService;
             _ZaloTokenService = ZaloTokenService;
-
+            _ProductionOrderRepository = ProductionOrderRepository;
+            _ProductionOrderProductionPlanRepository = ProductionOrderProductionPlanRepository;
+            _ProductionOrderOutputScheduleRepository = ProductionOrderOutputScheduleRepository;
+            _TraceabilityRepository = TraceabilityRepository;
         }
         public override void InitializationSave(WarehouseOutput model)
         {
@@ -93,12 +106,32 @@
                 model.CreateUserID = model.CreateUserID ?? WarehouseRequest.CreateUserID;
                 model.CreateUserCode = model.CreateUserCode ?? WarehouseRequest.CreateUserCode;
                 model.CreateUserName = model.CreateUserName ?? WarehouseRequest.CreateUserName;
-
-
+                model.WorkOrder = model.WorkOrder ?? WarehouseRequest.WorkOrder;
+                model.ProductionOrderOutputScheduleID = model.ProductionOrderOutputScheduleID ?? WarehouseRequest.ProductionOrderOutputScheduleID;
+            }
+            if (!string.IsNullOrEmpty(model.WorkOrder))
+            {
+                if (model.ProductionOrderOutputScheduleID > 0)
+                {
+                }
+                else
+                {
+                    model.WorkOrder = model.WorkOrder.Trim();
+                    var ProductionOrderOutputSchedule = _ProductionOrderOutputScheduleRepository.GetByCondition(o => o.CompanyID == model.CompanyID && o.Code == model.WorkOrder).FirstOrDefault();
+                    if (ProductionOrderOutputSchedule != null && ProductionOrderOutputSchedule.ID > 0)
+                    {
+                        model.ProductionOrderOutputScheduleID = ProductionOrderOutputSchedule.ID;
+                    }
+                }
+            }
+            if (model.ProductionOrderOutputScheduleID > 0)
+            {
+                var ProductionOrderOutputSchedule = _ProductionOrderOutputScheduleRepository.GetByID(model.ProductionOrderOutputScheduleID.Value);
+                model.WorkOrder = ProductionOrderOutputSchedule.Code;
+                model.ParentID = ProductionOrderOutputSchedule.ParentID;
+                model.OriginalEquipmentManufacturer = ProductionOrderOutputSchedule.Note;
             }
 
-            //model.SupplierID = model.SupplierID ?? GlobalHelper.DepartmentID;
-            //model.CustomerID = model.CustomerID ?? GlobalHelper.DepartmentID;
             if (model.SupplierID == null || model.SupplierID == 0)
             {
                 if (model.CompanyID > 0)
@@ -156,6 +189,26 @@
             model.Code = model.Code ?? model.Date.Value.ToString("yyyyMMddhhmmss") + model.Date.Value.Ticks.ToString();
             model.Name = model.Name ?? model.Code;
         }
+        public virtual void InitializationSaveFinishGoods_FA(WarehouseOutput model)
+        {
+            BaseInitialization(model);
+            if (model.SupplierID > 0)
+            {
+                var CategoryDepartment = _CategoryDepartmentRepository.GetByID(model.SupplierID.Value);
+                model.SupplierName = CategoryDepartment.Name;
+            }
+            if (model.CustomerID > 0)
+            {
+                var CategoryDepartment = _CategoryDepartmentRepository.GetByID(model.CustomerID.Value);
+                model.CustomerName = CategoryDepartment.Name;
+            }
+            model.Date = model.Date ?? GlobalHelper.InitializationDateTime;
+            model.Year = model.Date.Value.Year;
+            model.Month = model.Date.Value.Month;
+            model.Day = model.Date.Value.Day;
+            model.Code = model.Code ?? model.Date.Value.ToString("yyyyMMddhhmmss") + model.Date.Value.Ticks.ToString();
+            model.Name = model.Name ?? model.Code;
+        }
         public override WarehouseOutput SetModelByModelCheck(WarehouseOutput Model, WarehouseOutput ModelCheck)
         {
             if (ModelCheck != null)
@@ -181,16 +234,64 @@
         public override async Task<BaseResult<WarehouseOutput>> SaveAsync(BaseParameter<WarehouseOutput> BaseParameter)
         {
             var result = new BaseResult<WarehouseOutput>();
-            InitializationSave(BaseParameter.BaseModel);
-            //if (BaseParameter.BaseModel.ID > 0)
-            //{
-
-            //}
-            //else
-            //{
-            //    var ModelCheck = await GetByCondition(o => o.Code == BaseParameter.BaseModel.Code && o.CompanyID == BaseParameter.BaseModel.CompanyID).OrderBy(o => o.ID).FirstOrDefaultAsync();
-            //    SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
-            //}
+            if (BaseParameter != null)
+            {
+                if (BaseParameter.BaseModel != null)
+                {
+                    if (BaseParameter.BaseModel.SupplierID != BaseParameter.BaseModel.CustomerID)
+                    {
+                        InitializationSave(BaseParameter.BaseModel);
+                        var ModelCheck = await GetByCondition(o => o.Code == BaseParameter.BaseModel.Code && o.CompanyID == BaseParameter.BaseModel.CompanyID).OrderBy(o => o.ID).FirstOrDefaultAsync();
+                        SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
+                        bool IsSave = true;
+                        if (string.IsNullOrEmpty(BaseParameter.BaseModel.Code))
+                        {
+                            IsSave = false;
+                        }
+                        if (BaseParameter.BaseModel.SupplierID == null)
+                        {
+                            IsSave = false;
+                        }
+                        if (BaseParameter.BaseModel.CustomerID == null)
+                        {
+                            IsSave = false;
+                        }
+                        if (BaseParameter.BaseModel.CompanyID == null)
+                        {
+                            IsSave = false;
+                        }
+                        if (IsSave == true)
+                        {
+                            if (BaseParameter.BaseModel.ID > 0)
+                            {
+                                result = await UpdateAsync(BaseParameter);
+                            }
+                            else
+                            {
+                                result = await AddAsync(BaseParameter);
+                            }
+                            if (result.BaseModel.ID > 0)
+                            {
+                                try
+                                {
+                                    BaseParameter.BaseModel = result.BaseModel;
+                                    await SyncAsync(BaseParameter);
+                                }
+                                catch (Exception ex)
+                                {
+                                    string mes = ex.Message;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> SaveHookRackAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            InitializationSaveHookRack(BaseParameter.BaseModel);
             var ModelCheck = await GetByCondition(o => o.Code == BaseParameter.BaseModel.Code && o.CompanyID == BaseParameter.BaseModel.CompanyID).OrderBy(o => o.ID).FirstOrDefaultAsync();
             SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
             bool IsSave = true;
@@ -220,25 +321,13 @@
                 {
                     result = await AddAsync(BaseParameter);
                 }
-                if (result.BaseModel.ID > 0)
-                {
-                    try
-                    {
-                        BaseParameter.BaseModel = result.BaseModel;
-                        await SyncAsync(BaseParameter);
-                    }
-                    catch (Exception ex)
-                    {
-                        string mes = ex.Message;
-                    }
-                }
             }
             return result;
         }
-        public virtual async Task<BaseResult<WarehouseOutput>> SaveHookRackAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        public virtual async Task<BaseResult<WarehouseOutput>> SaveFinishGoods_FAAsync(BaseParameter<WarehouseOutput> BaseParameter)
         {
             var result = new BaseResult<WarehouseOutput>();
-            InitializationSaveHookRack(BaseParameter.BaseModel);
+            InitializationSaveFinishGoods_FA(BaseParameter.BaseModel);
             var ModelCheck = await GetByCondition(o => o.Code == BaseParameter.BaseModel.Code && o.CompanyID == BaseParameter.BaseModel.CompanyID).OrderBy(o => o.ID).FirstOrDefaultAsync();
             SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
             bool IsSave = true;
@@ -303,7 +392,7 @@
                     }
                     try
                     {
-                        await SendMailAsync(BaseParameter);
+                        //await SendMailAsync(BaseParameter);
                         //await SendNotificationAsync(BaseParameter);
                         //await SendZaloAsync(BaseParameter);
                     }
@@ -311,6 +400,7 @@
                     {
                         string mes = ex.Message;
                     }
+                    await SyncByProductionOrderOutputScheduleAsync(BaseParameter);
                 }
             }
             result.BaseModel = BaseParameter.BaseModel;
@@ -319,16 +409,21 @@
         public virtual async Task<BaseResult<WarehouseOutput>> SyncRemoveAsync(BaseParameter<WarehouseOutput> BaseParameter)
         {
             var result = new BaseResult<WarehouseOutput>();
-            var List = await _WarehouseOutputDetailService.GetByCondition(o => o.ParentID == BaseParameter.ID).ToListAsync();
-            if (List != null && List.Count > 0)
+
+            var ListWarehouseOutputDetail = await _WarehouseOutputDetailRepository.GetByParentIDToListAsync(BaseParameter.ID);
+            for (var i = 0; i < ListWarehouseOutputDetail.Count; i++)
             {
-                foreach (var item in List)
-                {
-                    BaseParameter<WarehouseOutputDetail> BaseParameterWarehouseOutputDetail = new BaseParameter<WarehouseOutputDetail>();
-                    BaseParameterWarehouseOutputDetail.ID = item.ID;
-                    await _WarehouseOutputDetailService.RemoveAsync(BaseParameterWarehouseOutputDetail);
-                }
+                ListWarehouseOutputDetail[i].Active = false;
             }
+            await _WarehouseOutputDetailRepository.UpdateRangeAsync(ListWarehouseOutputDetail);
+
+            var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByParentIDToListAsync(BaseParameter.ID);
+            for (var i = 0; i < ListWarehouseOutputDetailBarcode.Count; i++)
+            {
+                ListWarehouseOutputDetailBarcode[i].Active = false;
+            }
+            await _WarehouseOutputDetailBarcodeRepository.UpdateRangeAsync(ListWarehouseOutputDetailBarcode);
+
             return result;
         }
         public virtual async Task<BaseResult<WarehouseOutput>> SyncByWarehouseRequestAsync(BaseParameter<WarehouseOutput> BaseParameter)
@@ -348,12 +443,15 @@
                                 if (WarehouseRequest.IsManagerCustomer == true)
                                 {
                                     var WarehouseOutput = new WarehouseOutput();
+                                    WarehouseOutput.Date = WarehouseRequest.Date;
                                     WarehouseOutput.ParentID = WarehouseRequest.ParentID;
                                     WarehouseOutput.WarehouseRequestID = WarehouseRequest.ID;
+                                    WarehouseOutput.ProductionOrderOutputScheduleID = WarehouseRequest.ProductionOrderOutputScheduleID;
                                     WarehouseOutput.Active = WarehouseRequest.Active;
                                     WarehouseOutput.CompanyID = WarehouseRequest.CompanyID;
                                     WarehouseOutput.SupplierID = WarehouseRequest.SupplierID;
                                     WarehouseOutput.CustomerID = WarehouseRequest.CustomerID;
+                                    WarehouseOutput.Note = WarehouseRequest.Note;
                                     BaseParameter.BaseModel = WarehouseOutput;
                                     await SaveAsync(BaseParameter);
                                 }
@@ -379,7 +477,7 @@
                             {
                                 var WarehouseInput = new WarehouseInput();
                                 WarehouseInput.Active = BaseParameter.BaseModel.Active;
-                                WarehouseInput.IsComplete = BaseParameter.BaseModel.IsComplete;
+                                WarehouseInput.IsComplete = false;
                                 WarehouseInput.WarehouseOutputID = BaseParameter.BaseModel.ID;
                                 var BaseParameterWarehouseInput = new BaseParameter<WarehouseInput>();
                                 BaseParameterWarehouseInput.BaseModel = WarehouseInput;
@@ -529,6 +627,49 @@
                     }
                 }
             }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> GetByCategoryDepartmentID_Active_IsCompleteToListAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            if (BaseParameter.CategoryDepartmentID > 0)
+            {
+                result.List = await GetByCondition(o => o.SupplierID == BaseParameter.CategoryDepartmentID && o.Active == BaseParameter.Active).OrderByDescending(o => o.Date).ToListAsync();
+
+                if (BaseParameter.IsComplete == true)
+                {
+                    result.List = result.List.Where(o => o.IsComplete == true).ToList();
+                }
+                else
+                {
+                    result.List = result.List.Where(o => o.IsComplete != true).ToList();
+                }
+                result.List = result.List.OrderByDescending(o => o.Date).ToList();
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            if (BaseParameter.CompanyID > 0 && BaseParameter.CategoryDepartmentID > 0)
+            {
+                BaseParameter.DateBegin = BaseParameter.DateBegin ?? GlobalHelper.InitializationDateTime;
+                BaseParameter.DateEnd = BaseParameter.DateEnd ?? GlobalHelper.InitializationDateTime;
+                if (!string.IsNullOrEmpty(BaseParameter.SearchString))
+                {
+                    BaseParameter.SearchString = BaseParameter.SearchString.Trim();
+                    result.List = await GetByCondition(o => o.SupplierID == BaseParameter.CategoryDepartmentID && (!string.IsNullOrEmpty(o.Code) && o.Code.Contains(BaseParameter.SearchString))).ToListAsync();
+                }
+                else
+                {
+                    result.List = await GetByCondition(o => o.SupplierID == BaseParameter.CategoryDepartmentID && o.Date != null && o.Date.Value.Date >= BaseParameter.DateBegin.Value.Date && o.Date.Value.Date <= BaseParameter.DateEnd.Value.Date).ToListAsync();
+                }
+                if (BaseParameter.IsComplete == true)
+                {
+                    result.List = result.List.Where(o => o.Active == true && o.IsComplete == true).ToList();
+                }
+            }
+
             return result;
         }
         public virtual async Task<BaseResult<WarehouseOutput>> GetByBarcodeFreedomNoFIFOAsync(BaseParameter<WarehouseOutput> BaseParameter)
@@ -821,7 +962,7 @@
                     {
                         if (result.BaseModel.ID > 0)
                         {
-                            var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeService.GetByCondition(o => o.ParentID == result.BaseModel.ID).OrderBy(o => o.CategoryLocationName).ThenBy(o => o.MaterialName).ToListAsync();
+                            var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeService.GetByCondition(o => o.ParentID == result.BaseModel.ID).OrderBy(o => o.Code).ThenBy(o => o.CategoryLocationName).ThenBy(o => o.MaterialName).ToListAsync();
                             string HTMLContent = GlobalHelper.InitializationString;
                             if (BaseParameter.Active == true)
                             {
@@ -868,7 +1009,9 @@
                                         HTMLContent = r.ReadToEnd();
                                     }
                                 }
-                                result.BaseModel.Code = @"<a target='_blank' href='" + GlobalHelper.ERPSite + "/#/WarehouseOutputInfo/" + result.BaseModel.ID + "' title='" + result.BaseModel.Code + "'><b>" + result.BaseModel.Code + "</b></a>";
+                                //result.BaseModel.Code = @"<a target='_blank' href='" + GlobalHelper.ERPSite + "/#/WarehouseOutputInfo/" + result.BaseModel.ID + "' title='" + result.BaseModel.Code + "'><b>" + result.BaseModel.Code + "</b></a>";
+                                result.BaseModel.FileName = GlobalHelper.TraceabilitySite + "WorkOrder/" + result.BaseModel.CompanyID + "/" + result.BaseModel.WorkOrder;
+                                result.BaseModel.FileName = QRCodeHelper.CreateQRCodeViaString(result.BaseModel.FileName);
 
                                 result.BaseModel.MembershipName = result.BaseModel.MembershipCode + " | " + result.BaseModel.MembershipName;
                                 HTMLContent = HTMLContent.Replace(@"[Day]", GlobalHelper.InitializationDateTime.ToString("yyyy-MM-dd HH:mm:ss"));
@@ -878,6 +1021,10 @@
                                 HTMLContent = HTMLContent.Replace(@"[SupplierName]", result.BaseModel.SupplierName);
                                 HTMLContent = HTMLContent.Replace(@"[CustomerName]", result.BaseModel.CustomerName);
                                 HTMLContent = HTMLContent.Replace(@"[WarehouseRequestName]", result.BaseModel.WarehouseRequestName);
+                                HTMLContent = HTMLContent.Replace(@"[POCode]", result.BaseModel.ParentName);
+                                HTMLContent = HTMLContent.Replace(@"[WorkOrder]", result.BaseModel.WorkOrder);
+                                HTMLContent = HTMLContent.Replace(@"[FileName]", result.BaseModel.FileName);
+
 
                                 StringBuilder Detail = new StringBuilder();
                                 int NO = 0;
@@ -902,10 +1049,17 @@
                                         }
                                         Detail.AppendLine(@"<tr>");
                                         Detail.AppendLine(@"<td>" + NO + "</td>");
+                                        Detail.AppendLine(@"<td>" + item.Code + "</td>");
                                         Detail.AppendLine(@"<td>");
                                         Detail.AppendLine(@"<b>" + item.MaterialName + "</b>");
                                         Detail.AppendLine("<hr/>");
-                                        Detail.AppendLine(@"<b>" + item.Barcode + "</b>");
+                                        Detail.AppendLine(@"<b>" + item.Name + "</b>");
+                                        Detail.AppendLine("<hr/>");
+                                        Detail.AppendLine(@"<b>" + item.Display + "</b>");
+                                        Detail.AppendLine("<hr/>");
+                                        Detail.AppendLine(@"<b>" + item.Note + "</b>");
+                                        Detail.AppendLine("<hr/>");
+                                        Detail.AppendLine(@"<b style='font-size: 12px;'>" + item.Barcode + "</b>");
                                         Detail.AppendLine(@"</td>");
                                         Detail.AppendLine(@"<td style='text-align: right;'>" + QuantitySNP.ToString("N0") + "</td>");
                                         Detail.AppendLine(@"<td style='text-align: right;'>" + QuantityRequest.ToString("N0") + "</td>");
@@ -1006,7 +1160,11 @@
                                         HTMLContent = r.ReadToEnd();
                                     }
                                 }
-                                result.BaseModel.Code = @"<a target='_blank' href='" + GlobalHelper.ERPSite + "/#/WarehouseOutputInfo/" + result.BaseModel.ID + "' title='" + result.BaseModel.Code + "'><b>" + result.BaseModel.Code + "</b></a>";
+                                //result.BaseModel.Code = @"<a target='_blank' href='" + GlobalHelper.ERPSite + "/#/WarehouseOutputInfo/" + result.BaseModel.ID + "' title='" + result.BaseModel.Code + "'><b>" + result.BaseModel.Code + "</b></a>";
+                                result.BaseModel.FileName = GlobalHelper.TraceabilitySite + "WorkOrder/" + result.BaseModel.CompanyID + "/" + result.BaseModel.WorkOrder;
+                                result.BaseModel.FileName = QRCodeHelper.CreateQRCodeViaString(result.BaseModel.FileName);
+
+                                result.BaseModel.WorkOrder = result.BaseModel.WorkOrder + " [" + result.BaseModel.ID + "]";
 
                                 result.BaseModel.MembershipName = result.BaseModel.MembershipCode + " | " + result.BaseModel.MembershipName;
                                 HTMLContent = HTMLContent.Replace(@"[Day]", GlobalHelper.InitializationDateTime.ToString("yyyy-MM-dd HH:mm:ss"));
@@ -1016,24 +1174,25 @@
                                 HTMLContent = HTMLContent.Replace(@"[SupplierName]", result.BaseModel.SupplierName);
                                 HTMLContent = HTMLContent.Replace(@"[CustomerName]", result.BaseModel.CustomerName);
                                 HTMLContent = HTMLContent.Replace(@"[WarehouseRequestName]", result.BaseModel.WarehouseRequestName);
+                                HTMLContent = HTMLContent.Replace(@"[POCode]", result.BaseModel.ParentName);
+                                HTMLContent = HTMLContent.Replace(@"[WorkOrder]", result.BaseModel.WorkOrder);
+                                HTMLContent = HTMLContent.Replace(@"[FileName]", result.BaseModel.FileName);
 
                                 StringBuilder Detail = new StringBuilder();
                                 int NO = 0;
                                 var ListWarehouseOutputDetail = await _WarehouseOutputDetailService.GetByCondition(o => o.ParentID == result.BaseModel.ID).OrderBy(o => o.MaterialID).ToListAsync();
+                                var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.ParentID == result.BaseModel.ID).OrderBy(o => o.Code).ThenBy(o => o.CategoryLocationName).ThenBy(o => o.MaterialName).ToListAsync();
                                 for (int i = 0; i < ListWarehouseOutputDetail.Count; i++)
                                 {
-                                    if (ListWarehouseOutputDetail[i].MaterialName == "AVSS03GB_MV")
+                                    var WarehouseOutputDetailBarcode = ListWarehouseOutputDetailBarcode.Where(o => o.MaterialID == ListWarehouseOutputDetail[i].MaterialID).OrderBy(o => o.DateInput).FirstOrDefault();
+                                    if (WarehouseOutputDetailBarcode != null && WarehouseOutputDetailBarcode.ID > 0)
                                     {
-                                    }
-                                    var WarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.DateScan != null && o.CategoryDepartmentID == result.BaseModel.SupplierID && o.Active == true && o.MaterialID == ListWarehouseOutputDetail[i].MaterialID && o.QuantityInventory > 0).OrderBy(o => o.DateScan).FirstOrDefaultAsync();
-                                    if (WarehouseInputDetailBarcode != null && WarehouseInputDetailBarcode.ID > 0)
-                                    {
-                                        ListWarehouseOutputDetail[i].Week = WarehouseInputDetailBarcode.Week;
-                                        ListWarehouseOutputDetail[i].CategoryLocationName = WarehouseInputDetailBarcode.CategoryLocationName;
-                                        ListWarehouseOutputDetail[i].DateScan = WarehouseInputDetailBarcode.DateScan;
+                                        ListWarehouseOutputDetail[i].Week = WarehouseOutputDetailBarcode.Week;
+                                        ListWarehouseOutputDetail[i].CategoryLocationName = WarehouseOutputDetailBarcode.CategoryLocationName;
+                                        ListWarehouseOutputDetail[i].DateInput = WarehouseOutputDetailBarcode.DateInput;
                                     }
                                 }
-                                ListWarehouseOutputDetail = ListWarehouseOutputDetail.OrderBy(o => o.CategoryLocationName).ToList();
+                                ListWarehouseOutputDetail = ListWarehouseOutputDetail.OrderBy(o => o.Code).ThenBy(o => o.CategoryLocationName).ThenBy(o => o.MaterialName).ToList();
                                 foreach (var item in ListWarehouseOutputDetail)
                                 {
                                     try
@@ -1053,14 +1212,22 @@
                                             Box = Box + 1;
                                         }
                                         var DateInput = GlobalHelper.InitializationString;
-                                        if (item.DateScan != null)
+                                        if (item.DateInput != null)
                                         {
-                                            DateInput = item.DateScan.Value.ToString("yyyy-MM-dd");
+                                            DateInput = item.DateInput.Value.ToString("yyyy-MM-dd");
                                         }
+
                                         Detail.AppendLine(@"<tr>");
                                         Detail.AppendLine(@"<td>" + NO + "</td>");
+                                        Detail.AppendLine(@"<td>" + item.Code + "</td>");
                                         Detail.AppendLine(@"<td>");
                                         Detail.AppendLine(@"<b>" + item.MaterialName + "</b>");
+                                        Detail.AppendLine("<hr/>");
+                                        Detail.AppendLine(@"<b>" + item.Name + "</b>");
+                                        Detail.AppendLine(@"<hr/>");
+                                        Detail.AppendLine(@"<b>" + item.Display + "</b>");
+                                        Detail.AppendLine(@"<hr/>");
+                                        Detail.AppendLine(@"<b>" + item.Note + "</b>");
                                         Detail.AppendLine(@"</td>");
                                         Detail.AppendLine(@"<td style='text-align: right;'>" + QuantitySNP.ToString("N0") + "</td>");
                                         Detail.AppendLine(@"<td style='text-align: right;'>" + QuantityRequest.ToString("N0") + "</td>");
@@ -1083,6 +1250,524 @@
                             }
 
                             string fileName = SheetName + "_" + GlobalHelper.InitializationDateTimeCode + ".html";
+                            string physicalPathCreate = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.Download, SheetName);
+                            Directory.CreateDirectory(physicalPathCreate);
+                            GlobalHelper.DeleteFilesByPath(physicalPathCreate);
+                            string filePath = Path.Combine(physicalPathCreate, fileName);
+                            using (FileStream fs = new FileStream(filePath, FileMode.Create))
+                            {
+                                using (StreamWriter w = new StreamWriter(fs, Encoding.UTF8))
+                                {
+                                    await w.WriteLineAsync(HTMLContent);
+                                }
+                            }
+                            result.Message = GlobalHelper.URLSite + "/" + GlobalHelper.Download + "/" + SheetName + "/" + fileName;
+                        }
+                    }
+                }
+            }
+
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> Print20261007Async(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            string SheetName = this.GetType().Name;
+            if (BaseParameter != null)
+            {
+                if (BaseParameter.ID > 0)
+                {
+                    result = await GetByIDAsync(BaseParameter);
+                    if (result.BaseModel != null)
+                    {
+                        if (result.BaseModel.ID > 0)
+                        {
+                            var ListMaterialConvert = await _MaterialConvertRepository.GetByCondition(o => o.CompanyID == result.BaseModel.CompanyID && o.Active == true && o.Quantity > 0).ToListAsync();
+                            string HTMLContent = GlobalHelper.InitializationString;
+                            string physicalPathOpen = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.HTML, "WarehouseOutputWorkOrder.html");
+                            using (FileStream fs = new FileStream(physicalPathOpen, FileMode.Open))
+                            {
+                                using (StreamReader r = new StreamReader(fs, Encoding.UTF8))
+                                {
+                                    HTMLContent = r.ReadToEnd();
+                                }
+                            }
+                            var ProductionOrderOutputSchedule = await _ProductionOrderOutputScheduleRepository.GetByIDAsync(result.BaseModel.ProductionOrderOutputScheduleID.Value);
+                            if (ProductionOrderOutputSchedule.ID > 0)
+                            {
+                                var ListProductionOrderOutputSchedule = await _ProductionOrderOutputScheduleRepository.GetByCondition(o => o.ParentID == ProductionOrderOutputSchedule.ParentID && o.MaterialID == ProductionOrderOutputSchedule.MaterialID && o.Active == true).ToListAsync();
+                                if (ListProductionOrderOutputSchedule.Count > 0)
+                                {
+                                    var WorkOrderCheck = GlobalHelper.InitializationString;
+                                    if (!string.IsNullOrEmpty(result.BaseModel.Code))
+                                    {
+                                        WorkOrderCheck = result.BaseModel.Code.Split('-')[result.BaseModel.Code.Split('-').Length - 1];
+                                        WorkOrderCheck = "-" + WorkOrderCheck;
+                                    }
+                                    var ListProductionOrderOutputScheduleID = ListProductionOrderOutputSchedule.Select(o => o.ID).ToList();
+                                    var ListWarehouseOutput = await GetByCondition(o => !string.IsNullOrEmpty(o.Code) && o.Code.Contains(WorkOrderCheck) && o.Active == true && o.IsComplete != true && ListProductionOrderOutputScheduleID.Contains(o.ProductionOrderOutputScheduleID ?? 0)).ToListAsync();
+                                    if (ListWarehouseOutput.Count == 0)
+                                    {
+                                        ListWarehouseOutput = await GetByCondition(o => o.Active == true && o.IsComplete != true && ListProductionOrderOutputScheduleID.Contains(o.ProductionOrderOutputScheduleID ?? 0)).ToListAsync();
+                                    }
+                                    if (ListWarehouseOutput.Count > 0)
+                                    {
+                                        HTMLContent = HTMLContent.Replace(@"[Day]", GlobalHelper.InitializationDateTime.ToString("yyyy-MM-dd HH:mm:ss"));
+                                        HTMLContent = HTMLContent.Replace(@"[Code]", ProductionOrderOutputSchedule.MaterialCode);
+                                        StringBuilder ListWorkOrder = new StringBuilder();
+                                        StringBuilder ListFileName = new StringBuilder();
+                                        foreach (var item in ListWarehouseOutput)
+                                        {
+                                            var WorkOrder = item.WorkOrder + " [" + item.ID + "] <br/>";
+                                            ListWorkOrder.AppendLine(WorkOrder);
+                                            item.FileName = GlobalHelper.TraceabilitySite + "WorkOrder/" + item.CompanyID + "/" + item.WorkOrder;
+                                            item.FileName = QRCodeHelper.CreateQRCodeViaString(item.FileName);
+                                            item.FileName = "<img width='100' height='100' src='" + item.FileName + "' />";
+                                            ListFileName.AppendLine(item.FileName);
+                                        }
+
+                                        HTMLContent = HTMLContent.Replace(@"[WorkOrder]", ListWorkOrder.ToString());
+                                        HTMLContent = HTMLContent.Replace(@"[FileName]", ListFileName.ToString());
+                                        HTMLContent = HTMLContent.Replace(@"[POCode]", ListWarehouseOutput[0].ParentName);
+                                        HTMLContent = HTMLContent.Replace(@"[SupplierName]", ListWarehouseOutput[0].SupplierName);
+                                        HTMLContent = HTMLContent.Replace(@"[CustomerName]", ListWarehouseOutput[0].CustomerName);
+
+                                        var ListWarehouseOutputID = ListWarehouseOutput.Select(o => o.ID).ToList();
+                                        StringBuilder Detail = new StringBuilder();
+                                        int NO = 0;
+                                        var ListWarehouseOutputDetail = await _WarehouseOutputDetailService.GetByCondition(o => ListWarehouseOutputID.Contains(o.ParentID ?? 0)).OrderBy(o => o.MaterialID).ToListAsync();
+                                        var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => ListWarehouseOutputID.Contains(o.ParentID ?? 0)).OrderBy(o => o.Code).ThenBy(o => o.CategoryLocationName).ThenBy(o => o.MaterialName).ToListAsync();
+                                        for (int i = 0; i < ListWarehouseOutputDetail.Count; i++)
+                                        {
+                                            var WarehouseOutputDetailBarcode = ListWarehouseOutputDetailBarcode.Where(o => o.MaterialID == ListWarehouseOutputDetail[i].MaterialID).OrderBy(o => o.DateInput).FirstOrDefault();
+                                            if (WarehouseOutputDetailBarcode != null && WarehouseOutputDetailBarcode.ID > 0)
+                                            {
+                                                ListWarehouseOutputDetail[i].Week = WarehouseOutputDetailBarcode.Week;
+                                                ListWarehouseOutputDetail[i].CategoryLocationName = WarehouseOutputDetailBarcode.CategoryLocationName;
+                                                ListWarehouseOutputDetail[i].DateInput = WarehouseOutputDetailBarcode.DateInput;
+                                            }
+                                        }
+                                        ListWarehouseOutputDetail = ListWarehouseOutputDetail.OrderBy(o => o.Code).ThenBy(o => o.CategoryLocationName).ThenBy(o => o.MaterialName).ToList();
+                                        var ListWarehouseOutputDetailMaterialID = ListWarehouseOutputDetail.Select(o => o.MaterialID).Distinct().ToList();
+                                        foreach (var MaterialID in ListWarehouseOutputDetailMaterialID)
+                                        {
+                                            var ListWarehouseOutputDetailSub = ListWarehouseOutputDetail.Where(o => o.MaterialID == MaterialID).ToList();
+                                            try
+                                            {
+                                                var item = ListWarehouseOutputDetailSub[0];
+                                                NO = NO + 1;
+                                                var QuantitySNP = item.QuantitySNP ?? 1;
+                                                if (QuantitySNP == 0)
+                                                {
+                                                    QuantitySNP = 1;
+                                                }
+                                                var QuantityRequest = ListWarehouseOutputDetailSub.Sum(o => o.QuantityRequest) ?? GlobalHelper.InitializationNumber;
+                                                var Quantity = ListWarehouseOutputDetailSub.Sum(o => o.Quantity) ?? GlobalHelper.InitializationNumber;
+                                                int Box = (int)(Quantity / QuantitySNP);
+                                                int Remaining = (int)(Quantity % QuantitySNP);
+                                                if (Remaining > 0)
+                                                {
+                                                    Box = Box + 1;
+                                                }
+                                                var DateInput = GlobalHelper.InitializationString;
+                                                if (item.DateInput != null)
+                                                {
+                                                    DateInput = item.DateInput.Value.ToString("yyyy-MM-dd");
+                                                }
+
+                                                Detail.AppendLine(@"<tr>");
+                                                Detail.AppendLine(@"<td>" + NO + "</td>");
+                                                Detail.AppendLine(@"<td>" + item.Code + "</td>");
+                                                Detail.AppendLine(@"<td>");
+                                                Detail.AppendLine(@"<b>" + item.MaterialName + "</b>");
+                                                Detail.AppendLine("<hr/>");
+                                                Detail.AppendLine(@"<b>" + item.Name + "</b>");
+                                                Detail.AppendLine(@"<hr/>");
+                                                Detail.AppendLine(@"<b>" + item.Display + "</b>");
+                                                Detail.AppendLine(@"<hr/>");
+                                                Detail.AppendLine(@"<b>" + item.Note + "</b>");
+                                                var ListMaterialConvertSub = ListMaterialConvert.Where(o => o.ParentID == MaterialID).OrderBy(o => o.Code).ToList();
+                                                if (ListMaterialConvertSub.Count > 0)
+                                                {
+                                                    foreach (var MaterialConvert in ListMaterialConvertSub)
+                                                    {
+                                                        var MaterialConvertQuantity = MaterialConvert.Quantity ?? 0;
+                                                        MaterialConvertQuantity = MaterialConvertQuantity * QuantityRequest;
+                                                        Detail.AppendLine(@"" + MaterialConvert.Code + " (<b>" + MaterialConvertQuantity.ToString("N0") + "</b>)");
+                                                        Detail.AppendLine("<hr/>");
+                                                    }
+                                                }
+                                                Detail.AppendLine(@"</td>");
+                                                Detail.AppendLine(@"<td style='text-align: right;'>" + QuantitySNP.ToString("N0") + "</td>");
+                                                Detail.AppendLine(@"<td style='text-align: right;'>" + QuantityRequest.ToString("N0") + "</td>");
+                                                Detail.AppendLine(@"<td style='text-align: right;'>" + Quantity.ToString("N0") + "</td>");
+                                                Detail.AppendLine(@"<td style='text-align: right;'>" + Box.ToString("N0") + "</td>");
+                                                Detail.AppendLine(@"<td style='text-align: right;'></td>");
+                                                Detail.AppendLine(@"<td style='text-align: right;'></td>");
+                                                Detail.AppendLine(@"<td style='text-align: right;'>" + DateInput + "</td>");
+                                                Detail.AppendLine(@"<td style='text-align: right;'>" + item.Week + "</td>");
+                                                Detail.AppendLine(@"<td>" + item.CategoryLocationName + "</td>");
+                                                Detail.AppendLine(@"</tr>");
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                string me = ex.Message;
+                                            }
+                                        }
+
+                                        HTMLContent = HTMLContent.Replace(@"[Detail]", Detail.ToString());
+
+                                        string fileName = SheetName + "_" + GlobalHelper.InitializationDateTimeCode + ".html";
+                                        string physicalPathCreate = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.Download, SheetName);
+                                        Directory.CreateDirectory(physicalPathCreate);
+                                        GlobalHelper.DeleteFilesByPath(physicalPathCreate);
+                                        string filePath = Path.Combine(physicalPathCreate, fileName);
+                                        using (FileStream fs = new FileStream(filePath, FileMode.Create))
+                                        {
+                                            using (StreamWriter w = new StreamWriter(fs, Encoding.UTF8))
+                                            {
+                                                await w.WriteLineAsync(HTMLContent);
+                                            }
+                                        }
+                                        result.Message = GlobalHelper.URLSite + "/" + GlobalHelper.Download + "/" + SheetName + "/" + fileName;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return result;
+        }        
+        public virtual async Task<BaseResult<WarehouseOutput>> Print20260926Async(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            string SheetName = this.GetType().Name;
+            if (BaseParameter != null)
+            {
+                if (BaseParameter.ID > 0)
+                {
+                    result = await GetByIDAsync(BaseParameter);
+                    if (result.BaseModel != null)
+                    {
+                        if (result.BaseModel.ID > 0)
+                        {
+                            var ListMaterialConvert = await _MaterialConvertRepository.GetByCondition(o => o.CompanyID == result.BaseModel.CompanyID && o.Active == true && o.Quantity > 0).ToListAsync();
+                            var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeService.GetByCondition(o => o.ParentID == result.BaseModel.ID).OrderBy(o => o.CategoryLocationName).ThenBy(o => o.MaterialName).ToListAsync();
+                            string HTMLContent = GlobalHelper.InitializationString;
+
+                            string physicalPathOpen = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.HTML, "WarehouseOutput.html");
+                            using (FileStream fs = new FileStream(physicalPathOpen, FileMode.Open))
+                            {
+                                using (StreamReader r = new StreamReader(fs, Encoding.UTF8))
+                                {
+                                    HTMLContent = r.ReadToEnd();
+                                }
+                            }
+                            result.BaseModel.FileName = GlobalHelper.TraceabilitySite + "WorkOrder/" + result.BaseModel.CompanyID + "/" + result.BaseModel.WorkOrder;
+                            result.BaseModel.FileName = QRCodeHelper.CreateQRCodeViaString(result.BaseModel.FileName);
+                            result.BaseModel.MembershipName = result.BaseModel.MembershipCode + " | " + result.BaseModel.MembershipName;
+                            result.BaseModel.WorkOrder = result.BaseModel.WorkOrder + " [" + result.BaseModel.ID + "]";
+                            result.BaseModel.Date = result.BaseModel.Date ?? GlobalHelper.InitializationDateTime;
+
+                            HTMLContent = HTMLContent.Replace(@"[Day]", GlobalHelper.InitializationDateTime.ToString("yyyy-MM-dd HH:mm:ss"));
+                            HTMLContent = HTMLContent.Replace(@"[Code]", result.BaseModel.Code);
+                            HTMLContent = HTMLContent.Replace(@"[Date]", result.BaseModel.Date.Value.ToString("yyyy-MM-dd HH:mm:ss"));
+                            HTMLContent = HTMLContent.Replace(@"[MembershipName]", result.BaseModel.MembershipName);
+                            HTMLContent = HTMLContent.Replace(@"[SupplierName]", result.BaseModel.SupplierName);
+                            HTMLContent = HTMLContent.Replace(@"[CustomerName]", result.BaseModel.CustomerName);
+                            HTMLContent = HTMLContent.Replace(@"[WarehouseRequestName]", result.BaseModel.WarehouseRequestName);
+                            HTMLContent = HTMLContent.Replace(@"[POCode]", result.BaseModel.ParentName);
+                            HTMLContent = HTMLContent.Replace(@"[WorkOrder]", result.BaseModel.WorkOrder);
+                            HTMLContent = HTMLContent.Replace(@"[FileName]", result.BaseModel.FileName);
+
+                            StringBuilder Detail = new StringBuilder();
+                            int NO = 0;
+                            var ListWarehouseOutputDetail = await _WarehouseOutputDetailService.GetByCondition(o => o.Active == true && o.ParentID == result.BaseModel.ID).OrderBy(o => o.MaterialName).ToListAsync();
+                            foreach (var WarehouseOutputDetail in ListWarehouseOutputDetail)
+                            {
+                                try
+                                {
+                                    if (WarehouseOutputDetail.Code == result.BaseModel.Code)
+                                    {
+                                        WarehouseOutputDetail.Code = GlobalHelper.InitializationString;
+                                    }
+                                    var WarehouseOutputDetailBarcode = ListWarehouseOutputDetailBarcode.Where(o => o.MaterialID == WarehouseOutputDetail.MaterialID && o.DateInput != null && o.Week != null).OrderBy(o => o.DateScan).FirstOrDefault();
+                                    if (WarehouseOutputDetailBarcode == null)
+                                    {
+                                        WarehouseOutputDetailBarcode = ListWarehouseOutputDetailBarcode.Where(o => o.MaterialID == WarehouseOutputDetail.MaterialID).OrderBy(o => o.DateScan).FirstOrDefault();
+                                    }
+                                    if (WarehouseOutputDetailBarcode == null)
+                                    {
+                                        WarehouseOutputDetailBarcode = ListWarehouseOutputDetailBarcode.Where(o => !string.IsNullOrEmpty(o.MaterialName) && !string.IsNullOrEmpty(WarehouseOutputDetail.Name) && o.MaterialName.ToLower() == WarehouseOutputDetail.Name.ToLower()).OrderBy(o => o.DateScan).FirstOrDefault();
+                                    }
+                                    if (WarehouseOutputDetailBarcode != null && WarehouseOutputDetailBarcode.ID > 0)
+                                    {
+                                        WarehouseOutputDetail.Display = WarehouseOutputDetailBarcode.Display;
+                                        WarehouseOutputDetail.QuantitySNP = WarehouseOutputDetailBarcode.QuantitySNP;
+                                        WarehouseOutputDetail.DateInput = WarehouseOutputDetailBarcode.DateInput;
+                                        WarehouseOutputDetail.Week = WarehouseOutputDetailBarcode.Week;
+                                        WarehouseOutputDetail.CategoryLocationName = WarehouseOutputDetailBarcode.CategoryLocationName;
+                                    }
+                                    NO = NO + 1;
+                                    var QuantitySNP = WarehouseOutputDetail.QuantitySNP ?? 1;
+                                    var QuantityRequest = WarehouseOutputDetail.QuantityRequest ?? GlobalHelper.InitializationNumber;
+                                    var Quantity = WarehouseOutputDetail.Quantity ?? GlobalHelper.InitializationNumber;
+                                    var DateInput = GlobalHelper.InitializationString;
+                                    if (WarehouseOutputDetail.DateInput != null)
+                                    {
+                                        DateInput = WarehouseOutputDetail.DateInput.Value.ToString("yyyy-MM-dd");
+                                    }
+                                    int Box = (int)(Quantity / QuantitySNP);
+                                    int Remaining = (int)(Quantity % QuantitySNP);
+                                    if (Remaining > 0)
+                                    {
+                                        Box = Box + 1;
+                                    }
+
+                                    Detail.AppendLine(@"<tr>");
+                                    Detail.AppendLine(@"<td>");
+                                    Detail.AppendLine(@"" + NO + "");
+                                    Detail.AppendLine("<hr/>");
+                                    Detail.AppendLine(@"" + WarehouseOutputDetail.ID + "");
+                                    Detail.AppendLine(@"</td>");
+                                    Detail.AppendLine(@"<td>" + WarehouseOutputDetail.Code + "</td>");
+                                    Detail.AppendLine(@"<td>");
+                                    Detail.AppendLine(@"<b>" + WarehouseOutputDetail.MaterialName + "</b>");
+                                    Detail.AppendLine("<hr/>");
+                                    Detail.AppendLine(@"<b style='font-size: 12px;'>" + WarehouseOutputDetail.Name + "</b>");
+                                    Detail.AppendLine("<hr/>");
+                                    Detail.AppendLine(@"<b style='font-size: 12px;'>" + WarehouseOutputDetail.Display + "</b>");
+                                    var ListMaterialConvertSub = ListMaterialConvert.Where(o => o.ParentID == WarehouseOutputDetail.MaterialID).OrderBy(o => o.Code).ToList();
+                                    if (ListMaterialConvertSub.Count > 0)
+                                    {
+                                        foreach (var MaterialConvert in ListMaterialConvertSub)
+                                        {
+                                            var MaterialConvertQuantity = MaterialConvert.Quantity ?? 0;
+                                            MaterialConvertQuantity = MaterialConvertQuantity * QuantityRequest;
+                                            Detail.AppendLine(@"" + MaterialConvert.Code + " (<b>" + MaterialConvertQuantity.ToString("N0") + "</b>)");
+                                            Detail.AppendLine("<hr/>");
+                                        }
+                                    }
+                                    Detail.AppendLine(@"</td>");
+                                    Detail.AppendLine(@"<td style='text-align: right;'>" + QuantitySNP.ToString("N0") + "</td>");
+                                    Detail.AppendLine(@"<td style='text-align: right;'>" + QuantityRequest.ToString("N0") + "</td>");
+                                    Detail.AppendLine(@"<td style='text-align: right;'><b>" + Quantity.ToString("N0") + "</b></td>");
+                                    Detail.AppendLine(@"<td style='text-align: right;'>" + Box.ToString("N0") + "</td>");
+                                    Detail.AppendLine(@"<td style='text-align: right;'></td>");
+                                    Detail.AppendLine(@"<td style='text-align: right;'></td>");
+                                    Detail.AppendLine(@"<td style='text-align: right;'>" + DateInput + "</td>");
+                                    Detail.AppendLine(@"<td style='text-align: right;'>" + WarehouseOutputDetail.Week + "</td>");
+                                    Detail.AppendLine(@"<td>" + WarehouseOutputDetail.CategoryLocationName + "</td>");
+                                    Detail.AppendLine(@"<td style='word-break: break-word; overflow-wrap: anywhere;'>" + WarehouseOutputDetail.Note + "</td>");
+                                    Detail.AppendLine(@"</tr>");
+                                }
+                                catch (Exception ex)
+                                {
+                                    string me = ex.Message;
+                                }
+                            }
+                            //foreach (var item in ListWarehouseOutputDetailBarcode)
+                            //{
+                            //    try
+                            //    {
+                            //        NO = NO + 1;
+                            //        var QuantitySNP = item.QuantitySNP ?? GlobalHelper.InitializationNumber;
+                            //        var QuantityRequest = item.QuantityRequest ?? GlobalHelper.InitializationNumber;
+                            //        var Quantity = item.Quantity ?? GlobalHelper.InitializationNumber;
+                            //        var DateInput = GlobalHelper.InitializationString;
+                            //        if (item.DateInput != null)
+                            //        {
+                            //            DateInput = item.DateInput.Value.ToString("yyyy-MM-dd");
+                            //        }
+                            //        var WarehouseOutputDetail = ListWarehouseOutputDetail.FirstOrDefault(o => o.MaterialID == item.MaterialID);
+                            //        var Note = WarehouseOutputDetail != null ? (WarehouseOutputDetail.Note ?? GlobalHelper.InitializationString) : GlobalHelper.InitializationString;
+                            //        int Box = (int)(Quantity / QuantitySNP);
+                            //        int Remaining = (int)(Quantity % QuantitySNP);
+                            //        if (Remaining > 0)
+                            //        {
+                            //            Box = Box + 1;
+                            //        }
+                            //        Detail.AppendLine(@"<tr>");
+                            //        Detail.AppendLine(@"<td>" + NO + "</td>");
+                            //        Detail.AppendLine(@"<td>" + item.Code + "</td>");
+                            //        Detail.AppendLine(@"<td>");
+                            //        Detail.AppendLine(@"<b>" + item.MaterialName + "</b>");
+                            //        Detail.AppendLine("<hr/>");
+                            //        Detail.AppendLine(@"<b style='font-size: 12px;'>" + item.Display + "</b>");
+                            //        Detail.AppendLine("<hr/>");
+                            //        Detail.AppendLine(@"<b style='font-size: 12px;'>" + item.Name + "</b>");
+                            //        Detail.AppendLine(@"</td>");
+                            //        Detail.AppendLine(@"<td style='text-align: right;'>" + QuantitySNP.ToString("N0") + "</td>");
+                            //        Detail.AppendLine(@"<td style='text-align: right;'>" + QuantityRequest.ToString("N0") + "</td>");
+                            //        Detail.AppendLine(@"<td style='text-align: right;'>" + Quantity.ToString("N0") + "</td>");
+                            //        Detail.AppendLine(@"<td style='text-align: right;'>" + Box.ToString("N0") + "</td>");
+                            //        Detail.AppendLine(@"<td style='text-align: right;'></td>");
+                            //        Detail.AppendLine(@"<td style='text-align: right;'></td>");
+                            //        Detail.AppendLine(@"<td style='text-align: right;'>" + DateInput + "</td>");
+                            //        Detail.AppendLine(@"<td style='text-align: right;'>" + item.Week + "</td>");
+                            //        Detail.AppendLine(@"<td>" + item.CategoryLocationName + "</td>");
+                            //        Detail.AppendLine(@"<td style='word-break: break-word; overflow-wrap: anywhere;'>" + Note + "</td>");
+                            //        Detail.AppendLine(@"</tr>");
+                            //    }
+                            //    catch (Exception ex)
+                            //    {
+                            //        string me = ex.Message;
+                            //    }
+                            //}
+
+                            HTMLContent = HTMLContent.Replace(@"[Detail]", Detail.ToString());
+
+                            string fileName = SheetName + "_" + result.BaseModel.ID + "_" + GlobalHelper.InitializationDateTimeCode + ".html";
+                            string physicalPathCreate = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.Download, SheetName);
+                            Directory.CreateDirectory(physicalPathCreate);
+                            GlobalHelper.DeleteFilesByPath(physicalPathCreate);
+                            string filePath = Path.Combine(physicalPathCreate, fileName);
+                            using (FileStream fs = new FileStream(filePath, FileMode.Create))
+                            {
+                                using (StreamWriter w = new StreamWriter(fs, Encoding.UTF8))
+                                {
+                                    await w.WriteLineAsync(HTMLContent);
+                                }
+                            }
+                            result.Message = GlobalHelper.URLSite + "/" + GlobalHelper.Download + "/" + SheetName + "/" + fileName;
+                        }
+                    }
+                }
+            }
+
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> Print20260926OldAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            string SheetName = this.GetType().Name;
+            if (BaseParameter != null)
+            {
+                if (BaseParameter.ID > 0)
+                {
+                    result = await GetByIDAsync(BaseParameter);
+                    if (result.BaseModel != null)
+                    {
+                        if (result.BaseModel.ID > 0)
+                        {
+                            var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeService.GetByCondition(o => o.ParentID == result.BaseModel.ID).OrderBy(o => o.CategoryLocationName).ThenBy(o => o.MaterialName).ToListAsync();
+
+                            string HTMLContent = GlobalHelper.InitializationString;
+                            if (BaseParameter.Active == true)
+                            {
+                                StringBuilder HTMLContentSub = new StringBuilder();
+                                foreach (var item in ListWarehouseOutputDetailBarcode)
+                                {
+                                    var BARCODE_AA = GlobalHelper.InitializationString;
+                                    var BARCODE_GG = GlobalHelper.InitializationString;
+                                    var BARCODE_BB = GlobalHelper.InitializationString;
+                                    var BARCODE_CC = GlobalHelper.InitializationString;
+                                    var BARCODE_FF = GlobalHelper.InitializationString;
+
+                                    var BARCODE_ZZ = item.DateInput.Value.ToString("yyyy-MM-dd");
+                                    var BARCODE_EE = item.Display;
+                                    var BARCODE_DD = item.MaterialName;
+                                    var BARCODE_HH = item.CategoryLocationName;
+                                    var BARCODE_QR = item.Barcode;
+                                    var BARCODE_ZZ1 = item.DateInput.Value.ToString("yyyy-MM-dd");
+                                    var BARCODE_ZZ2 = item.Week;
+                                    var BARCODE_DD1 = item.MaterialName;
+                                    var BARCODE_CC1 = item.Quantity.Value.ToString("N0");
+
+                                    var WarehouseInputDetail = await _WarehouseInputDetailRepository.GetByCondition(o => o.Barcode == item.Barcode).FirstOrDefaultAsync();
+                                    if (WarehouseInputDetail != null)
+                                    {
+                                        if (WarehouseInputDetail.ID > 0)
+                                        {
+                                            BARCODE_FF = WarehouseInputDetail.Description;
+                                            BARCODE_BB = WarehouseInputDetail.Quantity.Value.ToString("N0");
+                                            BARCODE_CC = WarehouseInputDetail.QuantityInventory.Value.ToString("N0");
+                                        }
+                                    }
+                                    HTMLContentSub.AppendLine(GlobalHelper.CreateHTMLB04(SheetName, _WebHostEnvironment.WebRootPath, BARCODE_QR, BARCODE_AA, BARCODE_BB, BARCODE_CC, BARCODE_DD, BARCODE_EE, BARCODE_FF, BARCODE_GG, BARCODE_HH, BARCODE_ZZ, BARCODE_CC1));
+                                }
+                                HTMLContent = HTMLContentSub.ToString();
+                            }
+                            else
+                            {
+                                string physicalPathOpen = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.HTML, "WarehouseOutput.html");
+                                using (FileStream fs = new FileStream(physicalPathOpen, FileMode.Open))
+                                {
+                                    using (StreamReader r = new StreamReader(fs, Encoding.UTF8))
+                                    {
+                                        HTMLContent = r.ReadToEnd();
+                                    }
+                                }
+
+                                result.BaseModel.MembershipName = result.BaseModel.MembershipCode + " | " + result.BaseModel.MembershipName;
+                                HTMLContent = HTMLContent.Replace(@"[Day]", GlobalHelper.InitializationDateTime.ToString("yyyy-MM-dd HH:mm:ss"));
+                                HTMLContent = HTMLContent.Replace(@"[Code]", result.BaseModel.Code);
+                                HTMLContent = HTMLContent.Replace(@"[Date]", result.BaseModel.Date.Value.ToString("yyyy-MM-dd HH:mm:ss"));
+                                HTMLContent = HTMLContent.Replace(@"[MembershipName]", result.BaseModel.MembershipName);
+                                HTMLContent = HTMLContent.Replace(@"[SupplierName]", result.BaseModel.SupplierName);
+                                HTMLContent = HTMLContent.Replace(@"[CustomerName]", result.BaseModel.CustomerName);
+                                HTMLContent = HTMLContent.Replace(@"[WarehouseRequestName]", result.BaseModel.WarehouseRequestName);
+
+                                StringBuilder Detail = new StringBuilder();
+                                int NO = 0;
+                                var ListWarehouseOutputDetail = await _WarehouseOutputDetailService.GetByCondition(o => o.ParentID == result.BaseModel.ID).ToListAsync();
+                                foreach (var item in ListWarehouseOutputDetailBarcode)
+                                {
+                                    try
+                                    {
+                                        NO = NO + 1;
+                                        var QuantitySNP = item.QuantitySNP ?? GlobalHelper.InitializationNumber;
+                                        var QuantityRequest = item.QuantityRequest ?? GlobalHelper.InitializationNumber;
+                                        var Quantity = item.Quantity ?? GlobalHelper.InitializationNumber;
+                                        var DateInput = GlobalHelper.InitializationString;
+                                        if (item.DateInput != null)
+                                        {
+                                            DateInput = item.DateInput.Value.ToString("yyyy-MM-dd");
+                                        }
+                                        var WarehouseOutputDetail = ListWarehouseOutputDetail.FirstOrDefault(o => o.MaterialID == item.MaterialID);
+                                        var Note = WarehouseOutputDetail != null ? (WarehouseOutputDetail.Note ?? GlobalHelper.InitializationString) : GlobalHelper.InitializationString;
+                                        int Box = (int)(Quantity / QuantitySNP);
+                                        int Remaining = (int)(Quantity % QuantitySNP);
+                                        if (Remaining > 0)
+                                        {
+                                            Box = Box + 1;
+                                        }
+                                        Detail.AppendLine(@"<tr>");
+                                        Detail.AppendLine(@"<td>" + NO + "</td>");
+                                        Detail.AppendLine(@"<td>" + item.Code + "</td>");
+                                        Detail.AppendLine(@"<td>");
+                                        Detail.AppendLine(@"<b>" + item.MaterialName + "</b>");
+                                        Detail.AppendLine("<hr/>");
+                                        Detail.AppendLine(@"<b>" + item.Name + "</b>");
+                                        Detail.AppendLine("<hr/>");
+                                        Detail.AppendLine(@"<b>" + item.Display + "</b>");
+                                        Detail.AppendLine("<hr/>");
+                                        Detail.AppendLine(@"<b style='font-size: 12px;'>" + item.Barcode + "</b>");
+                                        Detail.AppendLine(@"</td>");
+                                        Detail.AppendLine(@"<td style='text-align: right;'>" + QuantitySNP.ToString("N0") + "</td>");
+                                        Detail.AppendLine(@"<td style='text-align: right;'>" + QuantityRequest.ToString("N0") + "</td>");
+                                        Detail.AppendLine(@"<td style='text-align: right;'>" + Quantity.ToString("N0") + "</td>");
+                                        Detail.AppendLine(@"<td style='text-align: right;'>" + Box.ToString("N0") + "</td>");
+                                        Detail.AppendLine(@"<td style='text-align: right;'></td>");
+                                        Detail.AppendLine(@"<td style='text-align: right;'></td>");
+                                        Detail.AppendLine(@"<td style='text-align: right;'>" + DateInput + "</td>");
+                                        Detail.AppendLine(@"<td style='text-align: right;'>" + item.Week + "</td>");
+                                        Detail.AppendLine(@"<td>" + item.CategoryLocationName + "</td>");
+                                        Detail.AppendLine(@"<td style='word-break: break-word; overflow-wrap: anywhere;'>" + Note + "</td>");
+                                        Detail.AppendLine(@"</tr>");
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        string me = ex.Message;
+                                    }
+                                }
+
+                                HTMLContent = HTMLContent.Replace(@"[Detail]", Detail.ToString());
+                            }
+
+                            string fileName = SheetName + "_" + result.BaseModel.ID + "_" + GlobalHelper.InitializationDateTimeCode + ".html";
                             string physicalPathCreate = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.Download, SheetName);
                             Directory.CreateDirectory(physicalPathCreate);
                             GlobalHelper.DeleteFilesByPath(physicalPathCreate);
@@ -1205,6 +1890,8 @@
                                     Detail.AppendLine(@"<td>" + NO + "</td>");
                                     Detail.AppendLine(@"<td>");
                                     Detail.AppendLine(@"<b>" + item.MaterialName + "</b>");
+                                    Detail.AppendLine("<hr/>");
+                                    Detail.AppendLine(@"<b>" + item.Name + "</b>");
                                     //Detail.AppendLine("<hr/>");
                                     //Detail.AppendLine(@"<b>" + item.Barcode + "</b>");
                                     Detail.AppendLine(@"</td>");
@@ -1360,6 +2047,8 @@
                                     Detail.AppendLine(@"<td>" + NO + "</td>");
                                     Detail.AppendLine(@"<td>");
                                     Detail.AppendLine(@"<b>" + item.MaterialName + "</b>");
+                                    Detail.AppendLine("<hr/>");
+                                    Detail.AppendLine(@"<b>" + item.Name + "</b>");
                                     //Detail.AppendLine("<hr/>");
                                     //Detail.AppendLine(@"<b>" + item.Barcode + "</b>");
                                     Detail.AppendLine(@"</td>");
@@ -1472,6 +2161,8 @@
                                     Detail.AppendLine(@"<td>" + NO + "</td>");
                                     Detail.AppendLine(@"<td>");
                                     Detail.AppendLine(@"<b>" + item.MaterialName + "</b>");
+                                    Detail.AppendLine("<hr/>");
+                                    Detail.AppendLine(@"<b>" + item.Name + "</b>");
                                     Detail.AppendLine(@"</td>");
                                     Detail.AppendLine(@"<td style='text-align: right;'>" + QuantitySNP.ToString("N0") + "</td>");
                                     Detail.AppendLine(@"<td style='text-align: right;'>" + QuantityRequest.ToString("N0") + "</td>");
@@ -1601,6 +2292,8 @@
                                 Detail.AppendLine(@"<td>" + URL + "</td>");
                                 Detail.AppendLine(@"<td>");
                                 Detail.AppendLine(@"<b>" + item.MaterialName + "</b>");
+                                Detail.AppendLine("<hr/>");
+                                Detail.AppendLine(@"<b>" + item.Name + "</b>");
                                 Detail.AppendLine(@"</td>");
                                 Detail.AppendLine(@"<td style='text-align: right;'>" + QuantitySNP.ToString("N0") + "</td>");
                                 Detail.AppendLine(@"<td style='text-align: right;'>" + QuantityRequest.ToString("N0") + "</td>");
@@ -1699,6 +2392,248 @@
 
             return result;
         }
+        public virtual async Task<BaseResult<WarehouseOutput>> PrintByCategoryDepartmentID_Date_20261130Async(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            string SheetName = this.GetType().Name;
+            if (BaseParameter.CategoryDepartmentID > 0)
+            {
+                BaseParameter.Date = BaseParameter.Date ?? GlobalHelper.InitializationDateTime;
+                result.List = await GetByCondition(o => o.Active == true && o.IsComplete != true && o.SupplierID == BaseParameter.CategoryDepartmentID && o.Date != null && o.Date.Value.Date == BaseParameter.Date.Value.Date && o.ProductionOrderOutputScheduleID > 0 && !string.IsNullOrEmpty(o.WorkOrder)).ToListAsync();
+                if (result.List.Count > 0)
+                {
+                    var ListProductionOrderOutputScheduleID = result.List.Select(o => o.ProductionOrderOutputScheduleID).Distinct().ToList();
+                    var ListProductionOrderOutputSchedule = await _ProductionOrderOutputScheduleRepository.GetByCondition(o => ListProductionOrderOutputScheduleID.Contains(o.ID)).ToListAsync();
+                    for (var i = 0; i < result.List.Count; i++)
+                    {
+                        var ProductionOrderOutputSchedule = ListProductionOrderOutputSchedule.Where(o => o.ID == result.List[i].ProductionOrderOutputScheduleID).FirstOrDefault();
+                        if (ProductionOrderOutputSchedule != null && ProductionOrderOutputSchedule.ID > 0)
+                        {
+                            result.List[i].Note = ProductionOrderOutputSchedule.MaterialCode;
+                        }
+                    }
+
+                    var ListID = result.List.Select(o => o.ID).Distinct().ToList();
+                    var ListWarehouseOutputDetail = await _WarehouseOutputDetailRepository.GetByCondition(o => o.Active == true && o.Quantity > 0 && ListID.Contains(o.ParentID ?? 0)).ToListAsync();
+                    if (ListWarehouseOutputDetail.Count > 0)
+                    {
+                        var ListMaterialName = ListWarehouseOutputDetail.Where(o => !string.IsNullOrEmpty(o.MaterialName)).Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList();
+                        var ListFinishGoods = result.List.Where(o => !string.IsNullOrEmpty(o.Note)).Select(o => o.Note).Distinct().OrderBy(o => o).ToList();
+
+                        string HTMLContent = GlobalHelper.InitializationString;
+                        string physicalPathOpen = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.HTML, "WarehouseOutput20261130.html");
+                        using (FileStream fs = new FileStream(physicalPathOpen, FileMode.Open))
+                        {
+                            using (StreamReader r = new StreamReader(fs, Encoding.UTF8))
+                            {
+                                HTMLContent = r.ReadToEnd();
+                            }
+                        }
+                        StringBuilder Column = new StringBuilder();
+                        foreach (var FinishGoods in ListFinishGoods)
+                        {
+                            var WarehouseOutput = result.List.Where(o => o.Note == FinishGoods).FirstOrDefault();
+                            if (WarehouseOutput != null && WarehouseOutput.ID > 0)
+                            {
+                                Column.Append(@"<th style='text-align: center; font-size: 12px;'>" + FinishGoods + "<hr/>" + WarehouseOutput.ID + "</th>");
+                            }
+                        }
+
+                        StringBuilder Detail = new StringBuilder();
+                        foreach (var MaterialName in ListMaterialName)
+                        {
+                            Detail.AppendLine(@"<tr>");
+                            Detail.AppendLine(@"<td style='font-size: 12px;'><b>" + MaterialName + "</b></td>");
+                            foreach (var FinishGoods in ListFinishGoods)
+                            {
+                                var WarehouseOutput = result.List.Where(o => o.Note == FinishGoods).FirstOrDefault();
+                                if (WarehouseOutput != null && WarehouseOutput.ID > 0)
+                                {
+                                    var WarehouseOutputDetail = ListWarehouseOutputDetail.Where(o => o.ParentID == WarehouseOutput.ID && o.MaterialName == MaterialName).FirstOrDefault();
+                                    if (WarehouseOutputDetail != null && WarehouseOutputDetail.ID > 0)
+                                    {
+                                        WarehouseOutputDetail.Quantity = WarehouseOutputDetail.Quantity ?? 0;
+                                        Detail.AppendLine(@"<td style='font-size: 12px;'><b>" + WarehouseOutputDetail.Quantity.Value.ToString("N2") + "</b></td>");
+                                    }
+                                    else
+                                    {
+                                        Detail.AppendLine(@"<td style='font-size: 12px;'></td>");
+                                    }
+                                }
+
+                            }
+                            Detail.AppendLine(@"</tr>");
+                        }
+
+                        HTMLContent = HTMLContent.Replace(@"[Column]", Column.ToString());
+                        HTMLContent = HTMLContent.Replace(@"[Detail]", Detail.ToString());
+
+
+                        string fileName = SheetName + "_" + GlobalHelper.InitializationDateTimeCode + ".html";
+                        string physicalPathCreate = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.Download, SheetName);
+                        Directory.CreateDirectory(physicalPathCreate);
+                        GlobalHelper.DeleteFilesByPath(physicalPathCreate);
+                        string filePath = Path.Combine(physicalPathCreate, fileName);
+                        using (FileStream fs = new FileStream(filePath, FileMode.Create))
+                        {
+                            using (StreamWriter w = new StreamWriter(fs, Encoding.UTF8))
+                            {
+                                await w.WriteLineAsync(HTMLContent);
+                            }
+                        }
+                        result.Message = GlobalHelper.URLSite + "/" + GlobalHelper.Download + "/" + SheetName + "/" + fileName;
+                    }
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> PrintByList20261130Async(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            string SheetName = this.GetType().Name;
+            if (BaseParameter.List != null && BaseParameter.List.Count > 0)
+            {
+                result.List = BaseParameter.List;
+                if (result.List.Count > 0)
+                {
+                    var ListProductionOrderOutputScheduleID = result.List.Select(o => o.ProductionOrderOutputScheduleID).Distinct().ToList();
+                    var ListProductionOrderOutputSchedule = await _ProductionOrderOutputScheduleRepository.GetByCondition(o => ListProductionOrderOutputScheduleID.Contains(o.ID)).ToListAsync();
+                    for (var i = 0; i < result.List.Count; i++)
+                    {
+                        var ProductionOrderOutputSchedule = ListProductionOrderOutputSchedule.Where(o => o.ID == result.List[i].ProductionOrderOutputScheduleID).FirstOrDefault();
+                        if (ProductionOrderOutputSchedule != null && ProductionOrderOutputSchedule.ID > 0)
+                        {
+                            result.List[i].Note = ProductionOrderOutputSchedule.MaterialCode;
+                        }
+                    }
+
+                    var ListID = result.List.Select(o => o.ID).Distinct().ToList();
+                    var ListWarehouseOutputDetail = await _WarehouseOutputDetailRepository.GetByCondition(o => o.Active == true && o.Quantity > 0 && ListID.Contains(o.ParentID ?? 0)).ToListAsync();
+                    var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => ListID.Contains(o.ParentID ?? 0)).ToListAsync();
+                    if (ListWarehouseOutputDetail.Count > 0)
+                    {
+
+                        var ListMaterialName = ListWarehouseOutputDetail.Where(o => !string.IsNullOrEmpty(o.MaterialName)).Select(o => o.MaterialName).Distinct().OrderBy(o => o).ToList();
+                        var ListFinishGoods = result.List.Where(o => !string.IsNullOrEmpty(o.Note)).Select(o => o.Note).Distinct().OrderBy(o => o).ToList();
+
+                        string HTMLContent = GlobalHelper.InitializationString;
+                        string physicalPathOpen = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.HTML, "WarehouseOutput20261130.html");
+                        using (FileStream fs = new FileStream(physicalPathOpen, FileMode.Open))
+                        {
+                            using (StreamReader r = new StreamReader(fs, Encoding.UTF8))
+                            {
+                                HTMLContent = r.ReadToEnd();
+                            }
+                        }
+
+                        StringBuilder Column = new StringBuilder();
+                        Column.Append(@"<th style='text-align: center; font-size: 12px;'>Total</th>");
+                        foreach (var FinishGoods in ListFinishGoods)
+                        {
+                            var WarehouseOutput = result.List.Where(o => o.Note == FinishGoods).FirstOrDefault();
+                            if (WarehouseOutput != null && WarehouseOutput.ID > 0)
+                            {
+                                Column.Append(@"<th style='text-align: center; font-size: 12px;'>" + FinishGoods + "<hr/>" + WarehouseOutput.ID + "</th>");
+                            }
+                        }
+                        StringBuilder Detail = new StringBuilder();
+                        foreach (var MaterialName in ListMaterialName)
+                        {
+                            var ListWarehouseOutputDetailSub = ListWarehouseOutputDetail.Where(o => o.MaterialName == MaterialName).ToList();
+                            var Name = MaterialName;
+                            if (ListWarehouseOutputDetailSub.Count > 0)
+                            {
+                                Name = ListWarehouseOutputDetailSub[0].Name;
+                            }
+                            var ListWarehouseOutputDetailBarcodeSub = ListWarehouseOutputDetailBarcode.Where(o => o.MaterialName == MaterialName).ToList();
+                            var ListWarehouseOutputDetailBarcodeSubDateInput = ListWarehouseOutputDetailBarcodeSub.OrderBy(o => o.DateInput).Select(o => o.DateInput).Distinct().ToList();
+                            Detail.AppendLine(@"<tr>");
+                            Detail.AppendLine(@"<td style='font-size: 12px;'>");
+                            Detail.AppendLine(@"<b>" + MaterialName + "</b>");
+                            Detail.AppendLine(@"<br/>");
+                            Detail.AppendLine(@"<b>" + Name + "</b>");
+                            foreach (var DateInput in ListWarehouseOutputDetailBarcodeSubDateInput)
+                            {
+                                if (DateInput != null)
+                                {
+                                    var WarehouseOutputDetailBarcode = ListWarehouseOutputDetailBarcodeSub.Where(o => o.DateInput != null && o.DateInput.Value.Date == DateInput.Value.Date).FirstOrDefault(); ;
+                                    if (WarehouseOutputDetailBarcode != null && WarehouseOutputDetailBarcode.ID > 0)
+                                    {
+                                        Detail.AppendLine(@"<hr/>");
+                                        Detail.AppendLine(@"" + DateInput.Value.ToString("yyyy-MM-dd") + " (" + WarehouseOutputDetailBarcode.Week + ") - " + WarehouseOutputDetailBarcode.CategoryLocationName);
+                                    }
+                                }
+                            }
+                            Detail.AppendLine(@"</td>");
+                            var Quantity = ListWarehouseOutputDetailSub.Sum(o => o.Quantity);
+                            Quantity = Quantity ?? 0;
+                            Detail.AppendLine(@"<td style='font-size: 14px;'><b>" + Quantity.Value.ToString("N2") + "</b></td>");
+                            foreach (var FinishGoods in ListFinishGoods)
+                            {
+                                var WarehouseOutput = result.List.Where(o => o.Note == FinishGoods).FirstOrDefault();
+                                if (WarehouseOutput != null && WarehouseOutput.ID > 0)
+                                {
+                                    var WarehouseOutputDetail = ListWarehouseOutputDetailSub.Where(o => o.ParentID == WarehouseOutput.ID && o.MaterialName == MaterialName).FirstOrDefault();
+                                    if (WarehouseOutputDetail != null && WarehouseOutputDetail.ID > 0)
+                                    {
+                                        WarehouseOutputDetail.Quantity = WarehouseOutputDetail.Quantity ?? 0;
+                                        Detail.AppendLine(@"<td style='font-size: 12px;'>" + WarehouseOutputDetail.Quantity.Value.ToString("N2") + "</td>");
+                                    }
+                                    else
+                                    {
+                                        Detail.AppendLine(@"<td style='font-size: 12px;'></td>");
+                                    }
+                                }
+
+                            }
+                            Detail.AppendLine(@"</tr>");
+                        }
+
+                        HTMLContent = HTMLContent.Replace(@"[Column]", Column.ToString());
+                        HTMLContent = HTMLContent.Replace(@"[Detail]", Detail.ToString());
+
+
+                        string fileName = SheetName + "_" + GlobalHelper.InitializationDateTimeCode + ".html";
+                        string physicalPathCreate = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.Download, SheetName);
+                        Directory.CreateDirectory(physicalPathCreate);
+                        GlobalHelper.DeleteFilesByPath(physicalPathCreate);
+                        string filePath = Path.Combine(physicalPathCreate, fileName);
+                        using (FileStream fs = new FileStream(filePath, FileMode.Create))
+                        {
+                            using (StreamWriter w = new StreamWriter(fs, Encoding.UTF8))
+                            {
+                                await w.WriteLineAsync(HTMLContent);
+                            }
+                        }
+                        result.Message = GlobalHelper.URLSite + "/" + GlobalHelper.Download + "/" + SheetName + "/" + fileName;
+                    }
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> GetByCategoryDepartmentID_Date_20261130Async(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            string SheetName = this.GetType().Name;
+            if (BaseParameter.CategoryDepartmentID > 0)
+            {
+                BaseParameter.Date = BaseParameter.Date ?? GlobalHelper.InitializationDateTime;
+                result.List = await GetByCondition(o => o.Active == true && o.IsComplete != true && o.SupplierID == BaseParameter.CategoryDepartmentID && o.Date != null && o.Date.Value.Date == BaseParameter.Date.Value.Date && o.ProductionOrderOutputScheduleID > 0 && !string.IsNullOrEmpty(o.WorkOrder)).OrderBy(o => o.WorkOrder).ToListAsync();
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> GetByCategoryDepartmentID20261207ToListAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            string SheetName = this.GetType().Name;
+            if (BaseParameter.CategoryDepartmentID > 0)
+            {
+                BaseParameter.DateBegin = BaseParameter.DateBegin ?? GlobalHelper.InitializationDateTime;
+                BaseParameter.DateEnd = BaseParameter.DateEnd ?? GlobalHelper.InitializationDateTime;
+                result.List = await GetByCondition(o => o.Active == true && o.IsComplete != true && o.SupplierID == BaseParameter.CategoryDepartmentID && o.ProductionOrderOutputScheduleID > 0 && !string.IsNullOrEmpty(o.WorkOrder) && o.Date != null && o.Date.Value.Date >= BaseParameter.DateBegin.Value.Date && o.Date.Value.Date <= BaseParameter.DateEnd.Value.Date).OrderBy(o => o.WorkOrder).ToListAsync();
+            }
+            return result;
+        }
         public virtual async Task<BaseResult<WarehouseOutput>> SyncByWarehouseRequestDetailAsync(BaseParameter<WarehouseOutput> BaseParameter)
         {
             var result = new BaseResult<WarehouseOutput>();
@@ -1713,7 +2648,18 @@
                         }
                         else
                         {
+                            //var ListWarehouseOutputDetailRemove = await _WarehouseOutputDetailRepository.GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ID && o.QuantityActual == 0).ToListAsync();
+                            //if (ListWarehouseOutputDetailRemove.Count > 0)
+                            //{
+                            //    var ListWarehouseOutputDetailID = ListWarehouseOutputDetailRemove.Select(o => o.ID).Distinct().ToList();
+                            //    await _WarehouseOutputDetailRepository.RemoveRangeAsync(ListWarehouseOutputDetailRemove);
+
+                            //    var ListWarehouseOutputDetailBarcodeRemove = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.Active != true && o.ParentID == BaseParameter.BaseModel.ID && ListWarehouseOutputDetailID.Contains(o.WarehouseOutputDetailID ?? 0)).ToListAsync();
+                            //    await _WarehouseOutputDetailBarcodeRepository.RemoveRangeAsync(ListWarehouseOutputDetailBarcodeRemove);
+                            //}
+
                             BaseParameter.BaseModel.IsSync = true;
+                            await _WarehouseOutputRepository.UpdateAsync(BaseParameter.BaseModel);
                             var WarehouseRequest = await _WarehouseRequestRepository.GetByIDAsync(BaseParameter.BaseModel.WarehouseRequestID.Value);
                             if (WarehouseRequest.ID > 0)
                             {
@@ -1733,11 +2679,13 @@
                                                     var WarehouseRequestDetail = new WarehouseRequestDetail();
                                                     WarehouseRequestDetail.MaterialID = ListWarehouseRequestDetailMaterialID[i];
                                                     WarehouseRequestDetail.MaterialName = ListWarehouseRequestDetail.Where(o => o.MaterialID == WarehouseRequestDetail.MaterialID).FirstOrDefault().MaterialName ?? GlobalHelper.InitializationString;
+                                                    WarehouseRequestDetail.Name = ListWarehouseRequestDetail.Where(o => o.MaterialID == WarehouseRequestDetail.MaterialID).FirstOrDefault().Name ?? GlobalHelper.InitializationString;
                                                     WarehouseRequestDetail.Quantity = ListWarehouseRequestDetail.Where(o => o.MaterialID == WarehouseRequestDetail.MaterialID).Sum(o => o.Quantity);
                                                     WarehouseRequestDetail.CategoryFamilyID = ListWarehouseRequestDetail.Where(o => o.MaterialID == WarehouseRequestDetail.MaterialID).FirstOrDefault().CategoryFamilyID ?? GlobalHelper.InitializationNumber;
                                                     WarehouseRequestDetail.CategoryFamilyName = ListWarehouseRequestDetail.Where(o => o.MaterialID == WarehouseRequestDetail.MaterialID).FirstOrDefault().CategoryFamilyName ?? GlobalHelper.InitializationString;
                                                     WarehouseRequestDetail.CategoryUnitID = ListWarehouseRequestDetail.Where(o => o.MaterialID == WarehouseRequestDetail.MaterialID).FirstOrDefault().CategoryUnitID ?? GlobalHelper.InitializationNumber;
                                                     WarehouseRequestDetail.Display = ListWarehouseRequestDetail.Where(o => o.MaterialID == WarehouseRequestDetail.MaterialID).FirstOrDefault().Display ?? GlobalHelper.InitializationString;
+                                                    WarehouseRequestDetail.Code = ListWarehouseRequestDetail.Where(o => o.MaterialID == WarehouseRequestDetail.MaterialID).FirstOrDefault().Code ?? GlobalHelper.InitializationString;
                                                     WarehouseRequestDetail.IsSNP = ListWarehouseRequestDetail.Where(o => o.MaterialID == WarehouseRequestDetail.MaterialID).FirstOrDefault().IsSNP ?? false;
                                                     ListWarehouseRequestDetailDistinct.Add(WarehouseRequestDetail);
                                                 }
@@ -1748,15 +2696,17 @@
                                                         WarehouseOutputDetail WarehouseOutputDetail = new WarehouseOutputDetail();
                                                         WarehouseOutputDetail.Active = true;
                                                         WarehouseOutputDetail.ParentID = BaseParameter.BaseModel.ID;
-                                                        WarehouseOutputDetail.QuantityRequest = item.Quantity;
                                                         WarehouseOutputDetail.CategoryUnitID = item.CategoryUnitID;
                                                         WarehouseOutputDetail.CategoryFamilyID = item.CategoryFamilyID;
                                                         WarehouseOutputDetail.CategoryFamilyName = item.CategoryFamilyName;
                                                         WarehouseOutputDetail.Display = item.Display;
+                                                        WarehouseOutputDetail.Code = item.Code;
                                                         WarehouseOutputDetail.IsSNP = item.IsSNP;
+                                                        WarehouseOutputDetail.QuantityRequest = item.Quantity;
                                                         WarehouseOutputDetail.Quantity = WarehouseOutputDetail.QuantityRequest;
                                                         WarehouseOutputDetail.MaterialID = item.MaterialID;
                                                         WarehouseOutputDetail.MaterialName = item.MaterialName;
+                                                        WarehouseOutputDetail.Name = item.Name;
                                                         var WarehouseRequestDetailProductID = ListWarehouseRequestDetail.Where(o => o.MaterialID == WarehouseOutputDetail.MaterialID && o.ProductID > 0).FirstOrDefault();
                                                         if (WarehouseRequestDetailProductID != null && WarehouseRequestDetailProductID.ID > 0)
                                                         {
@@ -1772,7 +2722,38 @@
                                     }
                                 }
                             }
-                            await _WarehouseOutputRepository.UpdateAsync(BaseParameter.BaseModel);
+                            
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> SyncByProductionOrderOutputScheduleAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            if (BaseParameter.BaseModel != null)
+            {
+                if (BaseParameter.BaseModel.ID > 0)
+                {
+                    if (BaseParameter.BaseModel.ProductionOrderOutputScheduleID > 0)
+                    {
+                        if (BaseParameter.BaseModel.IsComplete == true)
+                        {
+                            var ProductionOrderOutputSchedule = await _ProductionOrderOutputScheduleRepository.GetByIDAsync(BaseParameter.BaseModel.ProductionOrderOutputScheduleID.Value);
+                            if (ProductionOrderOutputSchedule.ID > 0)
+                            {
+                                var ListWarehouseOutput = await GetByCondition(o => o.Active == true && o.ProductionOrderOutputScheduleID == BaseParameter.BaseModel.ProductionOrderOutputScheduleID).ToListAsync();
+                                var ListWarehouseOutputIsComplete = ListWarehouseOutput.Where(o => o.IsComplete == true).ToList();
+                                if (ListWarehouseOutput.Count > 0)
+                                {
+                                    if (ListWarehouseOutput.Count == ListWarehouseOutputIsComplete.Count)
+                                    {
+                                        ProductionOrderOutputSchedule.IsComplete = true;
+                                        await _ProductionOrderOutputScheduleRepository.UpdateAsync(ProductionOrderOutputSchedule);
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1938,174 +2919,19 @@
         public virtual async Task<BaseResult<WarehouseOutput>> CreateAutoAsync(BaseParameter<WarehouseOutput> BaseParameter)
         {
             var result = new BaseResult<WarehouseOutput>();
-
-            //var ListWarehouseInputDetailBarcodeSave = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID == 8961).ToListAsync();
-            //if (ListWarehouseInputDetailBarcodeSave.Count > 0)
-            //{
-            //    var ListWarehouseInputDetailBarcodeSaveBarcode = ListWarehouseInputDetailBarcodeSave.Select(o => o.Barcode).Distinct().ToList();
-            //    var ListWarehouseInputDetailBarcodeDJM = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.CategoryDepartmentID == 188 && !string.IsNullOrEmpty(o.Barcode) && ListWarehouseInputDetailBarcodeSaveBarcode.Contains(o.Barcode)).ToListAsync();
-
-            //    var ListWarehouseInputDetailBarcodeUpdate = new List<WarehouseInputDetailBarcode>();
-            //    foreach (var WarehouseInputDetailBarcode in ListWarehouseInputDetailBarcodeSave)
-            //    {
-            //        var WarehouseInputDetailBarcodeDJM = ListWarehouseInputDetailBarcodeDJM.Where(o => o.Barcode == WarehouseInputDetailBarcode.Barcode).FirstOrDefault();
-            //        if (WarehouseInputDetailBarcodeDJM != null && WarehouseInputDetailBarcodeDJM.ID > 0)
-            //        {
-            //            WarehouseInputDetailBarcode.DateScan = WarehouseInputDetailBarcodeDJM.DateScan ?? GlobalHelper.InitializationDateTime;
-            //            ListWarehouseInputDetailBarcodeUpdate.Add(WarehouseInputDetailBarcode);
-            //        }
-            //    }
-            //    await _WarehouseInputDetailBarcodeRepository.UpdateRangeAsync(ListWarehouseInputDetailBarcodeUpdate);
-            //}
-
-            var ListWarehouseInputDetailBarcodeSave = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID == 8961).ToListAsync();
-            foreach (var WarehouseInputDetailBarcode in ListWarehouseInputDetailBarcodeSave)
+            var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeService.GetByCondition(o => o.CategoryDepartmentID == 23 && o.Active == true && o.ProductID == 0 && o.DateScan != null && o.DateScan.Value.Year == BaseParameter.Year && o.DateScan.Value.Month == BaseParameter.Month).ToListAsync();
+            var ListWarehouseInputDetailID = ListWarehouseInputDetailBarcode.Select(o => o.WarehouseInputDetailID).Distinct().ToList();
+            var ListWarehouseInputDetailBarcodeAll = await _WarehouseInputDetailBarcodeService.GetByCondition(o => ListWarehouseInputDetailID.Contains(o.WarehouseInputDetailID)).ToListAsync();
+            foreach (var WarehouseInputDetailBarcode in ListWarehouseInputDetailBarcode)
             {
-                BaseParameter<WarehouseInputDetailBarcode> BaseParameterWarehouseInputDetailBarcode = new BaseParameter<WarehouseInputDetailBarcode>();
-                BaseParameterWarehouseInputDetailBarcode.BaseModel = WarehouseInputDetailBarcode;
-                await _WarehouseInputDetailBarcodeService.SaveAsync(BaseParameterWarehouseInputDetailBarcode);
+                var ListWarehouseInputDetailBarcodeSub = ListWarehouseInputDetailBarcodeAll.Where(o => o.ProductID > 0 && o.WarehouseInputDetailID == WarehouseInputDetailBarcode.WarehouseInputDetailID && o.Active != true).ToList();
+                if (ListWarehouseInputDetailBarcodeSub.Count > 0)
+                {
+                    var BaseParameterSave = new BaseParameter<WarehouseInputDetailBarcode>();
+                    BaseParameterSave.BaseModel = WarehouseInputDetailBarcode;
+                    await _WarehouseInputDetailBarcodeService.SaveAsync(BaseParameterSave);
+                }
             }
-
-            //var ListWarehouseInputDetailTotal = await _WarehouseInputDetailRepository.GetByCondition(o => o.ParentID == 8961).ToListAsync();
-            //await _WarehouseInputDetailRepository.RemoveRangeAsync(ListWarehouseInputDetailTotal);
-            //var ListWarehouseInputDetailBarcodeTotal = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID == 8961).ToListAsync();
-            //await _WarehouseInputDetailBarcodeRepository.RemoveRangeAsync(ListWarehouseInputDetailBarcodeTotal);
-
-            //var ListWarehouseOutputDetail = await _WarehouseOutputDetailRepository.GetByCondition(o => o.ParentID == 8311).ToListAsync();
-            //var ListWarehouseInputDetail = new List<WarehouseInputDetail>();
-            //foreach (var WarehouseOutputDetail in ListWarehouseOutputDetail)
-            //{
-            //    var WarehouseInputDetail = new WarehouseInputDetail();
-            //    WarehouseInputDetail.ParentID = 8961;
-            //    WarehouseInputDetail.CategoryDepartmentID = 23;
-            //    WarehouseInputDetail.Active = true;
-            //    WarehouseInputDetail.MaterialID = WarehouseOutputDetail.MaterialID;
-            //    WarehouseInputDetail.MaterialName = WarehouseOutputDetail.MaterialName;
-            //    WarehouseInputDetail.Quantity = WarehouseOutputDetail.Quantity;
-            //    WarehouseInputDetail.QuantityActual = WarehouseOutputDetail.QuantityActual;
-            //    WarehouseInputDetail.QuantityGAP = WarehouseOutputDetail.QuantityGAP;
-            //    ListWarehouseInputDetail.Add(WarehouseInputDetail);
-            //}
-            //await _WarehouseInputDetailRepository.AddRangeAsync(ListWarehouseInputDetail);
-
-            //ListWarehouseInputDetailTotal = await _WarehouseInputDetailRepository.GetByCondition(o => o.ParentID == 8961).ToListAsync();
-
-            //var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.ParentID == 8311).ToListAsync();
-            //var ListWarehouseInputDetailBarcode = new List<WarehouseInputDetailBarcode>();
-            //foreach (var WarehouseOutputDetailBarcode in ListWarehouseOutputDetailBarcode)
-            //{
-            //    var WarehouseInputDetailBarcode = new WarehouseInputDetailBarcode();
-            //    WarehouseInputDetailBarcode.ParentID = 8961;
-            //    WarehouseInputDetailBarcode.CategoryDepartmentID = 23;
-            //    WarehouseInputDetailBarcode.Active = true;
-            //    WarehouseInputDetailBarcode.MaterialID = WarehouseOutputDetailBarcode.MaterialID;
-            //    WarehouseInputDetailBarcode.MaterialName = WarehouseOutputDetailBarcode.MaterialName;
-            //    WarehouseInputDetailBarcode.Quantity = WarehouseOutputDetailBarcode.Quantity;
-            //    WarehouseInputDetailBarcode.QuantityOutput = 0;
-            //    WarehouseInputDetailBarcode.QuantityInventory = WarehouseInputDetailBarcode.Quantity;
-            //    WarehouseInputDetailBarcode.Barcode = WarehouseOutputDetailBarcode.Barcode;
-            //    WarehouseInputDetailBarcode.DateScan = GlobalHelper.InitializationDateTime;
-            //    var WarehouseInputDetail = ListWarehouseInputDetailTotal.Where(o => o.MaterialID == WarehouseInputDetailBarcode.MaterialID).FirstOrDefault();
-            //    if (WarehouseInputDetail != null && WarehouseInputDetail.ID > 0)
-            //    {
-            //        WarehouseInputDetailBarcode.WarehouseInputDetailID = WarehouseInputDetail.ID;
-            //    }
-            //    ListWarehouseInputDetailBarcode.Add(WarehouseInputDetailBarcode);
-            //}
-            //await _WarehouseInputDetailBarcodeRepository.AddRangeAsync(ListWarehouseInputDetailBarcode);
-
-
-            //var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.ParentID == 8311).ToListAsync();
-
-            //var ListWarehouseOutputDetailBarcodeTotal = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.CategoryDepartmentID == 188 && o.Active == true).ToListAsync();
-            //var ListWarehouseInputDetailBarcodeTotal = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.CategoryDepartmentID == 188 && o.Active == true).ToListAsync();
-
-            //var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.ParentID == 8311).ToListAsync();
-            //var ListWarehouseInputDetailBarcodeAdd = new List<WarehouseInputDetailBarcode>();
-            //foreach (var WarehouseOutputDetailBarcode in ListWarehouseOutputDetailBarcode)
-            //{
-            //    var WarehouseInputDetailBarcode = ListWarehouseInputDetailBarcodeTotal.Where(o => o.Barcode == WarehouseOutputDetailBarcode.Barcode).FirstOrDefault();
-            //    if (WarehouseInputDetailBarcode != null && WarehouseInputDetailBarcode.ID > 0)
-            //    {
-            //        var ListWarehouseOutputDetailBarcodeSub = ListWarehouseOutputDetailBarcodeTotal.Where(o => o.Barcode == WarehouseInputDetailBarcode.Barcode).ToList();
-            //        WarehouseInputDetailBarcode.QuantityOutput = ListWarehouseOutputDetailBarcodeSub.Sum(o => o.Quantity);
-            //        WarehouseInputDetailBarcode.QuantityInventory = WarehouseInputDetailBarcode.Quantity - WarehouseInputDetailBarcode.QuantityOutput;
-            //        ListWarehouseInputDetailBarcodeAdd.Add(WarehouseInputDetailBarcode);
-            //    }
-            //}
-            //await _WarehouseInputDetailBarcodeRepository.UpdateRangeAsync(ListWarehouseInputDetailBarcodeAdd);
-
-            //await MySQLHelper.ERPSyncAsync02(GlobalHelper.ERP_MariaDBConectionString);
-            //var ListWarehouseRequestDetail = await _WarehouseRequestDetailRepository.GetByCondition(o => o.ParentID == 8658).ToListAsync();
-            //if (ListWarehouseRequestDetail.Count > 0)
-            //{
-            //    var ListWarehouseRequestDetailMaterialID = ListWarehouseRequestDetail.Select(o => o.MaterialID).Distinct().ToList();
-
-            //    var ListWarehouseOutputDetail = await _WarehouseOutputDetailRepository.GetByCondition(o => o.ParentID == 8311).ToListAsync();
-            //    await _WarehouseOutputDetailRepository.RemoveRangeAsync(ListWarehouseOutputDetail);
-            //    var ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.ParentID == 8311).ToListAsync();
-            //    await _WarehouseOutputDetailBarcodeRepository.RemoveRangeAsync(ListWarehouseOutputDetailBarcode);
-
-            //    var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeService.GetByCondition(o => o.CategoryDepartmentID == 188 && o.ParentID > 0 && o.Active == true && o.QuantityInventory > 0 && ListWarehouseRequestDetailMaterialID.Contains(o.MaterialID ?? 0)).ToListAsync();
-            //    ListWarehouseOutputDetail = new List<WarehouseOutputDetail>();
-            //    foreach (var MaterialID in ListWarehouseRequestDetailMaterialID)
-            //    {
-            //        var WarehouseOutputDetail = new WarehouseOutputDetail();
-            //        WarehouseOutputDetail.ParentID = 8311;
-            //        WarehouseOutputDetail.Active = true;
-            //        WarehouseOutputDetail.MaterialID = MaterialID;
-            //        WarehouseOutputDetail.Quantity = ListWarehouseInputDetailBarcode.Where(o => o.MaterialID == MaterialID).Sum(o => o.QuantityInventory);
-            //        WarehouseOutputDetail.QuantityActual = WarehouseOutputDetail.Quantity;
-            //        WarehouseOutputDetail.QuantityGAP = 0;
-            //        var ListWarehouseRequestDetailSub = ListWarehouseRequestDetail.Where(o => o.MaterialID == MaterialID).ToList();
-            //        if (ListWarehouseRequestDetailSub.Count > 0)
-            //        {
-            //            WarehouseOutputDetail.MaterialName = ListWarehouseRequestDetailSub[0].MaterialName;
-            //        }
-            //        ListWarehouseOutputDetail.Add(WarehouseOutputDetail);
-
-            //    }
-            //    await _WarehouseOutputDetailRepository.AddRangeAsync(ListWarehouseOutputDetail);
-
-            //    ListWarehouseOutputDetailBarcode = new List<WarehouseOutputDetailBarcode>();
-            //    foreach (var WarehouseInputDetailBarcode in ListWarehouseInputDetailBarcode)
-            //    {
-            //        var WarehouseOutputDetailBarcode = new WarehouseOutputDetailBarcode();
-            //        WarehouseOutputDetailBarcode.ParentID = 8311;
-            //        WarehouseOutputDetailBarcode.CategoryDepartmentID = 188;
-            //        WarehouseOutputDetailBarcode.DateScan = GlobalHelper.InitializationDateTime;
-            //        WarehouseOutputDetailBarcode.Date = WarehouseOutputDetailBarcode.DateScan;
-            //        WarehouseOutputDetailBarcode.DateInput = WarehouseInputDetailBarcode.DateScan;
-            //        WarehouseOutputDetailBarcode.Active = WarehouseInputDetailBarcode.Active;
-            //        WarehouseOutputDetailBarcode.Barcode = WarehouseInputDetailBarcode.Barcode;
-            //        WarehouseOutputDetailBarcode.MaterialID = WarehouseInputDetailBarcode.MaterialID;
-            //        WarehouseOutputDetailBarcode.MaterialName = WarehouseInputDetailBarcode.MaterialName;
-            //        WarehouseOutputDetailBarcode.Quantity = WarehouseInputDetailBarcode.QuantityInventory;
-            //        var WarehouseOutputDetail = ListWarehouseOutputDetail.Where(o => o.ParentID == WarehouseOutputDetailBarcode.ParentID && o.MaterialID == WarehouseOutputDetailBarcode.MaterialID).FirstOrDefault();
-            //        if (WarehouseOutputDetail != null && WarehouseOutputDetail.ID > 0)
-            //        {
-            //            WarehouseOutputDetailBarcode.WarehouseOutputDetailID = WarehouseOutputDetail.ID;
-            //        }
-            //        ListWarehouseOutputDetailBarcode.Add(WarehouseOutputDetailBarcode);
-            //    }
-            //    await _WarehouseOutputDetailBarcodeRepository.AddRangeAsync(ListWarehouseOutputDetailBarcode);
-
-
-            //    ListWarehouseOutputDetailBarcode = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.ParentID == 8311).ToListAsync();
-            //    var ListWarehouseInputDetailBarcodeAdd = new List<WarehouseInputDetailBarcode>();
-            //    foreach (var WarehouseOutputDetailBarcode in ListWarehouseOutputDetailBarcode)
-            //    {
-            //        var WarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.CategoryDepartmentID == WarehouseOutputDetailBarcode.CategoryDepartmentID && o.Barcode == WarehouseOutputDetailBarcode.Barcode && o.Active == true).FirstOrDefaultAsync();
-            //        if (WarehouseInputDetailBarcode != null && WarehouseInputDetailBarcode.ID > 0)
-            //        {
-            //            var ListWarehouseOutputDetailBarcodeSub = await _WarehouseOutputDetailBarcodeRepository.GetByCondition(o => o.CategoryDepartmentID == WarehouseInputDetailBarcode.CategoryDepartmentID && o.Barcode == WarehouseInputDetailBarcode.Barcode && o.Active == true).ToListAsync();
-            //            WarehouseInputDetailBarcode.QuantityOutput = ListWarehouseOutputDetailBarcodeSub.Sum(o => o.Quantity);
-            //            WarehouseInputDetailBarcode.QuantityInventory = WarehouseInputDetailBarcode.Quantity - WarehouseInputDetailBarcode.QuantityOutput;
-            //            ListWarehouseInputDetailBarcodeAdd.Add(WarehouseInputDetailBarcode);
-            //        }
-            //    }
-            //    await _WarehouseInputDetailBarcodeRepository.UpdateRangeAsync(ListWarehouseInputDetailBarcodeAdd);
-            //}
             return result;
         }
         public virtual async Task<BaseResult<WarehouseOutput>> GetByCompanyID_CategoryDepartmentID_Action_SearchStringToListAsync(BaseParameter<WarehouseOutput> BaseParameter)
@@ -2141,7 +2967,16 @@
             if (!string.IsNullOrEmpty(BaseParameter.SearchString))
             {
                 BaseParameter.SearchString = BaseParameter.SearchString.Trim();
-                result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && !string.IsNullOrEmpty(o.Code) && o.Code.Contains(BaseParameter.SearchString)).ToListAsync();
+
+                result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.SupplierID == BaseParameter.CategoryDepartmentID && o.ParentName == BaseParameter.SearchString).ToListAsync();
+                if (result.List.Count == 0)
+                {
+                    result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.SupplierID == BaseParameter.CategoryDepartmentID && (o.CreateUserCode == BaseParameter.SearchString || o.UpdateUserCode == BaseParameter.SearchString)).ToListAsync();
+                }
+                if (result.List.Count == 0)
+                {
+                    result.List = await GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.SupplierID == BaseParameter.CategoryDepartmentID && !string.IsNullOrEmpty(o.Code) && o.Code.Contains(BaseParameter.SearchString)).ToListAsync();
+                }
             }
             else
             {
@@ -2169,6 +3004,34 @@
             if (BaseParameter.DateBegin != null && BaseParameter.DateEnd != null)
             {
                 result.List = await GetByCondition(o => o.Active == true && o.IsComplete != true && o.MembershipID > 0 && o.SupplierID == BaseParameter.CategoryDepartmentID && o.Date != null && o.Date.Value.Date >= BaseParameter.DateBegin.Value.Date && o.Date.Value.Date <= BaseParameter.DateEnd.Value.Date).ToListAsync();
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> GetWorkOrderByCompanyID_ID_Code_DateToListAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            if (BaseParameter.CompanyID > 0)
+            {
+                BaseParameter.Date = BaseParameter.Date ?? GlobalHelper.InitializationDateTime;
+                BaseParameter.Action = BaseParameter.Action ?? 1;
+                switch (BaseParameter.Action)
+                {
+                    case 1:
+                        result.List = await GetByCondition(o => o.Active == true && o.IsComplete == true && o.ProductionOrderOutputScheduleID == BaseParameter.ID).ToListAsync();
+                        break;
+                    case 2:
+                        if (!string.IsNullOrEmpty(BaseParameter.Code))
+                        {
+                            var ListProductionOrderOutputSchedule = await _ProductionOrderOutputScheduleRepository.GetByCondition(o => o.Active == true && o.MaterialCode == BaseParameter.Code && o.Begin != null && o.Begin.Value.Date == BaseParameter.Date.Value.Date).ToListAsync();
+                            if (ListProductionOrderOutputSchedule.Count > 0)
+                            {
+                                var ListProductionOrderOutputScheduleID = ListProductionOrderOutputSchedule.Select(o => o.ID).Distinct().ToList();
+                                result.List = await GetByCondition(o => o.Active == true && o.IsComplete == true && ListProductionOrderOutputScheduleID.Contains(o.ProductionOrderOutputScheduleID ?? 0)).ToListAsync();
+                            }
+                        }
+                        break;
+
+                }
             }
             return result;
         }
@@ -2701,9 +3564,20 @@
                 }
                 if (Listtrackmtim.Count > 0)
                 {
+                    var ListtrackmtimRACK_IDX = Listtrackmtim.Select(o => o.RACK_IDX).Distinct().ToList();
+                    var ListRACK_IDX = string.Join(",", ListtrackmtimRACK_IDX);
+                    List<trackmaster> Listtrackmaster = new List<trackmaster>();
+                    sql = @"select * from trackmaster WHERE RACK_IDX in (" + ListRACK_IDX + ")";
+                    ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                    for (int i = 0; i < ds.Tables.Count; i++)
+                    {
+                        DataTable dt = ds.Tables[i];
+                        Listtrackmaster.AddRange(SQLHelper.ToList<trackmaster>(dt));
+                    }
+
                     var trackmtim0 = Listtrackmtim[0];
                     var Description = "MES";
-                    var Name = "HookRack";
+                    var Name = GlobalHelper.HookRack;
                     var CategoryDepartment = await _CategoryDepartmentRepository.GetByIDAsync(BaseParameter.CategoryDepartmentID.Value);
                     if (CategoryDepartment != null && CategoryDepartment.ID > 0)
                     {
@@ -2715,7 +3589,7 @@
                                 WarehouseInput.Description = Description;
                                 WarehouseInput.Name = Name;
                                 WarehouseInput.Date = GlobalHelper.InitializationDateTime;
-                                WarehouseInput.Code = CategoryDepartment.Code + "ToHookRack-" + GlobalHelper.InitializationDateTime.ToString("yyyyMMdd");
+                                WarehouseInput.Code = CategoryDepartment.Code + "To" + GlobalHelper.HookRack + "-" + GlobalHelper.InitializationDateTime.ToString("yyyyMMdd");
                                 WarehouseInput.SupplierID = BaseParameter.CategoryDepartmentID;
                                 WarehouseInput.CreateUserCode = trackmtim0.UpdateUserCode;
                                 WarehouseInput.UpdateUserCode = trackmtim0.UpdateUserCode;
@@ -2733,10 +3607,12 @@
                                 await _WarehouseInputService.SaveHookRackAsync(BaseParameterWarehouseInputSave);
                                 if (WarehouseInput.ID > 0)
                                 {
+                                    var ListWarehouseInputDetailBarcode = new List<WarehouseInputDetailBarcode>();
                                     foreach (var trackmtim in Listtrackmtim)
                                     {
                                         var WarehouseInputDetailBarcode = new WarehouseInputDetailBarcode();
-                                        WarehouseInputDetailBarcode.Description = "HookRack";
+                                        WarehouseInputDetailBarcode.IsSync = false;
+                                        WarehouseInputDetailBarcode.Description = GlobalHelper.HookRack;
                                         WarehouseInputDetailBarcode.ParentID = WarehouseInput.ID;
                                         WarehouseInputDetailBarcode.ParentName = WarehouseInput.Code;
                                         WarehouseInputDetailBarcode.SupplierID = WarehouseInput.SupplierID;
@@ -2750,10 +3626,18 @@
                                         WarehouseInputDetailBarcode.CreateUserCode = trackmtim.UpdateUserCode;
                                         WarehouseInputDetailBarcode.UpdateUserCode = trackmtim.UpdateUserCode;
                                         WarehouseInputDetailBarcode.Quantity = (decimal)trackmtim.QTY;
-                                        BaseParameter<WarehouseInputDetailBarcode> BaseParameterWarehouseInputDetailBarcode = new BaseParameter<WarehouseInputDetailBarcode>();
-                                        BaseParameterWarehouseInputDetailBarcode.BaseModel = WarehouseInputDetailBarcode;
-                                        await _WarehouseInputDetailBarcodeService.SaveHookRackAsync(BaseParameterWarehouseInputDetailBarcode);
+                                        WarehouseInputDetailBarcode.CategoryLocationID = trackmtim.RACK_IDX;
+                                        var trackmaster = Listtrackmaster.Where(o => o.RACK_IDX == trackmtim.RACK_IDX).FirstOrDefault();
+                                        if (trackmaster != null && trackmaster.RACK_IDX > 0)
+                                        {
+                                            WarehouseInputDetailBarcode.CategoryLocationName = trackmaster.HOOK_RACK;
+                                        }
+                                        //BaseParameter<WarehouseInputDetailBarcode> BaseParameterWarehouseInputDetailBarcode = new BaseParameter<WarehouseInputDetailBarcode>();
+                                        //BaseParameterWarehouseInputDetailBarcode.BaseModel = WarehouseInputDetailBarcode;
+                                        //await _WarehouseInputDetailBarcodeService.SaveHookRackAsync(BaseParameterWarehouseInputDetailBarcode);
+                                        ListWarehouseInputDetailBarcode.Add(WarehouseInputDetailBarcode);
                                     }
+                                    await _WarehouseInputDetailBarcodeRepository.AddRangeAsync(ListWarehouseInputDetailBarcode);
                                 }
                                 break;
                             case 2:
@@ -2762,7 +3646,7 @@
                                 WarehouseOutput.Description = Description;
                                 WarehouseOutput.Name = Name;
                                 WarehouseOutput.Date = GlobalHelper.InitializationDateTime;
-                                WarehouseOutput.Code = "HookRackTo" + CategoryDepartment.Code + "-" + GlobalHelper.InitializationDateTime.ToString("yyyyMMdd");
+                                WarehouseOutput.Code = GlobalHelper.HookRack + "To" + CategoryDepartment.Code + "-" + GlobalHelper.InitializationDateTime.ToString("yyyyMMdd");
                                 WarehouseOutput.CustomerID = BaseParameter.CategoryDepartmentID;
                                 WarehouseOutput.CreateUserCode = trackmtim0.UpdateUserCode;
                                 WarehouseOutput.UpdateUserCode = trackmtim0.UpdateUserCode;
@@ -2780,10 +3664,12 @@
                                 await SaveHookRackAsync(BaseParameterWarehouseOutputSave);
                                 if (WarehouseOutput.ID > 0)
                                 {
+                                    var ListWarehouseOutputDetailBarcode = new List<WarehouseOutputDetailBarcode>();
                                     foreach (var trackmtim in Listtrackmtim)
                                     {
                                         var WarehouseOutputDetailBarcode = new WarehouseOutputDetailBarcode();
-                                        WarehouseOutputDetailBarcode.Description = "HookRack";
+                                        WarehouseOutputDetailBarcode.IsSync = false;
+                                        WarehouseOutputDetailBarcode.Description = GlobalHelper.HookRack;
                                         WarehouseOutputDetailBarcode.ParentID = WarehouseOutput.ID;
                                         WarehouseOutputDetailBarcode.ParentName = WarehouseOutput.Code;
                                         WarehouseOutputDetailBarcode.SupplierID = WarehouseOutput.SupplierID;
@@ -2797,10 +3683,18 @@
                                         WarehouseOutputDetailBarcode.CreateUserCode = trackmtim.UpdateUserCode;
                                         WarehouseOutputDetailBarcode.UpdateUserCode = trackmtim.UpdateUserCode;
                                         WarehouseOutputDetailBarcode.Quantity = (decimal)trackmtim.QTY;
-                                        BaseParameter<WarehouseOutputDetailBarcode> BaseParameterWarehouseOutputDetailBarcode = new BaseParameter<WarehouseOutputDetailBarcode>();
-                                        BaseParameterWarehouseOutputDetailBarcode.BaseModel = WarehouseOutputDetailBarcode;
-                                        await _WarehouseOutputDetailBarcodeService.SaveHookRackAsync(BaseParameterWarehouseOutputDetailBarcode);
+                                        WarehouseOutputDetailBarcode.CategoryLocationID = trackmtim.RACK_IDX;
+                                        var trackmaster = Listtrackmaster.Where(o => o.RACK_IDX == trackmtim.RACK_IDX).FirstOrDefault();
+                                        if (trackmaster != null && trackmaster.RACK_IDX > 0)
+                                        {
+                                            WarehouseOutputDetailBarcode.CategoryLocationName = trackmaster.HOOK_RACK;
+                                        }
+                                        //BaseParameter<WarehouseOutputDetailBarcode> BaseParameterWarehouseOutputDetailBarcode = new BaseParameter<WarehouseOutputDetailBarcode>();
+                                        //BaseParameterWarehouseOutputDetailBarcode.BaseModel = WarehouseOutputDetailBarcode;
+                                        //await _WarehouseOutputDetailBarcodeService.SaveHookRackAsync(BaseParameterWarehouseOutputDetailBarcode);
+                                        ListWarehouseOutputDetailBarcode.Add(WarehouseOutputDetailBarcode);
                                     }
+                                    await _WarehouseOutputDetailBarcodeRepository.AddRangeAsync(ListWarehouseOutputDetailBarcode);
                                 }
                                 break;
                         }
@@ -2809,6 +3703,601 @@
             }
             return result;
         }
+        public virtual async Task<BaseResult<WarehouseOutput>> SyncAutoFromtrackmtimByIsSync_SearchStringAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            if (BaseParameter.SearchString == "INPUT" || BaseParameter.SearchString == "OUTPUT")
+            {
+                BaseParameter.CompanyID = 16;
+                string MariaDBConectionString = GlobalHelper.MESConectionStringByCompanyID(BaseParameter.CompanyID.Value);
+                await SyncAutoGettrackmtimAsync(MariaDBConectionString, BaseParameter.SearchString);
+
+                BaseParameter.CompanyID = 17;
+                MariaDBConectionString = GlobalHelper.MESConectionStringByCompanyID(BaseParameter.CompanyID.Value);
+                await SyncAutoGettrackmtimAsync(MariaDBConectionString, BaseParameter.SearchString);
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> SyncAutoFromtrackmtimByIsSync_SearchStringSPSTAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            if (BaseParameter.SearchString == "INPUT" || BaseParameter.SearchString == "OUTPUT")
+            {
+                var Begin = GlobalHelper.InitializationDateTime.AddDays(-1);
+                string MariaDBConectionString = GlobalHelper.InitializationString;
+                BaseParameter.CompanyID = 16;
+                var Traceability = await _TraceabilityRepository.GetByCondition(o => o.Active == true && o.CompanyID == BaseParameter.CompanyID && o.IsLeadNo == true && o.Date <= Begin).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
+                if (Traceability != null && Traceability.ID > 0)
+                {
+                    MariaDBConectionString = GlobalHelper.MESConectionStringByCompanyID(BaseParameter.CompanyID.Value);
+                    await SyncAutoGettrackmtimSPSTAsync(MariaDBConectionString, BaseParameter.SearchString);
+                }
+
+                BaseParameter.CompanyID = 17;
+                Traceability = await _TraceabilityRepository.GetByCondition(o => o.Active == true && o.CompanyID == BaseParameter.CompanyID && o.IsLeadNo == true && o.Date <= Begin).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
+                if (Traceability != null && Traceability.ID > 0)
+                {
+                    MariaDBConectionString = GlobalHelper.MESConectionStringByCompanyID(BaseParameter.CompanyID.Value);
+                    await SyncAutoGettrackmtimSPSTAsync(MariaDBConectionString, BaseParameter.SearchString);
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<WarehouseOutput>> SyncAutoFromtdpdmtimByIsSyncAsync(BaseParameter<WarehouseOutput> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            var Begin = GlobalHelper.InitializationDateTime.AddDays(-2);
+            string MariaDBConectionString = GlobalHelper.InitializationString;
+            BaseParameter.CompanyID = 16;
+            var Traceability = await _TraceabilityRepository.GetByCondition(o => o.Active == true && o.CompanyID == BaseParameter.CompanyID && o.IsFinishGoods != true && o.Date <= Begin).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
+            if (Traceability != null && Traceability.ID > 0)
+            {
+                MariaDBConectionString = GlobalHelper.MESConectionStringByCompanyID(BaseParameter.CompanyID.Value);
+                await SyncAutoGettdpdmtimAsync(MariaDBConectionString);
+            }
+
+            BaseParameter.CompanyID = 17;
+            Traceability = await _TraceabilityRepository.GetByCondition(o => o.Active == true && o.CompanyID == BaseParameter.CompanyID && o.IsFinishGoods != true && o.Date <= Begin).OrderByDescending(o => o.Date).FirstOrDefaultAsync();
+            if (Traceability != null && Traceability.ID > 0)
+            {
+                MariaDBConectionString = GlobalHelper.MESConectionStringByCompanyID(BaseParameter.CompanyID.Value);
+                await SyncAutoGettdpdmtimAsync(MariaDBConectionString);
+            }
+
+            return result;
+        }
+        private async Task<int> SyncAutoGettrackmtimAsync(string MariaDBConectionString, string SearchString)
+        {
+            int result = 0;
+            List<trackmtim> Listtrackmtim = new List<trackmtim>();
+            var trackmtim = new trackmtim();
+            var UpdateDate = GlobalHelper.DateTimeTraceabilitySemiFinished.ToString("yyyy-MM-dd HH:mm:ss");
+            string sql = @"select * from trackmtim WHERE (BARCODE_NM NOT LIKE 'SP%' AND BARCODE_NM NOT LIKE 'ST%') AND (CategoryDepartmentID>0 OR ProductionOrderOutputScheduleID>0) AND CompanyID>0 AND IsSync=0 AND RACKCODE='" + SearchString + "' AND UpdateDate>='" + UpdateDate + "' order by UpdateDate desc LIMIT 1";
+            DataSet ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+            for (int i = 0; i < ds.Tables.Count; i++)
+            {
+                DataTable dt = ds.Tables[i];
+                Listtrackmtim.AddRange(SQLHelper.ToList<trackmtim>(dt));
+            }
+            if (Listtrackmtim.Count > 0)
+            {
+                trackmtim = Listtrackmtim[0];
+                if (trackmtim != null && trackmtim.TRACK_IDX > 0)
+                {
+                    sql = @"update trackmtim set IsSync=1 where TRACK_IDX=" + trackmtim.TRACK_IDX;
+                    await MySQLHelper.ExecuteNonQueryAsync(MariaDBConectionString, sql);
+
+                    long? ORDER_IDX = 0;
+                    if (ORDER_IDX == 0)
+                    {
+                        List<torder_barcode> Listtorder_barcode = new List<torder_barcode>();
+                        sql = @"select * from torder_barcode WHERE TORDER_BARCODENM='" + trackmtim.BARCODE_NM + "' order by TORDER_BARCODE_IDX asc LIMIT 1";
+                        ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                        for (int i = 0; i < ds.Tables.Count; i++)
+                        {
+                            DataTable dt = ds.Tables[i];
+                            Listtorder_barcode.AddRange(SQLHelper.ToList<torder_barcode>(dt));
+                        }
+                        if (Listtorder_barcode.Count > 0)
+                        {
+                            ORDER_IDX = Listtorder_barcode[0].ORDER_IDX;
+                        }
+                    }
+                    if (ORDER_IDX == 0)
+                    {
+                        List<torder_barcode_lp> Listtorder_barcode_lp = new List<torder_barcode_lp>();
+                        sql = @"select * from torder_barcode_lp WHERE TORDER_BARCODENM='" + trackmtim.BARCODE_NM + "' order by TORDER_BARCODE_IDX asc LIMIT 1";
+                        ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                        for (int i = 0; i < ds.Tables.Count; i++)
+                        {
+                            DataTable dt = ds.Tables[i];
+                            Listtorder_barcode_lp.AddRange(SQLHelper.ToList<torder_barcode_lp>(dt));
+                        }
+                        if (Listtorder_barcode_lp.Count > 0)
+                        {
+                            ORDER_IDX = Listtorder_barcode_lp[0].ORDER_IDX;
+                        }
+                    }
+                    if (ORDER_IDX == 0)
+                    {
+                        List<torder_barcode_sp> Listtorder_barcode_sp = new List<torder_barcode_sp>();
+                        sql = @"select * from torder_barcode_sp WHERE TORDER_BARCODENM='" + trackmtim.BARCODE_NM + "' order by TORDER_BARCODE_IDX asc LIMIT 1";
+                        ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                        for (int i = 0; i < ds.Tables.Count; i++)
+                        {
+                            DataTable dt = ds.Tables[i];
+                            Listtorder_barcode_sp.AddRange(SQLHelper.ToList<torder_barcode_sp>(dt));
+                        }
+                        if (Listtorder_barcode_sp.Count > 0)
+                        {
+                            ORDER_IDX = Listtorder_barcode_sp[0].ORDER_IDX;
+                        }
+                    }
+                    await SyncAutoSaveHookRackAsync(trackmtim, ORDER_IDX);
+                }
+            }
+            return result;
+        }
+        private async Task<int> SyncAutoGettrackmtimSPSTAsync(string MariaDBConectionString, string SearchString)
+        {
+            int result = 0;
+            List<trackmtim> Listtrackmtim = new List<trackmtim>();
+            var trackmtim = new trackmtim();
+            var UpdateDate = GlobalHelper.DateTimeTraceabilitySemiFinished.ToString("yyyy-MM-dd HH:mm:ss");
+            string sql = @"select * from trackmtim WHERE (BARCODE_NM LIKE 'SP%' OR BARCODE_NM LIKE 'ST%') AND CategoryDepartmentID>0 AND CompanyID>0 AND IsSync=0 AND RACKCODE='" + SearchString + "' AND UpdateDate>='" + UpdateDate + "' order by UpdateDate desc LIMIT 1";
+            DataSet ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+            for (int i = 0; i < ds.Tables.Count; i++)
+            {
+                DataTable dt = ds.Tables[i];
+                Listtrackmtim.AddRange(SQLHelper.ToList<trackmtim>(dt));
+            }
+            if (Listtrackmtim.Count > 0)
+            {
+                trackmtim = Listtrackmtim[0];
+                if (trackmtim != null && trackmtim.TRACK_IDX > 0)
+                {
+                    sql = @"update trackmtim set IsSync=1 where TRACK_IDX=" + trackmtim.TRACK_IDX;
+                    await MySQLHelper.ExecuteNonQueryAsync(MariaDBConectionString, sql);
+
+                    long? ORDER_IDX = 0;
+                    if (ORDER_IDX == 0)
+                    {
+                        List<torder_barcode> Listtorder_barcode = new List<torder_barcode>();
+                        sql = @"select * from torder_barcode WHERE TORDER_BARCODENM='" + trackmtim.BARCODE_NM + "' order by TORDER_BARCODE_IDX asc LIMIT 1";
+                        ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                        for (int i = 0; i < ds.Tables.Count; i++)
+                        {
+                            DataTable dt = ds.Tables[i];
+                            Listtorder_barcode.AddRange(SQLHelper.ToList<torder_barcode>(dt));
+                        }
+                        if (Listtorder_barcode.Count > 0)
+                        {
+                            ORDER_IDX = Listtorder_barcode[0].ORDER_IDX;
+                        }
+                    }
+                    if (ORDER_IDX == 0)
+                    {
+                        List<torder_barcode_lp> Listtorder_barcode_lp = new List<torder_barcode_lp>();
+                        sql = @"select * from torder_barcode_lp WHERE TORDER_BARCODENM='" + trackmtim.BARCODE_NM + "' order by TORDER_BARCODE_IDX asc LIMIT 1";
+                        ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                        for (int i = 0; i < ds.Tables.Count; i++)
+                        {
+                            DataTable dt = ds.Tables[i];
+                            Listtorder_barcode_lp.AddRange(SQLHelper.ToList<torder_barcode_lp>(dt));
+                        }
+                        if (Listtorder_barcode_lp.Count > 0)
+                        {
+                            ORDER_IDX = Listtorder_barcode_lp[0].ORDER_IDX;
+                        }
+                    }
+                    if (ORDER_IDX == 0)
+                    {
+                        List<torder_barcode_sp> Listtorder_barcode_sp = new List<torder_barcode_sp>();
+                        sql = @"select * from torder_barcode_sp WHERE TORDER_BARCODENM='" + trackmtim.BARCODE_NM + "' order by TORDER_BARCODE_IDX asc LIMIT 1";
+                        ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                        for (int i = 0; i < ds.Tables.Count; i++)
+                        {
+                            DataTable dt = ds.Tables[i];
+                            Listtorder_barcode_sp.AddRange(SQLHelper.ToList<torder_barcode_sp>(dt));
+                        }
+                        if (Listtorder_barcode_sp.Count > 0)
+                        {
+                            ORDER_IDX = Listtorder_barcode_sp[0].ORDER_IDX;
+                        }
+                    }
+                    await SyncAutoSaveHookRackAsync(trackmtim, ORDER_IDX);
+                }
+            }
+            return result;
+        }
+        private async Task<int> SyncAutoSaveHookRackAsync(trackmtim trackmtim, long? ORDER_IDX)
+        {
+            int result = 0;
+            if (trackmtim != null && trackmtim.TRACK_IDX > 0)
+            {
+                List<trackmaster> Listtrackmaster = new List<trackmaster>();
+                var trackmaster = new trackmaster();
+
+                string MariaDBConectionString = GlobalHelper.MESConectionStringByCompanyID(trackmtim.CompanyID.Value);
+
+                string sql = @"select * from trackmaster WHERE RACK_IDX=" + trackmtim.RACK_IDX;
+                DataSet ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+                for (int i = 0; i < ds.Tables.Count; i++)
+                {
+                    DataTable dt = ds.Tables[i];
+                    Listtrackmaster.AddRange(SQLHelper.ToList<trackmaster>(dt));
+                }
+                if (Listtrackmaster.Count > 0)
+                {
+                    trackmaster = Listtrackmaster[0];
+                }
+
+                var Description = "MES";
+                var Name = GlobalHelper.HookRack;
+                var CategoryDepartment = new CategoryDepartment();
+                if (trackmtim.ProductionOrderOutputScheduleID > 0)
+                {
+                    var ProductionOrderOutputSchedule = await _ProductionOrderOutputScheduleRepository.GetByIDAsync(trackmtim.ProductionOrderOutputScheduleID.Value);
+                    if (ProductionOrderOutputSchedule.ID > 0)
+                    {
+                        if (ProductionOrderOutputSchedule.ProductionOrderProductionPlanID > 0)
+                        {
+                            var ProductionOrderProductionPlan = await _ProductionOrderProductionPlanRepository.GetByIDAsync(ProductionOrderOutputSchedule.ProductionOrderProductionPlanID.Value);
+                            if (ProductionOrderProductionPlan.ID > 0)
+                            {
+                                trackmtim.CategoryDepartmentID = ProductionOrderProductionPlan.CategoryDepartmentID;
+                            }
+                        }
+                    }
+                }
+                if (trackmtim.CategoryDepartmentID > 0)
+                {
+                    CategoryDepartment = await _CategoryDepartmentRepository.GetByIDAsync(trackmtim.CategoryDepartmentID.Value);
+                }
+
+                if (CategoryDepartment != null && CategoryDepartment.ID > 0)
+                {
+                    if (trackmtim.RACKCODE == "INPUT")
+                    {
+                        WarehouseInput WarehouseInput = new WarehouseInput();
+                        WarehouseInput.CompanyID = trackmtim.CompanyID;
+                        WarehouseInput.Description = Description;
+                        WarehouseInput.Name = Name;
+                        WarehouseInput.Date = trackmtim.CREATE_DTM ?? GlobalHelper.InitializationDateTime;
+                        WarehouseInput.Code = CategoryDepartment.Code + "To" + GlobalHelper.HookRack + "-" + WarehouseInput.Date.Value.ToString("yyyyMMdd");
+                        WarehouseInput.SupplierID = trackmtim.CategoryDepartmentID;
+                        WarehouseInput.CreateUserCode = trackmtim.UpdateUserCode;
+                        WarehouseInput.UpdateUserCode = trackmtim.UpdateUserCode;
+                        switch (trackmtim.CompanyID)
+                        {
+                            case 16:
+                                WarehouseInput.CustomerID = 205;
+                                break;
+                            case 17:
+                                WarehouseInput.CustomerID = 206;
+                                break;
+                        }
+                        BaseParameter<WarehouseInput> BaseParameterWarehouseInputSave = new BaseParameter<WarehouseInput>();
+                        BaseParameterWarehouseInputSave.BaseModel = WarehouseInput;
+                        await _WarehouseInputService.SaveHookRackAsync(BaseParameterWarehouseInputSave);
+                        if (WarehouseInput.ID > 0)
+                        {
+                            var WarehouseInputDetailBarcode = new WarehouseInputDetailBarcode();
+                            WarehouseInputDetailBarcode.ORDER_IDX = ORDER_IDX;
+                            WarehouseInputDetailBarcode.IsSync = false;
+                            WarehouseInputDetailBarcode.Description = GlobalHelper.HookRack;
+                            WarehouseInputDetailBarcode.ParentID = WarehouseInput.ID;
+                            WarehouseInputDetailBarcode.ParentName = WarehouseInput.Code;
+                            WarehouseInputDetailBarcode.SupplierID = WarehouseInput.SupplierID;
+                            WarehouseInputDetailBarcode.CustomerID = WarehouseInput.CustomerID;
+                            WarehouseInputDetailBarcode.CategoryDepartmentID = WarehouseInput.CustomerID;
+                            WarehouseInputDetailBarcode.Active = true;
+                            WarehouseInputDetailBarcode.CompanyID = trackmtim.CompanyID;
+                            WarehouseInputDetailBarcode.DateScan = trackmtim.UpdateDate ?? GlobalHelper.InitializationDateTime;
+                            WarehouseInputDetailBarcode.MESID = trackmtim.TRACK_IDX;
+                            WarehouseInputDetailBarcode.Barcode = trackmtim.BARCODE_NM;
+                            WarehouseInputDetailBarcode.CreateUserCode = trackmtim.UpdateUserCode;
+                            WarehouseInputDetailBarcode.UpdateUserCode = trackmtim.UpdateUserCode;
+                            WarehouseInputDetailBarcode.Quantity = (decimal)trackmtim.QTY;
+                            WarehouseInputDetailBarcode.CategoryLocationID = trackmtim.RACK_IDX;
+                            if (trackmaster != null && trackmaster.RACK_IDX > 0)
+                            {
+                                WarehouseInputDetailBarcode.CategoryLocationName = trackmaster.HOOK_RACK;
+                            }
+                            BaseParameter<WarehouseInputDetailBarcode> BaseParameterWarehouseInputDetailBarcode = new BaseParameter<WarehouseInputDetailBarcode>();
+                            BaseParameterWarehouseInputDetailBarcode.BaseModel = WarehouseInputDetailBarcode;
+                            await _WarehouseInputDetailBarcodeService.SaveHookRackAsync(BaseParameterWarehouseInputDetailBarcode);
+                        }
+                    }
+                    if (trackmtim.RACKCODE == "OUTPUT")
+                    {
+                        WarehouseOutput WarehouseOutput = new WarehouseOutput();
+                        WarehouseOutput.CompanyID = trackmtim.CompanyID;
+                        WarehouseOutput.Description = Description;
+                        WarehouseOutput.Name = Name;
+                        WarehouseOutput.Date = trackmtim.CREATE_DTM ?? GlobalHelper.InitializationDateTime;
+                        WarehouseOutput.Code = GlobalHelper.HookRack + "To" + CategoryDepartment.Code + "-" + WarehouseOutput.Date.Value.ToString("yyyyMMdd");
+                        WarehouseOutput.CustomerID = trackmtim.CategoryDepartmentID;
+                        WarehouseOutput.CreateUserCode = trackmtim.UpdateUserCode;
+                        WarehouseOutput.UpdateUserCode = trackmtim.UpdateUserCode;
+                        switch (trackmtim.CompanyID)
+                        {
+                            case 16:
+                                WarehouseOutput.SupplierID = 205;
+                                break;
+                            case 17:
+                                WarehouseOutput.SupplierID = 206;
+                                break;
+                        }
+                        BaseParameter<WarehouseOutput> BaseParameterWarehouseOutputSave = new BaseParameter<WarehouseOutput>();
+                        BaseParameterWarehouseOutputSave.BaseModel = WarehouseOutput;
+                        await SaveHookRackAsync(BaseParameterWarehouseOutputSave);
+                        if (WarehouseOutput.ID > 0)
+                        {
+                            var WarehouseOutputDetailBarcode = new WarehouseOutputDetailBarcode();
+                            WarehouseOutputDetailBarcode.IsSync = false;
+                            WarehouseOutputDetailBarcode.Description = GlobalHelper.HookRack;
+                            WarehouseOutputDetailBarcode.ParentID = WarehouseOutput.ID;
+                            WarehouseOutputDetailBarcode.ParentName = WarehouseOutput.Code;
+                            WarehouseOutputDetailBarcode.SupplierID = WarehouseOutput.SupplierID;
+                            WarehouseOutputDetailBarcode.CustomerID = WarehouseOutput.CustomerID;
+                            WarehouseOutputDetailBarcode.CategoryDepartmentID = WarehouseOutput.SupplierID;
+                            WarehouseOutputDetailBarcode.Active = true;
+                            WarehouseOutputDetailBarcode.CompanyID = trackmtim.CompanyID;
+                            WarehouseOutputDetailBarcode.MESID = trackmtim.TRACK_IDX;
+                            WarehouseOutputDetailBarcode.DateScan = trackmtim.UpdateDate ?? GlobalHelper.InitializationDateTime;
+                            WarehouseOutputDetailBarcode.Barcode = trackmtim.BARCODE_NM;
+                            WarehouseOutputDetailBarcode.CreateUserCode = trackmtim.UpdateUserCode;
+                            WarehouseOutputDetailBarcode.UpdateUserCode = trackmtim.UpdateUserCode;
+                            WarehouseOutputDetailBarcode.Quantity = (decimal)trackmtim.QTY;
+                            WarehouseOutputDetailBarcode.CategoryLocationID = trackmtim.RACK_IDX;
+                            if (trackmaster != null && trackmaster.RACK_IDX > 0)
+                            {
+                                WarehouseOutputDetailBarcode.CategoryLocationName = trackmaster.HOOK_RACK;
+                            }
+                            BaseParameter<WarehouseOutputDetailBarcode> BaseParameterWarehouseOutputDetailBarcode = new BaseParameter<WarehouseOutputDetailBarcode>();
+                            BaseParameterWarehouseOutputDetailBarcode.BaseModel = WarehouseOutputDetailBarcode;
+                            await _WarehouseOutputDetailBarcodeService.SaveHookRackAsync(BaseParameterWarehouseOutputDetailBarcode);
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+        private async Task<int> SyncAutoGettdpdmtimAsync(string MariaDBConectionString)
+        {
+            int result = 0;
+            List<tdpdmtim> Listtdpdmtim = new List<tdpdmtim>();
+            var tdpdmtim = new tdpdmtim();
+            var UpdateDate = GlobalHelper.DateTimeTraceabilityFinishGoods.ToString("yyyy-MM-dd HH:mm:ss");
+            string sql = @"select * from tdpdmtim WHERE IsSync IS NULL AND (CategoryDepartmentID>0 OR ProductionOrderOutputScheduleID>0) AND CompanyID>0 AND CREATE_DTM>='" + UpdateDate + "' order by CREATE_DTM desc LIMIT 1";
+            DataSet ds = await MySQLHelper.FillDataSetBySQLAsync(MariaDBConectionString, sql);
+            for (int i = 0; i < ds.Tables.Count; i++)
+            {
+                DataTable dt = ds.Tables[i];
+                Listtdpdmtim.AddRange(SQLHelper.ToList<tdpdmtim>(dt));
+            }
+            if (Listtdpdmtim.Count > 0)
+            {
+                tdpdmtim = Listtdpdmtim[0];
+                if (tdpdmtim != null && tdpdmtim.PDMTIN_IDX > 0)
+                {
+                    sql = @"update tdpdmtim set IsSync=1 where PDMTIN_IDX=" + tdpdmtim.PDMTIN_IDX;
+                    await MySQLHelper.ExecuteNonQueryAsync(MariaDBConectionString, sql);
+                    await SyncAutoSavetdpdmtimAsync(tdpdmtim);
+                }
+            }
+            return result;
+        }
+        private async Task<int> SyncAutoSavetdpdmtimAsync(tdpdmtim tdpdmtim)
+        {
+            int result = 0;
+            if (tdpdmtim != null && tdpdmtim.PDMTIN_IDX > 0)
+            {
+                var Description = "MES";
+                var Name = GlobalHelper.FinishGoods;
+                if (tdpdmtim.ProductionOrderOutputScheduleID > 0)
+                {
+                    var ProductionOrderOutputSchedule = await _ProductionOrderOutputScheduleRepository.GetByIDAsync(tdpdmtim.ProductionOrderOutputScheduleID.Value);
+                    if (ProductionOrderOutputSchedule.ID > 0)
+                    {
+                        if (ProductionOrderOutputSchedule.ProductionOrderProductionPlanID > 0)
+                        {
+                            var ProductionOrderProductionPlan = await _ProductionOrderProductionPlanRepository.GetByIDAsync(ProductionOrderOutputSchedule.ProductionOrderProductionPlanID.Value);
+                            if (ProductionOrderProductionPlan.ID > 0)
+                            {
+                                tdpdmtim.CategoryDepartmentID = ProductionOrderProductionPlan.CategoryDepartmentID;
+                            }
+                        }
+                    }
+                }
+                var CategoryDepartment = new CategoryDepartment();
+                if (tdpdmtim.CategoryDepartmentID > 0)
+                {
+                    CategoryDepartment = await _CategoryDepartmentRepository.GetByIDAsync(tdpdmtim.CategoryDepartmentID.Value);
+                }
+                if (CategoryDepartment != null && CategoryDepartment.ID > 0)
+                {
+                    ////Step 01: Input from HookRack to Line
+                    //WarehouseInput WarehouseInput = new WarehouseInput();
+                    //WarehouseInput.CompanyID = tdpdmtim.CompanyID;
+                    //WarehouseInput.Description = Description;
+                    //WarehouseInput.Name = Name;
+                    //WarehouseInput.Date = tdpdmtim.CREATE_DTM ?? GlobalHelper.InitializationDateTime;
+                    //WarehouseInput.Code = GlobalHelper.HookRack + "To" + CategoryDepartment.Code + "-" + WarehouseInput.Date.Value.ToString("yyyyMMdd");
+                    //WarehouseInput.CustomerID = tdpdmtim.CategoryDepartmentID;
+                    //WarehouseInput.CreateUserCode = tdpdmtim.CREATE_USER;
+                    //WarehouseInput.UpdateUserCode = tdpdmtim.CREATE_USER;
+                    //switch (tdpdmtim.CompanyID)
+                    //{
+                    //    case 16:
+                    //        WarehouseInput.SupplierID = 205;
+                    //        break;
+                    //    case 17:
+                    //        WarehouseInput.SupplierID = 206;
+                    //        break;
+                    //}
+                    //BaseParameter<WarehouseInput> BaseParameterWarehouseInputSave = new BaseParameter<WarehouseInput>();
+                    //BaseParameterWarehouseInputSave.BaseModel = WarehouseInput;
+                    //await _WarehouseInputService.SaveFinishGoods_FAAsync(BaseParameterWarehouseInputSave);
+                    //if (WarehouseInput.ID > 0)
+                    //{
+                    //    var WarehouseInputDetailBarcode = new WarehouseInputDetailBarcode();
+                    //    WarehouseInputDetailBarcode.IsSync = false;
+                    //    WarehouseInputDetailBarcode.Description = GlobalHelper.FinishGoods;
+                    //    WarehouseInputDetailBarcode.ParentID = WarehouseInput.ID;
+                    //    WarehouseInputDetailBarcode.ParentName = WarehouseInput.Code;
+                    //    WarehouseInputDetailBarcode.SupplierID = WarehouseInput.SupplierID;
+                    //    WarehouseInputDetailBarcode.CustomerID = WarehouseInput.CustomerID;
+                    //    WarehouseInputDetailBarcode.CategoryDepartmentID = WarehouseInput.CustomerID;
+                    //    WarehouseInputDetailBarcode.Active = true;
+                    //    WarehouseInputDetailBarcode.CompanyID = tdpdmtim.CompanyID;
+                    //    WarehouseInputDetailBarcode.DateScan = tdpdmtim.CREATE_DTM ?? GlobalHelper.InitializationDateTime;
+                    //    WarehouseInputDetailBarcode.MESID = tdpdmtim.PDMTIN_IDX;
+                    //    WarehouseInputDetailBarcode.Barcode = tdpdmtim.VLID_BARCODE;
+                    //    WarehouseInputDetailBarcode.CreateUserCode = tdpdmtim.CREATE_USER;
+                    //    WarehouseInputDetailBarcode.UpdateUserCode = tdpdmtim.CREATE_USER;
+                    //    WarehouseInputDetailBarcode.Quantity = 1;
+                    //    BaseParameter<WarehouseInputDetailBarcode> BaseParameterWarehouseInputDetailBarcode = new BaseParameter<WarehouseInputDetailBarcode>();
+                    //    BaseParameterWarehouseInputDetailBarcode.BaseModel = WarehouseInputDetailBarcode;
+                    //    await _WarehouseInputDetailBarcodeService.SaveFinishGoods_FAAsync(BaseParameterWarehouseInputDetailBarcode);
+                    //}
+
+                    ////Step 02: Output from Line to QC
+                    //WarehouseOutput WarehouseOutput = new WarehouseOutput();
+                    //WarehouseOutput.CompanyID = tdpdmtim.CompanyID;
+                    //WarehouseOutput.Description = Description;
+                    //WarehouseOutput.Name = Name;
+                    //WarehouseOutput.Date = tdpdmtim.CREATE_DTM ?? GlobalHelper.InitializationDateTime;
+                    //WarehouseOutput.Code = CategoryDepartment.Code + "ToQC-" + WarehouseOutput.Date.Value.ToString("yyyyMMdd");
+                    //WarehouseOutput.SupplierID = tdpdmtim.CategoryDepartmentID;
+                    //WarehouseOutput.CreateUserCode = tdpdmtim.CREATE_USER;
+                    //WarehouseOutput.UpdateUserCode = tdpdmtim.CREATE_USER;
+                    //switch (tdpdmtim.CompanyID)
+                    //{
+                    //    case 16:
+                    //        WarehouseOutput.CustomerID = 17;
+                    //        break;
+                    //    case 17:
+                    //        WarehouseOutput.CustomerID = 197;
+                    //        break;
+                    //}
+                    //BaseParameter<WarehouseOutput> BaseParameterWarehouseOutputSave = new BaseParameter<WarehouseOutput>();
+                    //BaseParameterWarehouseOutputSave.BaseModel = WarehouseOutput;
+                    //await SaveFinishGoods_FAAsync(BaseParameterWarehouseOutputSave);
+                    //if (WarehouseOutput.ID > 0)
+                    //{
+                    //    var WarehouseOutputDetailBarcode = new WarehouseOutputDetailBarcode();
+                    //    WarehouseOutputDetailBarcode.IsSync = false;
+                    //    WarehouseOutputDetailBarcode.Description = GlobalHelper.FinishGoods;
+                    //    WarehouseOutputDetailBarcode.ParentID = WarehouseOutput.ID;
+                    //    WarehouseOutputDetailBarcode.ParentName = WarehouseOutput.Code;
+                    //    WarehouseOutputDetailBarcode.SupplierID = WarehouseOutput.SupplierID;
+                    //    WarehouseOutputDetailBarcode.CustomerID = WarehouseOutput.CustomerID;
+                    //    WarehouseOutputDetailBarcode.CategoryDepartmentID = WarehouseOutput.SupplierID;
+                    //    WarehouseOutputDetailBarcode.Active = true;
+                    //    WarehouseOutputDetailBarcode.CompanyID = tdpdmtim.CompanyID;
+                    //    WarehouseOutputDetailBarcode.MESID = tdpdmtim.PDMTIN_IDX;
+                    //    WarehouseOutputDetailBarcode.DateScan = tdpdmtim.CREATE_DTM ?? GlobalHelper.InitializationDateTime;
+                    //    WarehouseOutputDetailBarcode.Barcode = tdpdmtim.VLID_BARCODE;
+                    //    WarehouseOutputDetailBarcode.CreateUserCode = tdpdmtim.CREATE_USER;
+                    //    WarehouseOutputDetailBarcode.UpdateUserCode = tdpdmtim.CREATE_USER;
+                    //    WarehouseOutputDetailBarcode.Quantity = 1;
+                    //    BaseParameter<WarehouseOutputDetailBarcode> BaseParameterWarehouseOutputDetailBarcode = new BaseParameter<WarehouseOutputDetailBarcode>();
+                    //    BaseParameterWarehouseOutputDetailBarcode.BaseModel = WarehouseOutputDetailBarcode;
+                    //    await _WarehouseOutputDetailBarcodeService.SaveFinishGoods_FAAsync(BaseParameterWarehouseOutputDetailBarcode);
+                    //}
+
+                    //Step 03: Input from Line to QC 
+                    //long? ParentID = 0;
+                    //string? Parentname = GlobalHelper.InitializationString;
+                    //string MariaDBConectionString = GlobalHelper.MESConectionStringByCompanyID(tdpdmtim.CompanyID.Value);
+                    //List<tspart> Listtspart = new List<tspart>();
+                    //var tspart = new tspart();
+                    //string sql = @"SELECT * from tspart where PART_IDX IN (SELECT VLID_PART_IDX FROM  tdpdmtim WHERE PDMTIN_IDX=" + tdpdmtim.PDMTIN_IDX + ")";
+                    //DataSet ds = MySQLHelper.FillDataSetBySQL(MariaDBConectionString, sql);
+                    //for (int i = 0; i < ds.Tables.Count; i++)
+                    //{
+                    //    DataTable dt = ds.Tables[i];
+                    //    Listtspart.AddRange(SQLHelper.ToList<tspart>(dt));
+                    //}
+                    //if (Listtspart.Count > 0)
+                    //{
+                    //    tspart = Listtspart[0];
+                    //    if (tspart != null && tspart.PART_IDX > 0)
+                    //    {
+                    //        var MaterialCode = tspart.PART_NO;
+                    //        var CategoryDepartmentID = tdpdmtim.CategoryDepartmentID;
+                    //        var CompanyID = tdpdmtim.CompanyID;
+                    //        var ListProductionOrder = await _ProductionOrderRepository.GetByCondition(o => o.CompanyID == CompanyID && o.Active == true && o.IsComplete != true).ToListAsync();
+                    //        if (ListProductionOrder.Count > 0)
+                    //        {
+                    //            var ListProductionOrderID = ListProductionOrder.Select(o => o.ID).ToList();
+                    //            var ProductionOrderProductionPlan = await _ProductionOrderProductionPlanRepository.GetByCondition(o => ListProductionOrderID.Contains(o.ParentID ?? 0) && o.Active == true && o.MaterialCode == MaterialCode && o.CategoryDepartmentID == CategoryDepartmentID).OrderByDescending(o => o.UpdateDate).FirstOrDefaultAsync();
+                    //            if (ProductionOrderProductionPlan != null && ProductionOrderProductionPlan.ID > 0)
+                    //            {
+                    //                ParentID = ProductionOrderProductionPlan.ParentID;
+                    //                Parentname = ProductionOrderProductionPlan.ParentName;
+                    //            }
+                    //        }
+                    //    }
+                    //}
+
+                    var WarehouseInput = new WarehouseInput();
+                    WarehouseInput.MESID = tdpdmtim.PDMTIN_IDX;
+                    WarehouseInput.ParentID = tdpdmtim.POID;
+                    WarehouseInput.ParentName = tdpdmtim.POCode;
+                    WarehouseInput.CompanyID = tdpdmtim.CompanyID;
+                    WarehouseInput.Description = Description;
+                    WarehouseInput.Name = Name;
+                    WarehouseInput.Date = tdpdmtim.CREATE_DTM ?? GlobalHelper.InitializationDateTime;
+                    WarehouseInput.Code = CategoryDepartment.Code + "ToQC-" + WarehouseInput.Date.Value.ToString("yyyyMMdd");
+                    WarehouseInput.SupplierID = tdpdmtim.CategoryDepartmentID;
+                    WarehouseInput.CreateUserCode = tdpdmtim.CREATE_USER;
+                    WarehouseInput.UpdateUserCode = tdpdmtim.CREATE_USER;
+                    switch (tdpdmtim.CompanyID)
+                    {
+                        case 16:
+                            WarehouseInput.CustomerID = 17;
+                            break;
+                        case 17:
+                            WarehouseInput.CustomerID = 197;
+                            break;
+                    }
+                    var BaseParameterWarehouseInputSave = new BaseParameter<WarehouseInput>();
+                    BaseParameterWarehouseInputSave.BaseModel = WarehouseInput;
+                    await _WarehouseInputService.SaveFinishGoods_QCAsync(BaseParameterWarehouseInputSave);
+                    if (WarehouseInput.ID > 0)
+                    {
+                        var WarehouseInputDetailBarcode = new WarehouseInputDetailBarcode();
+                        WarehouseInputDetailBarcode.IsSync = false;
+                        WarehouseInputDetailBarcode.Description = GlobalHelper.FinishGoods;
+                        WarehouseInputDetailBarcode.ParentID = WarehouseInput.ID;
+                        WarehouseInputDetailBarcode.ParentName = WarehouseInput.Code;
+                        WarehouseInputDetailBarcode.SupplierID = WarehouseInput.SupplierID;
+                        WarehouseInputDetailBarcode.CustomerID = WarehouseInput.CustomerID;
+                        WarehouseInputDetailBarcode.CategoryDepartmentID = WarehouseInput.CustomerID;
+                        WarehouseInputDetailBarcode.Active = true;
+                        WarehouseInputDetailBarcode.CompanyID = tdpdmtim.CompanyID;
+                        WarehouseInputDetailBarcode.DateScan = tdpdmtim.CREATE_DTM ?? GlobalHelper.InitializationDateTime;
+                        WarehouseInputDetailBarcode.MESID = tdpdmtim.PDMTIN_IDX;
+                        WarehouseInputDetailBarcode.POID = tdpdmtim.POID;
+                        WarehouseInputDetailBarcode.POCode = tdpdmtim.POCode;
+                        WarehouseInputDetailBarcode.Barcode = tdpdmtim.VLID_BARCODE;
+                        WarehouseInputDetailBarcode.CreateUserCode = tdpdmtim.CREATE_USER;
+                        WarehouseInputDetailBarcode.UpdateUserCode = tdpdmtim.CREATE_USER;
+                        WarehouseInputDetailBarcode.MaterialID = tdpdmtim.MaterialID;
+                        WarehouseInputDetailBarcode.MaterialName = tdpdmtim.MaterialCode;
+                        WarehouseInputDetailBarcode.BOMID = tdpdmtim.BOMID;
+                        WarehouseInputDetailBarcode.ECN = tdpdmtim.ECN;
+                        WarehouseInputDetailBarcode.Quantity = 1;
+                        BaseParameter<WarehouseInputDetailBarcode> BaseParameterWarehouseInputDetailBarcode = new BaseParameter<WarehouseInputDetailBarcode>();
+                        BaseParameterWarehouseInputDetailBarcode.BaseModel = WarehouseInputDetailBarcode;
+                        await _WarehouseInputDetailBarcodeService.SaveFinishGoods_QCAsync(BaseParameterWarehouseInputDetailBarcode);
+                    }
+                }
+            }
+            return result;
+        }
     }
 }
-

@@ -23,6 +23,8 @@
         public bool? IsManagerCustomer { get; set; }
         public bool? IsDirection { get; set; }
         public long? ProductionOrderOutputScheduleID { get; set; }
+        public string? WorkOrder { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
         public WarehouseRequest()
         {
             IsSync = false;            

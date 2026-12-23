@@ -24,7 +24,7 @@
             {
                 System.IO.Directory.CreateDirectory(folderPathRoot);
             }
-            string fileName = model.GetType().Name + ".json";
+            string fileName = model.GetType().Name + "_" + GlobalHelper.InitializationDateTimeCode + ".json";
             string path = Path.Combine(folderPathRoot, fileName);
             bool isFileExists = System.IO.File.Exists(path);
             if (!isFileExists)
@@ -50,7 +50,24 @@
                 {
                     model.Code = model.Code.ToUpper();
                 }
-            }            
+            }
+        }
+        public override async Task<BaseResult<Company>> SaveAsync(BaseParameter<Company> BaseParameter)
+        {
+            var result = new BaseResult<Company>();
+            InitializationSave(BaseParameter.BaseModel);
+            var ModelCheck = await GetByCondition(o => o.Code == BaseParameter.BaseModel.Code).FirstOrDefaultAsync();
+            SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
+
+            if (BaseParameter.BaseModel.ID > 0)
+            {
+                result = await UpdateAsync(BaseParameter);
+            }
+            else
+            {
+                result = await AddAsync(BaseParameter);
+            }
+            return result;
         }
         public virtual async Task<BaseResult<Company>> GetByMembershipID_ActiveToListAsync(BaseParameter<Company> BaseParameter)
         {

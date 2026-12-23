@@ -21,6 +21,12 @@
         Task<BaseResult<WarehouseInventory>> SyncByCategoryDepartmentIDAndYearAndMonthAsync(BaseParameter<WarehouseInventory> BaseParameter);
         Task<BaseResult<WarehouseInventory>> SyncInvoiceByCategoryDepartmentIDAndYearAndMonthAsync(BaseParameter<WarehouseInventory> BaseParameter);
         Task<BaseResult<WarehouseInventory>> SyncValueByCategoryDepartmentIDAndYearAndMonthAsync(BaseParameter<WarehouseInventory> BaseParameter);
+        Task<BaseResult<WarehouseInventory>> SyncWIP20261104Async(BaseParameter<WarehouseInventory> BaseParameter);
+        Task<BaseResult<WarehouseInventory>> SyncWIP20261104ByCompanyIDAsync(BaseParameter<WarehouseInventory> BaseParameter);
+        Task<BaseResult<WarehouseInventory>> SyncWIP20261104ByCompanyID_ListIDAsync(BaseParameter<WarehouseInventory> BaseParameter);
+        Task<BaseResult<WarehouseInventory>> GetWIP20261104ByCompanyIDAsync(BaseParameter<WarehouseInventory> BaseParameter);
+        Task<BaseResult<WarehouseInventory>> GetWIP20261206ByCompanyID_Begin_End_SearchStringToListAsync(BaseParameter<WarehouseInventory> BaseParameter);
+        Task<BaseResult<WarehouseInventory>> GetIQCByCompanyID_Begin_EndToListAsync(BaseParameter<WarehouseInventory> BaseParameter);
     }
 }
 

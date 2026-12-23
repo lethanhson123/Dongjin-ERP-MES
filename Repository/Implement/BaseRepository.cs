@@ -26,6 +26,26 @@
                     model.CreateUserName = Membership.Name;
                 }
             }
+            else
+            {
+                if (!string.IsNullOrEmpty(model.CreateUserCode))
+                {
+                    var Membership = _context.Set<Membership>().AsNoTracking().Where(item => item.UserName == model.CreateUserCode).FirstOrDefault();
+                    if (Membership == null)
+                    {
+                        Membership = new Membership();
+                        Membership.UserName = model.CreateUserCode;
+                        Membership.Name = model.CreateUserName;
+                        _context.Set<Membership>().Add(Membership);
+                    }
+                    if (Membership != null)
+                    {
+                        model.CreateUserID = Membership.ID;
+                        model.CreateUserCode = Membership.UserName;
+                        model.CreateUserName = Membership.Name;
+                    }
+                }
+            }
             if (model.UpdateUserID > 0)
             {
                 var Membership = _context.Set<Membership>().AsNoTracking().Where(item => item.ID == model.UpdateUserID).FirstOrDefault();
@@ -35,7 +55,27 @@
                     model.UpdateUserName = Membership.Name;
                 }
             }
-            model.CompanyID = model.CompanyID ?? GlobalHelper.CompanyID;
+            else
+            {
+                if (!string.IsNullOrEmpty(model.UpdateUserCode))
+                {
+                    var Membership = _context.Set<Membership>().AsNoTracking().Where(item => item.UserName == model.UpdateUserCode).FirstOrDefault();
+                    if (Membership == null)
+                    {
+                        Membership = new Membership();
+                        Membership.UserName = model.UpdateUserCode;
+                        Membership.Name = model.UpdateUserName;
+                        _context.Set<Membership>().Add(Membership);
+                    }
+                    if (Membership != null)
+                    {
+                        model.UpdateUserID = Membership.ID;
+                        model.UpdateUserCode = Membership.UserName;
+                        model.UpdateUserName = Membership.Name;
+                    }
+                }
+            }
+            model.CompanyID = model.CompanyID;
             if (model.CompanyID > 0)
             {
                 var Company = _context.Set<Company>().AsNoTracking().Where(item => item.ID == model.CompanyID).FirstOrDefault();
@@ -53,14 +93,6 @@
                 try
                 {
                     int maxSortOrder = GlobalHelper.InitializationNumber;
-                    //if (model.ParentID > 0)
-                    //{
-                    //    maxSortOrder = _context.Set<T>().AsNoTracking().Where(item => item.ParentID == model.ParentID).Select(x => x.SortOrder).Max().Value;
-                    //}
-                    //else
-                    //{
-                    //    maxSortOrder = _context.Set<T>().AsNoTracking().Select(x => x.SortOrder).Max().Value;
-                    //}
                     maxSortOrder = _context.Set<T>().AsNoTracking().Select(x => x.SortOrder).Max().Value;
                     model.SortOrder = maxSortOrder + 10;
                 }
@@ -139,7 +171,7 @@
         {
             int result = 0;
             try
-            {               
+            {
                 Initialization(model);
                 _context.ChangeTracker.Clear();
                 _context.Set<T>().Add(model);
@@ -236,63 +268,157 @@
         public virtual int AddRange(List<T> list)
         {
             int result = 0;
-            if (list.Count > 0)
+            try
             {
-                _context.Set<T>().AddRange(list);
-                result = _context.SaveChanges();
+                if (list.Count > 0)
+                {
+                    //int batchSize = 500;
+                    //for (int i = 0; i < list.Count; i += batchSize)
+                    //{
+                    //    var batch = list.Skip(i).Take(batchSize).ToList();
+                    //    _context.ChangeTracker.Clear();
+                    //    _context.Set<T>().AddRange(batch);
+                    //    result = _context.SaveChanges();
+                    //}
+
+                    _context.ChangeTracker.Clear();
+                    _context.Set<T>().AddRange(list);
+                    result = _context.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
             }
             return result;
         }
         public virtual async Task<int> AddRangeAsync(List<T> list)
         {
             int result = 0;
-            if (list.Count > 0)
+            try
             {
-                _context.Set<T>().AddRange(list);
-                result = await _context.SaveChangesAsync();
+                if (list.Count > 0)
+                {
+                    //int batchSize = 500;
+                    //for (int i = 0; i < list.Count; i += batchSize)
+                    //{
+                    //    var batch = list.Skip(i).Take(batchSize).ToList();
+                    //    _context.ChangeTracker.Clear();
+                    //    await _context.Set<T>().AddRangeAsync(batch);
+                    //    result = await _context.SaveChangesAsync();
+                    //}
+
+                    _context.ChangeTracker.Clear();
+                    _context.Set<T>().AddRange(list);
+                    result = await _context.SaveChangesAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
             }
             return result;
         }
         public virtual int UpdateRange(List<T> list)
         {
             int result = 0;
-            if (list.Count > 0)
+            try
             {
-                _context.Set<T>().UpdateRange(list);
-                result = _context.SaveChanges();
+                if (list.Count > 0)
+                {
+                    _context.ChangeTracker.Clear();
+                    _context.Set<T>().UpdateRange(list);
+                    result = _context.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
             }
             return result;
         }
         public virtual async Task<int> UpdateRangeAsync(List<T> list)
         {
             int result = 0;
-            if (list.Count > 0)
+            try
             {
-                _context.Set<T>().UpdateRange(list);
-                result = await _context.SaveChangesAsync();
+                if (list.Count > 0)
+                {
+                    _context.ChangeTracker.Clear();
+                    _context.Set<T>().UpdateRange(list);
+                    result = await _context.SaveChangesAsync();
+
+                    //var ids = list.Select(x => x.ID).ToList();
+                    //result = await _context.Set<T>().Where(x => ids.Contains(x.ID)).ExecuteUpdateAsync(s => s.SetProperty(b => b.RowVersion, 11));
+
+                    //int batchSize = 100;
+                    //for (int i = 0; i < list.Count; i += batchSize)
+                    //{
+                    //    var batch = list.Skip(i).Take(batchSize);
+                    //    _context.Set<T>().UpdateRange(batch);
+                    //    result = await _context.SaveChangesAsync();
+                    //}
+
+                    //var strategy = _context.Database.CreateExecutionStrategy();
+                    //await strategy.ExecuteAsync(async () =>
+                    //{
+                    //    using (var transaction = await _context.Database.BeginTransactionAsync())
+                    //    {
+                    //        try
+                    //        {
+                    //            _context.Set<T>().UpdateRange(list);
+                    //            await _context.SaveChangesAsync();
+                    //            await transaction.CommitAsync();
+                    //        }
+                    //        catch
+                    //        {
+                    //            await transaction.RollbackAsync();
+                    //            throw;
+                    //        }
+                    //    }
+                    //});
+                }
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
             }
             return result;
         }
         public virtual int RemoveRange(List<T> list)
         {
             int result = 0;
-            if (list.Count > 0)
+            try
             {
-                _context.Set<T>().RemoveRange(list);
-                result = _context.SaveChanges();
+                if (list.Count > 0)
+                {
+                    _context.Set<T>().RemoveRange(list);
+                    result = _context.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
             }
             return result;
         }
         public virtual async Task<int> RemoveRangeAsync(List<T> list)
         {
             int result = 0;
-            if (list.Count > 0)
+            try
             {
-                _context.Set<T>().RemoveRange(list);
-                result = await _context.SaveChangesAsync();
+                if (list.Count > 0)
+                {
+                    var ids = list.Select(x => x.ID).ToList();
+                    result = await _context.Set<T>().Where(x => ids.Contains(x.ID)).ExecuteDeleteAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
             }
             return result;
-        }        
+        }
         public virtual IQueryable<T> GetByCondition(Expression<Func<T, bool>> whereCondition)
         {
             var result = _context.Set<T>().AsNoTracking().Where(whereCondition);
@@ -587,6 +713,16 @@
                 string message = ex.Message;
             }
             return result;
+        }
+
+        public virtual async Task<IDbContextTransaction> BeginTransactionAsync()
+        {
+            return await _context.Database.BeginTransactionAsync();
+        }
+
+        public virtual IExecutionStrategy CreateExecutionStrategy()
+        {
+            return _context.Database.CreateExecutionStrategy();
         }
 
     }

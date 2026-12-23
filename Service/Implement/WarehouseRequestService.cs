@@ -13,6 +13,7 @@ namespace Service.Implement
         private readonly IMembershipRepository _MembershipRepository;
         private readonly INotificationService _NotificationService;
         private readonly IMembershipDepartmentRepository _MembershipDepartmentRepository;
+        private readonly IProductionOrderOutputScheduleRepository _ProductionOrderOutputScheduleRepository;
         public WarehouseRequestService(IWarehouseRequestRepository WarehouseRequestRepository
             , IWebHostEnvironment WebHostEnvironment
             , ICategoryDepartmentRepository categoryDepartmentRepository
@@ -22,6 +23,7 @@ namespace Service.Implement
             , IMembershipRepository MembershipRepository
             , INotificationService NotificationService
             , IMembershipDepartmentRepository membershipDepartmentRepository
+            , IProductionOrderOutputScheduleRepository ProductionOrderOutputScheduleRepository
 
             ) : base(WarehouseRequestRepository)
         {
@@ -34,25 +36,48 @@ namespace Service.Implement
             _MembershipRepository = MembershipRepository;
             _NotificationService = NotificationService;
             _MembershipDepartmentRepository = membershipDepartmentRepository;
+            _ProductionOrderOutputScheduleRepository = ProductionOrderOutputScheduleRepository;
         }
         public override void InitializationSave(WarehouseRequest model)
         {
             BaseInitialization(model);
+            model.CompanyID = model.CompanyID ?? GlobalHelper.CompanyID;
+            if (!string.IsNullOrEmpty(model.WorkOrder))
+            {
+                if (model.ProductionOrderOutputScheduleID > 0)
+                {
+                }
+                else
+                {
+                    model.WorkOrder = model.WorkOrder.Trim();
+                    var ProductionOrderOutputSchedule = _ProductionOrderOutputScheduleRepository.GetByCondition(o => o.CompanyID == model.CompanyID && o.Code == model.WorkOrder).FirstOrDefault();
+                    if (ProductionOrderOutputSchedule != null && ProductionOrderOutputSchedule.ID > 0)
+                    {
+                        model.ProductionOrderOutputScheduleID = ProductionOrderOutputSchedule.ID;
+                    }
+                }
+            }
+            if (model.ProductionOrderOutputScheduleID > 0)
+            {
+                var ProductionOrderOutputSchedule = _ProductionOrderOutputScheduleRepository.GetByID(model.ProductionOrderOutputScheduleID.Value);
+                model.WorkOrder = ProductionOrderOutputSchedule.Code;
+                model.ParentID = ProductionOrderOutputSchedule.ParentID;
+            }
             if (model.ParentID > 0)
             {
                 var Parent = _ProductionOrderRepository.GetByID(model.ParentID.Value);
                 model.ParentName = Parent.Code;
-                model.Active = Parent.Active;
+                //model.Active = Parent.Active;
                 model.CompanyID = Parent.CompanyID;
                 model.CompanyName = Parent.CompanyName;
+                model.OriginalEquipmentManufacturer = Parent.OriginalEquipmentManufacturer;
             }
             model.Date = model.Date ?? GlobalHelper.InitializationDateTime;
             model.Year = model.Date.Value.Year;
             model.Month = model.Date.Value.Month;
             model.Day = model.Date.Value.Day;
-            model.CompanyID = model.CompanyID ?? GlobalHelper.CompanyID;
-            //model.SupplierID = model.SupplierID ?? GlobalHelper.DepartmentID;
-            //model.CustomerID = model.CustomerID ?? GlobalHelper.DepartmentID;
+
+
             if (model.SupplierID == null || model.SupplierID == 0)
             {
                 if (model.CompanyID > 0)
@@ -89,47 +114,56 @@ namespace Service.Implement
         public override async Task<BaseResult<WarehouseRequest>> SaveAsync(BaseParameter<WarehouseRequest> BaseParameter)
         {
             var result = new BaseResult<WarehouseRequest>();
-            InitializationSave(BaseParameter.BaseModel);
-            //var ModelCheck = await GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ParentID && o.Code == BaseParameter.BaseModel.Code && o.Name == BaseParameter.BaseModel.Name && o.Year == BaseParameter.BaseModel.Year && o.Month == BaseParameter.BaseModel.Month && o.Day == BaseParameter.BaseModel.Day).FirstOrDefaultAsync();
-            var ModelCheck = await GetByCondition(o => o.Active == true && o.CompanyID == BaseParameter.BaseModel.CompanyID && o.ParentID == BaseParameter.BaseModel.ParentID && o.Code == BaseParameter.BaseModel.Code).FirstOrDefaultAsync();
-            SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
-            bool IsSave = true;
-            if (string.IsNullOrEmpty(BaseParameter.BaseModel.Code))
+            if (BaseParameter != null)
             {
-                IsSave = false;
-            }
-            if (BaseParameter.BaseModel.SupplierID == null)
-            {
-                IsSave = false;
-            }
-            if (BaseParameter.BaseModel.CustomerID == null)
-            {
-                IsSave = false;
-            }
-            if (BaseParameter.BaseModel.CompanyID == null)
-            {
-                IsSave = false;
-            }
-            if (IsSave == true)
-            {
-                if (BaseParameter.BaseModel.ID > 0)
+                if (BaseParameter.BaseModel != null)
                 {
-                    result = await UpdateAsync(BaseParameter);
-                }
-                else
-                {
-                    result = await AddAsync(BaseParameter);
-                }
-                if (result.BaseModel.ID > 0)
-                {
-                    try
+                    if (BaseParameter.BaseModel.SupplierID != BaseParameter.BaseModel.CustomerID)
                     {
-                        BaseParameter.BaseModel = result.BaseModel;
-                        await SyncAsync(BaseParameter);
-                    }
-                    catch (Exception ex)
-                    {
-                        string mes = ex.Message;
+                        InitializationSave(BaseParameter.BaseModel);
+                        //var ModelCheck = await GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ParentID && o.Code == BaseParameter.BaseModel.Code && o.Name == BaseParameter.BaseModel.Name && o.Year == BaseParameter.BaseModel.Year && o.Month == BaseParameter.BaseModel.Month && o.Day == BaseParameter.BaseModel.Day).FirstOrDefaultAsync();
+                        var ModelCheck = await GetByCondition(o => o.Active == true && o.CompanyID == BaseParameter.BaseModel.CompanyID && o.ParentID == BaseParameter.BaseModel.ParentID && o.Code == BaseParameter.BaseModel.Code).FirstOrDefaultAsync();
+                        SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
+                        bool IsSave = true;
+                        if (string.IsNullOrEmpty(BaseParameter.BaseModel.Code))
+                        {
+                            IsSave = false;
+                        }
+                        if (BaseParameter.BaseModel.SupplierID == null)
+                        {
+                            IsSave = false;
+                        }
+                        if (BaseParameter.BaseModel.CustomerID == null)
+                        {
+                            IsSave = false;
+                        }
+                        if (BaseParameter.BaseModel.CompanyID == null)
+                        {
+                            IsSave = false;
+                        }
+                        if (IsSave == true)
+                        {
+                            if (BaseParameter.BaseModel.ID > 0)
+                            {
+                                result = await UpdateAsync(BaseParameter);
+                            }
+                            else
+                            {
+                                result = await AddAsync(BaseParameter);
+                            }
+                            if (result.BaseModel.ID > 0)
+                            {
+                                try
+                                {
+                                    BaseParameter.BaseModel = result.BaseModel;
+                                    await SyncAsync(BaseParameter);
+                                }
+                                catch (Exception ex)
+                                {
+                                    string mes = ex.Message;
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -357,6 +391,30 @@ namespace Service.Implement
 
             return result;
         }
+        public virtual async Task<BaseResult<WarehouseRequest>> GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync(BaseParameter<WarehouseRequest> BaseParameter)
+        {
+            var result = new BaseResult<WarehouseRequest>();
+            if (BaseParameter.CompanyID > 0 && BaseParameter.CategoryDepartmentID > 0)
+            {
+                BaseParameter.DateBegin = BaseParameter.DateBegin ?? GlobalHelper.InitializationDateTime;
+                BaseParameter.DateEnd = BaseParameter.DateEnd ?? GlobalHelper.InitializationDateTime;
+                if (!string.IsNullOrEmpty(BaseParameter.SearchString))
+                {
+                    BaseParameter.SearchString = BaseParameter.SearchString.Trim();
+                    result.List = await GetByCondition(o => o.SupplierID == BaseParameter.CategoryDepartmentID && (!string.IsNullOrEmpty(o.Code) && o.Code.Contains(BaseParameter.SearchString))).ToListAsync();
+                }
+                else
+                {
+                    result.List = await GetByCondition(o => o.SupplierID == BaseParameter.CategoryDepartmentID && o.Date != null && o.Date.Value.Date >= BaseParameter.DateBegin.Value.Date && o.Date.Value.Date <= BaseParameter.DateEnd.Value.Date).ToListAsync();
+                }
+                if (BaseParameter.IsComplete == true)
+                {
+                    result.List = result.List.Where(o => o.Active == true && o.IsManagerSupplier == true).ToList();
+                }
+            }
+
+            return result;
+        }
         public virtual async Task<BaseResult<WarehouseRequest>> GetByMembershipID_ConfirmToListAsync(BaseParameter<WarehouseRequest> BaseParameter)
         {
             var result = new BaseResult<WarehouseRequest>();
@@ -391,7 +449,6 @@ namespace Service.Implement
             result.List = result.List.OrderByDescending(o => o.Date).ThenBy(o => o.Code).ToList();
             return result;
         }
-
         public virtual async Task<BaseResult<WarehouseRequest>> ExportToExcelAsync(BaseParameter<WarehouseRequest> BaseParameter)
         {
             var result = new BaseResult<WarehouseRequest>();

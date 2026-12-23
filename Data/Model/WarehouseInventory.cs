@@ -4,6 +4,8 @@
     {
         public long? CategoryDepartmentID { get; set; }
         public string? CategoryDepartmentName { get; set; }
+        public long? MaterialID { get; set; }
+        public string? MaterialCode { get; set; }
         public int? Action { get; set; }
         public DateTime? Date { get; set; }
         public int? Year { get; set; }
@@ -22,6 +24,7 @@
         public decimal? Quantity01 { get; set; }
         public decimal? QuantityBegin01 { get; set; }
         public decimal? QuantityEnd01 { get; set; }
+        public decimal? QuantityStock01 { get; set; }
         public string? Input01 { get; set; }
         public string? Output01 { get; set; }
         public decimal? QuantityInput02 { get; set; }
@@ -29,6 +32,7 @@
         public decimal? Quantity02 { get; set; }
         public decimal? QuantityBegin02 { get; set; }
         public decimal? QuantityEnd02 { get; set; }
+        public decimal? QuantityStock02 { get; set; }
         public string? Input02 { get; set; }
         public string? Output02 { get; set; }
         public decimal? QuantityInput03 { get; set; }
@@ -36,6 +40,7 @@
         public decimal? Quantity03 { get; set; }
         public decimal? QuantityBegin03 { get; set; }
         public decimal? QuantityEnd03 { get; set; }
+        public decimal? QuantityStock03 { get; set; }
         public string? Input03 { get; set; }
         public string? Output03 { get; set; }
         public decimal? QuantityInput04 { get; set; }
@@ -43,6 +48,7 @@
         public decimal? Quantity04 { get; set; }
         public decimal? QuantityBegin04 { get; set; }
         public decimal? QuantityEnd04 { get; set; }
+        public decimal? QuantityStock04 { get; set; }
         public string? Input04 { get; set; }
         public string? Output04 { get; set; }
         public decimal? QuantityInput05 { get; set; }
@@ -50,6 +56,7 @@
         public decimal? Quantity05 { get; set; }
         public decimal? QuantityBegin05 { get; set; }
         public decimal? QuantityEnd05 { get; set; }
+        public decimal? QuantityStock05 { get; set; }
         public string? Input05 { get; set; }
         public string? Output05 { get; set; }
         public decimal? QuantityInput06 { get; set; }
@@ -57,6 +64,7 @@
         public decimal? Quantity06 { get; set; }
         public decimal? QuantityBegin06 { get; set; }
         public decimal? QuantityEnd06 { get; set; }
+        public decimal? QuantityStock06 { get; set; }
         public string? Input06 { get; set; }
         public string? Output06 { get; set; }
         public decimal? QuantityInput07 { get; set; }
@@ -64,6 +72,7 @@
         public decimal? Quantity07 { get; set; }
         public decimal? QuantityBegin07 { get; set; }
         public decimal? QuantityEnd07 { get; set; }
+        public decimal? QuantityStock07 { get; set; }
         public string? Input07 { get; set; }
         public string? Output07 { get; set; }
         public decimal? QuantityInput08 { get; set; }
@@ -71,6 +80,7 @@
         public decimal? Quantity08 { get; set; }
         public decimal? QuantityBegin08 { get; set; }
         public decimal? QuantityEnd08 { get; set; }
+        public decimal? QuantityStock08 { get; set; }
         public string? Input08 { get; set; }
         public string? Output08 { get; set; }
         public decimal? QuantityInput09 { get; set; }
@@ -78,6 +88,7 @@
         public decimal? Quantity09 { get; set; }
         public decimal? QuantityBegin09 { get; set; }
         public decimal? QuantityEnd09 { get; set; }
+        public decimal? QuantityStock09 { get; set; }
         public string? Input09 { get; set; }
         public string? Output09 { get; set; }
         public decimal? QuantityInput10 { get; set; }
@@ -85,6 +96,7 @@
         public decimal? Quantity10 { get; set; }
         public decimal? QuantityBegin10 { get; set; }
         public decimal? QuantityEnd10 { get; set; }
+        public decimal? QuantityStock10 { get; set; }
         public string? Input10 { get; set; }
         public string? Output10 { get; set; }
         public decimal? QuantityInput11 { get; set; }
@@ -92,6 +104,7 @@
         public decimal? Quantity11 { get; set; }
         public decimal? QuantityBegin11 { get; set; }
         public decimal? QuantityEnd11 { get; set; }
+        public decimal? QuantityStock11 { get; set; }
         public string? Input11 { get; set; }
         public string? Output11 { get; set; }
         public decimal? QuantityInput12 { get; set; }
@@ -99,6 +112,7 @@
         public decimal? Quantity12 { get; set; }
         public decimal? QuantityBegin12 { get; set; }
         public decimal? QuantityEnd12 { get; set; }
+        public decimal? QuantityStock12 { get; set; }
         public string? Input12 { get; set; }
         public string? Output12 { get; set; }
         public decimal? QuantityInput13 { get; set; }
@@ -106,6 +120,7 @@
         public decimal? Quantity13 { get; set; }
         public decimal? QuantityBegin13 { get; set; }
         public decimal? QuantityEnd13 { get; set; }
+        public decimal? QuantityStock13 { get; set; }
         public string? Input13 { get; set; }
         public string? Output13 { get; set; }
         public decimal? QuantityInput14 { get; set; }
@@ -113,6 +128,7 @@
         public decimal? Quantity14 { get; set; }
         public decimal? QuantityBegin14 { get; set; }
         public decimal? QuantityEnd14 { get; set; }
+        public decimal? QuantityStock14 { get; set; }
         public string? Input14 { get; set; }
         public string? Output14 { get; set; }
         public decimal? QuantityInput15 { get; set; }
@@ -120,6 +136,7 @@
         public decimal? Quantity15 { get; set; }
         public decimal? QuantityBegin15 { get; set; }
         public decimal? QuantityEnd15 { get; set; }
+        public decimal? QuantityStock15 { get; set; }
         public string? Input15 { get; set; }
         public string? Output15 { get; set; }
         public decimal? QuantityInput16 { get; set; }
@@ -127,6 +144,7 @@
         public decimal? Quantity16 { get; set; }
         public decimal? QuantityBegin16 { get; set; }
         public decimal? QuantityEnd16 { get; set; }
+        public decimal? QuantityStock16 { get; set; }
         public string? Input16 { get; set; }
         public string? Output16 { get; set; }
         public decimal? QuantityInput17 { get; set; }
@@ -134,6 +152,7 @@
         public decimal? Quantity17 { get; set; }
         public decimal? QuantityBegin17 { get; set; }
         public decimal? QuantityEnd17 { get; set; }
+        public decimal? QuantityStock17 { get; set; }
         public string? Input17 { get; set; }
         public string? Output17 { get; set; }
         public decimal? QuantityInput18 { get; set; }
@@ -141,6 +160,7 @@
         public decimal? Quantity18 { get; set; }
         public decimal? QuantityBegin18 { get; set; }
         public decimal? QuantityEnd18 { get; set; }
+        public decimal? QuantityStock18 { get; set; }
         public string? Input18 { get; set; }
         public string? Output18 { get; set; }
         public decimal? QuantityInput19 { get; set; }
@@ -148,6 +168,7 @@
         public decimal? Quantity19 { get; set; }
         public decimal? QuantityBegin19 { get; set; }
         public decimal? QuantityEnd19 { get; set; }
+        public decimal? QuantityStock19 { get; set; }
         public string? Input19 { get; set; }
         public string? Output19 { get; set; }
         public decimal? QuantityInput20 { get; set; }
@@ -155,6 +176,7 @@
         public decimal? Quantity20 { get; set; }
         public decimal? QuantityBegin20 { get; set; }
         public decimal? QuantityEnd20 { get; set; }
+        public decimal? QuantityStock20 { get; set; }
         public string? Input20 { get; set; }
         public string? Output20 { get; set; }
         public decimal? QuantityInput21 { get; set; }
@@ -162,6 +184,7 @@
         public decimal? Quantity21 { get; set; }
         public decimal? QuantityBegin21 { get; set; }
         public decimal? QuantityEnd21 { get; set; }
+        public decimal? QuantityStock21 { get; set; }
         public string? Input21 { get; set; }
         public string? Output21 { get; set; }
         public decimal? QuantityInput22 { get; set; }
@@ -169,6 +192,7 @@
         public decimal? Quantity22 { get; set; }
         public decimal? QuantityBegin22 { get; set; }
         public decimal? QuantityEnd22 { get; set; }
+        public decimal? QuantityStock22 { get; set; }
         public string? Input22 { get; set; }
         public string? Output22 { get; set; }
         public decimal? QuantityInput23 { get; set; }
@@ -176,6 +200,7 @@
         public decimal? Quantity23 { get; set; }
         public decimal? QuantityBegin23 { get; set; }
         public decimal? QuantityEnd23 { get; set; }
+        public decimal? QuantityStock23 { get; set; }
         public string? Input23 { get; set; }
         public string? Output23 { get; set; }
         public decimal? QuantityInput24 { get; set; }
@@ -183,6 +208,7 @@
         public decimal? Quantity24 { get; set; }
         public decimal? QuantityBegin24 { get; set; }
         public decimal? QuantityEnd24 { get; set; }
+        public decimal? QuantityStock24 { get; set; }
         public string? Input24 { get; set; }
         public string? Output24 { get; set; }
         public decimal? QuantityInput25 { get; set; }
@@ -190,6 +216,7 @@
         public decimal? Quantity25 { get; set; }
         public decimal? QuantityBegin25 { get; set; }
         public decimal? QuantityEnd25 { get; set; }
+        public decimal? QuantityStock25 { get; set; }
         public string? Input25 { get; set; }
         public string? Output25 { get; set; }
         public decimal? QuantityInput26 { get; set; }
@@ -197,6 +224,7 @@
         public decimal? Quantity26 { get; set; }
         public decimal? QuantityBegin26 { get; set; }
         public decimal? QuantityEnd26 { get; set; }
+        public decimal? QuantityStock26 { get; set; }
         public string? Input26 { get; set; }
         public string? Output26 { get; set; }
         public decimal? QuantityInput27 { get; set; }
@@ -204,6 +232,7 @@
         public decimal? Quantity27 { get; set; }
         public decimal? QuantityBegin27 { get; set; }
         public decimal? QuantityEnd27 { get; set; }
+        public decimal? QuantityStock27 { get; set; }
         public string? Input27 { get; set; }
         public string? Output27 { get; set; }
         public decimal? QuantityInput28 { get; set; }
@@ -211,6 +240,7 @@
         public decimal? Quantity28 { get; set; }
         public decimal? QuantityBegin28 { get; set; }
         public decimal? QuantityEnd28 { get; set; }
+        public decimal? QuantityStock28 { get; set; }
         public string? Input28 { get; set; }
         public string? Output28 { get; set; }
         public decimal? QuantityInput29 { get; set; }
@@ -218,6 +248,7 @@
         public decimal? Quantity29 { get; set; }
         public decimal? QuantityBegin29 { get; set; }
         public decimal? QuantityEnd29 { get; set; }
+        public decimal? QuantityStock29 { get; set; }
         public string? Input29 { get; set; }
         public string? Output29 { get; set; }
         public decimal? QuantityInput30 { get; set; }
@@ -225,6 +256,7 @@
         public decimal? Quantity30 { get; set; }
         public decimal? QuantityBegin30 { get; set; }
         public decimal? QuantityEnd30 { get; set; }
+        public decimal? QuantityStock30 { get; set; }
         public string? Input30 { get; set; }
         public string? Output30 { get; set; }
         public decimal? QuantityInput31 { get; set; }
@@ -232,6 +264,7 @@
         public decimal? Quantity31 { get; set; }
         public decimal? QuantityBegin31 { get; set; }
         public decimal? QuantityEnd31 { get; set; }
+        public decimal? QuantityStock31 { get; set; }
         public string? Input31 { get; set; }
         public string? Output31 { get; set; }
 

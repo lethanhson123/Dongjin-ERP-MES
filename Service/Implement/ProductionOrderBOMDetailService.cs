@@ -73,67 +73,44 @@
                     }
                 }
             }
-            if (model.CategoryFamilyID > 0)
+            if (!string.IsNullOrEmpty(model.CategoryFamilyName))
             {
-                var CategoryFamily = _CategoryFamilyRepository.GetByID(model.CategoryFamilyID.Value);
-                model.CategoryFamilyName = CategoryFamily.Name;
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(model.CategoryFamilyName))
+                var CategoryFamily = _CategoryFamilyRepository.GetByName(model.CategoryFamilyName);
+                if (CategoryFamily.ID == 0)
                 {
-                    var CategoryFamily = _CategoryFamilyRepository.GetByName(model.CategoryFamilyName);
-                    if (CategoryFamily.ID == 0)
-                    {
-                        CategoryFamily.Active = true;
-                        CategoryFamily.Name = model.CategoryUnitName;
-                        _CategoryFamilyRepository.Add(CategoryFamily);
-                    }
-                    model.CategoryFamilyID = CategoryFamily.ID;
+                    CategoryFamily.Active = true;
+                    CategoryFamily.Name = model.CategoryUnitName;
+                    _CategoryFamilyRepository.Add(CategoryFamily);
                 }
+                model.CategoryFamilyID = CategoryFamily.ID;
             }
-          
-            if (model.CategoryUnitID > 0)
+
+            if (!string.IsNullOrEmpty(model.CategoryUnitName))
             {
-                var CategoryUnit = _CategoryUnitRepository.GetByID(model.CategoryUnitID.Value);
-                model.CategoryUnitName = CategoryUnit.Name;
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(model.CategoryUnitName))
+                var CategoryUnit = _CategoryUnitRepository.GetByName(model.CategoryUnitName);
+                if (CategoryUnit.ID == 0)
                 {
-                    var CategoryUnit = _CategoryUnitRepository.GetByName(model.CategoryUnitName);
-                    if (CategoryUnit.ID == 0)
-                    {
-                        CategoryUnit.Active = true;
-                        CategoryUnit.Name = model.CategoryUnitName;
-                        _CategoryUnitRepository.Add(CategoryUnit);
-                    }
-                    model.CategoryUnitID = CategoryUnit.ID;
+                    CategoryUnit.Active = true;
+                    CategoryUnit.Name = model.CategoryUnitName;
+                    _CategoryUnitRepository.Add(CategoryUnit);
                 }
+                model.CategoryUnitID = CategoryUnit.ID;
             }
-           
-            if (model.MaterialID > 0)
-            {
-            }
-            else
-            {
-                var Material = _MaterialRepository.GetByDescription(model.MaterialCode, model.CompanyID);
-                model.MaterialID = Material.ID;
-            }
-            if (model.MaterialID > 0)
-            {
-                var Material = _MaterialRepository.GetByID(model.MaterialID.Value);
-                model.MaterialCode = Material.Code;
-                model.MaterialName = Material.Name;
-                model.QuantitySNP = Material.QuantitySNP;
-                model.IsSNP = Material.IsSNP;
-            }
+
+            var Material = _MaterialRepository.GetByDescription(model.MaterialCode, model.CompanyID);
+            model.MaterialID = Material.ID;
+            model.MaterialCode = Material.Code;
+            model.MaterialName = Material.Name;
+            model.QuantitySNP = Material.QuantitySNP;
+            model.IsSNP = Material.IsSNP;
 
             if (model.BOMID > 0)
             {
                 var BOM = _BOMRepository.GetByID(model.BOMID.Value);
-                model.ECN = BOM.Code;
+                model.BOMCode = BOM.Code;
+                model.BOMName = BOM.Name;
+                model.BOMVersion = BOM.Version;
+                model.QuantityBOM = BOM.Quantity;
             }
             model.Quantity = model.QuantityBOM * model.QuantityPO;
         }

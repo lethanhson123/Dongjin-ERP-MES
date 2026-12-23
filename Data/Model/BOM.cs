@@ -43,10 +43,27 @@
         public int? BOMCount { get; set; }
         public bool? IsLeadNo { get; set; }
         public bool? IsSPST { get; set; }
+        public bool? IsFinishGoods { get; set; }
+        public bool IsReleased { get; set; }
+        public string? ProductName { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
+        public string? Code01 { get; set; }
+        public string? Code02 { get; set; }
+        public string? Code03 { get; set; }
+        public string? Code04 { get; set; }
+        public string? Code05 { get; set; }
+        public string? Code06 { get; set; }
+        public string? Code07 { get; set; }
+        public string? Code08 { get; set; }
+        public string? Code09 { get; set; }
+
         public BOM()
         {
             Date = GlobalHelper.InitializationDateTime;
             Active = true;
+            //IsLeadNo = false;
+            //IsSPST = false;
+            //IsFinishGoods = false;
         }
     }
 }

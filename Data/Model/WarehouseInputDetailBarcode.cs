@@ -48,11 +48,14 @@
         public string? CategoryCompanyName { get; set; }
         public bool? IsScan { get; set; }
         public long? MESID { get; set; }
+        public long? ORDER_IDX { get; set; }
+        public long? TraceabilityID { get; set; }
         public string? GroupCode { get; set; }
         public int? PageSize { get; set; }
         public int? Page { get; set; }
         public bool? IsSync { get; set; }
         public bool? IsStock { get; set; }
+        public bool? IsQC { get; set; }
         public double? PKG_QTY { get; set; }
         public double? PKG_OUTQTY { get; set; }
         public double? PKG_QTYActual { get; set; }
@@ -78,14 +81,23 @@
         public decimal? QuantityGAP01 { get; set; }
         public decimal? QuantityGAP02 { get; set; }
         public decimal? QuantityGAP03 { get; set; }
+        public decimal? QuantityIQC { get; set; }
+        public decimal? QuantityIQCActual { get; set; }
+        public decimal? QuantityIQCNG { get; set; }
         public long? BOMID { get; set; }
         public string? ECN { get; set; }
         public string? BOMECNVersion { get; set; }
         public DateTime? BOMDate { get; set; }
+        public decimal? BundleSize { get; set; }
         public string? InvoiceInputName { get; set; }
         public string? ListCode { get; set; }
-        public long? SupplierID { get; set; }        
-        public long? CustomerID { get; set; }        
+        public long? SupplierID { get; set; }
+        public long? CustomerID { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
+        public string? Maker { get; set; }
+        public long? POID { get; set; }
+        public string? POCode { get; set; }
+        public string? WorkOrder { get; set; }
         public WarehouseInputDetailBarcode()
         {
             Active = false;

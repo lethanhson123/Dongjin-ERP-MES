@@ -60,6 +60,7 @@
             {
                 var Parent = _WarehouseInputRepository.GetByID(model.ParentID.Value);
                 model.ParentName = Parent.Code;
+                model.OriginalEquipmentManufacturer = Parent.OriginalEquipmentManufacturer;
                 model.Date = Parent.Date;
                 model.Code = model.Code ?? Parent.Code;
                 model.CompanyID = Parent.CompanyID;
@@ -82,40 +83,22 @@
             model.Month = model.Month ?? model.Date.Value.Month;
             model.Day = model.Day ?? model.Date.Value.Day;
 
-            if (model.CategoryUnitID > 0)
+            if (!string.IsNullOrEmpty(model.CategoryUnitName))
             {
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(model.CategoryUnitName))
+                var CategoryUnit = _CategoryUnitRepository.GetByName(model.CategoryUnitName);
+                if (CategoryUnit.ID == 0)
                 {
-                    var CategoryUnit = _CategoryUnitRepository.GetByName(model.CategoryUnitName);
-                    if (CategoryUnit.ID == 0)
-                    {
-                        CategoryUnit.Active = true;
-                        CategoryUnit.Name = model.CategoryUnitName;
-                        _CategoryUnitRepository.Add(CategoryUnit);
-                    }
-                    model.CategoryUnitID = CategoryUnit.ID;
+                    CategoryUnit.Active = true;
+                    CategoryUnit.Name = model.CategoryUnitName;
+                    _CategoryUnitRepository.Add(CategoryUnit);
                 }
-            }
-            if (model.CategoryUnitID > 0)
-            {
-                var CategoryUnit = _CategoryUnitRepository.GetByID(model.CategoryUnitID.Value);
-                model.CategoryUnitName = CategoryUnit.Name;
-            }
-            if (model.CategoryUnitID > 0)
-            {
-                var CategoryUnit = _CategoryUnitRepository.GetByID(model.CategoryUnitID.Value);
-                model.CategoryUnitName = CategoryUnit.Name;
+                model.CategoryUnitID = CategoryUnit.ID;
             }
             var Material = _MaterialRepository.GetByDescription(model.MaterialName, model.CompanyID);
-            model.MaterialID = Material.ID;
-            if (model.MaterialID > 0)
+            if (Material.ID > 0)
             {
-                Material = _MaterialRepository.GetByID(model.MaterialID.Value);
                 model.MaterialID = Material.ID;
-                model.MaterialName = model.MaterialName ?? Material.Code;
+                model.MaterialName = Material.Code;
                 model.Display = Material.Name;
                 model.QuantitySNP = model.QuantitySNP ?? Material.QuantitySNP;
                 model.IsSNP = model.IsSNP ?? Material.IsSNP;
@@ -129,39 +112,18 @@
                         model.Name = Material.Code;
                         break;
                     default:
-                        if (string.IsNullOrEmpty(model.Name))
-                        {
-                            var ListMaterialConvert = _MaterialConvertRepository.GetByParentIDAndActiveToList(Material.ID, true);
-                            if (ListMaterialConvert.Count == 0)
-                            {
-                                ListMaterialConvert = _MaterialConvertRepository.GetByParentIDToList(Material.ID);
-                            }
-                            if (ListMaterialConvert.Count > 0)
-                            {
-                                var MaterialConvert = ListMaterialConvert.Where(o => o.Code != Material.Code).OrderBy(o => o.SortOrder).FirstOrDefault();
-                                if (MaterialConvert != null && MaterialConvert.ID > 0)
-                                {
-                                    model.Name = MaterialConvert.Code;
-                                }
-                            }
-                        }
                         break;
                 }
-                model.Name = model.Name ?? Material.Code;
+                var MaterialConvert = _MaterialConvertRepository.GetByCondition(o => o.Active == true && o.Quantity == null && o.ParentID == model.MaterialID).OrderBy(o => o.SortOrder).FirstOrDefault();
+                if (MaterialConvert != null && MaterialConvert.ID > 0)
+                {
+                    model.Name = MaterialConvert.Code;
+                }
             }
 
             var ListWarehouseInputDetailBarcode = _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID == model.ParentID && o.WarehouseInputDetailID == model.ID && o.Active == true).ToList();
             model.QuantityOutput = ListWarehouseInputDetailBarcode.Sum(o => o.QuantityOutput);
             model.QuantityActual = ListWarehouseInputDetailBarcode.Sum(o => o.Quantity);
-
-            //if (model.ParentID > 0)
-            //{
-            //    var Parent = _WarehouseInputRepository.GetByID(model.ParentID.Value);
-            //    if (Parent.Root == true)
-            //    {
-            //        model.Quantity = model.QuantityActual;
-            //    }
-            //}
 
             if (model.IsStock == true)
             {
@@ -241,21 +203,7 @@
             var result = new BaseResult<WarehouseInputDetail>();
             if (BaseParameter.BaseModel != null)
             {
-                Initialization(BaseParameter.BaseModel);
-                //if (BaseParameter.BaseModel.ParentID > 0)
-                //{
-                //    var Parent = _WarehouseInputRepository.GetByID(BaseParameter.BaseModel.ParentID.Value);
-                //    BaseParameter.BaseModel.CompanyID = Parent.CompanyID;                    
-                //}
-                //if (BaseParameter.BaseModel.MaterialID > 0)
-                //{
-
-                //}
-                //else
-                //{
-                //    var Material = _MaterialRepository.GetByDescription(BaseParameter.BaseModel.MaterialName, BaseParameter.BaseModel.CompanyID);
-                //    BaseParameter.BaseModel.MaterialID = Material.ID;
-                //}
+                InitializationSave(BaseParameter.BaseModel);
                 var ModelCheck = GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ParentID && o.MaterialID == BaseParameter.BaseModel.MaterialID).FirstOrDefault();
                 SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
                 if (BaseParameter.BaseModel.ID > 0)
@@ -287,20 +235,6 @@
             if (BaseParameter.BaseModel != null)
             {
                 InitializationSave(BaseParameter.BaseModel);
-                //if (BaseParameter.BaseModel.ParentID > 0)
-                //{
-                //    var Parent = _WarehouseInputRepository.GetByID(BaseParameter.BaseModel.ParentID.Value);
-                //    BaseParameter.BaseModel.CompanyID = Parent.CompanyID;
-                //}
-                //if (BaseParameter.BaseModel.MaterialID > 0)
-                //{
-
-                //}
-                //else
-                //{
-                //    var Material = _MaterialRepository.GetByDescription(BaseParameter.BaseModel.MaterialName, BaseParameter.BaseModel.CompanyID);
-                //    BaseParameter.BaseModel.MaterialID = Material.ID;
-                //}
                 var ModelCheck = await GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ParentID && o.MaterialID == BaseParameter.BaseModel.MaterialID && o.QuantitySNP == BaseParameter.BaseModel.QuantitySNP && o.Description == BaseParameter.BaseModel.Description).FirstOrDefaultAsync();
                 SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
 
@@ -393,7 +327,6 @@
             }
             return result;
         }
-
         public virtual async Task<BaseResult<WarehouseInputDetail>> SyncWarehouseInputAsync(BaseParameter<WarehouseInputDetail> BaseParameter)
         {
             var result = new BaseResult<WarehouseInputDetail>();
@@ -467,7 +400,6 @@
             }
             return result;
         }
-
         public virtual async Task<BaseResult<WarehouseInputDetail>> GetByYear_Month_Day_SearchString_InventoryToListAsync(BaseParameter<WarehouseInputDetail> BaseParameter)
         {
             var result = new BaseResult<WarehouseInputDetail>();
@@ -628,7 +560,8 @@
                                                     Begin = LotNumber;
                                                 }
                                                 var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ParentID).ToListAsync();
-                                                var PARTNO = BaseParameter.BaseModel.Name ?? BaseParameter.BaseModel.MaterialName;
+                                                var PARTNO = Material.Code;
+                                                var Name = BaseParameter.BaseModel.Name ?? PARTNO;
                                                 var ListWarehouseInputDetailBarcodeAdd = new List<WarehouseInputDetailBarcode>();
                                                 var ListWarehouseInputDetailBarcodeUpdate = new List<WarehouseInputDetailBarcode>();
                                                 for (int? i = Begin; i <= LotNumber; i++)
@@ -642,10 +575,13 @@
                                                     {
                                                         BaseParameter.BaseModel.Date = GlobalHelper.InitializationDateTime;
                                                     }
-                                                    var Barcode = PARTNO + "$$" + BaseParameter.BaseModel.QuantitySNP.Value.ToString("N0") + "$$" + BaseParameter.BaseModel.ParentID + "$$" + BaseParameter.BaseModel.ID + "$$" + BaseParameter.BaseModel.Date.Value.ToString("yyyyMMdd") + "$$" + LotNo;
+                                                    var QuantitySNP = BaseParameter.BaseModel.QuantitySNP.Value.ToString("N0");
+                                                    QuantitySNP = QuantitySNP.Replace(",", "");
+                                                    QuantitySNP = QuantitySNP.Replace(".", "");
+                                                    var Barcode = PARTNO + "$$" + Name + "$$" + QuantitySNP + "$$" + BaseParameter.BaseModel.ParentID + "$$" + BaseParameter.BaseModel.ID + "$$" + Material.ID + "$$" + BaseParameter.BaseModel.Date.Value.ToString("yyyyMMdd") + "$$" + LotNo;
                                                     if (WarehouseInput.IsStock == true)
                                                     {
-                                                        Barcode = PARTNO + "$$" + BaseParameter.BaseModel.QuantitySNP.Value.ToString("N0") + "$$" + BaseParameter.BaseModel.ParentID + "$$" + BaseParameter.BaseModel.ID + "$$" + BaseParameter.BaseModel.Date.Value.ToString("yyyyMMdd") + "$$00$$StockBegin";
+                                                        Barcode = PARTNO + "$$" + Name + "$$" + QuantitySNP + "$$" + BaseParameter.BaseModel.ParentID + "$$" + BaseParameter.BaseModel.ID + "$$" + Material.ID + "$$" + BaseParameter.BaseModel.Date.Value.ToString("yyyyMMdd") + "$$00$$StockBegin";
                                                     }
                                                     var WarehouseInputDetailBarcode = ListWarehouseInputDetailBarcode.Where(o => o.Barcode == Barcode).FirstOrDefault();
                                                     if (WarehouseInputDetailBarcode == null)
@@ -661,9 +597,11 @@
                                                     WarehouseInputDetailBarcode.IsStock = WarehouseInput.IsStock;
                                                     WarehouseInputDetailBarcode.ParentID = WarehouseInput.ID;
                                                     WarehouseInputDetailBarcode.CategoryDepartmentID = WarehouseInput.CustomerID;
+                                                    WarehouseInputDetailBarcode.OriginalEquipmentManufacturer = WarehouseInput.OriginalEquipmentManufacturer;
                                                     WarehouseInputDetailBarcode.WarehouseInputDetailID = BaseParameter.BaseModel.ID;
                                                     WarehouseInputDetailBarcode.MaterialID = BaseParameter.BaseModel.MaterialID;
                                                     WarehouseInputDetailBarcode.Description = BaseParameter.BaseModel.Description;
+                                                    WarehouseInputDetailBarcode.Maker = BaseParameter.BaseModel.Maker;
                                                     WarehouseInputDetailBarcode.Barcode = Barcode;
                                                     WarehouseInputDetailBarcode.Price = BaseParameter.BaseModel.Price;
                                                     WarehouseInputDetailBarcode.QuantityInvoice = BaseParameter.BaseModel.Quantity;
@@ -672,13 +610,13 @@
 
 
                                                     WarehouseInputDetailBarcode.ParentName = WarehouseInput.Code;
-                                                    WarehouseInputDetailBarcode.Date = WarehouseInput.Date;                                                    
+                                                    WarehouseInputDetailBarcode.Date = WarehouseInput.Date;
                                                     WarehouseInputDetailBarcode.Code = WarehouseInput.Code;
 
                                                     WarehouseInputDetailBarcode.MaterialName = Material.Code;
-                                                    WarehouseInputDetailBarcode.Name = PARTNO ?? Material.Code;
+                                                    WarehouseInputDetailBarcode.Name = BaseParameter.BaseModel.Name;
                                                     WarehouseInputDetailBarcode.QuantitySNP = BaseParameter.BaseModel.QuantitySNP;
-                                                    WarehouseInputDetailBarcode.IsSNP = Material.IsSNP;
+                                                    WarehouseInputDetailBarcode.IsSNP = Material.IsSNP ?? BaseParameter.BaseModel.IsSNP;
                                                     WarehouseInputDetailBarcode.Display = Material.Name;
                                                     WarehouseInputDetailBarcode.CategoryLocationName = Material.CategoryLocationName;
 
@@ -708,14 +646,10 @@
 
                                                     if (WarehouseInputDetailBarcode.ID > 0)
                                                     {
-                                                        //await _WarehouseInputDetailBarcodeRepository.UpdateAsync(WarehouseInputDetailBarcode);
                                                         ListWarehouseInputDetailBarcodeUpdate.Add(WarehouseInputDetailBarcode);
                                                     }
                                                     else
                                                     {
-                                                        //WarehouseInputDetailBarcode.Active = true;
-                                                        //WarehouseInputDetailBarcode.Note = "SOHU";
-                                                        //await _WarehouseInputDetailBarcodeRepository.AddAsync(WarehouseInputDetailBarcode);
                                                         ListWarehouseInputDetailBarcodeAdd.Add(WarehouseInputDetailBarcode);
                                                     }
                                                 }
@@ -754,7 +688,8 @@
                                                 }
                                                 Begin = 0;
                                                 var ListWarehouseInputDetailBarcode = await _WarehouseInputDetailBarcodeRepository.GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ParentID).ToListAsync();
-                                                var PARTNO = BaseParameter.BaseModel.Name ?? BaseParameter.BaseModel.MaterialName;
+                                                var PARTNO = Material.Code;
+                                                var Name = BaseParameter.BaseModel.Name ?? PARTNO;
                                                 var ListWarehouseInputDetailBarcodeAdd = new List<WarehouseInputDetailBarcode>();
                                                 var ListWarehouseInputDetailBarcodeUpdate = new List<WarehouseInputDetailBarcode>();
                                                 for (int? i = Begin; i <= LotNumber; i++)
@@ -768,10 +703,13 @@
                                                     {
                                                         BaseParameter.BaseModel.Date = GlobalHelper.InitializationDateTime;
                                                     }
-                                                    var Barcode = PARTNO + "$$" + BaseParameter.BaseModel.QuantitySNP.Value.ToString("N0") + "$$" + BaseParameter.BaseModel.ParentID + "$$" + BaseParameter.BaseModel.ID + "$$" + BaseParameter.BaseModel.Date.Value.ToString("yyyyMMdd") + "$$" + LotNo;
+                                                    var QuantitySNP = BaseParameter.BaseModel.QuantitySNP.Value.ToString("N0");
+                                                    QuantitySNP = QuantitySNP.Replace(",", "");
+                                                    QuantitySNP = QuantitySNP.Replace(".", "");
+                                                    var Barcode = PARTNO + "$$" + Name + "$$" + QuantitySNP + "$$" + BaseParameter.BaseModel.ParentID + "$$" + BaseParameter.BaseModel.ID + "$$" + Material.ID + "$$" + BaseParameter.BaseModel.Date.Value.ToString("yyyyMMdd") + "$$" + LotNo;
                                                     if (WarehouseInput.IsStock == true)
                                                     {
-                                                        Barcode = PARTNO + "$$" + BaseParameter.BaseModel.QuantitySNP.Value.ToString("N0") + "$$" + BaseParameter.BaseModel.ParentID + "$$" + BaseParameter.BaseModel.ID + "$$" + BaseParameter.BaseModel.Date.Value.ToString("yyyyMMdd") + "$$00$$StockBegin";
+                                                        Barcode = PARTNO + "$$" + Name + "$$" + QuantitySNP + "$$" + BaseParameter.BaseModel.ParentID + "$$" + BaseParameter.BaseModel.ID + "$$" + Material.ID + "$$" + BaseParameter.BaseModel.Date.Value.ToString("yyyyMMdd") + "$$00$$StockBegin";
                                                     }
                                                     var WarehouseInputDetailBarcode = ListWarehouseInputDetailBarcode.Where(o => o.Barcode == Barcode).FirstOrDefault();
                                                     if (WarehouseInputDetailBarcode == null)
@@ -787,6 +725,7 @@
                                                     WarehouseInputDetailBarcode.IsStock = WarehouseInput.IsStock;
                                                     WarehouseInputDetailBarcode.ParentID = WarehouseInput.ID;
                                                     WarehouseInputDetailBarcode.CategoryDepartmentID = WarehouseInput.CustomerID;
+                                                    WarehouseInputDetailBarcode.OriginalEquipmentManufacturer = WarehouseInput.OriginalEquipmentManufacturer;
                                                     WarehouseInputDetailBarcode.WarehouseInputDetailID = BaseParameter.BaseModel.ID;
                                                     WarehouseInputDetailBarcode.MaterialID = BaseParameter.BaseModel.MaterialID;
                                                     WarehouseInputDetailBarcode.Description = BaseParameter.BaseModel.Description;
@@ -805,7 +744,7 @@
                                                     WarehouseInputDetailBarcode.MaterialName = Material.Code;
                                                     WarehouseInputDetailBarcode.Name = PARTNO ?? Material.Code;
                                                     WarehouseInputDetailBarcode.QuantitySNP = BaseParameter.BaseModel.QuantitySNP;
-                                                    WarehouseInputDetailBarcode.IsSNP = Material.IsSNP;
+                                                    WarehouseInputDetailBarcode.IsSNP = Material.IsSNP ?? BaseParameter.BaseModel.IsSNP;
                                                     WarehouseInputDetailBarcode.Display = Material.Name;
                                                     WarehouseInputDetailBarcode.CategoryLocationName = Material.CategoryLocationName;
 
@@ -835,14 +774,10 @@
 
                                                     if (WarehouseInputDetailBarcode.ID > 0)
                                                     {
-                                                        //await _WarehouseInputDetailBarcodeRepository.UpdateAsync(WarehouseInputDetailBarcode);
                                                         ListWarehouseInputDetailBarcodeUpdate.Add(WarehouseInputDetailBarcode);
                                                     }
                                                     else
                                                     {
-                                                        //WarehouseInputDetailBarcode.Active = true;
-                                                        //WarehouseInputDetailBarcode.Note = "SOHU";
-                                                        //await _WarehouseInputDetailBarcodeRepository.AddAsync(WarehouseInputDetailBarcode);
                                                         ListWarehouseInputDetailBarcodeAdd.Add(WarehouseInputDetailBarcode);
                                                     }
                                                 }
@@ -874,9 +809,12 @@
             {
                 model.Week = GlobalHelper.GetWeekByDateTime(model.Date.Value);
             }
-
+            model.CreateDate = model.Date;
+            model.UpdateDate = model.Date;
+            model.RowVersion = 1;
             //model.Description = model.Description ?? model.Barcode;
             model.Quantity = model.Quantity ?? GlobalHelper.InitializationNumber;
+            model.QuantityIQCNG = model.QuantityIQCNG ?? GlobalHelper.InitializationNumber;
             model.QuantityOutput = model.QuantityOutput ?? GlobalHelper.InitializationNumber;
             model.QuantityInventory = model.Quantity - model.QuantityOutput;
             model.Price = model.Price ?? GlobalHelper.InitializationNumber;
@@ -891,7 +829,7 @@
             model.TotalFinal = model.Total + model.TotalTax - model.TotalDiscount;
             if (!string.IsNullOrEmpty(model.Barcode))
             {
-                var BarcodeSubString = model.Barcode.Split('$')[model.Barcode.Split('$').Length - 1];
+                var BarcodeSubString = "$$" + model.Barcode.Split('$')[model.Barcode.Split('$').Length - 1];
                 model.GroupCode = model.Barcode.Replace(BarcodeSubString, "");
             }
             model.DateScan = model.DateScan ?? model.Date;

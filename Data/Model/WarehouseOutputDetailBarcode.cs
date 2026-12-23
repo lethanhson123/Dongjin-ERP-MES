@@ -1,11 +1,7 @@
 ﻿namespace Data.Model
 {
     public partial class WarehouseOutputDetailBarcode : BaseModel
-    {
-        public long? WarehouseInputID { get; set; }
-        public string? WarehouseInputName { get; set; }
-        public long? InvoiceInputID { get; set; }
-        public string? InvoiceInputName { get; set; }
+    {       
         public long? WarehouseOutputDetailID { get; set; }
         public long? CategoryDepartmentID { get; set; }
         public string? CategoryDepartmentName { get; set; }
@@ -21,6 +17,7 @@
         public long? ProductID { get; set; }
         public string? ProductName { get; set; }
         public string? Barcode { get; set; }
+        public string? GroupCode { get; set; }
         public string? ProductionCode { get; set; }
         public long? CategoryUnitID { get; set; }
         public string? CategoryUnitName { get; set; }
@@ -30,8 +27,8 @@
         public decimal? QuantityRequest { get; set; }
         public decimal? QuantityInventory { get; set; }
         public decimal? QuantityReturn { get; set; }
-        public decimal? QuantityInput { get; set; }
         public decimal? Quantity { get; set; }
+        public decimal? QuantityInput { get; set; }
         public decimal? Price { get; set; }
         public decimal? Total { get; set; }
         public decimal? Tax { get; set; }
@@ -51,11 +48,22 @@
         public long? SupplierID { get; set; }
         public long? CustomerID { get; set; }
         public long? MESID { get; set; }
+        public long? WarehouseInputID { get; set; }
+        public string? WarehouseInputName { get; set; }
+        public long? WarehouseInputDetailBarcodeID { get; set; }
+        public long? InvoiceInputID { get; set; }
+        public string? InvoiceInputName { get; set; }
         public long? BOMID { get; set; }
         public string? ECN { get; set; }
         public string? BOMECNVersion { get; set; }
-        public DateTime? BOMDate { get; set; }        
+        public DateTime? BOMDate { get; set; }
         public string? ListCode { get; set; }
+        public bool? IsSync { get; set; }
+        public string? OriginalEquipmentManufacturer { get; set; }
+        public string? Maker { get; set; }
+        public long? POID { get; set; }
+        public string? POCode { get; set; }
+        public string? WorkOrder { get; set; }
         public WarehouseOutputDetailBarcode()
         {            
             Active = false;

@@ -43,7 +43,7 @@
         public override void InitializationSave(MaterialConvert model)
         {
             BaseInitialization(model);
-
+            model.CompanyID = model.CompanyID ?? GlobalHelper.CompanyID;
             if (model.ParentID > 0)
             {
             }
@@ -77,7 +77,6 @@
                 Parent.OriginalEquipmentManufacturer = model.Description;
                 _MaterialRepository.Update(Parent);
             }
-            model.CompanyID = model.CompanyID ?? GlobalHelper.CompanyID;
             model.Active = false;
             if (!string.IsNullOrEmpty(model.Code) && model.Code != model.ParentName)
             {
@@ -102,10 +101,8 @@
         }
         public override async Task<BaseResult<MaterialConvert>> SaveAsync(BaseParameter<MaterialConvert> BaseParameter)
         {
-            var result = new BaseResult<MaterialConvert>();
-            InitializationSave(BaseParameter.BaseModel);
-            var ModelCheck = await GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Code == BaseParameter.BaseModel.Code).FirstOrDefaultAsync();
-            SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
+            var result = new BaseResult<MaterialConvert>();            
+            var ModelCheck = await GetByCondition(o => o.CompanyID == BaseParameter.BaseModel.CompanyID && o.Code == BaseParameter.BaseModel.Code).FirstOrDefaultAsync();            
             result.IsCheck = false;
             if (ModelCheck == null)
             {
@@ -120,6 +117,7 @@
             }
             if (result.IsCheck == true)
             {
+                InitializationSave(BaseParameter.BaseModel);                
                 if (BaseParameter.BaseModel.ID > 0)
                 {
                     result = await UpdateAsync(BaseParameter);

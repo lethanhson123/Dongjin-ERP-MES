@@ -6,16 +6,20 @@
         private readonly IInvoiceInputDetailRepository _InvoiceInputDetailRepository;
         private readonly IInvoiceInputRepository _InvoiceInputRepository;
         private readonly IMaterialRepository _MaterialRepository;
+        private readonly IMaterialConvertRepository _MaterialConvertRepository;
         private readonly ICategoryUnitRepository _CategoryUnitRepository;
+
         public InvoiceInputDetailService(IInvoiceInputDetailRepository InvoiceInputDetailRepository
             , IInvoiceInputRepository InvoiceInputRepository
             , IMaterialRepository MaterialRepository
+            , IMaterialConvertRepository MaterialConvertRepository
             , ICategoryUnitRepository CategoryUnitRepository
             ) : base(InvoiceInputDetailRepository)
         {
             _InvoiceInputDetailRepository = InvoiceInputDetailRepository;
             _InvoiceInputRepository = InvoiceInputRepository;
             _MaterialRepository = MaterialRepository;
+            _MaterialConvertRepository = MaterialConvertRepository;
             _CategoryUnitRepository = CategoryUnitRepository;
         }
         public override void InitializationSave(InvoiceInputDetail model)
@@ -28,6 +32,7 @@
                 model.Code = Parent.Code;
                 model.CompanyID = Parent.CompanyID;
                 model.CompanyName = Parent.CompanyName;
+                model.OriginalEquipmentManufacturer = Parent.OriginalEquipmentManufacturer;
                 CompanyID = Parent.SupplierID;
             }
             if (model.CategoryUnitID > 0)
@@ -49,22 +54,25 @@
                     model.CategoryUnitID = CategoryUnit.ID;
                 }
             }
+            model.Name = model.MaterialName;
             var Material = new Material();
             switch (CompanyID)
             {
                 case 19:
-                    Material = _MaterialRepository.GetByCondition(o => o.Active == true && o.CompanyID == model.CompanyID && o.Code == model.MaterialName).FirstOrDefault();
+                    Material = _MaterialRepository.GetByCondition(o => o.Active == true && o.CompanyID == model.CompanyID && EF.Functions.Collate(o.Code, "utf8mb4_bin") == model.MaterialName).FirstOrDefault();
                     if (Material == null)
                     {
                         Material = new Material();
+                        Material.QuantitySNP = model.QuantitySNP;
                         Material.Active = true;
                         Material.Code = model.MaterialName;
                         Material.CompanyID = model.CompanyID;
+                        Material.OriginalEquipmentManufacturer = model.OriginalEquipmentManufacturer;
                         _MaterialRepository.Add(Material);
                     }
                     break;
                 default:
-                    Material = _MaterialRepository.GetByDescription_CompanyID_QuantitySNP_Name(model.MaterialName, model.CompanyID, model.QuantitySNP, model.Display);
+                    Material = _MaterialRepository.GetByDescription_CompanyID_QuantitySNP_Name_OriginalEquipmentManufacturer(model.MaterialName, model.CompanyID, model.QuantitySNP, model.Display, model.OriginalEquipmentManufacturer);
                     break;
             }
             if (Material == null)
@@ -84,8 +92,15 @@
                     model.IsNew = true;
                 }
                 model.CategoryFamilyID = Material.CategoryFamilyID;
-                model.CategoryFamilyName = Material.CategoryFamilyName;                
+                model.CategoryFamilyName = Material.CategoryFamilyName;
                 model.CategoryCompanyName = Material.OriginalEquipmentManufacturer;
+                model.IsSNP = Material.IsSNP;
+
+                var MaterialConvert = _MaterialConvertRepository.GetByCondition(o => o.Active == true && o.Quantity == null && o.ParentID == model.MaterialID).OrderBy(o => o.SortOrder).FirstOrDefault();
+                if (MaterialConvert != null && MaterialConvert.ID > 0)
+                {
+                    model.Name = MaterialConvert.Code;
+                }
 
             }
             model.Quantity = model.Quantity ?? GlobalHelper.InitializationNumber;
@@ -134,8 +149,11 @@
             if (BaseParameter.BaseModel != null && BaseParameter.BaseModel.ParentID > 0)
             {
                 InitializationSave(BaseParameter.BaseModel);
-                var ModelCheck = await GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ParentID && o.MaterialID == BaseParameter.BaseModel.MaterialID && o.QuantitySNP == BaseParameter.BaseModel.QuantitySNP && o.Description == BaseParameter.BaseModel.Description).FirstOrDefaultAsync();
-                SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
+                if (BaseParameter.BaseModel.ID == 0)
+                {
+                    var ModelCheck = await GetByCondition(o => o.ParentID == BaseParameter.BaseModel.ParentID && o.MaterialID == BaseParameter.BaseModel.MaterialID && o.QuantitySNP == BaseParameter.BaseModel.QuantitySNP && o.Description == BaseParameter.BaseModel.Description).FirstOrDefaultAsync();
+                    SetModelByModelCheck(BaseParameter.BaseModel, ModelCheck);
+                }
                 if (BaseParameter.BaseModel.ID > 0)
                 {
                     result = await UpdateAsync(BaseParameter);
@@ -179,6 +197,38 @@
                             Parent.TotalQuantity = List.Sum(x => x.Quantity);
                             await _InvoiceInputRepository.UpdateAsync(Parent);
                         }
+                    }
+                }
+            }
+            return result;
+        }
+        public virtual async Task<BaseResult<InvoiceInputDetail>> GetStockByCompanyID_MaterialIDToListAsync(BaseParameter<InvoiceInputDetail> BaseParameter)
+        {
+            var result = new BaseResult<InvoiceInputDetail>();
+            if (BaseParameter.CompanyID > 0 && BaseParameter.MaterialID > 0)
+            {
+                BaseParameter.Date = BaseParameter.Date ?? GlobalHelper.InitializationDateTime;
+                var ListInvoiceInput = await _InvoiceInputRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID && o.Active == true && o.DateETD != null && o.DateETD.Value.Date > BaseParameter.Date.Value.Date).ToListAsync();
+                var ListInvoiceInputID = ListInvoiceInput.Select(o => o.ID).Distinct().ToList();
+                result.List = await _InvoiceInputDetailRepository.GetByCondition(o => o.Active == true && ListInvoiceInputID.Contains(o.ParentID ?? 0) && o.MaterialID == BaseParameter.MaterialID).ToListAsync();
+                var ListParentID = result.List.Select(o => o.ParentID).Distinct().ToList();
+                result.ListFilter = new List<InvoiceInputDetail>();
+                foreach (var ParentID in ListParentID)
+                {
+                    var InvoiceInputDetail = new InvoiceInputDetail();
+                    InvoiceInputDetail.ParentID = ParentID;
+                    var InvoiceInput = ListInvoiceInput.Where(o => o.ParentID == InvoiceInputDetail.ParentID).FirstOrDefault();
+                    if (InvoiceInput != null && InvoiceInput.ID > 0)
+                    {
+                        InvoiceInputDetail.UpdateDate = InvoiceInput.DateETD;
+                    }
+                    var ListInvoiceInputDetail = result.List.Where(o => o.ParentID == InvoiceInputDetail.ParentID).ToList();
+                    if (ListInvoiceInputDetail.Count > 0)
+                    {
+                        InvoiceInputDetail.ParentName = ListInvoiceInputDetail[0].ParentName;
+                        InvoiceInputDetail.Quantity = ListInvoiceInputDetail.Sum(o => o.Quantity);
+                        InvoiceInputDetail.QuantityInvoice = ListInvoiceInputDetail.Sum(o => o.QuantityInvoice);
+                        result.ListFilter.Add(InvoiceInputDetail);
                     }
                 }
             }
