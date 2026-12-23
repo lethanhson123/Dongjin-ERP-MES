@@ -28,6 +28,70 @@
             }
             return result;
         }
+        [HttpPost]
+        [Route("GetByMembershipID_ApplicationIDToListAsync")]
+        public virtual async Task<BaseResult<CategoryMenu>> GetByMembershipID_ApplicationIDToListAsync()
+        {
+            var result = new BaseResult<CategoryMenu>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<CategoryMenu>>(Request.Form["BaseParameter"]);
+                result = await _CategoryMenuService.GetByMembershipID_ApplicationIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByMembershipID_ApplicationID_ActiveToListAsync")]
+        public virtual async Task<BaseResult<CategoryMenu>> GetByMembershipID_ApplicationID_ActiveToListAsync()
+        {
+            var result = new BaseResult<CategoryMenu>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<CategoryMenu>>(Request.Form["BaseParameter"]);
+                result = await _CategoryMenuService.GetByMembershipID_ApplicationID_ActiveToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByApplicationIDToListAsync")]
+        public virtual async Task<BaseResult<CategoryMenu>> GetByApplicationIDToListAsync()
+        {
+            var result = new BaseResult<CategoryMenu>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<CategoryMenu>>(Request.Form["BaseParameter"]);
+                result = await _CategoryMenuService.GetByApplicationIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByApplicationIDAndEmptyToListAsync")]
+        public virtual async Task<BaseResult<CategoryMenu>> GetByApplicationIDAndEmptyToListAsync()
+        {
+            var result = new BaseResult<CategoryMenu>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<CategoryMenu>>(Request.Form["BaseParameter"]);
+                result = await _CategoryMenuService.GetByApplicationIDAndEmptyToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
     }
 }
 

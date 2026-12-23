@@ -64,6 +64,78 @@
             return result;
         }
         [HttpPost]
+        [Route("PreviewByParentID_DateToListAsync20261215")]
+        public virtual async Task<BaseResult<ProductionOrderSPSTOrder>> PreviewByParentID_DateToListAsync20261215()
+        {
+            var result = new BaseResult<ProductionOrderSPSTOrder>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderSPSTOrder>>(Request.Form["BaseParameter"]);
+                if (BaseParameter != null && DateTime.TryParseExact(BaseParameter.DateOnly, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var SelectedDate))
+                {
+                    BaseParameter.Date = SelectedDate.Date;
+                }
+                result = await _ProductionOrderSPSTOrderService.PreviewByParentID_DateToListAsync20261215(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("ExportPreviewToExcelAsync")]
+        public virtual async Task<BaseResult<ProductionOrderSPSTOrder>> ExportPreviewToExcelAsync()
+        {
+            var result = new BaseResult<ProductionOrderSPSTOrder>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderSPSTOrder>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderSPSTOrderService.ExportPreviewToExcelAsync(BaseParameter ?? new BaseParameter<ProductionOrderSPSTOrder>());
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("ExportPreviewToExcelAndSaveFileForC06Async")]
+        public virtual async Task<BaseResult<ProductionOrderSPSTOrder>> ExportPreviewToExcelAndSaveFileForC06Async()
+        {
+            var result = new BaseResult<ProductionOrderSPSTOrder>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderSPSTOrder>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderSPSTOrderService.ExportPreviewToExcelAndSaveFileForC06Async(BaseParameter ?? new BaseParameter<ProductionOrderSPSTOrder>());
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("SyncPreviewToMESC06Async")]
+        public virtual async Task<BaseResult<ProductionOrderSPSTOrder>> SyncPreviewToMESC06Async()
+        {
+            var result = new BaseResult<ProductionOrderSPSTOrder>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderSPSTOrder>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderSPSTOrderService.SyncPreviewToMESC06Async(BaseParameter ?? new BaseParameter<ProductionOrderSPSTOrder>());
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
         [Route("SyncMESByParentID_DateToListAsync")]
         public virtual async Task<BaseResult<ProductionOrderSPSTOrder>> SyncMESByParentID_DateToListAsync()
         {

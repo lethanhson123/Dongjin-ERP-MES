@@ -11,26 +11,7 @@
         {
             _ZaloTokenService = ZaloTokenService;
             _WebHostEnvironment = WebHostEnvironment;
-        }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("SendTemplateAsync")]
-        public virtual async Task<BaseResult<ZaloToken>> SendTemplateAsync(long ID)
-        {
-            var result = new BaseResult<ZaloToken>();
-            try
-            {
-                var BaseParameter = new BaseParameter<ZaloToken>();
-                BaseParameter.ID = ID;
-                result = await _ZaloTokenService.SendTemplateAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
+        }       
     }
 }
 

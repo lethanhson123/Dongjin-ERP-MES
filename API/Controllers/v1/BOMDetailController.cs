@@ -44,6 +44,135 @@
             }
             return result;
         }
+        [HttpPost]
+        [Route("ExportByParentIDToExcelAsync")]
+        public virtual async Task<BaseResult<BOMDetail>> ExportByParentIDToExcelAsync()
+        {
+            var result = new BaseResult<BOMDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<BOMDetail>>(Request.Form["BaseParameter"]);
+                result = await _BOMDetailService.ExportByParentIDToExcelAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("Update2026Async")]
+        public virtual async Task<BaseResult<BOMDetail>> Update2026Async()
+        {
+            var result = new BaseResult<BOMDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<BOMDetail>>(Request.Form["BaseParameter"]);
+                result = await _BOMDetailService.Update2026Async(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("GetByParentIDAndEmptyToListAsync")]
+        public override async Task<BaseResult<BOMDetail>> GetByParentIDAndEmptyToListAsync()
+        {
+            var result = new BaseResult<BOMDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<BOMDetail>>(Request.Form["BaseParameter"]);
+                result = await _BOMDetailService.GetByParentIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetCompareByCompanyIDToListAsync")]
+        public virtual async Task<BaseResult<BOMDetail>> GetCompareByCompanyIDToListAsync()
+        {
+            var result = new BaseResult<BOMDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<BOMDetail>>(Request.Form["BaseParameter"]);
+                result = await _BOMDetailService.GetCompareByCompanyIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetCompareByCompanyIDAndSearchStringToListAsync")]
+        public virtual async Task<BaseResult<BOMDetail>> GetCompareByCompanyIDAndSearchStringToListAsync()
+        {
+            var result = new BaseResult<BOMDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<BOMDetail>>(Request.Form["BaseParameter"]);
+                result = await _BOMDetailService.GetCompareByCompanyIDAndSearchStringToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetCompareByParentIDToListAsync")]
+        public virtual async Task<BaseResult<BOMDetail>> GetCompareByParentIDToListAsync()
+        {
+            var result = new BaseResult<BOMDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<BOMDetail>>(Request.Form["BaseParameter"]);
+                result = await _BOMDetailService.GetCompareByParentIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetCompareByParentIDAndSearchStringToListAsync")]
+        public virtual async Task<BaseResult<BOMDetail>> GetCompareByParentIDAndSearchStringToListAsync()
+        {
+            var result = new BaseResult<BOMDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<BOMDetail>>(Request.Form["BaseParameter"]);
+                result = await _BOMDetailService.GetCompareByParentIDAndSearchStringToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByCompanyID_SearchStringToListAsync")]
+        public virtual async Task<BaseResult<BOMDetail>> GetByCompanyID_SearchStringToListAsync()
+        {
+            var result = new BaseResult<BOMDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<BOMDetail>>(Request.Form["BaseParameter"]);
+                result = await _BOMDetailService.GetByCompanyID_SearchStringToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
     }
 }
 

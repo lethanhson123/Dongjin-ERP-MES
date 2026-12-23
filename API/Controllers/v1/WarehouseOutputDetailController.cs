@@ -44,6 +44,22 @@
             }
             return result;
         }
+        [HttpPost]
+        [Route("SaveFIFOAsync")]
+        public virtual async Task<BaseResult<WarehouseOutputDetail>> SaveFIFOAsync()
+        {
+            var result = new BaseResult<WarehouseOutputDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutputDetail>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputDetailService.SaveFIFOAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
     }
 }
 

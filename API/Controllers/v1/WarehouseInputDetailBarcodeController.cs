@@ -13,17 +13,15 @@
             _WebHostEnvironment = WebHostEnvironment;
         }
         [AllowAnonymous]
-        [HttpGet]
-        [Route("GetByBarcodeFromtrackmtimAsync")]
-        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetByBarcodeFromtrackmtimAsync(long CompanyID, string Barcode)
+        [HttpPost]
+        [Route("GetByIDToListAsync")]
+        public override async Task<BaseResult<WarehouseInputDetailBarcode>> GetByIDToListAsync()
         {
             var result = new BaseResult<WarehouseInputDetailBarcode>();
             try
             {
-                var BaseParameter = new BaseParameter<WarehouseInputDetailBarcode>();
-                BaseParameter.CompanyID = CompanyID;
-                BaseParameter.Barcode = Barcode;
-                result = await _WarehouseInputDetailBarcodeService.GetByBarcodeFromtrackmtimAsync(BaseParameter);
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.GetByIDToListAsync(BaseParameter);
             }
             catch (Exception ex)
             {
@@ -33,43 +31,116 @@
             return result;
         }
         [AllowAnonymous]
-        [HttpGet]
-        [Route("GetSyncByParrentIDAsync")]
-        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetSyncByParrentIDAsync(long ParentID)
+        [HttpPost]
+        [Route("GetByID_CompanyID_SearchStringToListAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetByID_CompanyID_SearchStringToListAsync()
         {
             var result = new BaseResult<WarehouseInputDetailBarcode>();
             try
             {
-                var BaseParameter = new BaseParameter<WarehouseInputDetailBarcode>();
-                BaseParameter.ParentID = ParentID;                
-                result = await _WarehouseInputDetailBarcodeService.SyncByParrentIDAsync(BaseParameter);
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.GetByID_CompanyID_SearchStringToListAsync(BaseParameter);
             }
             catch (Exception ex)
             {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
+                string mes = ex.Message;
             }
             return result;
         }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("GetFGByBarcodeFromtdpdmtimAsync")]
-        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetFGByBarcodeFromtdpdmtimAsync(string Barcode)
-        {
-            var result = new BaseResult<WarehouseInputDetailBarcode>();
-            try
-            {
-                var BaseParameter = new BaseParameter<WarehouseInputDetailBarcode>();
-                BaseParameter.Barcode = Barcode;              
-                result = await _WarehouseInputDetailBarcodeService.GetByBarcodeFromtdpdmtimAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
+        //[AllowAnonymous]
+        //[HttpPost]
+        //[Route("GetByParentIDToListAsync")]
+        //public override async Task<BaseResult<WarehouseInputDetailBarcode>> GetByParentIDToListAsync()
+        //{
+        //    var result = new BaseResult<WarehouseInputDetailBarcode>();
+        //    try
+        //    {
+        //        var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+        //        result = await _WarehouseInputDetailBarcodeService.GetByParentIDToListAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return result;
+        //}
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("SyncHookRackByParentID_Description_Active_IsSyncAsync")]
+        //public virtual async Task<string> SyncHookRackByParentID_Description_Active_IsSyncAsync()
+        //{
+        //    var result = new BaseResult<WarehouseInputDetailBarcode>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseInputDetailBarcode>();
+        //        await _WarehouseInputDetailBarcodeService.SyncHookRackByParentID_Description_Active_IsSyncAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return "OK";
+        //}
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("GetByBarcodeFromtrackmtimAsync")]
+        //public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetByBarcodeFromtrackmtimAsync(long CompanyID, string Barcode)
+        //{
+        //    var result = new BaseResult<WarehouseInputDetailBarcode>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseInputDetailBarcode>();
+        //        BaseParameter.CompanyID = CompanyID;
+        //        BaseParameter.Barcode = Barcode;
+        //        result = await _WarehouseInputDetailBarcodeService.GetByBarcodeFromtrackmtimAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return result;
+        //}
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("GetSyncByParrentIDAsync")]
+        //public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetSyncByParrentIDAsync(long ParentID)
+        //{
+        //    var result = new BaseResult<WarehouseInputDetailBarcode>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseInputDetailBarcode>();
+        //        BaseParameter.ParentID = ParentID;
+        //        result = await _WarehouseInputDetailBarcodeService.SyncByParrentIDAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return result;
+        //}
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("GetFGByBarcodeFromtdpdmtimAsync")]
+        //public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetFGByBarcodeFromtdpdmtimAsync(string Barcode)
+        //{
+        //    var result = new BaseResult<WarehouseInputDetailBarcode>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseInputDetailBarcode>();
+        //        BaseParameter.Barcode = Barcode;
+        //        result = await _WarehouseInputDetailBarcodeService.GetByBarcodeFromtdpdmtimAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return result;
+        //}
         [HttpPost]
         [Route("GetByWarehouseInputDetailIDToListAsync")]
         public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetByWarehouseInputDetailIDToListAsync()
@@ -135,6 +206,22 @@
             return result;
         }
         [HttpPost]
+        [Route("GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_FIFO_StockToExcelAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_FIFO_StockToExcelAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_FIFO_StockToExcelAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
         [Route("GetByBarcodeToListAsync")]
         public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetByBarcodeToListAsync()
         {
@@ -159,6 +246,22 @@
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
                 result = await _WarehouseInputDetailBarcodeService.GetByCategoryDepartmentID_BarcodeAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("ScanOutByCategoryDepartmentID_Barcode_WarehouseOutputIDAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> ScanOutByCategoryDepartmentID_Barcode_WarehouseOutputIDAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.ScanOutByCategoryDepartmentID_Barcode_WarehouseOutputIDAsync(BaseParameter);
             }
             catch (Exception ex)
             {
@@ -423,13 +526,46 @@
             return result;
         }
         [HttpPost]
-        [Route("CreateAutoAsync")]
-        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> CreateAutoAsync()
+        [Route("PrintByList20261214Async")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> PrintByList20261214Async()
         {
             var result = new BaseResult<WarehouseInputDetailBarcode>();
             try
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.PrintByList20261214Async(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("PrintIQCByListIDAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> PrintIQCByListIDAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.PrintIQCByListIDAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("WarehouseInputDetailBarcodeCreateAutoAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> WarehouseInputDetailBarcodeCreateAutoAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = new BaseParameter<WarehouseInputDetailBarcode>();
                 result = await _WarehouseInputDetailBarcodeService.CreateAutoAsync(BaseParameter);
             }
             catch (Exception ex)
@@ -607,6 +743,199 @@
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
                 result = await _WarehouseInputDetailBarcodeService.AutoSyncAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("SyncByParentID_IsSyncAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> SyncByParentID_IsSyncAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.SyncByParentID_IsSyncAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("SaveListScanLocationAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> SaveListScanLocationAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.SaveListScanLocationAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("SyncCategoryLocationAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> SyncCategoryLocationAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.SyncCategoryLocationAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("GetStockByCategoryLocationToListAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetStockByCategoryLocationToListAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.GetStockByCategoryLocationToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }        
+        [HttpPost]
+        [Route("GetByCompanyID_CategoryDepartmentID_SearchStringToListAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetByCompanyID_CategoryDepartmentID_SearchStringToListAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.GetByCompanyID_CategoryDepartmentID_SearchStringToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetStockByCompanyID_MaterialIDToListAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetStockByCompanyID_MaterialIDToListAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.GetStockByCompanyID_MaterialIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("UpdateAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> UpdateAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.UpdateAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("UpdateRangeAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> UpdateRangeAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.UpdateRangeAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetIQCByParentIDToListAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetIQCByParentIDToListAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.GetIQCByParentIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetIQCByCompanyID_Begin_EndToListAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetIQCByCompanyID_Begin_EndToListAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.GetIQCByCompanyID_Begin_EndToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetIQCByListParentIDToListAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> GetIQCByListParentIDToListAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.GetIQCByListParentIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("UpdateByDongjinCodeAsync")]
+        public virtual async Task<BaseResult<WarehouseInputDetailBarcode>> UpdateByDongjinCodeAsync()
+        {
+            var result = new BaseResult<WarehouseInputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputDetailBarcodeService.UpdateByDongjinCodeAsync(BaseParameter);
             }
             catch (Exception ex)
             {

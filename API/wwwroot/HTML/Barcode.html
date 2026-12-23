@@ -1,18 +1,18 @@
 ﻿
 <div style="width: 400px; height: 200px; margin: auto; font-size: 12px; border-bottom: 0px solid #000000; font-weight: bold; line-height: 14px; padding-top: 0px; padding-bottom: 0px; font-family: Arial;">
     <div>
-        <div style="font-size: 10px;">Part Name: [Display]</div>
+        <div style="font-size: 10px;">([ID]) [Name]</div>
         <table style="width: 100%; font-weight: bold;">
             <tbody>
                 <tr>
                     <td valign="top" style="width: 60%;">
                         <div style="padding-top: 1px; line-height: 20px;">
-                            <div style="font-size: 14px;">PN:<b style="font-size: [MaterialNameSize]px;">[MaterialName]</b></div>
-                            <div style="font-size: 14px;">Qty: [ProductionCode] [QuantityInvoice] [Quantity] ([ProductName])</div>
+                            <div style="font-size: 14px;"><b style="font-size: [MaterialNameSize]px;">[MaterialName]</b></div>
+                            <div style="font-size: 14px;">Qty: [ProductionCode] [QuantityInvoice] [Quantity]</div>
                             <div style="font-size: 14px;">Location: [CategoryLocationName]</div>
                         </div>
-                        <div style="font-size: 12px; line-height: 20px;">Invoice: [Invoice]</div>
-                        <div style="font-size: 10px; line-height: 20px;">Package: [Package]</div>
+                        <div style="font-size: 10px; line-height: 20px;">([ParentID]) [Invoice]</div>
+                        <div style="font-size: 14px; line-height: 20px;">Package: [Package] / [ProductName] | OEM: <b style="font-size: 12px;">[OriginalEquipmentManufacturer]</b></div>
                         <table style="width: 100%; font-weight: bold;">
                             <tbody>
                                 <tr>
@@ -40,8 +40,9 @@
                                 <tr>
                                     <td valign="center">
                                         <div style="font-size: 10px;">[Date] ([Week])</div>
-                                        <div style="font-size: [MaterialNameSize01]px; ">PN: [MaterialName]</div>
+                                        <div style="font-size: 10px;">&nbsp;[Package] / [ProductName] | <b style="font-size: 10px;">[OriginalEquipmentManufacturer]</b></div>
                                         <div style="font-size: 12px;">Qty: [Quantity]</div>
+                                        <div style="font-size: 10px;"> [Name]</div>
                                     </td>
                                     <td valign="center">
                                         <a href='javascript:window.print();' title="Print" style="text-decoration: none;"><img style="margin-top: 10px;" src="[FileName]" width="60" height="60" /></a>
@@ -49,14 +50,15 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <div style="font-size: 8px; margin-top: -10px;">Package: [Package]</div>
+                        <div style="font-size: 12px; margin-top: -10px;"> <b>[MaterialName]</b></div>
                         <table style="width: 100%; font-weight: bold; margin-top: 0px;">
                             <tbody>
                                 <tr>
                                     <td valign="center">
                                         <div style="font-size: 10px;">[Date] ([Week])</div>
-                                        <div style="font-size: [MaterialNameSize01]px;">PN: [MaterialName]</div>
+                                        <div style="font-size: 10px;">&nbsp;[Package] / [ProductName] | <b style="font-size: 10px;">[OriginalEquipmentManufacturer]</b></div>
                                         <div style="font-size: 12px;">Qty: [Quantity]</div>
+                                        <div style="font-size: 10px;"> [Name]</div>
                                     </td>
                                     <td valign="center">
                                         <a href='javascript:window.print();' title="Print" style="text-decoration: none;"><img style="margin-top: 10px;" src="[FileName]" width="60" height="60" /></a>
@@ -64,7 +66,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <div style="font-size: 8px; margin-top: -10px;">Package: [Package]</div>
+                        <div style="font-size: 12px; margin-top: -10px;"> <b>[MaterialName]</b></div>
                     </td>
                 </tr>
             </tbody>

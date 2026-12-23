@@ -12,6 +12,23 @@
             _BOMFileService = BOMFileService;
             _WebHostEnvironment = WebHostEnvironment;
         }
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("GetByParentIDAndEmptyToListAsync")]
+        public override async Task<BaseResult<BOMFile>> GetByParentIDAndEmptyToListAsync()
+        {
+            var result = new BaseResult<BOMFile>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<BOMFile>>(Request.Form["BaseParameter"]);
+                result = await _BOMFileService.GetByParentIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
     }
 }
 

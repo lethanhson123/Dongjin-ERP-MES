@@ -1,6 +1,6 @@
 ﻿namespace API.Controllers.v1
 {
-    //[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class BaseController<T, TBaseService> : Controller
         where T : Data.Model.BaseModel
         where TBaseService : Service.Interface.IBaseService<T>
@@ -145,7 +145,7 @@
                 result.Message = ex.Message;
             }
             return result;
-        }
+        }       
         [HttpPost]
         [Route("Copy")]
         public virtual BaseResult<T> Copy()
@@ -206,6 +206,13 @@
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<T>>(Request.Form["BaseParameter"]);
                 result = await _BaseService.RemoveAsync(BaseParameter);
+                // FIX (edge case): row-count 0 => record not found / FK-blocked. Do not fake 200.
+                if (result.Count == 0)
+                {
+                    result.StatusCode = 400;
+                    if (string.IsNullOrEmpty(result.Message))
+                        result.Message = "Xóa thất bại: không tìm thấy bản ghi hoặc bản ghi đã bị xóa.";
+                }
             }
             catch (Exception ex)
             {
@@ -222,6 +229,7 @@
             try
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<T>>(Request.Form["BaseParameter"]);
+                NormalizeID(BaseParameter);
                 result = _BaseService.GetByID(BaseParameter);
             }
             catch (Exception ex)
@@ -239,6 +247,7 @@
             try
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<T>>(Request.Form["BaseParameter"]);
+                NormalizeID(BaseParameter);
                 result = await _BaseService.GetByIDAsync(BaseParameter);
             }
             catch (Exception ex)
@@ -317,6 +326,23 @@
             return result;
         }
         [HttpPost]
+        [Route("GetSortOrderAsync")]
+        public virtual async Task<BaseResult<T>> GetSortOrderAsync()
+        {
+            var result = new BaseResult<T>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<T>>(Request.Form["BaseParameter"]);
+                result = await _BaseService.GetSortOrderAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
         [Route("GetAllToList")]
         public virtual BaseResult<T> GetAllToList()
         {
@@ -356,6 +382,7 @@
             try
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<T>>(Request.Form["BaseParameter"]);
+                NormalizeID(BaseParameter);
                 result = _BaseService.GetByIDToList(BaseParameter);
             }
             catch (Exception ex)
@@ -373,6 +400,7 @@
             try
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<T>>(Request.Form["BaseParameter"]);
+                NormalizeID(BaseParameter);
                 result = await _BaseService.GetByIDToListAsync(BaseParameter);
             }
             catch (Exception ex)
@@ -381,6 +409,14 @@
                 result.Message = ex.Message;
             }
             return result;
+        }
+
+        private static void NormalizeID(BaseParameter<T>? BaseParameter)
+        {
+            if (BaseParameter != null && BaseParameter.ID <= 0 && BaseParameter.BaseModel != null)
+            {
+                BaseParameter.ID = BaseParameter.BaseModel.ID;
+            }
         }
         [HttpPost]
         [Route("GetByListIDToList")]
@@ -963,6 +999,8 @@
                             using (var stream = new FileStream(physicalPath, FileMode.Create))
                             {
                                 file.CopyTo(stream);
+                                BaseParameter.BaseModel.ParentID = BaseParameter.ParentID;
+                                BaseParameter.BaseModel.Name = file.FileName;
                                 BaseParameter.BaseModel.FileName = GlobalHelper.URLSite + "/" + GlobalHelper.Upload + "/" + BaseParameter.BaseModel.GetType().Name + "/" + BaseParameter.BaseModel.FileName;
                                 BaseParameter.BaseModel.ID = GlobalHelper.InitializationNumber;
                                 result = await _BaseService.SaveAsync(BaseParameter);
@@ -972,7 +1010,7 @@
                 }
                 else
                 {
-                    result = _BaseService.Save(BaseParameter);
+                    result = await _BaseService.SaveAsync(BaseParameter);
                 }
             }
             catch (Exception ex)

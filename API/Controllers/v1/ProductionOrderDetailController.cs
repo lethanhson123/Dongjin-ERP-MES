@@ -28,6 +28,54 @@
             }
             return result;
         }
+        [HttpPost]
+        [Route("GetByCompanyIDViaProductionOrderToListAsync")]
+        public virtual async Task<BaseResult<ProductionOrderDetail>> GetByCompanyIDViaProductionOrderToListAsync()
+        {
+            var result = new BaseResult<ProductionOrderDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderDetail>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderDetailService.GetByCompanyIDViaProductionOrderToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetDashboardByCompanyIDToListAsync")]
+        public virtual async Task<BaseResult<ProductionOrderDetail>> GetDashboardByCompanyIDToListAsync()
+        {
+            var result = new BaseResult<ProductionOrderDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderDetail>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderDetailService.GetDashboardByCompanyIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("Update20261222Async")]
+        public virtual async Task<BaseResult<ProductionOrderDetail>> Update20261222Async()
+        {
+            var result = new BaseResult<ProductionOrderDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderDetail>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderDetailService.Update20261222Async(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
     }
 }
 

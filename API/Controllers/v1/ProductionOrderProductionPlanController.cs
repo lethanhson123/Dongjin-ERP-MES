@@ -9,10 +9,12 @@
         private readonly IWebHostEnvironment _WebHostEnvironment;
         private readonly IProductionOrderFileService _ProductionOrderFileService;
         private readonly IMembershipRepository _MembershipRepository;
+        private readonly IBOMService _BOMService;
         public ProductionOrderProductionPlanController(IProductionOrderProductionPlanService ProductionOrderProductionPlanService
             , IWebHostEnvironment WebHostEnvironment
             , IProductionOrderFileService productionOrderFileService
             , IMembershipRepository membershipRepository
+            , IBOMService BOMService
 
             ) : base(ProductionOrderProductionPlanService, WebHostEnvironment)
         {
@@ -20,6 +22,7 @@
             _WebHostEnvironment = WebHostEnvironment;
             _ProductionOrderFileService = productionOrderFileService;
             _MembershipRepository = membershipRepository;
+            _BOMService = BOMService;
         }
         [HttpPost]
         [RequestSizeLimit(512 * 1024 * 1024)]
@@ -81,6 +84,7 @@
                                                 var ListProductionOrderProductionPlan = await _ProductionOrderProductionPlanService.GetByCondition(o => o.ParentID == BaseParameter.ParentID && o.MaterialID > 0).ToListAsync();
                                                 if (ListProductionOrderProductionPlan.Count > 0)
                                                 {
+                                                    var ListBOM = await GetUploadBOMListAsync(ListProductionOrderProductionPlan);
                                                     for (int j = 2; j <= totalRows; j++)
                                                     {
                                                         var ProductionOrderProductionPlan = new ProductionOrderProductionPlan();
@@ -90,35 +94,39 @@
                                                         {
                                                             ProductionOrderProductionPlan.MaterialCode = workSheet.Cells["B" + j].Value.ToString().Trim();
                                                         }
+                                                        if (workSheet.Cells["C" + j].Value != null)
+                                                        {
+                                                            ProductionOrderProductionPlan.BOMECN = workSheet.Cells["C" + j].Value.ToString().Trim();
+                                                        }
                                                         if (!string.IsNullOrEmpty(ProductionOrderProductionPlan.MaterialCode))
                                                         {
                                                             string ProductionOrderProductionPlanQuantityName = "Quantity";
-                                                            ProductionOrderProductionPlan = ListProductionOrderProductionPlan.Where(o => o.MaterialCode == ProductionOrderProductionPlan.MaterialCode).FirstOrDefault();
+                                                            ProductionOrderProductionPlan = ListProductionOrderProductionPlan.Where(o => o.MaterialCode == ProductionOrderProductionPlan.MaterialCode && o.BOMECN == ProductionOrderProductionPlan.BOMECN).OrderBy(o => o.ID).FirstOrDefault();
                                                             if (ProductionOrderProductionPlan != null && ProductionOrderProductionPlan.ID > 0)
                                                             {
-                                                                if (workSheet.Cells["C" + j].Value != null)
+                                                                if (!UpdateUploadBOM(ProductionOrderProductionPlan, ListBOM, j, result))
                                                                 {
-                                                                    ProductionOrderProductionPlan.BOMECN = workSheet.Cells["C" + j].Value.ToString().Trim();
+                                                                    return result;
                                                                 }
                                                                 if (workSheet.Cells["A" + j].Value != null)
                                                                 {
-                                                                    ProductionOrderProductionPlan.CategoryLineName = workSheet.Cells["A" + j].Value.ToString().Trim();
+                                                                    ProductionOrderProductionPlan.CategoryDepartmentName = workSheet.Cells["A" + j].Value.ToString().Trim();
                                                                 }
-                                                                var STT = 1;
-                                                                foreach (PropertyInfo proQuantity in ProductionOrderProductionPlan.GetType().GetProperties())
-                                                                {
-                                                                    var Name = STT.ToString();
-                                                                    if (STT < 10)
-                                                                    {
-                                                                        Name = "0" + Name;
-                                                                    }
-                                                                    Name = ProductionOrderProductionPlanQuantityName + Name;
-                                                                    if (proQuantity.Name == Name)
-                                                                    {
-                                                                        proQuantity.SetValue(ProductionOrderProductionPlan, 0, null);
-                                                                        STT = STT + 1;
-                                                                    }
-                                                                }
+                                                                //var STT = 1;
+                                                                //foreach (PropertyInfo proQuantity in ProductionOrderProductionPlan.GetType().GetProperties())
+                                                                //{
+                                                                //    var Name = STT.ToString();
+                                                                //    if (STT < 10)
+                                                                //    {
+                                                                //        Name = "0" + Name;
+                                                                //    }
+                                                                //    Name = ProductionOrderProductionPlanQuantityName + Name;
+                                                                //    if (proQuantity.Name == Name)
+                                                                //    {
+                                                                //        proQuantity.SetValue(ProductionOrderProductionPlan, 0, null);
+                                                                //        STT = STT + 1;
+                                                                //    }
+                                                                //}
 
                                                                 for (int i = 4; i <= 108; i++)
                                                                 {
@@ -129,7 +137,7 @@
                                                                         {
                                                                             try
                                                                             {
-                                                                                var DateExcel = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                                var DateExcel = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                                 var no = i - 2;
                                                                                 var DateName = no.ToString();
                                                                                 var QuantityName = no.ToString();
@@ -140,6 +148,7 @@
                                                                                 }
                                                                                 DateName = "Date" + DateName;
                                                                                 QuantityName = ProductionOrderProductionPlanQuantityName + QuantityName;
+                                                                                var QuantityCutName = ProductionOrderProductionPlanQuantityName + "Cut" + QuantityName;
                                                                                 foreach (PropertyInfo proDate in ProductionOrderProductionPlan.GetType().GetProperties())
                                                                                 {
                                                                                     if (proDate.Name.Contains("Date") && !proDate.Name.Contains("DatePO") && !proDate.Name.Contains("Name") && (proDate.GetValue(ProductionOrderProductionPlan) != null))
@@ -159,15 +168,14 @@
                                                                                                         if (proQuantity.Name == QuantityName)
                                                                                                         {
                                                                                                             proQuantity.SetValue(ProductionOrderProductionPlan, Quantity, null);
-                                                                                                            //var QuantityCutName = QuantityName.Replace(@"Quantity", @"QuantityCut");
-                                                                                                            //foreach (PropertyInfo proQuantityCut in ProductionOrderProductionPlan.GetType().GetProperties())
-                                                                                                            //{
-                                                                                                            //    if (proQuantityCut.Name == QuantityCutName)
-                                                                                                            //    {
-                                                                                                            //        proQuantityCut.SetValue(ProductionOrderProductionPlan, Quantity, null);
-                                                                                                            //        break;
-                                                                                                            //    }
-                                                                                                            //}
+                                                                                                            break;
+                                                                                                        }
+                                                                                                    }
+                                                                                                    foreach (PropertyInfo proQuantity in ProductionOrderProductionPlan.GetType().GetProperties())
+                                                                                                    {
+                                                                                                        if (proQuantity.Name == QuantityCutName)
+                                                                                                        {
+                                                                                                            proQuantity.SetValue(ProductionOrderProductionPlan, Quantity, null);
                                                                                                             break;
                                                                                                         }
                                                                                                     }
@@ -274,6 +282,7 @@
                                                 var ListProductionOrderProductionPlan = await _ProductionOrderProductionPlanService.GetByCondition(o => o.ParentID == BaseParameter.ParentID && o.MaterialID > 0).ToListAsync();
                                                 if (ListProductionOrderProductionPlan.Count > 0)
                                                 {
+                                                    var ListBOM = await GetUploadBOMListAsync(ListProductionOrderProductionPlan);
                                                     for (int j = 2; j <= totalRows; j++)
                                                     {
                                                         var ProductionOrderProductionPlan = new ProductionOrderProductionPlan();
@@ -296,6 +305,10 @@
                                                             ProductionOrderProductionPlan = ListProductionOrderProductionPlan.Where(o => o.MaterialCode == ProductionOrderProductionPlan.MaterialCode).FirstOrDefault();
                                                             if (ProductionOrderProductionPlan != null && ProductionOrderProductionPlan.ID > 0)
                                                             {
+                                                                if (!UpdateUploadBOM(ProductionOrderProductionPlan, ListBOM, j, result))
+                                                                {
+                                                                    return result;
+                                                                }
                                                                 var STT = 1;
                                                                 foreach (PropertyInfo proQuantity in ProductionOrderProductionPlan.GetType().GetProperties())
                                                                 {
@@ -398,6 +411,35 @@
             return result;
         }
 
+        private async Task<List<BOM>> GetUploadBOMListAsync(List<ProductionOrderProductionPlan> ListProductionOrderProductionPlan)
+        {
+            var ListCompanyID = ListProductionOrderProductionPlan.Select(o => o.CompanyID).Distinct().ToList();
+            var ListMaterialCode = ListProductionOrderProductionPlan.Select(o => o.MaterialCode).Distinct().ToList();
+            var ListBOMECN = ListProductionOrderProductionPlan.Select(o => o.BOMECN).Distinct().ToList();
+            return await _BOMService.GetByCondition(o => o.Active == true && o.CompanyID > 0
+                && ListCompanyID.Contains(o.CompanyID) && ListMaterialCode.Contains(o.MaterialCode) && ListBOMECN.Contains(o.Code))
+                .OrderByDescending(o => o.Date).ThenByDescending(o => o.ID).ToListAsync();
+        }
+
+        private bool UpdateUploadBOM(ProductionOrderProductionPlan ProductionOrderProductionPlan, List<BOM> ListBOM, int ExcelRow, BaseResult<ProductionOrderProductionPlan> result)
+        {
+            var BOM = ListBOM.FirstOrDefault(o => o.CompanyID == ProductionOrderProductionPlan.CompanyID
+                && o.MaterialCode == ProductionOrderProductionPlan.MaterialCode && o.Code == ProductionOrderProductionPlan.BOMECN);
+            if (BOM == null)
+            {
+                Response.StatusCode = StatusCodes.Status400BadRequest;
+                result.StatusCode = StatusCodes.Status400BadRequest;
+                result.Message = $"Dòng Excel {ExcelRow}: Không tìm thấy BOM đang hoạt động cho Material {ProductionOrderProductionPlan.MaterialCode}, ECN {ProductionOrderProductionPlan.BOMECN}. Các dòng đã lưu trước đó vẫn được giữ lại.";
+                return false;
+            }
+
+            ProductionOrderProductionPlan.BOMID = BOM.ID;
+            ProductionOrderProductionPlan.BOMECN = BOM.Code;
+            // Giữ Version trống nếu BOM chưa có Version, để khi lưu không lấy lại Version cũ từ Detail.
+            ProductionOrderProductionPlan.BOMECNVersion = BOM.Version ?? string.Empty;
+            return true;
+        }
+
         private async Task<string> SendMailAsync(long ID)
         {
             var result = GlobalHelper.InitializationString;
@@ -465,6 +507,7 @@
             }
             return result;
         }
+
         [HttpPost]
         [Route("ExportByParentIDToExcelAsync")]
         public virtual async Task<BaseResult<ProductionOrderProductionPlan>> ExportByParentIDToExcelAsync()
@@ -490,6 +533,99 @@
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderProductionPlan>>(Request.Form["BaseParameter"]);
                 result = await _ProductionOrderProductionPlanService.GetByParentIDAndSearchStringToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+
+        [HttpPost]
+        [Route("GetByParentIDAndSearchStringToListAsync20261207")]
+        public virtual async Task<BaseResult<ProductionOrderProductionPlan>> GetByParentIDAndSearchStringToListAsync20261207()
+        {
+            var result = new BaseResult<ProductionOrderProductionPlan>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderProductionPlan>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderProductionPlanService.GetByParentIDAndSearchStringToListAsync20261207(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+
+        [HttpPost]
+        [Route("GetProductionByParentIDAndSearchStringToListAsync")]
+        public virtual async Task<ActionResult<ProductionOrderProductionResult>> GetProductionByParentIDAndSearchStringToListAsync()
+        {
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderProductionPlan>>(Request.Form["BaseParameter"]);
+                if (BaseParameter == null)
+                {
+                    return BadRequest(new ProductionOrderProductionResult { StatusCode = 400, Message = "Thiếu thông tin Production Order." });
+                }
+
+                var result = await _ProductionOrderProductionPlanService.GetProductionByParentIDAndSearchStringToListAsync(BaseParameter);
+                return StatusCode(result.StatusCode ?? StatusCodes.Status200OK, result);
+            }
+            catch (JsonException)
+            {
+                return BadRequest(new ProductionOrderProductionResult { StatusCode = 400, Message = "Thông tin Production Order không hợp lệ." });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ProductionBOM] Không tải được dữ liệu Production: {ex}");
+                return StatusCode(StatusCodes.Status500InternalServerError,
+                    new ProductionOrderProductionResult { StatusCode = 500, Message = "Không tải được dữ liệu Production." });
+            }
+        }
+
+        [HttpPost]
+        [Route("SyncByDetailAsync")]
+        public virtual async Task<BaseResult<ProductionOrderProductionPlan>> SyncByDetailAsync()
+        {
+            var result = new BaseResult<ProductionOrderProductionPlan>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderProductionPlan>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderProductionPlanService.SyncByDetailAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByCompanyID_DateViaProductionOrderToListAsync")]
+        public virtual async Task<BaseResult<ProductionOrderProductionPlan>> GetByCompanyID_DateViaProductionOrderToListAsync()
+        {
+            var result = new BaseResult<ProductionOrderProductionPlan>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderProductionPlan>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderProductionPlanService.GetByCompanyID_DateViaProductionOrderToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("SyncQuantityActualByIDAsync")]
+        public virtual async Task<BaseResult<ProductionOrderProductionPlan>> SyncQuantityActualByIDAsync()
+        {
+            var result = new BaseResult<ProductionOrderProductionPlan>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrderProductionPlan>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderProductionPlanService.SyncQuantityActualByIDAsync(BaseParameter);
             }
             catch (Exception ex)
             {

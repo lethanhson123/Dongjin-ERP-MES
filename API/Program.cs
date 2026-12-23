@@ -23,10 +23,20 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.ConfigureOptions<ConfigureSwaggerOptions>();
 
-builder.Services.AddService();
 builder.Services.AddContext();
 builder.Services.AddRepository();
+builder.Services.AddService();
 
+// ==================== RD MODULES ====================
+RDService.ConfigureService.AddContextRD(builder.Services);
+//RDService.ConfigureService.AddRepository(builder.Services);
+RDService.ConfigureService.AddRepositoryRD(builder.Services);
+RDService.ConfigureService.AddServiceRD(builder.Services);
+
+MESService.ConfigureService.AddContext(builder.Services);
+MESService.ConfigureService.AddRepository(builder.Services);
+
+// ==================== COMMON ====================
 builder.WebHost.ConfigureKestrel(serverOptions =>
 {
     serverOptions.Limits.MaxRequestBodySize = long.MaxValue;    

@@ -12,6 +12,22 @@
             _CompanyService = CompanyService;
             _WebHostEnvironment = WebHostEnvironment;
         }
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("GetAllAllowAnonymousToListAsync")]
+        public virtual async Task<BaseResult<Company>> GetAllAllowAnonymousToListAsync()
+        {
+            var result = new BaseResult<Company>();
+            try
+            {                
+                result = await _CompanyService.GetAllToListAsync();
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
         [HttpPost]
         [Route("GetByMembershipID_ActiveToListAsync")]
         public virtual async Task<BaseResult<Company>> GetByMembershipID_ActiveToListAsync()

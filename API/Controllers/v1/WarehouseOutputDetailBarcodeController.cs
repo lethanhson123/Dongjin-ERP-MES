@@ -12,6 +12,24 @@
             _WarehouseOutputDetailBarcodeService = WarehouseOutputDetailBarcodeService;
             _WebHostEnvironment = WebHostEnvironment;
         }
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("SyncHookRackByParentID_Description_Active_IsSyncAsync")]
+        //public virtual async Task<string> SyncHookRackByParentID_Description_Active_IsSyncAsync()
+        //{
+        //    var result = new BaseResult<WarehouseOutputDetailBarcode>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseOutputDetailBarcode>();
+        //        await _WarehouseOutputDetailBarcodeService.SyncHookRackByParentID_Description_Active_IsSyncAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return "OK";
+        //}
         [HttpPost]
         [Route("SaveList2026Async")]
         public virtual async Task<BaseResult<WarehouseOutputDetailBarcode>> SaveList2026Async()
@@ -22,6 +40,24 @@
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutputDetailBarcode>>(Request.Form["BaseParameter"]);
                 await _WarehouseOutputDetailBarcodeService.SaveList2026Async(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("SaveList20261007Async")]
+        public virtual async Task<BaseResult<WarehouseOutputDetailBarcode>> SaveList20261007Async()
+        {
+            var result = new BaseResult<WarehouseOutputDetailBarcode>();
+            result.List = new List<WarehouseOutputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutputDetailBarcode>>(Request.Form["BaseParameter"]);
+                await _WarehouseOutputDetailBarcodeService.SaveList20261007Async(BaseParameter);
             }
             catch (Exception ex)
             {
@@ -135,6 +171,54 @@
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutputDetailBarcode>>(Request.Form["BaseParameter"]);
                 result = await _WarehouseOutputDetailBarcodeService.AutoSyncAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("SyncByParentID_IsSyncAsync")]
+        public virtual async Task<BaseResult<WarehouseOutputDetailBarcode>> SyncByParentID_IsSyncAsync()
+        {
+            var result = new BaseResult<WarehouseOutputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputDetailBarcodeService.SyncByParentID_IsSyncAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_ActiveToExcelAsync")]
+        public virtual async Task<BaseResult<WarehouseOutputDetailBarcode>> GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_ActiveToExcelAsync()
+        {
+            var result = new BaseResult<WarehouseOutputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputDetailBarcodeService.GetByCategoryDepartmentID_DateBegin_DateEnd_SearchString_ActiveToExcelAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("UpdateAsync")]
+        public virtual async Task<BaseResult<WarehouseOutputDetailBarcode>> UpdateAsync()
+        {
+            var result = new BaseResult<WarehouseOutputDetailBarcode>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutputDetailBarcode>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputDetailBarcodeService.UpdateAsync(BaseParameter);
             }
             catch (Exception ex)
             {

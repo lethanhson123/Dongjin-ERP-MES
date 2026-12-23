@@ -11,25 +11,7 @@
         {
             _MembershipTokenService = MembershipTokenService;
             _WebHostEnvironment = WebHostEnvironment;
-        }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("GetAuthenticationByTokenAsync")]
-        public virtual async Task<BaseResult<MembershipToken>> GetAuthenticationByTokenAsync(string Token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJKV1RTZXJ2aWNlQWNjZXNzVG9rZW4iLCJqdGkiOiJhYTk3ZGRiMC1iOGE2LTRlMTAtYWYxZC0zZWFmY2U1NDI2NjYiLCJpYXQiOiIxLzkvMjAyNiA0OjUxOjUxIFBNIiwiSUQiOiI5IiwiZXhwIjoxNzcwNTY5NTExLCJpc3MiOiJKV1RBdXRoZW50aWNhdGlvblNlcnZlciIsImF1ZCI6IkpXVFNlcnZpY2VQb3N0bWFuQ2xpZW50In0.4OPEtKbXC2BtilvFSFbMQc3tZRLX15o1sG1MuutawOM")
-        {
-            var result = new BaseResult<MembershipToken>();
-            try
-            {
-                var BaseParameter = new BaseParameter<MembershipToken>();
-                BaseParameter.Token = Token;
-                result = await _MembershipTokenService.AuthenticationByTokenAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                string mes = ex.Message;
-            }
-            return result;
-        }
+        }        
         [AllowAnonymous]
         [HttpPost]
         [Route("AuthenticationByTokenAsync")]

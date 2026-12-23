@@ -12,25 +12,7 @@
             _WarehouseInputDetailService = WarehouseInputDetailService;
             _WebHostEnvironment = WebHostEnvironment;
         }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("WarehouseInputDetailCreateAutoAsync")]
-        public virtual async Task<BaseResult<WarehouseInputDetail>> WarehouseInputDetailCreateAutoAsync(long ParentID= 153)
-        {
-            var result = new BaseResult<WarehouseInputDetail>();
-            try
-            {
-                var BaseParameter = new BaseParameter<WarehouseInputDetail>();
-                BaseParameter.ParentID = 153;
-                result = await _WarehouseInputDetailService.SaveListAndSyncWarehouseInputDetailBarcodeAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
+      
         [HttpPost]
         [Route("GetByYear_Month_Day_SearchString_InventoryToListAsync")]
         public virtual async Task<BaseResult<WarehouseInputDetail>> GetByYear_Month_Day_SearchString_InventoryToListAsync()

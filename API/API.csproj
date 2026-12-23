@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
 	<PropertyGroup>
 		<TargetFramework>net8.0</TargetFramework>
@@ -6,8 +6,8 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 	</PropertyGroup>
 
-
 	<ItemGroup>
+		<PackageReference Include="DeepL.net" Version="1.22.1" />
 		<PackageReference Include="Google.Apis.Auth" Version="1.68.0" />
 		<PackageReference Include="EPPlus.Core" Version="1.5.4" />
 		<PackageReference Include="Microsoft.OpenApi" Version="1.2.3" />
@@ -18,9 +18,12 @@
 		<PackageReference Include="DocumentFormat.OpenXml" Version="3.0.2" />
 		<PackageReference Include="OpenXmlPowerTools" Version="4.5.3.2" />
 		<PackageReference Include="HtmlAgilityPack.NetCore" Version="1.5.0.1" />
+		<PackageReference Include="System.Text.Encoding.CodePages" Version="10.0.11" />		
 	</ItemGroup>
 	<ItemGroup>
+		<ProjectReference Include="..\MESService\MESService.csproj" />
 		<ProjectReference Include="..\Service\ERPService.csproj" />
+		<ProjectReference Include="..\RDService\RDService.csproj" />
 	</ItemGroup>
 	<ItemGroup>
 	  <Folder Include="wwwroot\Upload\" />

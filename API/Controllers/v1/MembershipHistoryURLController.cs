@@ -12,28 +12,32 @@
             _MembershipHistoryURLService = MembershipHistoryURLService;
             _WebHostEnvironment = WebHostEnvironment;
         }
-        //[AllowAnonymous]
-        //[HttpGet]
-        //[Route("SaveAsync")]
-        //public virtual async Task<BaseResult<MembershipHistoryURL>> SaveByAllowAnonymousAsync(long UserID, string URL)
-        //{
-        //    var result = new BaseResult<MembershipHistoryURL>();
-        //    try
-        //    {
-        //        var BaseParameter = new BaseParameter<MembershipHistoryURL>();
-        //        BaseParameter.BaseModel = new MembershipHistoryURL();
-        //        BaseParameter.BaseModel.Code = "MES";
-        //        BaseParameter.BaseModel.ParentID = UserID;
-        //        BaseParameter.BaseModel.URL = URL;
-        //        result = await _MembershipHistoryURLService.SaveAsync(BaseParameter);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        result.StatusCode = 500;
-        //        result.Message = ex.Message;
-        //    }
-        //    return result;
-        //}
+        [HttpPost]
+        [Route("SaveAsync")]
+        public override async Task<BaseResult<MembershipHistoryURL>> SaveAsync()
+        {
+            var result = new BaseResult<MembershipHistoryURL>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<MembershipHistoryURL>>(Request.Form["BaseParameter"]);
+                if (BaseParameter == null)
+                {
+                    BaseParameter = new BaseParameter<MembershipHistoryURL>();                    
+                }
+                var remoteIp = HttpContext.Connection.RemoteIpAddress;
+                if (remoteIp != null)
+                {
+                    BaseParameter.BaseModel.IPAddressLocal = remoteIp.ToString();
+                }
+                result = await _MembershipHistoryURLService.SaveAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
 
         [HttpPost]
         [Route("GetByParentName_DateToListAsync")]

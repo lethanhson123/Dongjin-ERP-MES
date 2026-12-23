@@ -13,25 +13,7 @@ namespace API.Controllers.v1
         {
             _CategoryLocationService = CategoryLocationService;
             _WebHostEnvironment = WebHostEnvironment;
-        }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("CreateAutoAsync")]
-        public virtual async Task<BaseResult<CategoryLocation>> CreateAutoAsync()
-        {
-            var result = new BaseResult<CategoryLocation>();
-            try
-            {
-                var BaseParameter = new BaseParameter<CategoryLocation>();
-                result = await _CategoryLocationService.CreateAutoAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
+        }       
         [HttpPost]
         [Route("GetByCategoryDepartmentIDToListAsync")]
         public virtual async Task<BaseResult<CategoryLocation>> GetByCategoryDepartmentIDToListAsync()
@@ -57,6 +39,22 @@ namespace API.Controllers.v1
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<CategoryLocation>>(Request.Form["BaseParameter"]);
                 result = await _CategoryLocationService.GetByParentID_CategoryLayerIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByCompanyID_AutoFromRackAsync")]
+        public virtual async Task<BaseResult<CategoryLocation>> GetByCompanyID_AutoFromRackAsync()
+        {
+            var result = new BaseResult<CategoryLocation>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<CategoryLocation>>(Request.Form["BaseParameter"]);
+                result = await _CategoryLocationService.GetByCompanyID_AutoFromRackAsync(BaseParameter);
             }
             catch (Exception ex)
             {

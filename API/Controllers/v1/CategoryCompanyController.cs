@@ -13,11 +13,13 @@
             _WebHostEnvironment = WebHostEnvironment;
         }
         [AllowAnonymous]
-        [HttpGet]
-        [Route("CategoryCompanyCreateAutoAsync")]
-        public virtual async Task<BaseResult<CategoryCompany>> CategoryCompanyCreateAutoAsync()
+        [HttpPost]
+        [Route("CategoryCompanyGetAllToListAsync")]
+        public virtual async Task<BaseResult<CategoryCompany>> CategoryCompanyGetAllToListAsync()
         {
             var result = new BaseResult<CategoryCompany>();
+            result.StatusCode = 200;
+            result.Message = "Success";
             try
             {
                 var BaseParameter = new BaseParameter<CategoryCompany>();
@@ -25,8 +27,9 @@
             }
             catch (Exception ex)
             {
+                string mes = ex.Message;
                 result.StatusCode = 500;
-                result.Message = ex.Message;
+                result.Message = "Not Success";
             }
             return result;
         }

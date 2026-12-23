@@ -324,6 +324,22 @@
             return result;
         }
         [HttpPost]
+        [Route("GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync")]
+        public virtual async Task<BaseResult<WarehouseRequest>> GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync()
+        {
+            var result = new BaseResult<WarehouseRequest>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseRequest>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseRequestService.GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
         [Route("GetByMembershipID_ConfirmToListAsync")]
         public virtual async Task<BaseResult<WarehouseRequest>> GetByMembershipID_ConfirmToListAsync()
         {

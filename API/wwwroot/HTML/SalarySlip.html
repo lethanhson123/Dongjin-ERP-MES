@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{SLIP_TITLE}}</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+
+    body {
+      margin: 0;
+      color: #111;
+      font: 12px Arial, sans-serif;
+    }
+
+    .slip {
+      max-width: 760px;
+      margin: 20px auto;
+      padding: 18px;
+      border: 1px solid #ccc;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 2px 0 12px;
+      border-bottom: 1px solid #888;
+    }
+
+    .company {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1 1 55%;
+      min-width: 0;
+    }
+
+    .logo {
+      flex: 0 0 70px;
+      width: 70px;
+      height: 42px;
+      object-fit: contain;
+    }
+
+    .company-name {
+      display: inline-block;
+      flex: 1 1 auto;
+      min-width: 170px;
+      color: #39414a;
+      font-size: 11px;
+      font-style: italic;
+      white-space: nowrap;
+    }
+
+    .title {
+      margin: 0;
+      text-align: right;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 26px;
+      margin: 14px 0 18px;
+    }
+
+    .info-item {
+      min-width: 0;
+    }
+
+    .info-item a {
+      color: #06c;
+    }
+
+    @media (max-width: 520px) {
+      .top {
+        gap: 10px;
+      }
+
+      .logo {
+        width: 54px;
+      }
+
+      .title {
+        font-size: 12px;
+      }
+
+      .info {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    td {
+      padding: 5px 7px;
+      border: 1px solid #333;
+    }
+
+    td.amount {
+      width: 30%;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .actual-table {
+      table-layout: fixed;
+    }
+
+    .actual-table td:first-child {
+      width: 42%;
+    }
+
+    .actual-table td.quantity {
+      width: 18%;
+      text-align: center;
+    }
+
+    .actual-table td.amount {
+      width: 40%;
+    }
+
+    .actual-header {
+      background: #e9eef5;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .section {
+      background: #e9eef5;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .total {
+      font-weight: bold;
+    }
+
+    .net {
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .note {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #aaa;
+    }
+
+    .note p {
+      margin: 6px 0 0;
+      line-height: 1.5;
+    }
+
+    @media print {
+      .slip {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="slip">
+    <div class="top">
+      <div class="company">
+        <img class="logo" src="{{LOGO_DATA_URI}}" alt="Logo">
+        <span class="company-name">{{COMPANY_NAME}}</span>
+      </div>
+      <h1 class="title">{{SLIP_TITLE}}</h1>
+    </div>
+    <section class="info">
+      <div class="info-item">Họ tên: <strong>{{EMPLOYEE_NAME}}</strong></div>
+      <div class="info-item">Mail: <a href="mailto:{{EMPLOYEE_EMAIL}}">{{EMPLOYEE_EMAIL}}</a></div>
+      <div class="info-item">Mã NV: {{EMPLOYEE_CODE}}</div>
+      <div class="info-item">Ngày vào: {{START_DATE}}</div>
+      <div class="info-item">Bộ phận: {{DEPARTMENT_NAME}}</div>
+      <div class="info-item">Chức vụ: {{POSITION_NAME}}</div>
+    </section>
+    <table>
+      <tr class="total">
+        <td>Tổng Lương</td>
+        <td class="amount">{{CONTRACT_TOTAL}}</td>
+      </tr>
+      {{CONTRACT_ROWS}}
+      <tr>
+        <td>Lương tính TC và BHXH</td>
+        <td class="amount">{{BASIC_SALARY_SOCIAL_INSURANCE}}</td>
+      </tr>
+    </table>
+    <table class="actual-table">
+      <tr class="actual-header">
+        <td colspan="3">Lương thực tế phát sinh (A)</td>
+      </tr>
+      {{ACTUAL_ROWS}}
+      <tr class="total">
+        <td colspan="2">Tổng thu nhập (A)</td>
+        <td class="amount">{{ACTUAL_TOTAL}}</td>
+      </tr>
+    </table>
+    <table>
+      {{DEDUCTION_ROWS}}
+      <tr class="total">
+        <td>Tổng khấu trừ (B)</td>
+        <td class="amount">{{DEDUCTION_TOTAL}}</td>
+      </tr>
+      <tr class="net">
+        <td>THỰC LÃNH (A-B)</td>
+        <td class="amount">{{NET_TOTAL}}</td>
+      </tr>
+    </table>
+    <div class="note">
+      <strong>Ghi chú:</strong>
+      <p>Mọi thắc mắc liên hệ PNS trong vòng 3 ngày kể từ ngày nhận được phiếu lương.<br>
+        Cảm ơn anh chị đã đồng hành cùng công ty! Chúc các anh chị có nhiều sức khỏe!</p>
+    </div>
+  </main>
+</body>
+
+</html>

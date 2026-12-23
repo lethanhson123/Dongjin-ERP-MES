@@ -70,11 +70,22 @@
                                                     {
                                                         MaterialConvert.Code = workSheet.Cells["B" + j].Value.ToString().Trim();
                                                     }
+                                                    if (workSheet.Cells["C" + j].Value != null)
+                                                    {
+                                                        MaterialConvert.Description = workSheet.Cells["C" + j].Value.ToString().Trim();
+                                                    }
                                                     if (!string.IsNullOrEmpty(MaterialConvert.Code))
                                                     {
-                                                        if (workSheet.Cells["C" + j].Value != null)
+                                                        if (workSheet.Cells["D" + j].Value != null)
                                                         {
-                                                            MaterialConvert.Description = workSheet.Cells["C" + j].Value.ToString().Trim();
+                                                            try
+                                                            {
+                                                                MaterialConvert.Quantity = decimal.Parse(workSheet.Cells["D" + j].Value.ToString().Trim());
+                                                            }
+                                                            catch (Exception ex)
+                                                            {
+                                                                string mes = ex.Message;
+                                                            }
                                                         }
                                                         MaterialConvert.Active = true;
                                                         MaterialConvert.UpdateUserID = BaseParameter.MembershipID;

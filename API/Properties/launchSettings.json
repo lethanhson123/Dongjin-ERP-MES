@@ -8,6 +8,7 @@
       "sslPort": 44307
     }
   },
+
   "profiles": {
     "http": {
       "commandName": "Project",
@@ -16,7 +17,7 @@
       "launchUrl": "swagger",
       "applicationUrl": "http://localhost:5081",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": ""
       }
     },
     "https": {
@@ -26,7 +27,7 @@
       "launchUrl": "swagger",
       "applicationUrl": "http://localhost:5081",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": ""
       }
     },
     "IIS Express": {
@@ -34,7 +35,7 @@
       "launchBrowser": true,
       "launchUrl": "swagger",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": ""
       }
     }
   }

@@ -12,25 +12,25 @@
             _WarehouseInputDetailBarcodeMaterialService = WarehouseInputDetailBarcodeMaterialService;
             _WebHostEnvironment = WebHostEnvironment;
         }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("GetByWarehouseInputDetailBarcodeIDToListAsync")]
-        public virtual async Task<BaseResult<WarehouseInputDetailBarcodeMaterial>> GetByWarehouseInputDetailBarcodeIDToListAsync(long GeneralID = 1841744)
-        {
-            var result = new BaseResult<WarehouseInputDetailBarcodeMaterial>();
-            try
-            {
-                var BaseParameter = new BaseParameter<WarehouseInputDetailBarcodeMaterial>();
-                BaseParameter.GeneralID = GeneralID;
-                result = await _WarehouseInputDetailBarcodeMaterialService.GetByWarehouseInputDetailBarcodeIDToListAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("GetByWarehouseInputDetailBarcodeIDToListAsync")]
+        //public virtual async Task<BaseResult<WarehouseInputDetailBarcodeMaterial>> GetByWarehouseInputDetailBarcodeIDToListAsync(long GeneralID = 1841744)
+        //{
+        //    var result = new BaseResult<WarehouseInputDetailBarcodeMaterial>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseInputDetailBarcodeMaterial>();
+        //        BaseParameter.GeneralID = GeneralID;
+        //        result = await _WarehouseInputDetailBarcodeMaterialService.GetByWarehouseInputDetailBarcodeIDToListAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return result;
+        //}
         [HttpPost]
         [Route("GetByWarehouseInputDetailBarcodeIDToListAsync")]
         public virtual async Task<BaseResult<WarehouseInputDetailBarcodeMaterial>> GetByWarehouseInputDetailBarcodeIDToListAsync()

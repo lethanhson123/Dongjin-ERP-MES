@@ -1,6 +1,4 @@
-﻿using DocumentFormat.OpenXml.ExtendedProperties;
-
-namespace API.Controllers.v1
+﻿namespace API.Controllers.v1
 {
     [ApiController]
     [Route("api/v{version:apiVersion}/[controller]")]
@@ -33,6 +31,24 @@ namespace API.Controllers.v1
             _ProductionOrderDetailService = ProductionOrderDetailService;
             _CompanyService = CompanyService;
             _MembershipRepository = MembershipRepository;
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("GetByIDToListAsync")]
+        public override async Task<BaseResult<ProductionOrder>> GetByIDToListAsync()
+        {
+            var result = new BaseResult<ProductionOrder>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ProductionOrder>>(Request.Form["BaseParameter"]);
+                result = await _ProductionOrderService.GetByIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
         }
         [HttpPost]
         [RequestSizeLimit(512 * 1024 * 1024)]
@@ -134,11 +150,7 @@ namespace API.Controllers.v1
                                                                 if (workSheet.Cells["E" + j].Value != null)
                                                                 {
                                                                     ProductionOrderDetail.BOMECNVersion = workSheet.Cells["E" + j].Value.ToString().Trim();
-                                                                }
-                                                                if (workSheet.Cells["G" + j].Value != null)
-                                                                {
-                                                                    ProductionOrderDetail.BOMECNVersion = workSheet.Cells["G" + j].Value.ToString().Trim();
-                                                                }
+                                                                }                                                                
                                                                 if (workSheet.Cells["F" + j].Value != null)
                                                                 {
                                                                     try
@@ -324,94 +336,95 @@ namespace API.Controllers.v1
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date01 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date01 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "I";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date02 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date02 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "J";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date03 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date03 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "K";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date04 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date04 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "L";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date05 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date05 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "M";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date06 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date06 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "N";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date07 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date07 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "O";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date08 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date08 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "P";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date09 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date09 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "Q";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date10 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date10 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "R";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date11 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date11 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "S";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date12 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date12 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "T";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date13 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date13 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "U";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date14 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date14 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 column = "V";
                                                                 if (workSheet.Cells[column + jSub].Value != null)
                                                                 {
                                                                     var DateTime = workSheet.Cells[column + jSub].Value.ToString().Trim();
-                                                                    ProductionOrderDetail.Date15 = GlobalHelper.CovertStringToDateTime(DateTime);
+                                                                    ProductionOrderDetail.Date15 = GlobalHelper.CovertStringToDateTimeMMDDYYYY(DateTime);
                                                                 }
                                                                 ProductionOrderDetail.UpdateUserID = BaseParameter.BaseModel.UpdateUserID;
                                                                 ProductionOrderDetail.ParentID = BaseParameter.BaseModel.ID;
+                                                                ProductionOrderDetail.CompanyID = BaseParameter.BaseModel.CompanyID;
                                                                 ProductionOrderDetail.Code = BaseParameter.BaseModel.Code;
                                                                 ListProductionOrderDetail.Add(ProductionOrderDetail);
                                                             }

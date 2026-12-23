@@ -14,121 +14,233 @@
         }
         [AllowAnonymous]
         [HttpGet]
-        [Route("SyncFromMES_C03ByCompanyID_CategoryDepartmentID_ID_ActionAsync")]
-        public virtual async Task<BaseResult<WarehouseOutput>> SyncFromMES_C03ByCompanyID_CategoryDepartmentID_ID_ActionAsync(long? CompanyID = 0, long? CategoryDepartmentID = 0, long ID = 0, int Action = 0)
+        [Route("SyncAutoFromtrackmtimByIsSync_SearchStringSPSTAsync")]
+        public virtual async Task<BaseResult<WarehouseOutput>> SyncAutoFromtrackmtimByIsSync_SearchStringSPSTAsync(string SearchString = "")
         {
             var result = new BaseResult<WarehouseOutput>();
+            result.StatusCode = 200;
+            result.Message = "Success";
             try
             {
                 var BaseParameter = new BaseParameter<WarehouseOutput>();
-                BaseParameter.CompanyID = CompanyID;
-                BaseParameter.CategoryDepartmentID = CategoryDepartmentID;
-                BaseParameter.ID = ID;
-                BaseParameter.Action = Action;
-                result = await _WarehouseOutputService.SyncFromMES_C03ByCompanyID_CategoryDepartmentID_ID_ActionAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("SyncFromMES_C03ByCompanyID_CategoryDepartmentID_SearchString_ActionAsync")]
-        public virtual async Task<BaseResult<WarehouseOutput>> SyncFromMES_C03ByCompanyID_CategoryDepartmentID_SearchString_ActionAsync(long? CompanyID = 0, long? CategoryDepartmentID = 0, int Action = 0, string SearchString = "")
-        {
-            var result = new BaseResult<WarehouseOutput>();
-            try
-            {
-                var BaseParameter = new BaseParameter<WarehouseOutput>();
-                BaseParameter.CompanyID = CompanyID;
-                BaseParameter.CategoryDepartmentID = CategoryDepartmentID;
-                BaseParameter.Action = Action;
-                BaseParameter.SearchString = SearchString;                
-                result = await _WarehouseOutputService.SyncFromMES_C03ByCompanyID_CategoryDepartmentID_SearchString_ActionAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("SyncReInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync")]
-        public virtual async Task<BaseResult<WarehouseOutput>> SyncReInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(long ID = 0, string UserName = "")
-        {
-            var result = new BaseResult<WarehouseOutput>();
-            try
-            {
-                var BaseParameter = new BaseParameter<WarehouseOutput>();
-                BaseParameter.ID = ID;
-                BaseParameter.UserName = UserName;
-                result = await _WarehouseOutputService.SyncReInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("SyncOutputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync")]
-        public virtual async Task<BaseResult<WarehouseOutput>> SyncOutputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(long ID = 0, string UserName = "")
-        {
-            var result = new BaseResult<WarehouseOutput>();
-            try
-            {
-                var BaseParameter = new BaseParameter<WarehouseOutput>();
-                BaseParameter.ID = ID;
-                BaseParameter.UserName = UserName;
-                result = await _WarehouseOutputService.SyncOutputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("SyncOutputInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync")]
-        public virtual async Task<BaseResult<WarehouseOutput>> SyncOutputInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(long ID = 0, string UserName = "", string SearchString = "")
-        {
-            var result = new BaseResult<WarehouseOutput>();
-            try
-            {
-                var BaseParameter = new BaseParameter<WarehouseOutput>();
-                BaseParameter.ID = ID;
-                BaseParameter.UserName = UserName;
                 BaseParameter.SearchString = SearchString;
-                result = await _WarehouseOutputService.SyncOutputInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(BaseParameter);
+                await _WarehouseOutputService.SyncAutoFromtrackmtimByIsSync_SearchStringSPSTAsync(BaseParameter);
             }
             catch (Exception ex)
             {
+                string mes = ex.Message;
                 result.StatusCode = 500;
-                result.Message = ex.Message;
+                result.Message = "Not Success";
             }
             return result;
         }
+        [AllowAnonymous]
+        [HttpGet]
+        [Route("SyncAutoFromtrackmtimByIsSync_SearchStringAsync")]
+        public virtual async Task<BaseResult<WarehouseOutput>> SyncAutoFromtrackmtimByIsSync_SearchStringAsync(string SearchString = "")
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            result.StatusCode = 200;
+            result.Message = "Success";
+            try
+            {
+                var BaseParameter = new BaseParameter<WarehouseOutput>();
+                BaseParameter.SearchString = SearchString;
+                await _WarehouseOutputService.SyncAutoFromtrackmtimByIsSync_SearchStringAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+                result.StatusCode = 500;
+                result.Message = "Not Success";
+            }
+            return result;
+        }
+        [AllowAnonymous]
+        [HttpGet]
+        [Route("SyncAutoFromtdpdmtimByIsSyncAsync")]
+        public virtual async Task<BaseResult<WarehouseOutput>> SyncAutoFromtdpdmtimByIsSyncAsync()
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            result.StatusCode = 200;
+            result.Message = "Success";
+            try
+            {
+                var BaseParameter = new BaseParameter<WarehouseOutput>();
+                await _WarehouseOutputService.SyncAutoFromtdpdmtimByIsSyncAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+                result.StatusCode = 500;
+                result.Message = "Not Success";
+            }
+            return result;
+        }
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("SyncAutoFromtrackmtimByIsSync_SearchStringAsync")]
+        //public virtual BaseResult<WarehouseOutput> SyncAutoFromtrackmtimByIsSync_SearchStringAsync(string SearchString = "")
+        //{
+        //    var result = new BaseResult<WarehouseOutput>();
+        //    result.StatusCode = 200;
+        //    result.Message = "Success";
+        //    _ = Task.Run(async () =>
+        //    {
+        //        try
+        //        {
+        //            var BaseParameter = new BaseParameter<WarehouseOutput>();
+        //            BaseParameter.SearchString = SearchString;
+        //            await _WarehouseOutputService.SyncAutoFromtrackmtimByIsSync_SearchStringAsync(BaseParameter);
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            string mes = ex.Message;
+        //        }
+        //    });
+        //    return result;
+        //}
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("SyncAutoFromtdpdmtimByIsSyncAsync")]
+        //public virtual BaseResult<WarehouseOutput> SyncAutoFromtdpdmtimByIsSyncAsync([FromServices] IServiceScopeFactory serviceScopeFactory)
+        //{
+        //    var result = new BaseResult<WarehouseOutput>();
+        //    result.StatusCode = 200;
+        //    result.Message = "Success";
+        //    _ = Task.Run(async () =>
+        //    {
+        //        try
+        //        {
+        //            using var scope = serviceScopeFactory.CreateScope();
+        //            var warehouseOutputService = scope.ServiceProvider.GetRequiredService<IWarehouseOutputService>();
+        //            var BaseParameter = new BaseParameter<WarehouseOutput>();
+        //            await warehouseOutputService.SyncAutoFromtdpdmtimByIsSyncAsync(BaseParameter);
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            string mes = ex.Message;
+        //        }
+        //    });
+        //    return result;
+        //}
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("SyncFromMES_C03ByCompanyID_CategoryDepartmentID_ID_ActionAsync")]
+        //public virtual async Task<BaseResult<WarehouseOutput>> SyncFromMES_C03ByCompanyID_CategoryDepartmentID_ID_ActionAsync(long? CompanyID = 0, long? CategoryDepartmentID = 0, long ID = 0, int Action = 0)
+        //{
+        //    var result = new BaseResult<WarehouseOutput>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseOutput>();
+        //        BaseParameter.CompanyID = CompanyID;
+        //        BaseParameter.CategoryDepartmentID = CategoryDepartmentID;
+        //        BaseParameter.ID = ID;
+        //        BaseParameter.Action = Action;
+        //        result = await _WarehouseOutputService.SyncFromMES_C03ByCompanyID_CategoryDepartmentID_ID_ActionAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return result;
+        //}
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("SyncFromMES_C03ByCompanyID_CategoryDepartmentID_SearchString_ActionAsync")]
+        //public virtual async Task<BaseResult<WarehouseOutput>> SyncFromMES_C03ByCompanyID_CategoryDepartmentID_SearchString_ActionAsync(long? CompanyID = 0, long? CategoryDepartmentID = 0, int Action = 0, string SearchString = "")
+        //{
+        //    var result = new BaseResult<WarehouseOutput>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseOutput>();
+        //        BaseParameter.CompanyID = CompanyID;
+        //        BaseParameter.CategoryDepartmentID = CategoryDepartmentID;
+        //        BaseParameter.Action = Action;
+        //        BaseParameter.SearchString = SearchString;
+        //        result = await _WarehouseOutputService.SyncFromMES_C03ByCompanyID_CategoryDepartmentID_SearchString_ActionAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return result;
+        //}
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("SyncReInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync")]
+        //public virtual async Task<BaseResult<WarehouseOutput>> SyncReInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(long ID = 0, string UserName = "")
+        //{
+        //    var result = new BaseResult<WarehouseOutput>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseOutput>();
+        //        BaseParameter.ID = ID;
+        //        BaseParameter.UserName = UserName;
+        //        result = await _WarehouseOutputService.SyncReInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return result;
+        //}
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("SyncOutputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync")]
+        //public virtual async Task<BaseResult<WarehouseOutput>> SyncOutputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(long ID = 0, string UserName = "")
+        //{
+        //    var result = new BaseResult<WarehouseOutput>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseOutput>();
+        //        BaseParameter.ID = ID;
+        //        BaseParameter.UserName = UserName;
+        //        result = await _WarehouseOutputService.SyncOutputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return result;
+        //}
+        //[AllowAnonymous]
+        //[HttpGet]
+        //[Route("SyncOutputInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync")]
+        //public virtual async Task<BaseResult<WarehouseOutput>> SyncOutputInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(long ID = 0, string UserName = "", string SearchString = "")
+        //{
+        //    var result = new BaseResult<WarehouseOutput>();
+        //    try
+        //    {
+        //        var BaseParameter = new BaseParameter<WarehouseOutput>();
+        //        BaseParameter.ID = ID;
+        //        BaseParameter.UserName = UserName;
+        //        BaseParameter.SearchString = SearchString;
+        //        result = await _WarehouseOutputService.SyncOutputInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(BaseParameter);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result.StatusCode = 500;
+        //        result.Message = ex.Message;
+        //    }
+        //    return result;
+        //}
         [AllowAnonymous]
         [HttpGet]
         [Route("WarehouseOutputCreateAutoAsync")]
-        public virtual async Task<BaseResult<WarehouseOutput>> WarehouseOutputCreateAutoAsync(int year = 2025, int month = 12, int day = 1)
+        public virtual async Task<BaseResult<WarehouseOutput>> WarehouseOutputCreateAutoAsync(int Year = 2026, int Month = 9, int Day = 1)
         {
             var result = new BaseResult<WarehouseOutput>();
             try
             {
                 var BaseParameter = new BaseParameter<WarehouseOutput>();
-                BaseParameter.Year = year;
-                BaseParameter.Month = month;
-                BaseParameter.Day = day;
+                BaseParameter.Year = Year;
+                BaseParameter.Month = Month;
+                BaseParameter.Day = Day;
                 result = await _WarehouseOutputService.CreateAutoAsync(BaseParameter);
             }
             catch (Exception ex)
@@ -267,6 +379,22 @@
             return result;
         }
         [HttpPost]
+        [Route("GetByCategoryDepartmentID_Active_IsCompleteToListAsync")]
+        public virtual async Task<BaseResult<WarehouseOutput>> GetByCategoryDepartmentID_Active_IsCompleteToListAsync()
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputService.GetByCategoryDepartmentID_Active_IsCompleteToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
         [Route("GetByBarcodeFreedomNoFIFOAsync")]
         public virtual async Task<BaseResult<WarehouseOutput>> GetByBarcodeFreedomNoFIFOAsync()
         {
@@ -347,6 +475,22 @@
             return result;
         }
         [HttpPost]
+        [Route("Print20260926Async")]
+        public virtual async Task<BaseResult<WarehouseOutput>> Print20260926Async()
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputService.Print20260926Async(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
         [Route("PrintGroupAsync")]
         public virtual async Task<BaseResult<WarehouseOutput>> PrintGroupAsync()
         {
@@ -355,6 +499,54 @@
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
                 result = await _WarehouseOutputService.PrintGroupAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("Print20261007Async")]
+        public virtual async Task<BaseResult<WarehouseOutput>> Print20261007Async()
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputService.Print20261007Async(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("PrintByCategoryDepartmentID_Date_20261130Async")]
+        public virtual async Task<BaseResult<WarehouseOutput>> PrintByCategoryDepartmentID_Date_20261130Async()
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputService.PrintByCategoryDepartmentID_Date_20261130Async(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("PrintByList20261130Async")]
+        public virtual async Task<BaseResult<WarehouseOutput>> PrintByList20261130Async()
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputService.PrintByList20261130Async(BaseParameter);
             }
             catch (Exception ex)
             {
@@ -500,6 +692,74 @@
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
                 result = await _WarehouseOutputService.CreateAutoAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetWorkOrderByCompanyID_ID_Code_DateToListAsync")]
+        public virtual async Task<BaseResult<WarehouseOutput>> GetWorkOrderByCompanyID_ID_Code_DateToListAsync()
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputService.GetWorkOrderByCompanyID_ID_Code_DateToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByCategoryDepartmentID_Date_20261130Async")]
+        public virtual async Task<BaseResult<WarehouseOutput>> GetByCategoryDepartmentID_Date_20261130Async()
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputService.GetByCategoryDepartmentID_Date_20261130Async(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByCategoryDepartmentID20261207ToListAsync")]
+        public virtual async Task<BaseResult<WarehouseOutput>> GetByCategoryDepartmentID20261207ToListAsync()
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputService.GetByCategoryDepartmentID20261207ToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync")]
+        public virtual async Task<BaseResult<WarehouseOutput>> GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync()
+        {
+            var result = new BaseResult<WarehouseOutput>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseOutput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseOutputService.GetByCompanyID_CategoryDepartmentID_IsComplete_DateBegin_DateEnd_SearchStringToListAsync(BaseParameter);
             }
             catch (Exception ex)
             {

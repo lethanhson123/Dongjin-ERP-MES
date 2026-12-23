@@ -12,28 +12,7 @@
             _WarehourseInventoryService = WarehourseInventoryService;
             _WebHostEnvironment = WebHostEnvironment;
         }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("WarehouseInventoryCreateAutoAsync")]
-        public virtual async Task<BaseResult<WarehouseInventory>> WarehouseInventoryCreateAutoAsync(long CategoryDepartmentID = 23, int Year = 0, int Month = 0, string SearchString = "")
-        {
-            var result = new BaseResult<WarehouseInventory>();
-            try
-            {
-                var BaseParameter = new BaseParameter<WarehouseInventory>();
-                BaseParameter.CategoryDepartmentID = CategoryDepartmentID;
-                BaseParameter.Year = Year;
-                BaseParameter.Month = Month;
-                BaseParameter.SearchString = SearchString;
-                result = await _WarehourseInventoryService.CreateAutoAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
+
         [HttpPost]
         [Route("CreateAutoAsync")]
         public virtual async Task<BaseResult<WarehouseInventory>> CreateAutoAsync()
@@ -345,21 +324,83 @@
             }
             return result;
         }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("SyncAutoAsync")]
-        public virtual async Task<BaseResult<WarehouseInventory>> SyncAutoAsync()
+        [HttpPost]
+        [Route("SyncWIP20261104Async")]
+        public virtual async Task<BaseResult<WarehouseInventory>> SyncWIP20261104Async()
         {
             var result = new BaseResult<WarehouseInventory>();
             try
             {
                 var BaseParameter = new BaseParameter<WarehouseInventory>();
-                result = await _WarehourseInventoryService.SyncAutoAsync(BaseParameter);
+                result = await _WarehourseInventoryService.SyncWIP20261104Async(BaseParameter);
             }
             catch (Exception ex)
             {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("SyncWIP20261104ByCompanyIDAsync")]
+        public virtual async Task<BaseResult<WarehouseInventory>> SyncWIP20261104ByCompanyIDAsync()
+        {
+            var result = new BaseResult<WarehouseInventory>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInventory>>(Request.Form["BaseParameter"]);
+                result = await _WarehourseInventoryService.SyncWIP20261104ByCompanyIDAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetWIP20261104ByCompanyIDAsync")]
+        public virtual async Task<BaseResult<WarehouseInventory>> GetWIP20261104ByCompanyIDAsync()
+        {
+            var result = new BaseResult<WarehouseInventory>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInventory>>(Request.Form["BaseParameter"]);
+                result = await _WarehourseInventoryService.GetWIP20261104ByCompanyIDAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetWIP20261206ByCompanyID_Begin_End_SearchStringToListAsync")]
+        public virtual async Task<BaseResult<WarehouseInventory>> GetWIP20261206ByCompanyID_Begin_End_SearchStringToListAsync()
+        {
+            var result = new BaseResult<WarehouseInventory>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInventory>>(Request.Form["BaseParameter"]);
+                result = await _WarehourseInventoryService.GetWIP20261206ByCompanyID_Begin_End_SearchStringToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetIQCByCompanyID_Begin_EndToListAsync")]
+        public virtual async Task<BaseResult<WarehouseInventory>> GetIQCByCompanyID_Begin_EndToListAsync()
+        {
+            var result = new BaseResult<WarehouseInventory>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInventory>>(Request.Form["BaseParameter"]);
+                result = await _WarehourseInventoryService.GetIQCByCompanyID_Begin_EndToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
             }
             return result;
         }

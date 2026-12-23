@@ -12,6 +12,22 @@
             _MembershipCompanyService = MembershipCompanyService;
             _WebHostEnvironment = WebHostEnvironment;
         }
+        [HttpPost]
+        [Route("CreateAutoAsync")]
+        public virtual async Task<BaseResult<MembershipCompany>> CreateAutoAsync()
+        {
+            var result = new BaseResult<MembershipCompany>();
+            try
+            {
+                var BaseParameter = new BaseParameter<MembershipCompany>();
+                result = await _MembershipCompanyService.CreateAutoAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
     }
 }
 

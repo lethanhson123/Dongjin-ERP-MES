@@ -45,6 +45,22 @@
             return result;
         }
         [HttpPost]
+        [Route("SyncByParentIDAllToListAsync")]
+        public virtual async Task<BaseResult<InventoryDetail>> SyncByParentIDAllToListAsync()
+        {
+            var result = new BaseResult<InventoryDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<InventoryDetail>>(Request.Form["BaseParameter"]);
+                result = await _InventoryDetailService.SyncByParentIDAllToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                string mes = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
         [Route("PrintByIDAsync")]
         public virtual async Task<BaseResult<InventoryDetail>> PrintByIDAsync()
         {

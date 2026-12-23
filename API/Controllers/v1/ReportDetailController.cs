@@ -80,6 +80,61 @@
             }
             return result;
         }
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("WorkOrderDashboardGetByCompanyID_IDToListAsync")]
+        public virtual async Task<BaseResult<ReportDetail>> WorkOrderDashboardGetByCompanyID_IDToListAsync()
+        {
+            var result = new BaseResult<ReportDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ReportDetail>>(Request.Form["BaseParameter"]);
+                result = await _ReportDetailService.WorkOrderDashboardGetByCompanyID_IDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("WorkOrderGetByCompanyID_IDToListAsync")]
+        public virtual async Task<BaseResult<ReportDetail>> WorkOrderGetByCompanyID_IDToListAsync()
+        {
+            var result = new BaseResult<ReportDetail>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<ReportDetail>>(Request.Form["BaseParameter"]);
+                result = await _ReportDetailService.WorkOrderGetByCompanyID_IDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [AllowAnonymous]
+        [HttpGet]
+        [Route("WorkOrderPrintByIDToList")]
+        public virtual async Task<BaseResult<ReportDetail>> WorkOrderPrintByIDToList(long ID)
+        {
+            var result = new BaseResult<ReportDetail>();
+            try
+            {
+                var BaseParameter = new BaseParameter<ReportDetail>();
+                BaseParameter.ID = ID;
+                result = await _ReportDetailService.WorkOrderPrintByIDToListAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
     }
 }
 

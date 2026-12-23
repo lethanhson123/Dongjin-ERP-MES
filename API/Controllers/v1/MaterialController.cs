@@ -8,34 +8,19 @@
         private readonly IMaterialService _MaterialService;
         private readonly IWebHostEnvironment _WebHostEnvironment;
         private readonly IMaterialRepository _MaterialRepository;
+        private readonly IMaterialConvertRepository _MaterialConvertRepository;
         public MaterialController(IMaterialService MaterialService
             , IWebHostEnvironment WebHostEnvironment
             , IMaterialRepository MaterialRepository
+            , IMaterialConvertRepository MaterialConvertRepository
             ) : base(MaterialService, WebHostEnvironment)
         {
             _MaterialService = MaterialService;
             _WebHostEnvironment = WebHostEnvironment;
             _MaterialRepository = MaterialRepository;
+            _MaterialConvertRepository = MaterialConvertRepository;
+        }
 
-        }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("MaterialCreateAutoAsync")]
-        public virtual async Task<BaseResult<Material>> MaterialCreateAutoAsync()
-        {
-            var result = new BaseResult<Material>();
-            try
-            {
-                var BaseParameter = new BaseParameter<Material>();
-                result = await _MaterialService.CreateAutoAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
         [HttpPost]
         [Route("CreateAutoAsync")]
         public virtual async Task<BaseResult<Material>> CreateAutoAsync()
@@ -48,7 +33,25 @@
             }
             catch (Exception ex)
             {
-                string mes = ex.Message;
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("SyncCategoryMaterialNameAsync")]
+        public virtual async Task<BaseResult<Material>> SyncCategoryMaterialNameAsync()
+        {
+            var result = new BaseResult<Material>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<Material>>(Request.Form["BaseParameter"]);
+                result = await _MaterialService.SyncCategoryMaterialNameAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
             }
             return result;
         }
@@ -423,6 +426,107 @@
         }
         [HttpPost]
         [RequestSizeLimit(512 * 1024 * 1024)]
+        [Route("SaveLocaltionAndUploadFile20261028Async")]
+        public virtual async Task<BaseResult<Material>> SaveLocaltionAndUploadFile20261028Async()
+        {
+            var result = new BaseResult<Material>();
+            result.BaseModel = new Material();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<Material>>(Request.Form["BaseParameter"]);
+                if (BaseParameter != null && BaseParameter.CompanyID > 0)
+                {
+                    if (Request.Form.Files.Count > 0)
+                    {
+                        var file = Request.Form.Files[0];
+                        if (file == null || file.Length == 0)
+                        {
+                        }
+                        if (file != null)
+                        {
+                            string folderPath = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.Upload, BaseParameter.BaseModel.GetType().Name);
+                            bool isFolderExists = System.IO.Directory.Exists(folderPath);
+                            if (!isFolderExists)
+                            {
+                                System.IO.Directory.CreateDirectory(folderPath);
+                            }
+                            BaseParameter.BaseModel.FileName = BaseParameter.BaseModel.GetType().Name + "-" + GlobalHelper.InitializationDateTimeCode0001 + "_" + file.FileName;
+                            var physicalPath = Path.Combine(folderPath, BaseParameter.BaseModel.FileName);
+                            using (var stream = new FileStream(physicalPath, FileMode.Create))
+                            {
+                                file.CopyTo(stream);
+                                BaseParameter.BaseModel.FileName = physicalPath;
+                            }
+                            FileInfo fileLocation = new FileInfo(physicalPath);
+                            if (fileLocation.Length > 0)
+                            {
+                                using (ExcelPackage package = new ExcelPackage(fileLocation))
+                                {
+                                    if (package.Workbook.Worksheets.Count > 0)
+                                    {
+                                        ExcelWorksheet workSheet = package.Workbook.Worksheets[1];
+                                        if (workSheet != null)
+                                        {
+                                            int totalRows = workSheet.Dimension.Rows;
+                                            var ListMaterial = await _MaterialRepository.GetByCondition(o => o.CompanyID == BaseParameter.CompanyID).ToListAsync();
+                                            var ListMaterialAdd = new List<Material>();
+                                            var ListMaterialUpdate = new List<Material>();
+                                            for (int j = 2; j <= totalRows; j++)
+                                            {
+                                                var Material = new Material();
+                                                Material.CategoryMaterialID = BaseParameter.GeneralID;
+                                                Material.CompanyID = BaseParameter.CompanyID;
+                                                if (workSheet.Cells["C" + j].Value != null)
+                                                {
+                                                    Material.Code = workSheet.Cells["C" + j].Value.ToString().Trim();
+                                                }
+                                                if (!string.IsNullOrEmpty(Material.Code))
+                                                {
+                                                    if (workSheet.Cells["B" + j].Value != null)
+                                                    {
+                                                        Material.Note = workSheet.Cells["B" + j].Value.ToString().Trim();
+                                                    }
+                                                    if (workSheet.Cells["A" + j].Value != null)
+                                                    {
+                                                        Material.CategoryLocationName = workSheet.Cells["A" + j].Value.ToString().Trim();
+                                                    }
+                                                    if (!string.IsNullOrEmpty(Material.CategoryLocationName))
+                                                    {
+                                                        Material.Active = true;
+                                                        Material.UpdateDate = GlobalHelper.InitializationDateTime;
+                                                        var MaterialCheck = ListMaterial.Where(o => o.Code == Material.Code).FirstOrDefault();
+                                                        if (MaterialCheck == null)
+                                                        {
+                                                            ListMaterialAdd.Add(Material);
+                                                        }
+                                                        else
+                                                        {
+                                                            ListMaterialUpdate.Add(Material);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            result.Count = await _MaterialRepository.AddRangeAsync(ListMaterialAdd);
+                                            result.Count = await _MaterialRepository.UpdateRangeAsync(ListMaterialUpdate);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+
+            return result;
+        }
+        [HttpPost]
+        [RequestSizeLimit(512 * 1024 * 1024)]
         [Route("SaveLineAndUploadFileAsync")]
         public virtual async Task<BaseResult<Material>> SaveLineAndUploadFileAsync()
         {
@@ -750,42 +854,127 @@
 
             return result;
         }
-        private void InitializationExcel(List<Material> list, MemoryStream streamExport)
+        [HttpPost]
+        [RequestSizeLimit(512 * 1024 * 1024)]
+        [Route("SaveSNPAndUploadFileAsync")]
+        public virtual async Task<BaseResult<Material>> SaveSNPAndUploadFileAsync()
         {
-            using (var package = new ExcelPackage(streamExport))
+            var result = new BaseResult<Material>();
+            result.BaseModel = new Material();
+            try
             {
-                var workSheet = package.Workbook.Worksheets.Add("Sheet1");
-                int row = 1;
-                int column = 1;
-                workSheet.Cells[row, column].Value = "PART NO";
-
-
-
-                row = row + 1;
-                foreach (Material item in list)
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<Material>>(Request.Form["BaseParameter"]);
+                if (BaseParameter != null && BaseParameter.CompanyID > 0)
                 {
-                    workSheet.Cells[row, 1].Value = item.Code;
-                    workSheet.Cells[row, 2].Value = item.CategoryLocationName;
-
-                    for (int i = 1; i <= column; i++)
+                    if (Request.Form.Files.Count > 0)
                     {
-                        workSheet.Cells[row, i].Style.Font.Name = "Times New Roman";
-                        workSheet.Cells[row, i].Style.Font.Size = 11;
-                        workSheet.Cells[row, i].Style.Border.Top.Style = ExcelBorderStyle.Thin;
-                        workSheet.Cells[row, i].Style.Border.Left.Style = ExcelBorderStyle.Thin;
-                        workSheet.Cells[row, i].Style.Border.Right.Style = ExcelBorderStyle.Thin;
-                        workSheet.Cells[row, i].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-                    }
-                    row = row + 1;
-                }
-                for (int i = 1; i <= column; i++)
-                {
-                    workSheet.Column(i).AutoFit();
-                }
-                package.Save();
-            }
-            streamExport.Position = 0;
+                        var file = Request.Form.Files[0];
+                        if (file == null || file.Length == 0)
+                        {
+                        }
+                        if (file != null)
+                        {
+                            string folderPath = Path.Combine(_WebHostEnvironment.WebRootPath, GlobalHelper.Upload, BaseParameter.BaseModel.GetType().Name);
+                            bool isFolderExists = System.IO.Directory.Exists(folderPath);
+                            if (!isFolderExists)
+                            {
+                                System.IO.Directory.CreateDirectory(folderPath);
+                            }
+                            BaseParameter.BaseModel.FileName = BaseParameter.BaseModel.GetType().Name + "-" + GlobalHelper.InitializationDateTimeCode0001 + "-" + file.FileName;
+                            var physicalPath = Path.Combine(folderPath, BaseParameter.BaseModel.FileName);
+                            using (var stream = new FileStream(physicalPath, FileMode.Create))
+                            {
+                                file.CopyTo(stream);
+                                BaseParameter.BaseModel.FileName = physicalPath;
+                            }
+                            FileInfo fileLocation = new FileInfo(physicalPath);
+                            if (fileLocation.Length > 0)
+                            {
+                                using (ExcelPackage package = new ExcelPackage(fileLocation))
+                                {
+                                    if (package.Workbook.Worksheets.Count > 0)
+                                    {
+                                        ExcelWorksheet workSheet1 = package.Workbook.Worksheets[1];
+                                        if (workSheet1 != null)
+                                        {
+                                            int totalRows = workSheet1.Dimension.Rows;
+                                            var ListMaterial = await _MaterialRepository.GetByCompanyIDToListAsync(BaseParameter.CompanyID.Value);
+                                            var ListMaterialConvert = await _MaterialConvertRepository.GetByCondition(o => o.Active == true && o.ParentID > 0 && o.CompanyID == BaseParameter.CompanyID && o.Quantity == null).ToListAsync();
+                                            var ListMaterialAdd = new List<Material>();
+                                            var ListMaterialUpdate = new List<Material>();
+                                            for (int j = 2; j <= totalRows; j++)
+                                            {
+                                                var Material = new Material();
+                                                if (workSheet1.Cells["A" + j].Value != null)
+                                                {
+                                                    Material.Code = workSheet1.Cells["A" + j].Value.ToString().Trim();
+                                                }
+                                                if (!string.IsNullOrEmpty(Material.Code))
+                                                {
+                                                    if (workSheet1.Cells["B" + j].Value != null)
+                                                    {
+                                                        Material.QuantitySNP = int.Parse(workSheet1.Cells["B" + j].Value.ToString().Trim());
+                                                    }
+                                                    Material.CompanyID = BaseParameter.CompanyID;
+                                                    Material.Active = true;
+                                                    Material.IsSNP = true;
+                                                    var MaterialCheck = ListMaterial.Where(o => o.Code == Material.Code).FirstOrDefault();
+                                                    if (MaterialCheck == null)
+                                                    {
+                                                        ListMaterialAdd.Add(Material);
+                                                        result.Count = await _MaterialRepository.AddAsync(Material);
+                                                    }
+                                                    else
+                                                    {
+                                                        Material.ID = MaterialCheck.ID;
+                                                        Material.Source = MaterialCheck.Source;
+                                                        ListMaterialUpdate.Add(Material);
+                                                        result.Count = await _MaterialRepository.UpdateAsync(Material);
+                                                    }
 
+                                                    var ListMaterialConvertSub = ListMaterialConvert.Where(o => o.Code == Material.Code).OrderByDescending(o => o.UpdateDate).ToList();
+                                                    if (ListMaterialConvertSub.Count > 0)
+                                                    {
+                                                        var MaterialConvert = ListMaterialConvertSub[0];
+                                                        var MaterialConvertSub = ListMaterialConvertSub.Where(o => o.UpdateUserID == 2529 || o.UpdateUserID == 2028).OrderByDescending(o => o.UpdateDate).FirstOrDefault();
+                                                        if (MaterialConvertSub != null && MaterialConvertSub.ID > 0 && MaterialConvert.ParentID > 0)
+                                                        {
+                                                            MaterialConvert = MaterialConvertSub;
+                                                        }
+                                                        if (MaterialConvert != null && MaterialConvert.ID > 0 && MaterialConvert.ParentID > 0)
+                                                        {
+                                                            var Material001 = ListMaterial.Where(o => o.ID == MaterialConvert.ParentID).FirstOrDefault();
+                                                            if (Material001 != null && Material001.ID > 0)
+                                                            {
+                                                                Material001.CompanyID = BaseParameter.CompanyID;
+                                                                Material001.QuantitySNP = Material.QuantitySNP;
+                                                                Material001.Active = true;
+                                                                Material001.IsSNP = true;
+                                                                ListMaterialUpdate.Add(Material001);
+                                                                result.Count = await _MaterialRepository.UpdateAsync(Material001);
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            //result.Count = await _MaterialRepository.AddRangeAsync(ListMaterialAdd);
+                                            //result.Count = await _MaterialRepository.UpdateRangeAsync(ListMaterialUpdate);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+
+            return result;
         }
     }
 }

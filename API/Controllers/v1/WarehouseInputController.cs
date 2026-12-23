@@ -22,58 +22,15 @@
             _WarehouseInputFileService = WarehouseInputFileService;
         }
         [AllowAnonymous]
-        [HttpGet]
-        [Route("SyncFromMES_C03ByCompanyID_Action_IDAsync")]
-        public virtual async Task<BaseResult<WarehouseInput>> SyncFromMES_C03ByCompanyID_Action_IDAsync(long? CompanyID, int? Action = 0, long ID = 0)
+        [HttpPost]
+        [Route("GetByIDAsync")]
+        public override async Task<BaseResult<WarehouseInput>> GetByIDAsync()
         {
             var result = new BaseResult<WarehouseInput>();
             try
             {
-                var BaseParameter = new BaseParameter<WarehouseInput>();
-                BaseParameter.CompanyID = CompanyID;
-                BaseParameter.Action = Action;
-                BaseParameter.ID = ID;
-                result = await _WarehouseInputService.SyncFromMES_C03ByCompanyID_Action_IDAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("SyncInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync")]
-        public virtual async Task<BaseResult<WarehouseInput>> SyncInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(long ID = 0, string UserName = "")
-        {
-            var result = new BaseResult<WarehouseInput>();
-            try
-            {
-                var BaseParameter = new BaseParameter<WarehouseInput>();
-                BaseParameter.ID = ID;
-                BaseParameter.UserName = UserName;
-                result = await _WarehouseInputService.SyncInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(BaseParameter);
-            }
-            catch (Exception ex)
-            {
-                result.StatusCode = 500;
-                result.Message = ex.Message;
-            }
-            return result;
-        }
-        [AllowAnonymous]
-        [HttpGet]
-        [Route("SyncReInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync")]
-        public virtual async Task<BaseResult<WarehouseInput>> SyncReInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(long ID = 0, string UserName = "")
-        {
-            var result = new BaseResult<WarehouseInput>();
-            try
-            {
-                var BaseParameter = new BaseParameter<WarehouseInput>();
-                BaseParameter.ID = ID;
-                BaseParameter.UserName = UserName;
-                result = await _WarehouseInputService.SyncReInputFromMES_C03_trackmtimByTRACK_IDXAndUserNameAsync(BaseParameter);
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputService.GetByIDAsync(BaseParameter);
             }
             catch (Exception ex)
             {
@@ -85,13 +42,12 @@
         [AllowAnonymous]
         [HttpGet]
         [Route("WarehouseInputCreateAutoAsync")]
-        public virtual async Task<BaseResult<WarehouseInput>> WarehouseInputCreateAutoAsync(int Year = 0)
+        public virtual async Task<BaseResult<WarehouseInput>> WarehouseInputCreateAutoAsync()
         {
             var result = new BaseResult<WarehouseInput>();
             try
             {
                 var BaseParameter = new BaseParameter<WarehouseInput>();
-                BaseParameter.Year = Year;
                 result = await _WarehouseInputService.CreateAutoAsync(BaseParameter);
             }
             catch (Exception ex)
@@ -493,6 +449,23 @@
             {
                 var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInput>>(Request.Form["BaseParameter"]);
                 result = await _WarehouseInputService.SyncFromMESByCompanyID_CategoryDepartmentIDAsync(BaseParameter);
+            }
+            catch (Exception ex)
+            {
+                result.StatusCode = 500;
+                result.Message = ex.Message;
+            }
+            return result;
+        }
+        [HttpPost]
+        [Route("GetByCompanyID_IQCAsync")]
+        public virtual async Task<BaseResult<WarehouseInput>> GetByCompanyID_IQCAsync()
+        {
+            var result = new BaseResult<WarehouseInput>();
+            try
+            {
+                var BaseParameter = JsonConvert.DeserializeObject<BaseParameter<WarehouseInput>>(Request.Form["BaseParameter"]);
+                result = await _WarehouseInputService.GetByCompanyID_IQCAsync(BaseParameter);
             }
             catch (Exception ex)
             {
