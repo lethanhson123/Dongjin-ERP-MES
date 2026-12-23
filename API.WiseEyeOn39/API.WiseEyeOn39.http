@@ -1,0 +1,6 @@
+@API.WiseEyeOn39_HostAddress = http://localhost:5220
+
+GET {{API.WiseEyeOn39_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
